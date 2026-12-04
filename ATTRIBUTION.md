@@ -222,6 +222,16 @@ v0.5 盲測 Codex 說程式畫的色塊「太像圖示」，跟水彩地圖落�
 
 沒選上：v10/gemini/ming_back_1.png（3.0／3.0，自己畫了欄杆和地板）、v10/gemini/ming_back_2.png（3.75／3.0，斜背面、自己畫了線）。
 
+### v10 最後一張作業（2026-12-05）
+
+隔天早上從天上飄下來的第五張作業（src/ui/page.ts：角落的漩渦用程式畫，第一次攤開時當著玩家的面補上最後一筆）。挑選理由在 art/picks/v10.json，處理：tools/process_v10.py（裁出繪畫區、縮到 680 高）。
+
+| 遊戲裡的檔案（public/assets/game/） | 素材 | 生成工具 | 原始候選圖（plusform-game-media/art/） | 提示詞 | 誰挑的 | 盲審分數（Gemini／Codex） |
+|---|---|---|---|---|---|---|
+| diary_last | 第五張作業「颱風過後」 | Codex（codex exec 內建生圖工具），參考圖是第四張、第一張作業 | v10/diary/codex/diary_last_2.png | art/prompts/v10/diary_last_body.txt＋_style_kid5.txt | Claude（盲審＋放進遊戲裡看） | 5.0／4.25 |
+
+沒選上：v10/diary/codex/diary_last_1.png（5.0／3.75，人物比例太平均）、v10/diary/gemini/diary_last_1.png、diary_last_2.png（都是 5.0／3.25，線條太整齊，跟前幾張不像同一個小孩畫的）。
+
 ## 字型
 
 | 檔案 | 字型 | 授權 | 來源 |

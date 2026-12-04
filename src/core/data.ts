@@ -65,7 +65,7 @@ export interface TrainerDef {
 /** wind 開場的怪風、pages 三張作業並排、peek 草叢探頭；v0.5 中場：night 天黑、tv 電視、swirl 窗邊的小風、chase 阿橘追過去 */
 /** 山頂（阿明第二場之後）：summit_look 鏡頭移到山頂的小風、ming_catch 阿明用傘罩住它、ming_release 放走、summit_back 回主角 */
 /** 海邊：bell_wind 燈塔門口，警鐘的繩子上纏著一小團風 */
-export const CUTSCENES = ['wind', 'pages', 'peek', 'night', 'tv', 'swirl', 'chase', 'summit_look', 'ming_catch', 'ming_release', 'summit_back', 'bell_wind', 'bell_wind_go', 'tower_gust', 'sendoff_open', 'sendoff_kite', 'sendoff_ming', 'sendoff_line', 'sendoff_far'] as const;
+export const CUTSCENES = ['wind', 'pages', 'peek', 'night', 'tv', 'swirl', 'chase', 'summit_look', 'ming_catch', 'ming_release', 'summit_back', 'bell_wind', 'bell_wind_go', 'tower_gust', 'sendoff_open', 'sendoff_kite', 'sendoff_ming', 'sendoff_line', 'sendoff_far', 'storm', 'radio', 'phone', 'page_fall', 'partner_back'] as const;
 export type Cutscene = (typeof CUTSCENES)[number];
 
 export type ScriptStep =
@@ -110,7 +110,7 @@ export interface PageDef {
   n: number;
   title: string;
   image: string;
-  swirl: 1 | 2 | 3 | 4;
+  swirl: 1 | 2 | 3 | 4 | 5;
   note: string;
   /** 漩渦中心在圖上的位置（0–1） */
   swirlAt: [number, number];
@@ -180,7 +180,7 @@ export function validate(d: GameData): string[] {
       if ('if' in st) for (const c of st.if.split('|')) if (c.startsWith('has:') && !d.species.has(c.slice(4))) errs.push(`腳本 ${id} 的條件問的島獸不存在：${c}`);
     }
   }
-  for (const p of d.pages.values()) if (!(p.swirl >= 1 && p.swirl <= 4)) errs.push(`作業 ${p.id} 的 swirl 要在 1–4`);
+  for (const p of d.pages.values()) if (!(p.swirl >= 1 && p.swirl <= 5)) errs.push(`作業 ${p.id} 的 swirl 要在 1–5`);
   return errs;
 }
 

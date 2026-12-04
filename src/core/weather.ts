@@ -26,10 +26,14 @@ const STAGES: Omit<Weather, 'stage'>[] = [
   // 第二天的海邊：颱風今晚就到，開始飄細雨（v0.5 盲測 Gemini：到漁港風雨應該更大）。
   // 雨絲要淡：手機上人物要清楚，比氣氛重要（Steve 12/04 手機試玩：畫面有點亂）
   { clouds: 6, cloudAlpha: 0.3, dim: 0.16, wind: 62, rain: 0.32 },
+  // v1.0 颱風夜（送它回去以後）：雨最大。天黑的那層由颱風夜的過場另外蓋（src/ui/night.ts 的 storm）
+  { clouds: 6, cloudAlpha: 0.32, dim: 0.18, wind: 90, rain: 0.55 },
+  // v1.0 隔天早上：雨停了、雲散了，比第一天早上還亮
+  { clouds: 1, cloudAlpha: 0.06, dim: 0, wind: 10 },
 ];
 
-/** 照劇情進度：打贏阿明是近中午、石獅仔回座是下午、過了颱風前一晚是第二天。 */
+/** 照劇情進度：打贏阿明是近中午、石獅仔回座是下午、過了颱風前一晚是第二天；送它回去以後是颱風夜，過了颱風夜是隔天早上。 */
 export function weatherFor(flags: Record<string, boolean>, map?: string): Weather {
-  const stage = flags.day2 ? (map === 'sea_harbor' ? 4 : 3) : flags.beat_lion ? 2 : flags.beat_ming ? 1 : 0;
+  const stage = flags.storm_night ? 6 : flags.sent_off ? 5 : flags.day2 ? (map === 'sea_harbor' ? 4 : 3) : flags.beat_lion ? 2 : flags.beat_ming ? 1 : 0;
   return { stage, ...STAGES[stage] };
 }

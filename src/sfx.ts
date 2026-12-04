@@ -7,7 +7,7 @@ import { music } from './audio';
 export type Sfx =
   | 'hit' | 'hitStrong' | 'hitWeak' | 'miss' | 'faint' | 'heal'
   | 'throw' | 'open' | 'caught' | 'escape' | 'calm' | 'charge' | 'levelup' | 'peek' | 'encounter'
-  | 'rumble' | 'splash' | 'creak' | 'alarm' | 'gust';
+  | 'rumble' | 'splash' | 'creak' | 'alarm' | 'gust' | 'ring';
 
 /** 整體音量（音樂是 0.45 左右，音效不要比它大聲太多） */
 const MASTER = 0.55;
@@ -98,6 +98,8 @@ const BANK: Record<Sfx, Part[]> = {
   // 漁港的警鐘（v0.5）：銅鐘噹—噹兩下，低一點、餘音長一點（不要像風鈴）
   alarm: [...bell(493.9, 0, 0.3, 0.55), ...bell(493.9, 0.5, 0.24, 0.5)],
   // 風颱仔的大風（v1.0）：低的呼呼聲＋一陣掃過去的風
+  // 老式電話響：兩個音很快地交替（一聲「鈴——」約 0.8 秒）
+  ring: Array.from({ length: 16 }, (_, i) => tone({ type: 'sine', from: i % 2 ? 1180 : 1420, at: i * 0.05, dur: 0.05, vol: 0.16, attack: 0.004 })),
   gust: [breeze(0, 0.95, 0.6, 160, 700), breeze(0.12, 0.75, 0.5, 300, 1300), swoosh(0.05, 0.62, 0.8, 300, 1300, 500, 1.0)],
   // 升級：木琴快速往上五個音＋風鈴
   levelup: [...marimba(C5, 0, 0.3, 0.18), ...marimba(D5, 0.06, 0.3, 0.18), ...marimba(E5, 0.12, 0.3, 0.18), ...marimba(G5, 0.18, 0.3, 0.18), ...marimba(A5, 0.24, 0.36, 0.4), ...bell(E6, 0.27, 0.16, 0.45)],

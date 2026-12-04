@@ -1101,6 +1101,84 @@
     "flag": "sent_off"
    },
    {
+    "goto": "village_road",
+    "x": 22,
+    "y": 6,
+    "facing": "up",
+    "then": "storm_night"
+   }
+  ],
+  "storm_night": [
+   {
+    "cutscene": "storm"
+   },
+   {
+    "say": [
+     "回到阿嬤家，停電了。",
+     "阿嬤把昨晚剩的鹹粥熱了：「累了吧？趁熱吃。」"
+    ]
+   },
+   {
+    "cutscene": "radio"
+   },
+   {
+    "say": [
+     "收音機沙沙地響：「……颱風往北偏了，暴風圈擦過北邊的海面……」",
+     "「……外圍環流整夜都會下大雨，請大家不要出門……」"
+    ]
+   },
+   {
+    "cutscene": "phone"
+   },
+   {
+    "say": [
+     "是阿明打來的。",
+     "阿明：「我爸剛剛打電話回來，問新聞上那支飛上天的傘，是不是我們的。」",
+     "阿嬤：「早點睡。」"
+    ]
+   },
+   {
+    "heal": true
+   },
+   {
+    "flag": "storm_night"
+   },
+   {
+    "goto": "village_road",
+    "x": 22,
+    "y": 6,
+    "facing": "down",
+    "then": "last_morning"
+   }
+  ],
+  "last_morning": [
+   {
+    "say": [
+     "天亮了。雨停了，地上都是斷掉的樹枝和葉子。"
+    ]
+   },
+   {
+    "cutscene": "page_fall"
+   },
+   {
+    "page": "page5",
+    "say": [
+     "是最後一張作業。",
+     "這一張，你沒有畫過。"
+    ]
+   },
+   {
+    "cutscene": "partner_back"
+   },
+   {
+    "say": [
+     "阿嬤從屋裡出來，看了看天：「走，去鎮上吃剉冰。」"
+    ]
+   },
+   {
+    "flag": "finished"
+   },
+   {
     "ending": true
    }
   ]

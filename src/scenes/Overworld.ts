@@ -30,6 +30,7 @@ import { DIM_BG, OUTLINE, RES, mapZoom, splitCameras, viewSize } from '../ui/vie
 import { dimmedKey, outlinedKey } from '../ui/look';
 import { makeBubble, setActionLabel, showBubble } from '../ui/hints';
 import { kidLine, makePaper, openPage, openPagesRow } from '../ui/page';
+import { pageFall, partnerBack } from '../ui/morning';
 import { playWind } from '../ui/wind';
 import { announce } from '../ui/announce';
 import { rgbOf, windWipe } from '../ui/transition';
@@ -129,6 +130,11 @@ export class OverworldScene extends Phaser.Scene {
   private pickups: { def: Pickup; sprite: Phaser.GameObjects.Image }[] = [];
   /** 現在攤開的作業（自動試玩用） */
   private pageOpen: string | null = null;
+  /** 隔天早上從天上飄下來的那張紙（攤開就收掉） */
+  private fallen?: Phaser.GameObjects.Image;
+  /** 隔天早上跑回來的那隻（快照用） */
+  private partner?: Phaser.GameObjects.Image;
+  private partnerSpecies: string | null = null;
   /** 正在演的過場（自動測試看得到） */
   private cutsceneOn: string | null = null;
   /** 剛進來的這一小段時間不收按鍵（上一個畫面最後連按的那一下，不要把這裡的第一句話跳掉） */
@@ -152,6 +158,7 @@ export class OverworldScene extends Phaser.Scene {
     this.gusts = undefined;
     this.bellWisp = undefined;
     this.sendoff = undefined;
+    this.fallen = undefined; this.partner = undefined; this.partnerSpecies = null;
     // ?look=d：背景調淡（人物不動）。畫風實測的像素風不調。
     const mapKey = DIM_BG && !session.set.pixelArt ? dimmedKey(this, session.tex(m.art.map)) : session.tex(m.art.map);
     this.mapTex = mapKey;
@@ -442,10 +449,15 @@ export class OverworldScene extends Phaser.Scene {
     if (!pg) { await this.dialog.show(lines); return; }
     const i = this.pickups.findIndex((p) => p.def.id === id);
     if (i >= 0) { this.pickups[i].sprite.destroy(); this.pickups.splice(i, 1); }
+    this.fallen?.destroy(); this.fallen = undefined;
+    const first5 = pg.swirl === 5 && !session.game.flags.page5_drawn;
     const close = openPage(this, session.theme, pg);
     this.pageOpen = id;
     // 紙上的字只畫在畫面上：先唸題目和小孩寫的那句（12/04 Codex review）
-    announce(`我的家鄉（${pg.n}）${pg.title}。紙上寫著：${kidLine(pg.id)}`);
+    announce(`我的家鄉（${pg.n}）${pg.title}。` + (kidLine(pg.id) ? `紙上寫著：${kidLine(pg.id)}` : '')
+      + (first5 ? '右上角有一個小漩渦，還差一筆。它自己把最後一筆補上，揮了揮手，轉一圈，離開了紙。' : ''));
+    // 第五張第一次攤開：先安靜地看漩渦補完最後一筆、離開，再出字
+    await close.drawn;
     await this.dialog.show(lines);
     close();
     this.pageOpen = null;
@@ -863,6 +875,26 @@ export class OverworldScene extends Phaser.Scene {
     } else if (id === 'tv') await this.nightShow?.tv();
     else if (id === 'swirl') await this.nightShow?.peek(NIGHT_WIND);
     else if (id === 'chase') await this.nightShow?.chase(this.cat.sprite, NIGHT_DOOR);
+    else if (id === 'page_fall') {
+      const T = session.map.tileSize, d = DIRS[this.hero.facing];
+      this.fallen = await pageFall(this, (this.hero.tx + d.dx) * T + T / 2, (this.hero.ty + d.dy) * T + T * 0.7);
+    } else if (id === 'partner_back') {
+      // 隊伍裡最常上場的那隻：用經驗值最多的代表（阿橘本來就在旁邊，不算）
+      const g = session.game;
+      const mon = [...g.party, ...g.storage].filter((m) => m.species !== 'orange_cat').sort((a, b) => b.exp - a.exp)[0];
+      if (mon) {
+        const k = session.tex(data().species.get(mon.species)?.art.front ?? '');
+        if (this.textures.exists(k)) {
+          this.partner = await partnerBack(this, k, this.cat.sprite, session.map.tileSize);
+          this.partnerSpecies = mon.species;
+          await this.emote('cat', 'heart', 1000);
+        }
+      }
+    } else if (id === 'storm') {
+      this.nightShow = new NightScene(this, T);
+      await this.nightShow.storm(NIGHT_WINDOW, session.map.width * T, session.map.height * T);
+    } else if (id === 'radio') await this.nightShow?.radio();
+    else if (id === 'phone') await this.nightShow?.phone(NIGHT_DOOR);
     else {
       const ming = this.npcs.find((n) => n.def.id === 'ming');
       if (id === 'summit_look') { this.summitShow = new SummitScene(this, T); await this.summitShow.look(SUMMIT_WIND); }
@@ -1014,7 +1046,7 @@ export class OverworldScene extends Phaser.Scene {
   private async ending() {
     session.game.flags.demoEnd = true;
     saveGame();
-    await this.dialog.show([`── ${VERSION} 到這裡 ──`, session.game.flags.sent_off ? '謝謝你試玩！颱風夜和隔天早上，下一版見。' : '謝謝你試玩！燈塔裡有什麼、那團小風在叫誰，下一版見。', '（可以繼續在島上逛、收服島獸。坐阿伯的車可以回村子、上山。）']);
+    await this.dialog.show([`── ${VERSION} 到這裡 ──`, session.game.flags.storm_night ? '謝謝你試玩！最後一張作業和片尾，下一版見。' : session.game.flags.sent_off ? '謝謝你試玩！颱風夜和隔天早上，下一版見。' : '謝謝你試玩！燈塔裡有什麼、那團小風在叫誰，下一版見。', '（可以繼續在島上逛、收服島獸。坐阿伯的車可以回村子、上山。）']);
   }
 
   // ---------- 選單 ----------
@@ -1200,6 +1232,7 @@ export class OverworldScene extends Phaser.Scene {
       menu: this.menus.open ? this.menus.top!.index : null, menuItems: this.menus.open ? this.menus.top!.entries : null, money: session.game.money, sfx: sfxLog.slice(-10),
       npcs: this.npcs.map((n) => ({ id: n.def.id, x: n.x, y: n.y, bubble: n.bubble.visible })),
       sendoff: this.sendoff ? { stage: this.sendoff.stage, pulls: this.sendoff.pulls, waiting: this.sendoff.waiting } : null,
+      morning: { fallen: !!this.fallen?.active, partner: this.partner?.active ? this.partnerSpecies : null },
       tower: this.gusts || this.guide ? { guide: this.guide?.index ?? null, guideGone: this.guide?.gone ?? null, gusts: this.gusts?.count ?? 0, pushes: this.gusts?.pushes ?? 0, warning: this.gusts?.warning ?? false } : null,
       spots: this.spotBubbles.filter((b) => b.g.visible).map((b) => `${b.x},${b.y}`),
       grass: { hero: this.hero.grass, cat: this.cat.grass }, act: this.actLabel, rustles: this.rustleCount, ambient: this.ambientCount, ambientAt: this.ambientAt,

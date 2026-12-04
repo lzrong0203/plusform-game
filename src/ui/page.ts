@@ -4,11 +4,12 @@ import Phaser from 'phaser';
 import type { PageDef } from '../core/data';
 import { reducedMotion } from '../input';
 import { session } from '../session';
+import { sfx } from '../sfx';
 import type { Theme } from '../theme';
 import { RES, viewSize } from './view';
 import { BAND, uiOffset } from './widgets';
 
-/** 每張作業下面那行小孩寫的字（主角暑假前畫的，跟颱風無關） */
+/** 每張作業下面那行小孩寫的字（主角暑假前畫的，跟颱風無關）。第五張她還沒畫，回來的時候已經畫好了，下面那行還空著 */
 export const kidLine = (id: string) => KID_LINE[id] ?? '';
 const KID_LINE: Record<string, string> = {
   page1: '阿嬤家前面是稻田，阿橘最喜歡睡在門口。',
@@ -88,23 +89,26 @@ export function makePaper(scene: Phaser.Scene, x: number, y: number) {
 }
 
 /**
- * 漩渦：從中心往外畫的螺線。level 1 淡淡的小漩渦；2 大一點、多兩個點像眼睛；3 更大更清楚；4 一大一小兩個。
+ * 漩渦：從中心往外畫的螺線。level 1 淡淡的小漩渦；2 大一點、多兩個點像眼睛；3 更大更清楚；4 一大一小兩個；
+ * 5 最後一張：跟 2 一樣大小、有眼睛，筆畫清楚（opt.upto：只畫到螺線的幾成，用來演「補上最後一筆」）。
  * g 已經放在漩渦中心（容器裡），這裡只畫線。
  */
 /** opt.color：預設鉛筆色（畫在作業紙上）；夜裡、電視上用淺色。opt.eyes：預設 level ≥ 2 才有眼睛（電視上的颱風不要眼睛） */
-export function drawSwirl(g: Phaser.GameObjects.Graphics, level: number, scale = 1, opt: { color?: number; eyes?: boolean } = {}) {
+export function drawSwirl(g: Phaser.GameObjects.Graphics, level: number, scale = 1, opt: { color?: number; eyes?: boolean; upto?: number } = {}) {
   const color = opt.color ?? PENCIL;
   const spec = [
     { r: 13, turns: 1.6, a: 0.55, w: 1.8 },
     { r: 18, turns: 2.1, a: 0.68, w: 2 },
     { r: 26, turns: 2.5, a: 0.9, w: 2.4 },
     { r: 26, turns: 2.5, a: 0.92, w: 2.4 },
-  ][Math.min(4, Math.max(1, level)) - 1];
+    { r: 20, turns: 2.1, a: 0.92, w: 2.4 },
+  ][Math.min(5, Math.max(1, level)) - 1];
+  const upto = opt.upto ?? 1;
   const one = (cx: number, cy: number, r: number, eyes: boolean) => {
     g.lineStyle(spec.w * scale, color, spec.a);
     g.beginPath();
     const n = 64, th = spec.turns * Math.PI * 2;
-    for (let i = 0; i <= n; i++) {
+    for (let i = 0; i <= Math.round(n * upto); i++) {
       const t = i / n, ang = -t * th; // 逆時針（北半球的颱風也是逆時針）
       const rr = r * t * scale;
       const px = cx + Math.cos(ang) * rr, py = cy + Math.sin(ang) * rr;
@@ -117,12 +121,13 @@ export function drawSwirl(g: Phaser.GameObjects.Graphics, level: number, scale =
       g.fillCircle(cx + r * 0.22 * scale, cy - r * 0.2 * scale, Math.max(1.6, r * 0.09) * scale);
     }
   };
-  if (level >= 4) { one(-14, 4, spec.r, true); one(spec.r + 4, -6, spec.r * 0.5, true); }
+  if (level === 4) { one(-14, 4, spec.r, true); one(spec.r + 4, -6, spec.r * 0.5, true); }
   else one(0, 0, spec.r, opt.eyes ?? level >= 2);
 }
 
 /**
- * 攤開一張作業：畫面變暗，作業紙放在對話框上面，角落有漩渦。回傳關掉的函式。
+ * 攤開一張作業：畫面變暗，作業紙放在對話框上面，角落有漩渦。回傳關掉的函式；
+ * 函式上的 drawn：第五張第一次攤開時，等漩渦補完最後一筆、揮手、離開才 resolve（其他時候馬上 resolve）。
  * 介面元件一律 scrollFactor 0（地圖場景的介面鏡頭只拍這些）。
  */
 export function openPage(scene: Phaser.Scene, _theme: Theme, p: PageDef) {
@@ -164,8 +169,35 @@ export function openPage(scene: Phaser.Scene, _theme: Theme, p: PageDef) {
 
   // 漩渦：放在圖上空白的天空（pages.json 的 swirlAt）
   const sw = scene.add.graphics().setPosition(-picW / 2 + picW * p.swirlAt[0], picY + picH * p.swirlAt[1]);
-  drawSwirl(sw, p.swirl);
-  card.add(sw);
+  // 第五張第一次攤開：漩渦還差最後一筆，過一下自己補上、揮一揮、轉一圈離開紙面（設計第 6 節；Codex：玩家等的答案是誰畫了漩渦）。
+  // 之後再打開，右上角就是空的（它回去了）。
+  let drawn = Promise.resolve();
+  if (p.swirl === 5 && session.game.flags.page5_drawn) sw.setVisible(false);
+  else if (p.swirl === 5) {
+    session.game.flags.page5_drawn = true;
+    const rm = reducedMotion();
+    drawSwirl(sw, 5, 1, rm ? {} : { upto: 0.72 });
+    card.add(sw);
+    drawn = new Promise<void>((done) => {
+      if (rm) { scene.time.delayedCall(1600, () => { sw.setVisible(false); done(); }); return; }
+      const pen = { u: 0.72 };
+      scene.tweens.add({
+        targets: pen, u: 1, delay: 1300, duration: 900, ease: 'Sine.inOut',
+        onUpdate: () => { sw.clear(); drawSwirl(sw, 5, 1, { upto: pen.u }); },
+        onComplete: () => {
+          sfx(scene, 'peek', 0.6);
+          // 揮手：左右晃兩下；再轉一圈、縮小淡掉
+          scene.tweens.chain({ targets: sw, tweens: [
+            { angle: -16, duration: 170, yoyo: true, repeat: 1, ease: 'Sine.inOut', delay: 300 },
+            { angle: -360, scale: 0.2, alpha: 0, y: sw.y - 40, duration: 900, ease: 'Quad.in', delay: 250 },
+          ], onComplete: () => scene.time.delayedCall(300, done) });
+        },
+      });
+    });
+  } else {
+    drawSwirl(sw, p.swirl);
+    card.add(sw);
+  }
 
   // 攤開的時候畫面大小變了（手機網址列收起、轉向、全螢幕）：暗幕和紙跟著重排（12/04 Codex review）
   const relayout = () => {
@@ -183,7 +215,8 @@ export function openPage(scene: Phaser.Scene, _theme: Theme, p: PageDef) {
     sw.setAlpha(0);
     scene.tweens.add({ targets: sw, alpha: 1, delay: 450, duration: 700 });
   }
-  return () => { scene.scale.off(Phaser.Scale.Events.RESIZE, relayout); c.destroy(); dim.destroy(); };
+  const close = () => { scene.scale.off(Phaser.Scale.Events.RESIZE, relayout); c.destroy(); dim.destroy(); };
+  return Object.assign(close, { drawn });
 }
 
 /**

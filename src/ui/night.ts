@@ -1,6 +1,7 @@
 // 中場：颱風前一晚（v0.5，docs/design/v05_設計.md 第 5 節）。在阿嬤家門口演，畫面分四段，字在 scripts.json 的 night 腳本裡：
 // night 天黑、門口亮燈 → tv 客廳的電視（颱風一直轉、跑馬燈）→ swirl 窗戶旁邊探出一團小風（轉的方向跟電視上的颱風一樣，不講破，玩家自己比）
 // → chase 阿橘追過去被吹回來撞到門。天亮由腳本的 goto 重新進地圖（天氣跟著換成第二天）。
+// v1.0 颱風夜（設計第 6 節）也在這裡：storm 停電、只剩窗邊一根蠟燭 → radio 收音機報路徑 → phone 電話響。雨由天氣那層下。
 // 只暗地圖、不暗人物（跟颱風倒數的雲影同一個做法）。「減少動態」時不轉、不飛，直接擺好。
 import Phaser from 'phaser';
 import { reducedMotion } from '../input';
@@ -32,6 +33,7 @@ function glowTexture(scene: Phaser.Scene) {
 
 export class NightScene {
   private wind?: Phaser.GameObjects.Container;
+  private radioBox?: Phaser.GameObjects.Container;
 
   constructor(private scene: Phaser.Scene, private T: number) {}
 
@@ -90,6 +92,86 @@ export class NightScene {
     s.tweens.add({ targets: text, x: -sw / 2 - text.width, duration: 7000, repeat: -1, onRepeat: () => text.setX(sw / 2) });
     c.setY(-H);
     await tween(s, { targets: c, y: 24 + H / 2, duration: 380, ease: 'Back.out' });
+  }
+
+  /** 颱風夜：停電，比颱風前一晚更暗；過一下窗邊亮起一根蠟燭（小小的、會晃） */
+  async storm(windowAt: [number, number], mapW: number, mapH: number) {
+    const s = this.scene, T = this.T;
+    const dark = s.add.rectangle(-mapW, -mapH, mapW * 3, mapH * 3, NIGHT, 1).setOrigin(0).setDepth(1.5).setAlpha(0);
+    const candle = s.add.image(windowAt[0] * T + T / 2, (windowAt[1] + 1) * T - T * 0.5, glowTexture(s))
+      .setDisplaySize(T * 1.5, T * 1.2).setDepth(1.6).setAlpha(0).setBlendMode(Phaser.BlendModes.ADD);
+    if (reducedMotion()) { dark.setAlpha(0.68); candle.setAlpha(0.85); return; }
+    s.cameras.main.shake(260, 0.003);
+    sfx(s, 'gust', 0.5);
+    await tween(s, { targets: dark, alpha: 0.68, duration: 700, ease: 'Sine.inOut' });
+    await wait(s, 700);
+    await tween(s, { targets: candle, alpha: 0.85, duration: 500 });
+    // 燭火晃：亮度、大小一直小小地變
+    const flick = () => {
+      if (!candle.active) return;
+      s.tweens.add({ targets: candle, alpha: 0.65 + Math.random() * 0.3, scaleX: candle.scaleX * (0.94 + Math.random() * 0.12), duration: 120 + Math.random() * 220, onComplete: flick });
+    };
+    flick();
+    // 風一陣一陣：每隔幾秒鏡頭晃一下、風聲
+    s.time.addEvent({ delay: 3800, loop: true, callback: () => { s.cameras.main.shake(220, 0.0025); sfx(s, 'gust', 0.35); } });
+  }
+
+  /** 收音機：畫面上方中間，木頭外殼、圓圓的喇叭、轉台的刻度；喇叭旁邊一圈一圈的聲波 */
+  async radio() {
+    const s = this.scene;
+    const { width } = viewSize(s);
+    const W = 280, H = 150;
+    const c = s.add.container(width / 2, 24 + H / 2).setScrollFactor(0).setDepth(9000);
+    const g = s.add.graphics();
+    g.fillStyle(0x000000, 0.25).fillRoundedRect(-W / 2 + 4, -H / 2 + 6, W, H, 22);
+    g.fillStyle(0x8a5a36, 1).fillRoundedRect(-W / 2, -H / 2, W, H, 22);
+    g.lineStyle(3, 0x4a2f1c, 1).strokeRoundedRect(-W / 2, -H / 2, W, H, 22);
+    // 提把
+    g.lineStyle(6, 0x4a2f1c, 1).beginPath().arc(0, -H / 2, 60, Math.PI * 1.15, Math.PI * 1.85).strokePath();
+    // 喇叭：布面、格線
+    const sx = -W / 2 + 76;
+    g.fillStyle(0xd9c7a0, 1).fillCircle(sx, 6, 48);
+    g.lineStyle(1.5, 0xa8916a, 1);
+    for (let k = -40; k <= 40; k += 10) g.lineBetween(sx - Math.sqrt(48 * 48 - k * k), 6 + k, sx + Math.sqrt(48 * 48 - k * k), 6 + k);
+    // 轉台刻度和指針、兩個旋鈕
+    g.fillStyle(0xf4e8c8, 1).fillRoundedRect(8, -44, 112, 40, 6);
+    g.lineStyle(1.5, 0x6b4a2f, 1);
+    for (let k = 0; k < 9; k++) g.lineBetween(18 + k * 12, -40, 18 + k * 12, -30 + (k % 2) * 4);
+    g.lineStyle(2.5, 0xc0392b, 1).lineBetween(70, -42, 70, -8);
+    g.fillStyle(0x4a2f1c, 1).fillCircle(36, 36, 15).fillCircle(92, 36, 15);
+    c.add(g);
+    // 聲波：從喇叭往外擴散、淡掉
+    const waves = s.add.graphics();
+    c.add(waves);
+    this.radioBox = c;
+    if (reducedMotion()) return;
+    const wave = { t: 0 };
+    s.tweens.add({ targets: wave, t: 1, duration: 1100, repeat: -1, onUpdate: () => {
+      waves.clear();
+      for (let k = 0; k < 2; k++) {
+        const t = (wave.t + k * 0.5) % 1;
+        waves.lineStyle(3, 0xfff6d8, 1 - t).beginPath().arc(-W / 2 - 4, 6, 18 + t * 26, Math.PI * 0.75, Math.PI * 1.25).strokePath();
+      }
+    } });
+    c.setY(-H);
+    await tween(s, { targets: c, y: 24 + H / 2, duration: 380, ease: 'Back.out' });
+  }
+
+  /** 電話響（門那一格頭上冒「鈴～」，響兩聲）；收音機收起來 */
+  async phone(door: [number, number]) {
+    const s = this.scene, T = this.T;
+    const r = this.radioBox;
+    this.radioBox = undefined;
+    if (r) { if (reducedMotion()) r.destroy(); else void tween(s, { targets: r, y: -200, duration: 300, ease: 'Quad.in' }).then(() => r.destroy()); }
+    for (let k = 0; k < 2; k++) {
+      sfx(s, 'ring', 0.9);
+      const t = s.add.text(door[0] * T + T / 2, door[1] * T - 4, '鈴～', {
+        fontFamily: 'Huninn, sans-serif', fontSize: '20px', color: '#fff6d8', stroke: '#3a2a18', strokeThickness: 4, resolution: RES * 2,
+      }).setOrigin(0.5, 1).setDepth(9500);
+      if (reducedMotion()) { await wait(s, 700); t.destroy(); continue; }
+      s.tweens.add({ targets: t, y: t.y - 22, alpha: 0, duration: 900, ease: 'Sine.out', onComplete: () => t.destroy() });
+      await wait(s, 1100);
+    }
   }
 
   /** 窗戶旁邊探出一團小風：跟電視上的颱風一樣逆時針轉 */

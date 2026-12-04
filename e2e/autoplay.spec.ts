@@ -618,8 +618,8 @@ test('海邊：阿伯問要去哪、警鐘自己響、拉繩子扶竹竿、燈�
 });
 
 // v1.0 燈塔裡（docs/design/v10_設計.md 第 3、4 節）：小風帶路、三樓阿明追上來、陣風把站在走道上的人往回推、陽台的門後面是最後一場
-test('燈塔裡：小風帶路、阿明追上來、陣風往回推、陽台上的風颱仔用傘擋風再讓牠躲、按 A 放線送它回去（v1.0）', async ({ page }) => {
-  test.setTimeout(240_000);
+test('燈塔裡：小風帶路、阿明追上來、陣風往回推、陽台上的風颱仔用傘擋風再讓牠躲、按 A 放線送它回去、颱風夜、隔天早上最後一張作業（v1.0）', async ({ page }) => {
+  test.setTimeout(300_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await newGame(page, 11);
@@ -679,17 +679,24 @@ test('燈塔裡：小風帶路、阿明追上來、陣風往回推、陽台上�
   // 送它回去（設計第 5 節）：阿明跑過來一起抓線，按 A 一下放一段，五下放完，傘飛進颱風眼
   type Send = { stage: string; pulls: number; waiting: boolean };
   const send = async () => ((await snap(page)) as unknown as { sendoff: Send | null }).sendoff;
-  const pulls: number[] = [];
+  const pulls: number[] = [], morning: string[] = [];
   await expect.poll(async () => {
     const s = await snap(page), so = await send();
     if (so?.waiting) { pulls.push(so.pulls); await tap(page, 'confirm'); return 'pulling'; }
     if (s?.dialog?.includes('到這裡')) return 'end';
+    if (s?.dialog?.includes('你沒有畫過') && !morning.length) morning.push((s as unknown as { morning: { fallen: boolean } }).morning.fallen ? 'paper' : 'opened');
     if (s?.dialog) await tap(page, 'confirm');
     return 'wait';
-  }, { timeout: 60000, intervals: [150] }).toBe('end');
+  }, { timeout: 120000, intervals: [150] }).toBe('end');
   expect(pulls, '一下一段，按了五下').toEqual([0, 1, 2, 3, 4]);
-  expect((await send())?.stage).toBe('done');
-  expect((await game(page)).flags.sent_off).toBe(true);
+  expect((await send())?.stage ?? 'done', '回到阿嬤家以後送別的畫面收掉了').toBe('done');
+  const g = await game(page);
+  expect(g.flags.sent_off && g.flags.storm_night && g.flags.page5 && g.flags.page5_drawn && g.flags.finished, '颱風夜、最後一張作業都走過').toBe(true);
+  expect(g.map).toBe('village_road');
+  // 颱風夜：停電、收音機、電話；隔天早上：紙從天上飄下來，攤開時地上那張收掉
+  expect((await snap(page)).cutscenes).toEqual(expect.arrayContaining(['storm', 'radio', 'phone', 'page_fall', 'partner_back']));
+  expect(morning[0], '攤開最後一張作業時，地上的紙已經收掉').toBe('opened');
+  expect((await snap(page) as unknown as { morning: { partner: string | null } }).morning.partner, '最常上場的那隻跑回來').toBe('wanglai');
   expect(errors).toEqual([]);
 });
 

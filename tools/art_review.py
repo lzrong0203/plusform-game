@@ -29,6 +29,7 @@ KIND = {
     'npcs': ('a character sheet with four different villagers standing side by side, each in full-body front view; each will be cut out and used as a small map sprite', 4),
     'npc': ('a single villager in full-body front view on a white background; it will be cut out and used as a small map sprite', 1),
     'back': ('a single character in full-body BACK view on a white background; it will be cut out and placed in a cutscene beside the main character seen from behind. The SECOND attached image is the same character from the front (identity reference: it must clearly be the same person); the THIRD is the main character from behind (match its style, scale and back-view framing)', 1),
+    'diary': ("one page of a child's summer-homework picture diary (the drawing area will be cropped and shown in the game). The SECOND attached image is an earlier page of the same diary: it must look like the same child drew both. It must look genuinely drawn by a child, not by an adult imitating a child", 0),
     'prop': ('a single puzzle object on a white background; it will be cut out and laid on top of the top-down map at the spot shown in the SECOND attached image (that image is the map, for style, angle and scale only)', 1),
 }
 PREFIX = {'back': 'back', 'map': 'map', 'battlebg': 'battlebg', 'mon': 'monster', 'npcs': 'npcs', 'npc': 'npc', 'title': 'title', 'prop': 'prop'}
@@ -42,6 +43,8 @@ def parse(name, rnd='styletest'):
     m = re.match(r'(map|battlebg|mon|npcs|npc|title|prop)(?:_([a-z_]+?))?(?:_v\d+)?(?:_\d+)?\.png$', name)
     # v10：人物背面（ming_back）。參考圖：ref/<人>_ref.png（正面）、ref/hero_back_ref.png
     if not m and re.match(r'[a-z]+_back(?:_\d+)?\.png$', name): return 'back', 'sprite', re.sub(r'_\d+$', '', name[:-4])
+    # v10：第五張作業（diary/ 底下）。畫風 _style_kid5.txt，參考圖 ref/diary_mountain_ref.png（第四張）
+    if not m and re.match(r'diary_[a-z]+(?:_\d+)?\.png$', name): return 'diary', 'kid5', re.sub(r'_\d+$', '', name[:-4])
     if not m: return (None, None, None)
     # v06 起：擋路的物件（prop_*）畫風另寫在 _style_prop.txt；Gemini 一次兩張的檔名尾巴 _1、_2 不算提示檔名
     body = re.sub(r'_\d+$', '', name[:-4].split('_v')[0])
@@ -126,21 +129,23 @@ def main(rnd):
         if rnd == 'styletest': return MEDIA / rnd / 'village_road_guide.png'
         return MEDIA / rnd / (map_json(rec['body'], rnd).stem + '_guide.png')
     jobs = []
-    for src in ('gemini', 'codex'):
+    for src in ('gemini', 'codex', 'diary/gemini', 'diary/codex'):
         for p in sorted((MEDIA / rnd / src).glob('*.png')) if (MEDIA / rnd / src).exists() else []:
             asset, style, body = parse(p.name, rnd)
             if not asset: continue
             jobs.append((src, p, asset, style, body))
     results = {}
     for src, p, asset, style, body in jobs:
-        f = outdir / f'{src}__{p.stem}.json'
-        results[f] = json.loads(f.read_text()) if f.exists() else {'source': src, 'file': str(p.relative_to(MEDIA)), 'asset': asset, 'style': style, 'body': body}
+        f = outdir / f"{src.split('/')[-1]}__{p.stem}.json"
+        results[f] = json.loads(f.read_text()) if f.exists() else {'source': src.split('/')[-1], 'file': str(p.relative_to(MEDIA)), 'asset': asset, 'style': style, 'body': body}
         if 'auto' not in results[f]: results[f]['auto'] = auto(p, asset, style, rnd, body)
 
     def run(which, f, rec):
         imgs = [MEDIA / rec['file']] + ([guide(rec)] if rec['asset'] == 'map' else [])
         if rec['asset'] == 'prop':  # 放的位置那一塊地圖：prop_spring_dry → ref/ref_spring_spot.png
             imgs.append(MEDIA / rnd / 'ref' / f"ref_{rec['body'].split('_')[1]}_spot.png")
+        if rec['asset'] == 'diary':
+            imgs.append(MEDIA / rnd / 'ref' / 'diary_mountain_ref.png')
         if rec['asset'] == 'back':
             imgs += [MEDIA / rnd / 'ref' / f"{rec['body'].split('_')[0]}_ref.png", MEDIA / rnd / 'ref' / 'hero_back_ref.png']
         pr = prompt_for(rnd, rec['asset'], rec['style'], rec.get('body'))

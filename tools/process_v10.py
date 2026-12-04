@@ -66,6 +66,12 @@ def main():
         h = c['height'] * 2; w = round(im.width * h / im.height)
         im.resize((w, h), Image.LANCZOS).save(OUT / f'{key}.png', optimize=True)
         print('SPRITE', key, w, h)
+    for key, c in cfg.get('pages', {}).items():
+        if key.startswith('_'): continue
+        im = Image.open(MEDIA / c['source'] / c['file']).convert('RGB').crop(tuple(c['crop']))
+        im = im.resize((round(im.width * c['height'] / im.height), c['height']), Image.LANCZOS)
+        im.save(OUT / f'{key}.png', optimize=True)
+        print('PAGE', key, im.size)
     for key, c in cfg.get('maps', {}).items():
         if key.startswith('_'): continue
         Image.open(MEDIA / 'v10' / c['source'] / c['file']).convert('RGB').resize(tuple(c['size']), Image.LANCZOS).save(OUT / f'{key}.png', optimize=True)
