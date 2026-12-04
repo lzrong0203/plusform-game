@@ -1,0 +1,51 @@
+{
+ "source": "gemini",
+ "file": "v06/gemini/prop_spring_wet_2.png",
+ "asset": "prop",
+ "style": "prop",
+ "body": "prop_spring_wet",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v06/gemini/prop_spring_wet_2.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2048,
+    2048
+   ],
+   "bg_dev": 0.7,
+   "fg_frac": 0.41,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 5,
+  "style_fit": 5,
+  "game_ready": 5,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "水面清澈波紋與反光極為自然，精準契合原畫風格，去背後可直接實裝入地圖。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "池心的分岔泥裂紋太清楚，縮小後容易看成冰面裂痕。",
+   "藍白色反光範圍偏大，放進陰天林地會顯得過亮。",
+   "石圈外的白底帶有淡淡紙紋，去背時需清理。"
+  ],
+  "verdict": "maybe",
+  "one_line": "石縫的細流與漣漪讓人一眼看出泉水回來了，石圈能否與乾涸版完全疊合仍待核對。"
+ }
+}

@@ -28,8 +28,9 @@ KIND = {
     'title': ('a title-screen illustration for the game; the upper-middle sky must stay calm and fairly plain because the game logo will be placed there', 0),
     'npcs': ('a character sheet with four different villagers standing side by side, each in full-body front view; each will be cut out and used as a small map sprite', 4),
     'npc': ('a single villager in full-body front view on a white background; it will be cut out and used as a small map sprite', 1),
+    'prop': ('a single puzzle object on a white background; it will be cut out and laid on top of the top-down map at the spot shown in the SECOND attached image (that image is the map, for style, angle and scale only)', 1),
 }
-PREFIX = {'map': 'map', 'battlebg': 'battlebg', 'mon': 'monster', 'npcs': 'npcs', 'npc': 'npc', 'title': 'title'}
+PREFIX = {'map': 'map', 'battlebg': 'battlebg', 'mon': 'monster', 'npcs': 'npcs', 'npc': 'npc', 'title': 'title', 'prop': 'prop'}
 
 
 def parse(name, rnd='styletest'):
@@ -37,9 +38,11 @@ def parse(name, rnd='styletest'):
     if rnd == 'styletest':
         m = re.match(r'([a-z]+)_(ehon|pixel)(?:_([a-z0-9]+))?\.png$', name)
         return (m.group(1), m.group(2), m.group(1)) if m and m.group(1) in KIND else (None, None, None)
-    m = re.match(r'(map|battlebg|mon|npcs|npc|title)(?:_([a-z_]+?))?(?:_v\d+)?\.png$', name)
+    m = re.match(r'(map|battlebg|mon|npcs|npc|title|prop)(?:_([a-z_]+?))?(?:_v\d+)?(?:_\d+)?\.png$', name)
     if not m: return (None, None, None)
-    return PREFIX[m.group(1)], 'ehon', name[:-4].split('_v')[0]
+    # v06 起：擋路的物件（prop_*）畫風另寫在 _style_prop.txt；Gemini 一次兩張的檔名尾巴 _1、_2 不算提示檔名
+    body = re.sub(r'_\d+$', '', name[:-4].split('_v')[0])
+    return PREFIX[m.group(1)], 'prop' if m.group(1) == 'prop' else 'ehon', body
 
 
 def map_json(stem, rnd):
@@ -67,7 +70,7 @@ def auto(path, asset, style, rnd, body=None):
             if style == 'pixel': art_check.check_pixel(str(path))
         elif asset == 'map':
             art_check.check_map(str(path), str(map_json(body or path.stem, rnd)), str(MEDIA / rnd / 'check' / (path.stem + f'.{path.parent.name}.overlay.png')))
-        elif asset in ('npcs', 'npc'):
+        elif asset in ('npcs', 'npc', 'prop'):
             art_check.check_sprite(str(path), KIND[asset][1])
         elif style == 'pixel':
             art_check.check_pixel(str(path))
@@ -133,6 +136,8 @@ def main(rnd):
 
     def run(which, f, rec):
         imgs = [MEDIA / rec['file']] + ([guide(rec)] if rec['asset'] == 'map' else [])
+        if rec['asset'] == 'prop':  # 放的位置那一塊地圖：prop_spring_dry → ref/ref_spring_spot.png
+            imgs.append(MEDIA / rnd / 'ref' / f"ref_{rec['body'].split('_')[1]}_spot.png")
         pr = prompt_for(rnd, rec['asset'], rec['style'], rec.get('body'))
         return which, f, (gemini_review if which == 'gemini' else codex_review)(pr, imgs)
 

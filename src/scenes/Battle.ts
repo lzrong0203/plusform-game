@@ -70,6 +70,7 @@ export class BattleScene extends Phaser.Scene {
 
   /** 訓練師戰：訓練師 id、打贏後要跑的腳本 */
   private trainer: string | undefined;
+  private trainerImg?: Phaser.GameObjects.Image;
   private after: string | undefined;
 
   init(d: { enemy?: Mon; trainer?: string; after?: string }) {
@@ -104,6 +105,12 @@ export class BattleScene extends Phaser.Scene {
     // 地上的影子
     this.add.ellipse(this.home.enemy.x, this.home.enemy.y - 6, 220, 40, 0x000000, 0.18);
     this.add.ellipse(this.home.player.x, this.home.player.y - 4, 260, 46, 0x000000, 0.2);
+    // 訓練師站在島獸右後方，整場都在（v0.5 盲測 Codex：阿明第二場跟野生戰鬥同一個背景，進場看不出是第二次交手）
+    const trTex = tr && !tr.guardian && tr.art ? session.tex(tr.art) : '';
+    this.trainerImg = trTex && this.textures.exists(trTex)
+      ? this.add.image(this.home.enemy.x + 190, this.home.enemy.y - 34, trTex).setOrigin(0.5, 1)
+      : undefined;
+    this.trainerImg?.setScale(220 / this.trainerImg.height);
     this.sprites.enemy = this.add.image(this.home.enemy.x, this.home.enemy.y, this.monTex(this.enemy, 'front')).setOrigin(0.5, 1).setScale(hi);
     this.sprites.player = this.add.image(this.home.player.x, this.home.player.y + 40, this.monTex(activeMon(this.st.player), 'back')).setOrigin(0.5, 1).setScale(hi);
     if (activeMon(this.st.player).species !== 'orange_cat') this.sprites.player.setFlipX(true);
@@ -127,6 +134,11 @@ export class BattleScene extends Phaser.Scene {
       const ox = uiOffset(this).x;
       this.sprites.enemy.x += 400 + ox;
       this.tweens.add({ targets: this.sprites.enemy, x: this.home.enemy.x, duration: 600, ease: 'Cubic.out' });
+      if (this.trainerImg) {
+        const tx = this.trainerImg.x;
+        this.trainerImg.x += 400 + ox;
+        this.tweens.add({ targets: this.trainerImg, x: tx, duration: 640, ease: 'Cubic.out' });
+      }
       this.sprites.player.x -= 400 + ox;
       this.tweens.add({ targets: this.sprites.player, x: this.home.player.x, duration: 600, ease: 'Cubic.out' });
     }
@@ -783,6 +795,7 @@ export class BattleScene extends Phaser.Scene {
       // 第一次收服這種：交代家在哪、誰在等（之後每隻都要送回家）
       const home = data().species.get(this.enemy.species)?.home;
       if (first && home) out.message.push(home);
+      if (first) out.rescued = this.enemy.species;
     } else if (this.st.result === 'win' && tr) {
       g.flags[tr.flag] = true;
       const lines = [...tr.lose];

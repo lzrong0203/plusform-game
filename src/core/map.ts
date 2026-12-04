@@ -8,7 +8,9 @@ export interface EncounterEntry { monster: string; minLevel: number; maxLevel: n
 
 /** 對著某一格按確認：直接說幾句話，或跑一個腳本 */
 /** 地圖上可以按 A 看的東西。hint：靠近時頭上浮「…」（門、商店這種容易錯過的）；verb：A 鍵旁的字，沒寫就是「看看」 */
-export interface Interaction { x: number; y: number; text?: string[]; script?: string; hint?: boolean; verb?: string }
+export interface Interaction { x: number; y: number; text?: string[]; script?: string; hint?: boolean; verb?: string;
+  /** 幾步內浮「…」（預設 2；柑仔店 4：v0.5 盲測 Codex「要等頭家娘開口才知道鐵捲門前可以買東西」） */
+  hintRange?: number }
 
 /** 走出地圖邊界的某一段就換地圖：side 那一邊、第 from–to 格（左右邊是列、上下邊是行），到 map 的 (x,y)，位移照原本的差距 */
 export interface ExitDef { side: Dir; from: number; to: number; map: string; x: number; y: number }

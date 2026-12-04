@@ -1,0 +1,54 @@
+{
+ "source": "codex",
+ "file": "v06/codex/prop_rockfall.png",
+ "asset": "prop",
+ "style": "prop",
+ "body": "prop_rockfall",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v06/codex/prop_rockfall.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    1536,
+    1024
+   ],
+   "bg_dev": 0.4,
+   "fg_frac": 0.59,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 5,
+  "game_ready": 5,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "底部中央供小型生物鑽入的深色孔洞辨識度偏低，容易被當成普通陰影"
+  ],
+  "verdict": "keep",
+  "one_line": "手繪水彩與碎石泥濘質感極佳且視角完美契合地圖，僅底部小孔需微調對比以凸顯可互動性。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 3,
+  "style_fit": 3,
+  "game_ready": 3,
+  "appeal": 3,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "底部中央的洞口和泥色暗縫連成一片，縮小後難以辨識。",
+   "堆頂的大石和底部主石差不多大，上小下大的堆疊層次偏弱。",
+   "前排岩石露出的正面偏多，俯視角度比地圖低。",
+   "石面比地圖中的灰褐色石牆更亮、更偏橘。"
+  ],
+  "verdict": "maybe",
+  "one_line": "石堆輪廓能清楚傳達落石擋路，但底部的小洞縮到遊戲尺寸後容易看成普通石縫。"
+ }
+}

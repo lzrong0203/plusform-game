@@ -1,0 +1,51 @@
+{
+ "source": "codex",
+ "file": "v06/codex/prop_spring_dry.png",
+ "asset": "prop",
+ "style": "prop",
+ "body": "prop_spring_dry",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v06/codex/prop_spring_dry.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    1254,
+    1254
+   ],
+   "bg_dev": 0.6,
+   "fg_frac": 0.41,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 5,
+  "style_fit": 5,
+  "game_ready": 5,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "完美契合需求與地圖水彩手繪風格，乾涸龜裂感與出水口細節清晰，可直接去背置入地圖。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "後方主石過高，出水裂縫縮小後像洞口。",
+   "苔色比地圖偏黃，石面筆觸也較細碎。",
+   "白底帶淡淡紙紋，去背時需清理。"
+  ],
+  "verdict": "maybe",
+  "one_line": "淺色泥面上的深裂紋讓玩家一眼就能看出泉水已乾，壓低後方主石會更符合小山泉的尺度。"
+ }
+}

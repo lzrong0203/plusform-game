@@ -129,4 +129,15 @@ describe('颱風倒數（天色）', () => {
       expect(y.wind).toBeGreaterThan(x.wind);
     }
   });
+  it('第二天的海邊：比村子更陰、風更大，開始飄細雨（雨絲淡，不蓋過人物）；其他地方不下雨', async () => {
+    const { weatherFor } = await import('../src/core/weather');
+    const village = weatherFor({ day2: true }, 'village_road'), sea = weatherFor({ day2: true }, 'sea_harbor');
+    expect(sea.stage).toBeGreaterThan(village.stage);
+    expect(sea.clouds).toBeGreaterThan(village.clouds);
+    expect(sea.wind).toBeGreaterThan(village.wind);
+    expect(sea.rain).toBeGreaterThan(0);
+    expect(sea.rain).toBeLessThanOrEqual(0.4);
+    expect(village.rain ?? 0).toBe(0);
+    expect(weatherFor({}, 'sea_harbor').rain ?? 0, '第一天不下').toBe(0);
+  });
 });

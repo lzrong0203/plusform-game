@@ -1,0 +1,53 @@
+{
+ "source": "gemini",
+ "file": "v06/gemini/prop_rockfall_2.png",
+ "asset": "prop",
+ "style": "prop",
+ "body": "prop_rockfall",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v06/gemini/prop_rockfall_2.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2528,
+    1696
+   ],
+   "bg_dev": 1.0,
+   "fg_frac": 0.467,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 5,
+  "style_fit": 5,
+  "game_ready": 5,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "完美契合地圖的水彩手繪質感，落石堆結構自然且底部鑽洞細節清晰到位。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 3,
+  "style_fit": 3,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "底部中央的石板橫跨兩塊大石，洞口高而方，看起來像小山洞。",
+   "前排岩石露出的正面太多，視角比地圖低。",
+   "岩石的深褐輪廓線比地圖搶眼，縮小後碎石容易連成一片。",
+   "泥土偏淺、質感乾鬆，缺少新近崩落的濕泥感。",
+   "洞口下方的白底留有一小片灰色筆痕，去背時需清除。"
+  ],
+  "verdict": "maybe",
+  "one_line": "落石堆一眼可辨，但要提高俯視角度，並把底部洞口壓成僅容小生物鑽入的窄縫。"
+ }
+}

@@ -107,7 +107,8 @@
    "y": 5,
    "script": "shop_village",
    "hint": true,
-   "verb": "買東西"
+   "verb": "買東西",
+   "hintRange": 4
   },
   {
    "x": 9,

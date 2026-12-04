@@ -1,0 +1,51 @@
+{
+ "source": "codex",
+ "file": "v06/codex/prop_spring_wet.png",
+ "asset": "prop",
+ "style": "prop",
+ "body": "prop_spring_wet",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v06/codex/prop_spring_wet.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    1254,
+    1254
+   ],
+   "bg_dev": 0.7,
+   "fg_frac": 0.408,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 5,
+  "style_fit": 5,
+  "game_ready": 5,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "水流注入與池底龜裂隱現的細節極具說服力，水彩質感與地圖完全契合且白底乾淨可直接去背。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 3,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "池中央的泥裂過深、過清楚，縮小後容易看成乾地。",
+   "石面與苔蘚的筆觸比地圖細碎，黃綠色也比地圖偏暖。",
+   "白底帶有淡淡紙紋，去背時需要清理。"
+  ],
+  "verdict": "maybe",
+  "one_line": "石縫細流和同心漣漪清楚傳達泉水回流，但池心泥裂會削弱小尺寸下的水感。"
+ }
+}

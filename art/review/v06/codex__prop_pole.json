@@ -1,0 +1,51 @@
+{
+ "source": "codex",
+ "file": "v06/codex/prop_pole.png",
+ "asset": "prop",
+ "style": "prop",
+ "body": "prop_pole",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v06/codex/prop_pole.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    1672,
+    941
+   ],
+   "bg_dev": 0.8,
+   "fg_frac": 0.145,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 5,
+  "style_fit": 5,
+  "game_ready": 5,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "水彩質感的竹竿與小魚細節非常到位，透視與色調完美契合地圖，去背即可直接使用。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 3,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "整組寬高約為 3 比 1，放到三格寬時，只占約一格高，擋路感偏弱。",
+   "魚乾呈側面垂掛，整組看起來比地圖的俯視角度更平。",
+   "竹身亮部和輪廓線比地圖更鮮明，白底也帶淡淡紙紋，繩圈內側需要去背。"
+  ],
+  "verdict": "maybe",
+  "one_line": "四根竹竿的左端綁在一起，繩圈和魚乾都好認，但竿尾要再攤開些，放上地圖才有倒伏擋路的感覺。"
+ }
+}

@@ -5,7 +5,7 @@ import { music } from '../audio';
 import { data } from '../core/data';
 import { markSeen, rollEncounter } from '../core/game';
 import { actionVerb, DIRS, encounterTable, exitAt, findPath, interactionAt, isEncounterTile, npcPlace, obstacleAt, stepsApart, step, trainerSees, type Dir, type NpcDef, type Pickup } from '../core/map';
-import { drawObstacle, playHelp, type ObstacleView } from '../ui/fieldhelp';
+import { drawObstacle, playHelp, playRescued, type ObstacleView } from '../ui/fieldhelp';
 import { NightScene } from '../ui/night';
 import { drawProp } from '../ui/props';
 import { SummitScene, bellWind } from '../ui/summit';
@@ -35,6 +35,7 @@ import { VERSION } from '../version';
 import { CloudShadows } from '../ui/clouds';
 import { showEmote, type Emote } from '../ui/emote';
 import { weatherFor } from '../core/weather';
+import { startRain } from '../ui/rain';
 import { rustle } from '../ui/rustle';
 
 const STEP_MS = 170;
@@ -81,6 +82,8 @@ export interface OverworldData {
   arrive?: boolean;
   /** 打完仗回來：從紙的顏色淡進來（跟進戰鬥的轉場同一個顏色） */
   fromBattle?: boolean;
+  /** 剛收服、而且是第一次收服這種島獸：說話前先演牠靠著阿橘（島獸 id） */
+  rescued?: string;
 }
 
 export class OverworldScene extends Phaser.Scene {
@@ -94,10 +97,13 @@ export class OverworldScene extends Phaser.Scene {
   private stepsSinceSave = 0;
   private mapTex = '';
   /** 地上容易錯過的東西（門、商店）頭上的「…」 */
-  private spotBubbles: { x: number; y: number; g: Phaser.GameObjects.Graphics }[] = [];
+  private spotBubbles: { x: number; y: number; range: number; g: Phaser.GameObjects.Graphics }[] = [];
   private actLabel: string | null = null;
   /** 草叢沙沙響了幾次（測試看的） */
   private rustleCount = 0;
+  /** 高草叢自己晃了幾次（自動試玩用） */
+  private ambientCount = 0;
+  private ambientAt = '';
   /** 擋路的東西（v0.5 地圖上幫忙） */
   private obstacles: ObstacleView[] = [];
   /** 中場（颱風前一晚）的畫面 */
@@ -163,11 +169,14 @@ export class OverworldScene extends Phaser.Scene {
     // 雲影用自己的亂數（照地圖和進度固定），不動到遊戲的亂數：遇敵、戰鬥照樣重現得了
     let seed = [...m.id].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) >>> 0;
     const rand = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32);
-    this.clouds = new CloudShadows(this, weatherFor(g.flags), mw, mh, rand);
+    const weather = weatherFor(g.flags, m.id);
+    this.clouds = new CloudShadows(this, weather, mw, mh, rand);
+    // 第二天的海邊下細雨：整張地圖都下，雨絲在人物和地圖上面、對話框下面
+    if (weather.rain) startRain(this, { x0: -80, x1: mw, top: -40, bottom: mh }, new Phaser.Geom.Rectangle(-9999, -9999, 1, 1), 8000, { alpha: weather.rain, quantity: 2, frequency: 14 });
 
     for (const def of m.npcs ?? []) this.npcs.push(this.makeNpc(def));
     this.spotBubbles = (m.interactions ?? []).filter((it) => it.hint)
-      .map((it) => ({ x: it.x, y: it.y, g: makeBubble(this, session.theme, it.x * T + T / 2, it.y * T + 6).setDepth(9000) }));
+      .map((it) => ({ x: it.x, y: it.y, range: it.hintRange ?? 2, g: makeBubble(this, session.theme, it.x * T + T / 2, it.y * T + 6).setDepth(9000) }));
     this.hero = this.makeWalker('hero', g.x, g.y, g.facing);
     // 橘貓跟在後面一格（那格不能走就疊在主角腳邊）
     const back = DIRS[g.facing];
@@ -201,7 +210,10 @@ export class OverworldScene extends Phaser.Scene {
     music.prefetch(this, 'bgm_battle');
 
     if (d.arrive) this.banner(m.name);
-    if (g.pending) void this.run(g.pending, d.message);
+    // 高草叢每隔幾秒自己晃一下（v0.5 盲測 Codex：遇敵的高草叢跟林子邊緣都是深綠，分不出哪叢會遇到島獸）
+    this.time.addEvent({ delay: 2400, loop: true, callback: () => this.ambientRustle() });
+    if (d.rescued) void this.rescued(d.rescued, d.message ?? []);
+    else if (g.pending) void this.run(g.pending, d.message);
     else if (d.message) void this.sayThenFree(d.message);
     else if (!g.flags.introSeen) void this.run('intro');
   }
@@ -548,7 +560,7 @@ export class OverworldScene extends Phaser.Scene {
       n.bubble.setPosition(n.sprite.x, n.sprite.y - n.sprite.displayHeight - 2);
       showBubble(this, n.bubble, free && this.talkable(n) && stepsApart(n.x, n.y, hx, hy) <= 2);
     }
-    for (const b of this.spotBubbles) showBubble(this, b.g, free && stepsApart(b.x, b.y, hx, hy) <= 2);
+    for (const b of this.spotBubbles) showBubble(this, b.g, free && stepsApart(b.x, b.y, hx, hy) <= b.range);
     let verb: string | null = null;
     if (free && !this.hero.moving) {
       const d = DIRS[this.hero.facing];
@@ -661,6 +673,44 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   // ---------- 腳本與說話 ----------
+  /** 畫面裡、主角附近隨便一格高草叢晃一下；對話、過場、減少動態時不晃 */
+  private ambientRustle() {
+    if (reducedMotion() || this.busy || this.dialog.isOpen || this.cutsceneOn) return;
+    const m = session.map, T = m.tileSize;
+    const v = this.cameras.main.worldView;
+    const hx = this.hero.tx, hy = this.hero.ty;
+    const cand: [number, number][] = [];
+    for (let y = Math.max(0, hy - 6); y <= Math.min(m.height - 1, hy + 6); y++) {
+      for (let x = Math.max(0, hx - 8); x <= Math.min(m.width - 1, hx + 8); x++) {
+        if (!isEncounterTile(m, x, y) || (x === hx && y === hy)) continue;
+        if (!v.contains(x * T + T / 2, y * T + T / 2)) continue;
+        cand.push([x, y]);
+      }
+    }
+    if (!cand.length) return;
+    // 不用遊戲的亂數（遇敵用的那個）：晃哪一叢不能改變會遇到什麼
+    const [x, y] = cand[Math.floor(Math.random() * cand.length)];
+    rustle(this, x * T + T / 2, (y + 1) * T - 4, 0.9);
+    this.ambientCount++;
+    this.ambientAt = `${x},${y}`;
+  }
+
+  /** 第一次收服：牠先靠著阿橘冒愛心，再講加入隊伍的話 */
+  private async rescued(species: string, lines: string[]) {
+    this.busy = true;
+    this.cutsceneOn = 'rescued';
+    this.cutsceneLog = [...this.cutsceneLog, 'rescued'].slice(-20);
+    await new Promise((r) => this.time.delayedCall(350, r)); // 等淡入
+    const k = session.tex(data().species.get(species)?.art.front ?? '');
+    if (this.textures.exists(k)) {
+      await playRescued(this, k, { x: this.hero.sprite.x, y: this.hero.sprite.y }, this.cat.sprite, session.map.tileSize, () => this.emote('cat', 'heart', 1000));
+    }
+    this.cutsceneOn = null;
+    this.busy = false;
+    if (session.game.pending) void this.run(session.game.pending, lines);
+    else if (lines.length) void this.sayThenFree(lines);
+  }
+
   private async sayThenFree(lines: string[]) {
     this.busy = true;
     await this.dialog.show(lines);
@@ -764,7 +814,14 @@ export class OverworldScene extends Phaser.Scene {
       const k = session.tex(data().species.get(sp)?.art.front ?? '');
       return this.textures.exists(k) ? k : session.tex('wanglai_front');
     };
-    await playHelp(this, v, by, { hero: { x: hx, y: hy }, monKey, sweat: () => { void this.emote('cat', 'sweat'); } }, T);
+    const root = document.documentElement;
+    root.classList.add('busy');
+    try {
+      await playHelp(this, v, by, { hero: { x: hx, y: hy }, monKey, sweat: () => { void this.emote('cat', 'sweat'); } }, T);
+    } finally {
+      // 水冒出來、草叢動一動之後才亮回來
+      this.time.delayedCall(kind === 'spring' ? 900 : 200, () => root.classList.remove('busy'));
+    }
     if (kind === 'spring') {
       const m = session.map;
       const tx = Math.floor(v.x / T), ty = Math.floor(v.y / T);
@@ -1055,7 +1112,7 @@ export class OverworldScene extends Phaser.Scene {
       menu: this.menus.open ? this.menus.top!.index : null, menuItems: this.menus.open ? this.menus.top!.entries : null, money: session.game.money, sfx: sfxLog.slice(-10),
       npcs: this.npcs.map((n) => ({ id: n.def.id, x: n.x, y: n.y, bubble: n.bubble.visible })),
       spots: this.spotBubbles.filter((b) => b.g.visible).map((b) => `${b.x},${b.y}`),
-      grass: { hero: this.hero.grass, cat: this.cat.grass }, act: this.actLabel, rustles: this.rustleCount,
+      grass: { hero: this.hero.grass, cat: this.cat.grass }, act: this.actLabel, rustles: this.rustleCount, ambient: this.ambientCount, ambientAt: this.ambientAt,
       obstacles: Object.fromEntries(this.obstacles.map((v) => [v.ob.flag, v.cleared])), weather: this.clouds.weather.stage, emotes: this.emoteLog, cutscenes: this.cutsceneLog,
       pickups: this.pickups.map((p) => `${p.def.id}@${p.def.x},${p.def.y}`), page: this.pageOpen, cutscene: this.cutsceneOn,
     };

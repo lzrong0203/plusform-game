@@ -240,8 +240,16 @@ test('村子：標題、開場、阿嬤補血、柑仔店、草叢收服、存�
       }
     }
     await waitScene(page, 'overworld');
-    await page.waitForTimeout(400);
-    caught = ((await snap(page)).dialog ?? '').includes('加入隊伍');
+    // v0.6：第一次收服先演牠靠著阿橘（約 3 秒），演完才說「加入隊伍」
+    let said = '';
+    for (const end = Date.now() + 9000; Date.now() < end;) {
+      const o = await snap(page);
+      said = o.dialog ?? '';
+      if (said || !o.busy) break;
+      await page.waitForTimeout(100);
+    }
+    caught = said.includes('加入隊伍');
+    if (caught) expect((await snap(page)).cutscenes, '第一次收服：先演牠靠著阿橘').toContain('rescued');
     await clearDialog(page);
     await waitFree(page);
   }
@@ -660,6 +668,18 @@ test('走進高草叢：草會晃（同一格只晃一次，走在路上不晃�
   await expect.poll(async () => (await snap(page)).rustles ?? 0).toBeGreaterThan(before);
 });
 
+// v0.5 盲測（Codex）：遇敵的高草叢跟林子邊緣都是深綠，分不出來 → 主角附近的高草叢每隔幾秒自己晃一下
+test('高草叢自己會晃：站著不動也看得出哪叢有島獸；減少動態時不晃', async ({ page }) => {
+  await newGame(page, 12);
+  await goTo(page, 12, 8);
+  const a0 = ((await snap(page)) as { ambient?: number }).ambient ?? 0;
+  await expect.poll(async () => ((await snap(page)) as { ambient?: number }).ambient ?? 0, { timeout: 8000 }).toBeGreaterThan(a0);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const a1 = ((await snap(page)) as { ambient?: number }).ambient ?? 0;
+  await page.waitForTimeout(5500);
+  expect(((await snap(page)) as { ambient?: number }).ambient, '減少動態：不晃').toBe(a1);
+});
+
 // 12/04 v0.2.1 錄影：體力滿的時候也能喝青草茶（「恢復了 0 點體力」），白白浪費一回合和一瓶
 test('戰鬥道具：體力滿的時候青草茶反灰，游標直接在小紙傘上', async ({ page }) => {
   await newGame(page, 11);
@@ -1037,6 +1057,8 @@ test.describe('看懂度提示（手機橫放）', () => {
     await goTo(page, 9, 6);
     await tap(page, 'up');
     await expect.poll(async () => (await snap(page) as unknown as Snap).act).toBe('看看');
+    // 柑仔店的泡泡四步內就浮（v0.6：從路上走過就看得出能買東西）
+    expect((await snap(page) as unknown as Snap).spots).toContain('6,5');
     await tap(page, 'confirm');
     await waitDialog(page, '招牌');
     s = await snap(page) as unknown as Snap;

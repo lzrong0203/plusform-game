@@ -1,5 +1,7 @@
 // 地圖上幫忙（v0.5，docs/design/v05_設計.md 第 4 節）：擋路的東西怎麼畫、島獸（或主角和阿橘）怎麼把它清掉。
-// 圖還沒畫之前先用程式畫的色塊：坍方是一堆灰石頭、山泉是一圈石頭圍著乾掉的泉眼、竹竿是幾根倒在路上的曬魚竹竿。
+// 有正式圖（prop_rockfall、prop_spring_dry／prop_spring_wet、prop_pole，v0.6）就用圖；沒有就用程式畫的色塊：
+// 坍方是一堆灰石頭、山泉是一圈石頭圍著乾掉的泉眼、竹竿是幾根倒在路上的曬魚竹竿。
+// v0.5 盲測（Codex）：色塊「太像圖示」，跟旁邊有紋理的地圖落差很大，偏偏是解謎要盯著看的東西。
 // 「減少動態」時不演，直接換成清掉以後的樣子。
 import Phaser from 'phaser';
 import { reducedMotion } from '../input';
@@ -21,6 +23,10 @@ export interface ObstacleView {
   /** 竹竿倒在路上的影子（扶起來就收掉） */
   shade?: Phaser.GameObjects.Ellipse;
   water?: Phaser.GameObjects.Container;
+  /** 正式圖：坍方、乾掉的泉眼、竹竿（竹竿的圖放在 poles 裡跟著轉） */
+  img?: Phaser.GameObjects.Image;
+  /** 泉眼有水的圖：疊在乾的上面，用透明度表示水有多少 */
+  wet?: Phaser.GameObjects.Image;
 }
 
 /** 動畫要知道主角在哪、要用哪張島獸圖 */
@@ -51,7 +57,16 @@ export function drawObstacle(scene: Phaser.Scene, ob: Obstacle, T: number, clear
   const foot = b.y1 - T * 0.15;
   const c = scene.add.container(b.cx, foot).setDepth(foot);
   const v: ObstacleView = { ob, x: b.cx, y: foot, w: b.w, c, cleared, rocks: [] };
-  if (ob.kind === 'rockfall') {
+  const has = (k: string) => scene.textures.exists(k);
+  if (ob.kind === 'rockfall' && has('prop_rockfall')) {
+    // 正式圖比路寬（壓到兩邊山壁），底下留一點土：石頭推開以後剩這片土
+    const pw = b.w + T * 1.1;
+    // 底下的土先藏起來（圖裡已經有泥巴），推開以後才露出一點
+    v.dirt = scene.add.ellipse(0, -T * 0.2, pw * 0.85, T * 0.7, DIRT, 0.95).setAlpha(0);
+    v.img = scene.add.image(0, T * 0.1, 'prop_rockfall').setOrigin(0.5, 1);
+    v.img.setScale(pw / v.img.width);
+    c.add([v.dirt, v.img]);
+  } else if (ob.kind === 'rockfall') {
     // 一大堆石頭：比路寬一點（壓到兩邊山壁），疊三層、大的在下面；位置用編號算，每次都一樣。
     // 第一版石頭只有半格大，主角站在前面就看不到了（手機截圖）
     const pw = b.w + T * 0.7;
@@ -71,6 +86,15 @@ export function drawObstacle(scene: Phaser.Scene, ob: Obstacle, T: number, clear
     }
     // 上層的石頭在後面
     v.rocks.slice().sort((a, z) => a.y - z.y).forEach((r) => c.bringToTop(r));
+  } else if (ob.kind === 'spring' && has('prop_spring_dry') && has('prop_spring_wet')) {
+    // 乾的圖在下、有水的圖疊在上面（同一個構圖），水越多越不透明
+    const cy = -(b.h / 2) + T * 0.1;
+    v.img = scene.add.image(0, cy, 'prop_spring_dry');
+    v.img.setScale((b.w * 1.2) / v.img.width);
+    v.wet = scene.add.image(0, cy, 'prop_spring_wet').setAlpha(cleared ? 1 : 0);
+    v.wet.setScale((b.w * 1.2) / v.wet.width);
+    v.water = scene.add.container(0, cy);
+    c.add([v.img, v.wet, v.water]);
   } else if (ob.kind === 'spring') {
     // 一圈石頭圍著泉眼；乾的時候是龜裂的泥土，流出來是水
     const rw = b.w * 0.92, rh = b.h * 0.62;
@@ -91,6 +115,17 @@ export function drawObstacle(scene: Phaser.Scene, ob: Obstacle, T: number, clear
       const s = scene.add.ellipse(Math.cos(a) * rw * 0.53, cy + Math.sin(a) * rh * 0.56, T * 0.34, T * 0.26, ROCK[i % ROCK.length]).setStrokeStyle(2, ROCK_EDGE, 0.9);
       c.add(s);
     }
+  } else if (has('prop_pole')) {
+    // 正式圖：左端是轉軸（圖裡竹竿的左端綁在一起），扶起來就是整張圖往上轉。
+    // 第一版跟色塊一樣寬（3 格），手機上竹竿細得像幾條線（v0.6 截圖）：放大到兩邊都壓出堤防
+    v.shade = scene.add.ellipse(0, -T * 0.35, b.w + T * 1.8, T * 0.9, 0x000000, 0.14);
+    const poles = scene.add.container(-b.w / 2 - T * 0.9, -T * 0.4);
+    v.img = scene.add.image(0, 0, 'prop_pole').setOrigin(0.03, 0.5);
+    v.img.setScale((b.w + T * 2.2) / v.img.width);
+    poles.add(v.img);
+    if (cleared) poles.setAngle(-78);
+    v.poles = poles;
+    c.add([v.shade, poles]);
   } else {
     // 曬魚的竹竿：三根斜倒在路上，掛著幾條小魚乾。轉軸在左端，扶起來就是往上轉
     // 第一版三根細竹竿只蓋到路的一半，手機上看不出「擋住」：改成四根粗一點、兩頭超出路面，下面一道影子
@@ -132,11 +167,35 @@ function showCleared(v: ObstacleView) {
   v.poles?.setAngle(-78);
   v.shade?.setVisible(false);
   v.water?.setScale(1);
+  v.wet?.setAlpha(1);
+  if (v.ob.kind === 'rockfall') v.img?.setVisible(false);
+}
+
+/** 水有多少（0–1）：正式圖用透明度，色塊用大小 */
+function setWater(v: ObstacleView, k: number) {
+  if (v.wet) v.wet.setAlpha(k);
+  else v.water?.setScale(k);
+}
+
+/** 正式圖的坍方被推開：碎石往兩邊飛、整堆塌下去淡掉 */
+async function crumble(scene: Phaser.Scene, v: ObstacleView, T: number) {
+  const img = v.img!;
+  sfx(scene, 'rumble');
+  const bits = Array.from({ length: 9 }, (_, i) => {
+    const r = T * (0.2 + (i % 3) * 0.07);
+    const b = scene.add.ellipse(v.x + ((i % 5) - 2) * T * 0.3, v.y - T * (0.35 + (i % 3) * 0.3), r, r * 0.8, ROCK[i % ROCK.length])
+      .setStrokeStyle(2, ROCK_EDGE, 0.9).setDepth(v.y + 1);
+    const dir = i % 2 ? 1 : -1;
+    return tween(scene, { targets: b, x: b.x + dir * T * (0.9 + (i % 3) * 0.35), y: b.y - T * 0.25, alpha: 0, duration: 460, ease: 'Quad.out', onComplete: () => b.destroy() });
+  });
+  const dirt = v.dirt ? [tween(scene, { targets: v.dirt, alpha: 0.3, scaleX: 0.7, scaleY: 0.6, duration: 460 })] : [];
+  await Promise.all([...bits, ...dirt, tween(scene, { targets: img, alpha: 0, scaleY: img.scaleY * 0.55, y: img.y + T * 0.1, duration: 460, ease: 'Quad.in' })]);
 }
 
 const wait = (scene: Phaser.Scene, ms: number) => new Promise<void>((r) => scene.time.delayedCall(ms, r));
+// cfg 自己的 onComplete 也要跑：v0.6 截圖抓到泉眼上留著三顆水滴（水滴要在 onComplete 裡刪掉，原本被這裡蓋掉了）
 const tween = (scene: Phaser.Scene, cfg: Phaser.Types.Tweens.TweenBuilderConfig) =>
-  new Promise<void>((r) => scene.tweens.add({ ...cfg, onComplete: () => r() }));
+  new Promise<void>((r) => scene.tweens.add({ ...cfg, onComplete: (...a: unknown[]) => { (cfg.onComplete as ((...x: unknown[]) => void) | undefined)?.(...a); r(); } }));
 
 /** 島獸從主角身邊冒出來、跳到 (x,y)；回傳那張圖 */
 async function popMon(scene: Phaser.Scene, key: string, from: { x: number; y: number }, to: { x: number; y: number }, T: number) {
@@ -180,6 +239,27 @@ async function heart(scene: Phaser.Scene, x: number, y: number) {
 }
 
 /**
+ * 第一次收服一種島獸，回到地圖時演一小段（v0.5 盲測 Codex：「首次收服成功時，讓那隻島獸自己鑽到傘下，靠著阿橘安定下來」）：
+ * 牠從主角身上的傘冒出來、跳到阿橘旁邊、靠過去蹭一下，兩個都冒愛心，再跳回傘裡。
+ */
+export async function playRescued(scene: Phaser.Scene, key: string, hero: { x: number; y: number }, cat: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image, T: number, catHeart: () => Promise<void>) {
+  if (reducedMotion()) return;
+  // 跳到阿橘外側（離主角遠的那一邊），隔一點距離先停一下，再靠過去
+  // 第一版直接跳到阿橘旁邊，三個擠成一團，手機截圖看不出誰是誰
+  const side = cat.x >= hero.x ? 1 : -1;
+  const spot = { x: cat.x + side * T * 1.0, y: cat.y + 2 };
+  const mon = await popMon(scene, key, hero, spot, T);
+  await wait(scene, 380);
+  const s = mon.scaleX;
+  await tween(scene, { targets: mon, x: cat.x + side * T * 0.5, angle: -side * 14, scaleX: s * 1.05, scaleY: s * 0.94, duration: 420, ease: 'Sine.out' });
+  void catHeart();
+  await heart(scene, mon.x + side * 6, mon.y - mon.displayHeight - 6);
+  await wait(scene, 350);
+  await tween(scene, { targets: mon, angle: 0, scaleX: s, scaleY: s, duration: 220, ease: 'Sine.inOut' });
+  await goHome(scene, mon, hero);
+}
+
+/**
  * 演一次幫忙，演完 v 就是清掉以後的樣子。by：島獸 id，或 hero（主角和阿橘自己來）。
  * 擋路的旗標由腳本接著設（{"flag": ...}），這裡只管畫面。
  */
@@ -194,7 +274,31 @@ export async function playHelp(scene: Phaser.Scene, v: ObstacleView, by: string,
   const side = ctx.hero.x <= v.x ? 1 : -1;
   const below = ctx.hero.y > v.y;
   const near = below ? { x: ctx.hero.x + side * T, y: ctx.hero.y - T * 0.1 } : { x: v.x - side * (v.w / 2 + T * 0.5), y: v.y };
-  if (v.ob.kind === 'rockfall') {
+  if (v.ob.kind === 'rockfall' && v.img) {
+    if (by === 'hero') {
+      // 主角和阿橘一起推：整堆晃三下才推開
+      ctx.sweat();
+      for (let k = 0; k < 3; k++) {
+        sfx(scene, 'rumble');
+        await tween(scene, { targets: v.img, x: 5, duration: 60, yoyo: true, repeat: 2 });
+        await wait(scene, 180);
+      }
+      await crumble(scene, v, T);
+    } else {
+      const mon = await popMon(scene, ctx.monKey(by), ctx.hero, near, T);
+      // 跳到石頭堆底下的小洞，鑽進去
+      await hop(scene, mon, { x: v.x, y: v.y - T * 0.05 }, 360);
+      await tween(scene, { targets: mon, scaleY: 0, y: mon.y + 8, duration: 280, ease: 'Quad.in' });
+      sfx(scene, 'rumble');
+      await tween(scene, { targets: v.c, x: v.x + 4, duration: 50, yoyo: true, repeat: 5 });
+      await crumble(scene, v, T);
+      mon.setPosition(v.x, v.y).setDepth(v.y + 3);
+      const s = (T * 1.05) / mon.height;
+      await tween(scene, { targets: mon, scaleY: s, duration: 260, ease: 'Back.out' });
+      await heart(scene, mon.x, mon.y - mon.displayHeight - 8);
+      await goHome(scene, mon, ctx.hero);
+    }
+  } else if (v.ob.kind === 'rockfall') {
     if (by === 'hero') {
       ctx.sweat();
       for (const [i, r] of v.rocks.entries()) {
@@ -227,7 +331,7 @@ export async function playHelp(scene: Phaser.Scene, v: ObstacleView, by: string,
       const cam = scene.cameras.main;
       for (let k = 1; k <= 3; k++) {
         await new Promise<void>((r) => { cam.fadeOut(260, 0, 0, 0); cam.once('camerafadeoutcomplete', () => r()); });
-        water.setScale(k / 3);
+        setWater(v, k / 3);
         await new Promise<void>((r) => { cam.fadeIn(260, 0, 0, 0); cam.once('camerafadeincomplete', () => r()); });
         sfx(scene, 'splash');
         await wait(scene, 280);
@@ -243,10 +347,11 @@ export async function playHelp(scene: Phaser.Scene, v: ObstacleView, by: string,
           onComplete: () => drop.destroy(),
         });
         await wait(scene, 170);
-        water.setScale((i + 1) / 6 * 0.5);
+        setWater(v, (i + 1) / 6 * 0.5);
       }
       sfx(scene, 'splash');
-      await tween(scene, { targets: water, scale: 1, duration: 420, ease: 'Back.out' });
+      if (v.wet) await tween(scene, { targets: v.wet, alpha: 1, duration: 420, ease: 'Sine.out' });
+      else await tween(scene, { targets: water, scale: 1, duration: 420, ease: 'Back.out' });
       await heart(scene, mon.x, mon.y - mon.displayHeight - 8);
       await goHome(scene, mon, ctx.hero);
     }

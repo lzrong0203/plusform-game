@@ -1,0 +1,51 @@
+{
+ "source": "gemini",
+ "file": "v06/gemini/prop_pole_1.png",
+ "asset": "prop",
+ "style": "prop",
+ "body": "prop_pole",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v06/gemini/prop_pole_1.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2752,
+    1536
+   ],
+   "bg_dev": 0.4,
+   "fg_frac": 0.187,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 5,
+  "style_fit": 5,
+  "game_ready": 5,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "完全符合規格與地圖的手繪水彩風格，曬魚與麻繩細節生動，可直接去背進遊戲實裝。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 3,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "四根竹竿展開後仍偏扁長，縮到三格寬時，魚線和繩圈很難辨認。",
+   "魚乾呈側面垂掛姿態，讓竹竿看起來仍架在半空，削弱了俯視倒地的感覺。",
+   "竹竿的淡黃高光比地圖亮，細鉛筆輪廓也比地圖上的木架鮮明。"
+  ],
+  "verdict": "maybe",
+  "one_line": "四根竹竿的左端聚得清楚，魚乾也有漁村味，但垂掛的姿態讓倒地擋路的效果打了折扣。"
+ }
+}

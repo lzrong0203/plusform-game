@@ -1,0 +1,52 @@
+{
+ "source": "gemini",
+ "file": "v06/gemini/prop_rockfall_1.png",
+ "asset": "prop",
+ "style": "prop",
+ "body": "prop_rockfall",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v06/gemini/prop_rockfall_1.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2528,
+    1696
+   ],
+   "bg_dev": 1.2,
+   "fg_frac": 0.518,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 5,
+  "style_fit": 5,
+  "game_ready": 5,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "完美契合地圖的水彩手繪風格與俯視角度，落石結構自然且底部縫隙特徵清晰，去背後可直接上線。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 3,
+  "style_fit": 3,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "底部中央的石板橫跨兩塊大石，讓縫隙看起來像小洞口，開口偏大。",
+   "前排岩壁露出太多，視角比參考地圖低，岩石輪廓的深色描線也較重。",
+   "枝條和碎葉偏多，縮到手機尺寸會干擾主要石塊的辨識。",
+   "石堆前緣有一片淡褐色地面延伸到白底，去背後容易留下斑邊。"
+  ],
+  "verdict": "maybe",
+  "one_line": "落石堆一眼可辨，縮小中央洞口、提高俯視角度並清掉前緣地色後，會更貼合山徑。"
+ }
+}

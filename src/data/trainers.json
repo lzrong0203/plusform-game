@@ -25,7 +25,8 @@
     "阿明：「哇，你的貓好強……」",
     "阿明：「好啦，讓你過。怪風往廟埕那邊跑了，我先去等它！」"
    ],
-   "bgm": "bgm_battle"
+   "bgm": "bgm_battle",
+   "art": "trainer_ming"
   },
   {
    "id": "lion",
@@ -72,7 +73,8 @@
     "阿明：「……又輸了。」",
     "阿明：「哼，反正它就在上面！」"
    ],
-   "bgm": "bgm_battle"
+   "bgm": "bgm_battle",
+   "art": "trainer_ming"
   }
  ]
 }

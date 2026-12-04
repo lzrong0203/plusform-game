@@ -157,11 +157,24 @@ MIT（見 LICENSE），作者 lzrong0203（不會寫程式 plusForm），由 Cla
 
 沒選上的：地圖 Codex 第一張、Gemini 一張（畫成平視、右邊的海變成沙地）；船長伯 Gemini 一張（比例比村民高瘦）；戰鬥背景 Gemini 一張（畫了兩隻生物在島獸的位置上）。全部留在 plusform-game-media/art/v05/。地圖畫好以後，格子跟著圖改了兩處：小貨車往上一格、變三格寬；魚市場多一列（屋頂從第 9 列開始）。
 
+### v06 地圖上幫忙的坍方、山泉、竹竿（2026-12-05，Codex、Gemini 各畫）
+
+v0.5 盲測 Codex 說程式畫的色塊「太像圖示」，跟水彩地圖落差很大，換成畫的。參考圖是各自要放的那一塊地圖（plusform-game-media/art/v06/ref/）。挑哪張、為什麼寫在 art/picks/v06.json；兩家盲審在 art/review/v06/。處理：tools/process_v06.py（去背、裁到貼邊；有水的泉眼跟乾的用同一個範圍裁，疊起來才對得上；竹竿之間被圍起來的白底另外清掉）。
+
+| 遊戲裡的檔案（public/assets/game/） | 素材 | 生成工具 | 原始候選圖（plusform-game-media/art/v06/） | 提示詞 | 誰挑的 | 盲審分數（Gemini／Codex） |
+|---|---|---|---|---|---|---|
+| prop_rockfall | 坍方：石頭堆，底下一個小洞 | Gemini（gemini-3-pro-image） | gemini/prop_rockfall_2.png | art/prompts/v06/prop_rockfall_body.txt＋_style_prop.txt | Claude（盲審＋放到地圖上比） | 5.0／3.25 |
+| prop_spring_dry | 乾掉的泉眼 | Codex（codex exec 內建生圖工具） | codex/prop_spring_dry.png | art/prompts/v06/prop_spring_dry_body.txt＋_style_prop.txt | Claude | 4.75／4.0 |
+| prop_spring_wet | 冒出水的泉眼（照上面那張改） | Gemini（gemini-3-pro-image），參考圖是 codex/prop_spring_dry.png | gemini/prop_spring_wet_1.png | art/prompts/v06/prop_spring_wet_body.txt＋_style_prop_edit.txt | Claude | 5.0／3.75 |
+| prop_pole | 倒在堤防上的曬魚竹竿 | Codex（codex exec 內建生圖工具） | codex/prop_pole.png | art/prompts/v06/prop_pole_body.txt＋_style_prop.txt | Claude | 5.0／3.5 |
+
+沒選上的：坍方 Gemini 第 1 張（洞太大，阿橘也鑽得進去）、Codex 一張（看不到洞，紅褐色的石頭跟山壁不搭）；乾泉眼 Gemini 兩張（泥太白，放到草地上像一塊亮色圓盤）；有水的泉眼 Gemini 第 2 張、Codex 一張（水色暗，小尺寸下看不太出水回來）；竹竿 Gemini 兩張（第 1 張竹竿細、第 2 張自帶一大塊灰底）。全部留在 plusform-game-media/art/v06/。
+
 ### 程式處理（不是新的生成圖）
 
 - 人物描邊、背景調淡（2026-12-04，畫法實測 ?look=c、?look=d）：遊戲執行時由 src/ui/look.ts 從上面的原圖算出來，不另外存檔。描邊是原圖剪影塗深棕 #2b1d12、往外擴 2 個設計單位、不透明度 90%；調淡是飽和度 ×0.75、亮度 ×0.92。參數依據 docs/research/mobile_readability.md 第三節第 3、5 項。由 Claude 實作；要不要採用，等 Steve 用手機比較後決定。
 - map_mountain_tea.webp 的色塊暫用版（2026-12-05 上午）：已換成上面 Codex 畫的正式版；色塊配置圖留著當畫圖的參考（plusform-game-media/art/v05/mountain_tea_guide.png）。
-- 地圖上幫忙的坍方、山泉、竹竿（2026-12-05，暫用）：src/ui/fieldhelp.ts 用程式畫的色塊（灰石頭、石頭圍的泉眼、竹竿＋小魚乾），跟正式地圖一起換成畫的。
+- 地圖上幫忙的坍方、山泉、竹竿（2026-12-05，暫用）：src/ui/fieldhelp.ts 用程式畫的色塊（灰石頭、石頭圍的泉眼、竹竿＋小魚乾）。v0.6 換成上面畫的圖；色塊還留著，圖載不到時用。坍方推開時往兩邊飛的碎石、泉水的漣漪還是程式畫的。
 - 音效 rumble（坍方的石頭滾開）、splash（山泉湧出來）、creak（竹竿扶起來）：src/sfx.ts 程式合成，跟其他音效同一套做法。
 - 中場（颱風前一晚）的天黑、門口和窗戶的燈、客廳電視（颱風螺旋、跑馬燈）、窗邊的小風（2026-12-05）：src/ui/night.ts 用程式畫。
 - 山頂的小風、阿明用傘罩住又放走、打雷（2026-12-05）：src/ui/summit.ts 用程式畫，傘用 v02 的 umbrella_open。

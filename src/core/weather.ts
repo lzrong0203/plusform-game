@@ -13,6 +13,8 @@ export interface Weather {
   dim: number;
   /** 雲飄的速度（設計單位／秒，往右） */
   wind: number;
+  /** 細雨的濃淡（雨絲的不透明度，0 或沒寫就不下雨） */
+  rain?: number;
 }
 
 const STAGES: Omit<Weather, 'stage'>[] = [
@@ -21,10 +23,13 @@ const STAGES: Omit<Weather, 'stage'>[] = [
   { clouds: 4, cloudAlpha: 0.22, dim: 0.15, wind: 32 },
   // 第二天（颱風前一晚以後）：雲更多、風更快；早上比前一天傍晚亮一點
   { clouds: 5, cloudAlpha: 0.26, dim: 0.12, wind: 46 },
+  // 第二天的海邊：颱風今晚就到，開始飄細雨（v0.5 盲測 Gemini：到漁港風雨應該更大）。
+  // 雨絲要淡：手機上人物要清楚，比氣氛重要（Steve 12/04 手機試玩：畫面有點亂）
+  { clouds: 6, cloudAlpha: 0.3, dim: 0.16, wind: 62, rain: 0.32 },
 ];
 
 /** 照劇情進度：打贏阿明是近中午、石獅仔回座是下午、過了颱風前一晚是第二天。 */
-export function weatherFor(flags: Record<string, boolean>): Weather {
-  const stage = flags.day2 ? 3 : flags.beat_lion ? 2 : flags.beat_ming ? 1 : 0;
+export function weatherFor(flags: Record<string, boolean>, map?: string): Weather {
+  const stage = flags.day2 ? (map === 'sea_harbor' ? 4 : 3) : flags.beat_lion ? 2 : flags.beat_ming ? 1 : 0;
   return { stage, ...STAGES[stage] };
 }

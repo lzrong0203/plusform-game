@@ -1,0 +1,45 @@
+{
+ "_說明": "v0.6 入選。props 的 width 是存檔寬度（遊戲裡顯示寬度約 3 倍）。挑的理由與兩家盲審分數在 art/review/v06/picks.md。",
+ "props": {
+  "prop_rockfall": {
+   "source": "gemini",
+   "file": "prop_rockfall_2.png",
+   "width": 480,
+   "picked_by": "Claude（Gemini、Codex 盲審）",
+   "why": "放到地圖上一眼看得出是落石擋路，底下的小洞最清楚，灰石頭跟旁邊的石牆是同一種顏色"
+  },
+  "prop_spring_dry": {
+   "source": "codex",
+   "file": "prop_spring_dry.png",
+   "width": 384,
+   "picked_by": "Claude（Gemini、Codex 盲審）",
+   "why": "三張裡最貼林間空地的顏色，龜裂的泥看得出乾掉了；Gemini 兩張的泥太白，像一塊亮色圓盤"
+  },
+  "prop_spring_wet": {
+   "source": "gemini",
+   "file": "prop_spring_wet_1.png",
+   "width": 384,
+   "align_with": "prop_spring_dry",
+   "picked_by": "Claude（Gemini、Codex 盲審）",
+   "why": "照入選的乾泉眼改出來（兩家各改了一次），石頭位置對得上（兩張疊起來外圈只差 6／255）；水面反光最亮，跟乾的放在一起一眼看得出水回來了"
+  },
+  "prop_pole": {
+   "source": "codex",
+   "file": "prop_pole.png",
+   "width": 480,
+   "picked_by": "Claude（Gemini、Codex 盲審）",
+   "why": "竹竿最粗、左端用繩子綁在一起（扶起來的轉軸），放到地圖上最好認；Gemini 第 2 張自帶一大塊灰底不能用",
+   "holes": true
+  }
+ },
+ "trainers": {
+  "trainer_ming": {
+   "file": "v01/codex/npcs.png",
+   "split": 4,
+   "index": 2,
+   "height": 420,
+   "picked_by": "沿用 v0.1 的阿明（不是新圖）",
+   "why": "戰鬥裡用的大張阿明，從原本切地圖小人的那張圖重新切"
+  }
+ }
+}

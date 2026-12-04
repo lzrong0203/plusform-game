@@ -20,9 +20,10 @@ function dropTexture(scene: Phaser.Scene) {
  * 減少動態：不下雨（回傳 null）。
  */
 export function startRain(scene: Phaser.Scene, area: { x0: number; x1: number; top: number; bottom: number },
-  shelter: Phaser.Geom.Rectangle | Phaser.Geom.Ellipse, depth: number) {
+  shelter: Phaser.Geom.Rectangle | Phaser.Geom.Ellipse, depth: number, opt: { alpha?: number; quantity?: number; frequency?: number } = {}) {
   if (reducedMotion()) return null;
   const fall = 620, slant = -70;
+  const a = opt.alpha ?? 0.85;
   const em = scene.add.particles(0, 0, dropTexture(scene), {
     x: { min: area.x0, max: area.x1 + 80 },
     y: area.top - 20,
@@ -30,9 +31,9 @@ export function startRain(scene: Phaser.Scene, area: { x0: number; x1: number; t
     speedX: slant,
     rotate: Phaser.Math.RadToDeg(Math.atan2(-slant, fall)),
     lifespan: ((area.bottom - area.top + 40) / fall) * 1000,
-    frequency: 10,
-    quantity: 3,
-    alpha: { start: 0.85, end: 0.5 },
+    frequency: opt.frequency ?? 10,
+    quantity: opt.quantity ?? 3,
+    alpha: { start: a, end: a * 0.6 },
     deathZone: { type: 'onEnter', source: shelter },
   });
   em.setDepth(depth);

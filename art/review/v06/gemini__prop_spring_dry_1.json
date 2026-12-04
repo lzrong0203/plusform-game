@@ -1,0 +1,51 @@
+{
+ "source": "gemini",
+ "file": "v06/gemini/prop_spring_dry_1.png",
+ "asset": "prop",
+ "style": "prop",
+ "body": "prop_spring_dry",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v06/gemini/prop_spring_dry_1.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2048,
+    2048
+   ],
+   "bg_dev": 0.7,
+   "fg_frac": 0.468,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 5,
+  "style_fit": 5,
+  "game_ready": 5,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "完全符合需求與地圖美術風格，乾涸龜裂與出水岩石特徵明確，去背乾淨可直接實裝。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 3,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "後方出水石高出石圈太多，盆體看起來偏正面。",
+   "出水裂縫一路延伸到盆底，縮小後像一條粗樹根。",
+   "泥面偏亮，石緣的褐色描線比地圖上的筆觸搶眼。"
+  ],
+  "verdict": "maybe",
+  "one_line": "淡色裂泥和枯葉讓乾涸狀態一眼可辨，壓低後石、調暗泥面會更貼合林間空地。"
+ }
+}

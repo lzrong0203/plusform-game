@@ -57,6 +57,8 @@ export interface TrainerDef {
   money: number; flag: string;
   intro: string[]; lose: string[];
   bgm?: string;
+  /** 戰鬥裡站在島獸後面的訓練師圖（v0.6：進場看得出是跟誰打） */
+  art?: string;
 }
 
 /** 腳本步驟（見 src/data/scripts.json 的說明） */

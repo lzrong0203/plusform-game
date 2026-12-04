@@ -1,0 +1,52 @@
+{
+ "source": "gemini",
+ "file": "v06/gemini/prop_spring_dry_2.png",
+ "asset": "prop",
+ "style": "prop",
+ "body": "prop_spring_dry",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v06/gemini/prop_spring_dry_2.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2048,
+    2048
+   ],
+   "bg_dev": 0.7,
+   "fg_frac": 0.417,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 5,
+  "style_fit": 5,
+  "game_ready": 5,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "完美契合需求與地圖水彩風格，乾裂泥地與後方出水口裂石辨識度高，邊緣乾淨可直接去背使用。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 3,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "後方出水石高出石圈太多，縮小後比盆底更搶眼。",
+   "泥塊邊緣有厚重陰影，看起來像翹起的石板。",
+   "枯葉偏多，右後方幾片疊成一團。",
+   "泥面偏亮，石緣描線也比參考地圖鮮明。"
+  ],
+  "verdict": "maybe",
+  "one_line": "縮小後仍看得出泉池已乾涸，壓低後石並淡化泥塊邊緣的陰影，會更像林地裡的淺泥盆。"
+ }
+}

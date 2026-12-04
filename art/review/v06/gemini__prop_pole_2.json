@@ -1,0 +1,54 @@
+{
+ "source": "gemini",
+ "file": "v06/gemini/prop_pole_2.png",
+ "asset": "prop",
+ "style": "prop",
+ "body": "prop_pole",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v06/gemini/prop_pole_2.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2752,
+    1536
+   ],
+   "bg_dev": 1.2,
+   "fg_frac": 0.641,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 3,
+  "style_fit": 4,
+  "game_ready": 2,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "未依需求提供純白背景，自帶了一整塊灰色矩形地面色塊，難以直接去背",
+   "小魚與竹竿視角偏純側面平視，與地圖規定的俯視視角略有落差"
+  ],
+  "verdict": "maybe",
+  "one_line": "竹竿、麻繩與小魚乾的手繪質感極佳且生動，但自帶了大塊灰色底色導致無法直接使用，需手動修圖去背。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 3,
+  "style_fit": 3,
+  "game_ready": 2,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "灰褐色矩形地面帶有框線，桿下投影延伸到輪廓外，魚尾與繩圈之間也要逐一去背。",
+   "竹身的長條亮面比地圖裡的竹架搶眼，削弱了陰天的柔和光感。",
+   "前方竹桿遮住上排魚乾的腹部，縮到地圖尺寸時，魚頭和魚尾容易看成零碎斑點。"
+  ],
+  "verdict": "reject",
+  "one_line": "四根竹桿在左端綁攏、向右交錯展開，擋路的形狀清楚，但整片帶框地面和投影讓物件無法直接疊上地圖。"
+ }
+}
