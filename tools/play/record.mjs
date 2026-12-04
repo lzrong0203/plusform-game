@@ -28,12 +28,17 @@ const mark = (what) => { log.push({ t: +((Date.now() - t0) / 1000).toFixed(1), w
 // 每 0.1 秒記一次現在放哪首配樂（Playwright 錄影沒有聲音，錄完照這份時間表把配樂合進去：tools/play/finish_recording.py）
 const bgm = [];
 let polling = true;
+// 長劇情裡的過場一開始就記一筆（讀對話的迴圈會一路讀過去，在迴圈外面標記會標晚）
+const CUTS = { night: '　過場：天黑，阿嬤家', tv: '　過場：電視的颱風路徑', swirl: '　過場：窗外的小風', chase: '　過場：阿橘追出去',
+  summit_look: '　過場：山頂的小風', ming_catch: '　過場：阿明用傘罩住小風', ming_release: '　過場：阿明把小風放走', bell_wind: '　過場：纏在警鐘上的小風' };
 const poller = (async () => {
-  let last = null;
+  let last = null, lastCut = null;
   while (polling) {
     try {
       const k = await p.evaluate(() => window.__pf?.bgm?.() ?? '');
       if (k !== last) { bgm.push({ t: +((Date.now() - t0) / 1000).toFixed(2), key: k }); last = k; }
+      const c = await p.evaluate(() => window.__pf?.snapshot?.()?.cutscene ?? null);
+      if (c !== lastCut) { if (c && CUTS[c]) mark(CUTS[c]); lastCut = c; }
     } catch { /* 換頁中 */ }
     await new Promise((r) => setTimeout(r, 100));
   }
@@ -123,6 +128,16 @@ async function readAll(pred, ms = 180000, pause = 1300) {
   throw new Error('等太久：' + pred);
 }
 const flag = async (k) => !!(await pf('game')).flags[k];
+/** 一句一句讀，讀到 pred 成立就停（不等地圖空下來）：用來在長劇情中間標記「現在演到哪一段」 */
+async function readUntil(pred, ms = 90000, pause = 1300) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    if (await pred()) return;
+    const s = await snap();
+    if (s?.dialog) { await wait(pause + Math.min(1600, s.dialog.length * 35)); await tap('confirm'); await wait(150); }
+    else await wait(120);
+  }
+}
 async function face(dir) { await tap(dir); await until(async () => !(await snap()).moving); }
 async function scene(name, ms = 20000) { await until(async () => (await pf('scene')) === name, ms); }
 
@@ -248,7 +263,8 @@ await scene('battle');
 await fight(async () => useMove(0));
 await scene('overworld');
 mark('石獅仔吐出第三張作業、三張作業並排');
-await readNext(1500);
+await until(async () => (await snap())?.dialog, 8000).catch(() => {});
+await readUntil(async () => (await snap())?.cutscene === 'night', 90000, 1500);
 mark('中場：颱風前一晚（鹹粥、電視、窗外的小風）');
 await readAll(async () => (await flag('day2')) && (await snap()).map === 'village_road');
 await wait(1500);
@@ -283,9 +299,12 @@ await goTo(3, 9);
 await pf('forceEncounter', 'tea_bud', 11);
 await hold('down', 1);
 await scene('battle');
-await fight(async () => {
+// 第一回合趁睡著撐傘；沒成功就打一下（牠醒了，先削血）再撐；傘用完了就一直打
+await fight(async (turn) => {
   const bag = (await pf('game')).bag;
-  return useItem(await itemIndex(bag.paper_umbrella > 0 ? 'paper_umbrella' : 'good_umbrella'));
+  const id = bag.paper_umbrella > 0 ? 'paper_umbrella' : bag.good_umbrella > 0 ? 'good_umbrella' : null;
+  if (!id || turn === 1) return useMove(0);
+  return useItem(await itemIndex(id));
 });
 await scene('overworld');
 await readNext();
@@ -293,14 +312,14 @@ await pf('boost', 18);
 log.push({ t: +((Date.now() - t0) / 1000).toFixed(1), what: '（測試捷徑：隊伍等級拉到 18）' });
 
 mark('山頂前的窄路：阿明第二場');
-await goTo(11, 10);
+await goTo(11, 9); // 阿明在 (11,5) 往下看 3 格：走到 (11,8) 才會被看到
 await hold('up', 1);
 await until(async () => (await pf('scene')) === 'battle' || (await snap())?.dialog, 10000);
 await read();
 await scene('battle');
 await fight(async () => useMove(0));
 await scene('overworld');
-mark('阿明用傘罩住小風、又放走；爸爸的事');
+// 山頂的過場由上面的 poller 標記（打完那一刻 fight 就會一路讀下去）
 await readAll(() => flag('ming2_told'), 120000, 1500);
 await wait(800);
 
