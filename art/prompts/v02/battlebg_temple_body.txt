@@ -1,0 +1,9 @@
+Repaint the attached battle background. The FIRST attached image is the current battle background of an ORIGINAL Taiwanese countryside monster-collecting RPG (wide landscape, eye level). Keep its composition: the same scene, the same main objects in roughly the same places, the same horizon height, and the open flat ground in the lower part where two creatures stand (one seen from behind at the front-left, one facing us at the middle-right). Keep those two standing spots open and uncluttered, and keep the top-left area calm (an info box goes there).
+The SECOND attached image is the new overworld map of the same area. Match its colors and light, so walking on the map and entering a battle feels like the same place on the same afternoon:
+- Light: overcast daylight the afternoon before a typhoon. Soft, diffuse, slightly cool light; no hard sunlight, no sun rays, no strong cast shadows, no dappled light patches. Gentle and cozy, not gloomy.
+- Sky: soft grey-blue overcast with layered grey clouds thickening toward one side; a little pale daylight left. No bright blue sky, no white sunny cumulus.
+- The ground where the creatures stand: a calm, cool, mid-dark value (roughly 40-50 percent brightness) with low saturation, clearly darker and less colorful than the warm yellow and orange creatures drawn on top later. No sandy, golden or warm beige ground. No fallen leaves, no bright specks on it.
+- Trees, bamboo and bushes: deep, slightly cool greens, as simpler larger masses.
+No people, no animals, no creatures, no text, no letters, no logos, no signature.
+
+This area: the stone-paved square in front of a small traditional Taiwanese village temple: orange-red glazed tile roof with curved ridges and upturned eaves (plain ridges, no figurines), red pillars, an empty stone pedestal, an old tree, a small farmhouse and tin shed on the left, a wisp of incense smoke. No deities, no faces on the doors.

@@ -1,0 +1,47 @@
+{
+  "scores": [
+    {
+      "version": "P",
+      "find": 4,
+      "style": 3,
+      "match": 4,
+      "mood": 3,
+      "clean": 4,
+      "comment": "地面太平滑缺乏手繪筆觸，角色略顯貼圖感，但整體算乾淨。"
+    },
+    {
+      "version": "Q",
+      "find": 4,
+      "style": 4,
+      "match": 4,
+      "mood": 4,
+      "clean": 4,
+      "comment": "陰天氛圍到位，地面泥土質感適中，與角色繪本風融合得最好。"
+    },
+    {
+      "version": "R",
+      "find": 3,
+      "style": 4,
+      "match": 2,
+      "mood": 4,
+      "clean": 3,
+      "comment": "金黃光影畫得很好，但完全偏離颱風前陰天的設定，像晴朗午後。"
+    },
+    {
+      "version": "S",
+      "find": 3,
+      "style": 3,
+      "match": 4,
+      "mood": 3,
+      "clean": 2,
+      "comment": "地面落葉與石塊細節過多，導致介面周圍雜亂，容易視覺疲勞。"
+    }
+  ],
+  "ranking": [
+    "Q",
+    "P",
+    "S",
+    "R"
+  ],
+  "overall": "Q 版在符合陰天設定、角色清晰度與畫面整潔度間取得最佳平衡。"
+}

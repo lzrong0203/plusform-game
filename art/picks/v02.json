@@ -93,5 +93,29 @@
    "open_width": 460,
    "why": "收服時傘要正著撐在島獸頭上：Codex 1 正面、對稱，最像在擋雨。Gemini 兩張是斜拿的傘，動感好但蓋不住下面的島獸。Claude 挑。"
   }
+ },
+ "battlebg": {
+  "battlebg_field": {
+   "file": "codex/battlebg_field_1.png",
+   "why": "盲評（docs/research/palette_review/battle/field）Gemini、Codex 都排第一（合計 48，現在的版本 32）。構圖跟 v0.1 一樣，灰綠草地和冷灰土讓橘貓、鳳梨都清楚。自動檢查直接過。Claude 挑。"
+  },
+  "battlebg_bamboo": {
+   "file": "codex/battlebg_bamboo_1.png",
+   "ground": {
+    "from": 0.45,
+    "ev": -0.2,
+    "why": "蓮霧仔（紅）跟地面的明度差 9.6，差門檻 12 一點；地面調暗 0.2 檔後 12.4，過了。"
+   },
+   "why": "盲評兩家都排第一（合計 44，現在的版本 33）：竹葉、竹橋線條跟島獸的筆觸合，島獸身後的冷灰土路乾淨。Gemini 1 把小路畫成一片水，不用。Claude 挑。"
+  },
+  "battlebg_temple": {
+   "file": "gemini/battlebg_temple_2.png",
+   "ground": {
+    "from": 0.45,
+    "ev": -0.4,
+    "why": "蓮霧仔跟玩家那一側石板的明度差 6.7，調暗 0.4 檔後 12.7，過了。"
+   },
+   "why": "盲評兩家意見分開：Gemini 選這張（20 分，Codex 給 22），Codex 選 Codex 2（Gemini 說太黑太陰森，只給 14）。合計這張最高（42）。Gemini 1 自己多畫了兩隻石獅，違反「背景不放生物」，不用。Claude 挑。"
+  }
  }
 }

@@ -77,6 +77,18 @@ MIT（見 LICENSE），作者 lzrong0203（不會寫程式 plusForm），由 Cla
 
 沒選上的候選圖（各 3 張）都留在 plusform-game-media/art/v02/，盲評紀錄在 docs/research/palette_review/。
 
+### v02 戰鬥背景重畫（2026-12-04）
+
+三張戰鬥背景配合陰天地圖重畫：拿 v0.1 的戰鬥背景當構圖參考、新地圖當顏色參考，地面冷灰、比島獸暗。存 2 倍（1920×1280）。處理寫在 art/picks/v02.json 的 battlebg、tools/process_v02.py。
+
+| 遊戲裡的檔案（public/assets/game/） | 生成工具 | 原始候選圖（plusform-game-media/art/v02/） | 提示詞 | 誰挑的 | 盲評合計（兩家、各 5 項） | 調色 |
+|---|---|---|---|---|---|---|
+| battlebg_field | Codex（codex exec 內建生圖工具），參考圖：畫風實測的 Codex 戰鬥背景、v02 村子地圖 | codex/battlebg_field_1.png | art/prompts/v02/battlebg_field_body.txt＋_style_ehon.txt（完整提示：同資料夾 .prompt.txt） | Claude（自動檢查＋盲評） | 48（兩家都第 1） | 沒調 |
+| battlebg_bamboo | Codex，參考圖：v0.1 竹林戰鬥背景、v02 竹林地圖 | codex/battlebg_bamboo_1.png | 同上，battlebg_bamboo_body.txt | 同上 | 44（兩家都第 1） | 下半部地面壓暗 0.2 EV |
+| battlebg_temple | Gemini（gemini-3-pro-image，4K），參考圖：v0.1 廟埕戰鬥背景、v02 廟埕地圖 | gemini/battlebg_temple_2.png | 同上，battlebg_temple_body.txt（完整提示：gemini/battlebg_temple.json） | 同上 | 42（Gemini 第 1、Codex 第 3） | 下半部地面壓暗 0.4 EV |
+
+沒選上的候選圖（各 3 張）都留在 plusform-game-media/art/v02/，盲評紀錄在 docs/research/palette_review/battle/。
+
 ### v02 收服用的傘（2026-12-04）
 
 | 遊戲裡的檔案（public/assets/game/） | 生成工具 | 原始候選圖（plusform-game-media/art/v02/props/） | 提示詞 | 誰挑的 |

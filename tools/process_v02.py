@@ -1,5 +1,6 @@
 """v0.2 地圖重畫的處理（挑哪張、調不調色寫在 art/picks/v02.json）。
 - 地圖縮成 1296×864（27×18 格、一格 48），存 PNG 到 public/assets/game/，最後跑 build_manifest.py 轉 WebP
+- 戰鬥背景存 1920×1280（設計尺寸 960×640 的 2 倍）
 - grade（調色）：一串調整，每組只套在列出的那幾種格子上（邊緣羽化 4 像素）。
   每組可以有 lift_ev（暗部提亮）、ev（整體曝光）、sat（飽和度倍率）、b_shift（往黃 + 或藍 −），why 寫為什麼調
 用法：.venv/bin/python tools/process_v02.py
@@ -17,7 +18,7 @@ OUT = ROOT / 'public/assets/game'
 sys.path.insert(0, str(ROOT / 'docs/research/readability'))
 from palette_eval import to_lab  # noqa: E402
 sys.path.insert(0, str(ROOT / 'tools'))
-from process_art import remove_bg, split_views, trim  # noqa: E402
+from process_art import cover, remove_bg, split_views, trim  # noqa: E402
 
 
 def lab_to_rgb(lab):
@@ -65,6 +66,15 @@ def grade(img, mapdef, ops):
     return np.clip(out + 0.5, 0, 255).astype(np.uint8)
 
 
+def grade_ground(img, op):
+    """戰鬥背景的地面（畫面下方，從高度 from 往下）套一組調色，交界上下羽化 feather（佔畫面高度的比例）"""
+    h = img.shape[0]
+    y = np.arange(h)[:, None, None] / h
+    m = np.clip((y - op['from'] + op.get('feather', 0.08)) / (2 * op.get('feather', 0.08)), 0, 1)
+    out = img.astype(np.float64) * (1 - m) + adjust(img, op) * m
+    return np.clip(out + 0.5, 0, 255).astype(np.uint8)
+
+
 def main():
     cfg = json.loads((ROOT / 'art/picks/v02.json').read_text())
     maps = {json.loads(p.read_text())['art']['map']: json.loads(p.read_text()) for p in (ROOT / 'src/data/maps').glob('*.json')}
@@ -74,6 +84,13 @@ def main():
             img = grade(img, maps[key], c['grade'])
         Image.fromarray(img).save(OUT / f'{key}.png', optimize=True)
         print('MAP', key, c['file'], '調色' if 'grade' in c else '')
+    # 戰鬥背景：裁成 3:2（保留中間偏下，地面在下面），存 2 倍（1920×1280），手機橫放才不會糊
+    for key, c in cfg.get('battlebg', {}).items():
+        img = np.asarray(cover(Image.open(MEDIA / c['file']).convert('RGB'), 1920, 1280).resize((1920, 1280), Image.LANCZOS))
+        if 'ground' in c:
+            img = grade_ground(img, c['ground'])
+        Image.fromarray(img).save(OUT / f'{key}.png', optimize=True)
+        print('BG', key, c['file'], '地面調暗' if 'ground' in c else '')
     # 道具（一張原圖有好幾個樣子，例：傘打開、收起）：去背、照空白縫切開，全部用同一個倍率（第一個樣子寬 open_width）
     for key, c in cfg.get('props', {}).items():
         views = [trim(v) for v in split_views(remove_bg(Image.open(MEDIA / c['file']).convert('RGB')), n=len(c['views']))]

@@ -2,6 +2,7 @@
 # 直接量原圖，不用截圖：每張地圖「可以走的地面」跟主角、島獸的明度差、色相差，地面上的光斑多不多。
 # 用法：.venv/bin/python docs/research/readability/palette_eval.py  → 輸出 palette_eval.json
 #       .venv/bin/python docs/research/readability/palette_eval.py --check <地圖 json> <候選圖>  → 檢查一張候選地圖（重畫規則，palette_eval.md）
+#       .venv/bin/python docs/research/readability/palette_eval.py --battle <候選戰鬥背景>  → 島獸站的地面夠不夠暗
 import json
 from pathlib import Path
 
@@ -165,8 +166,43 @@ def check(mapfile, image):
     return ok
 
 
+# 戰鬥背景：島獸站的兩塊地面（座標是 960×640 的設計座標，跟 src/scenes/Battle.ts 的 home 一樣）
+BATTLE_SPOTS = {'enemy': (720, 352, 230, 60), 'player': (250, 510, 300, 70)}  # 腳底 x、y，量的寬、高（腳底上下各一半）
+BATTLE_MONS = ['wanglai_front', 'peanut_front', 'wax_apple_front', 'kite_front', 'cat_battle_back', 'cat_battle_front']
+MIN_BATTLE_DL, MIN_BATTLE_DL_ALONE = 12, 20
+
+
+def check_battle(image):
+    """戰鬥背景：島獸站的地面要比島獸暗。明度差 ≥ 12，而且顏色差 ≥ 25（或明度差 ≥ 20，顏色像也分得開）。
+    比地圖的規則（明度差 20）寬一點：戰鬥畫面的島獸畫得大（約 200 像素高），不像地圖上的主角只有一格。
+    門檻在看候選圖之前定好（12/04），不照候選圖調。
+    石獅仔本來就是灰石頭，只在廟埕出現，另外列出來參考，不算及格與否。"""
+    from process_art import cover
+    img = np.asarray(cover(Image.open(image).convert('RGB'), 960, 640).resize((960, 640), Image.LANCZOS))
+    lab = to_lab(img)
+    mons = {n: sprite_stats(n) for n in BATTLE_MONS + ['stone_lion_front']}
+    ok = True
+    for spot, (x, y, w, h) in BATTLE_SPOTS.items():
+        px = lab[y - h // 2:y + h // 2, x - w // 2:x + w // 2].reshape(-1, 3)
+        g = {'L': float(np.median(px[:, 0])), 'hue': hue(px), 'chroma': chroma(px)}
+        sp = float(np.percentile(px[:, 0], 90) - np.percentile(px[:, 0], 10))
+        print(f"  {spot:6s} 地面 L {g['L']:5.1f}  散布 {sp:5.1f}  色相 {g['hue']:5.1f}  彩度 {g['chroma']:5.1f}")
+        for n, m in mons.items():
+            dl = m['L_edge'] - g['L']; dab = float(np.linalg.norm(ab(m) - ab(g)))
+            good = dl >= MIN_BATTLE_DL and (dab >= MIN_DAB or dl >= MIN_BATTLE_DL_ALONE)
+            ref = n == 'stone_lion_front'
+            if not ref:
+                ok &= good
+            print(f"    {'參考' if ref else ('OK  ' if good else 'FAIL')} {n:18s} 外圈 L {m['L_edge']:5.1f}  明度差 {dl:6.1f}  顏色差 {dab:5.1f}  對比 {contrast(m['L_edge'], g['L']):4.2f}")
+    print('BATTLE_OK' if ok else 'BATTLE_FAIL')
+    return ok
+
+
 if __name__ == '__main__':
     import sys
+    sys.path.insert(0, str(ROOT / 'tools'))
+    if '--battle' in sys.argv:
+        sys.exit(0 if check_battle(sys.argv[sys.argv.index('--battle') + 1]) else 1)
     if '--check' in sys.argv:
         i = sys.argv.index('--check')
         sys.exit(0 if check(sys.argv[i + 1], sys.argv[i + 2]) else 1)
