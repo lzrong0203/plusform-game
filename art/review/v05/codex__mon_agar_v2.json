@@ -1,0 +1,51 @@
+{
+ "source": "codex",
+ "file": "v05/codex/mon_agar_v2.png",
+ "asset": "monster",
+ "style": "ehon",
+ "body": "mon_agar",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v05/codex/mon_agar_v2.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    1254,
+    1254
+   ],
+   "bg_dev": 0.7,
+   "fg_frac": 0.573,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 5,
+  "style_fit": 5,
+  "game_ready": 4,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "完美重現石花菜的細緻分枝與潮間帶岩石質感，表情溫暖生動且完全契合繪本美術風格。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 3,
+  "style_fit": 4,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "上方幾根主枝粗長挺立，末梢圓鈍，外形偏像珊瑚。",
+   "臉旁的紅褐色細枝層層交疊，縮成戰鬥圖後容易糊成一團。",
+   "枝頂與石底幾乎貼邊，整體占高約九成七，超過指定的八成。"
+  ],
+  "verdict": "maybe",
+  "one_line": "小臉從濕亮的藻叢裡探出來很討喜，若把上方主枝畫短、畫細，石花菜貼石生長的樣子會更鮮明。"
+ }
+}

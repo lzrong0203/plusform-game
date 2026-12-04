@@ -1,0 +1,309 @@
+{
+ "id": "mountain_tea",
+ "name": "山上茶園",
+ "width": 24,
+ "height": 30,
+ "tileSize": 48,
+ "legend": {
+  ".": {
+   "name": "草地",
+   "walk": true
+  },
+  ",": {
+   "name": "高草叢",
+   "walk": true,
+   "encounter": true
+  },
+  ";": {
+   "name": "油桐樹下的草叢",
+   "walk": true,
+   "encounter": true
+  },
+  ":": {
+   "name": "曬柿場邊的草叢",
+   "walk": true,
+   "encounter": true
+  },
+  "=": {
+   "name": "山路",
+   "walk": true
+  },
+  "T": {
+   "name": "樹林",
+   "walk": false
+  },
+  "#": {
+   "name": "山壁",
+   "walk": false
+  },
+  "t": {
+   "name": "茶樹",
+   "walk": false
+  },
+  "O": {
+   "name": "泉眼",
+   "walk": false
+  },
+  "U": {
+   "name": "油桐樹",
+   "walk": false
+  },
+  "R": {
+   "name": "曬柿子的竹篩",
+   "walk": false
+  },
+  "H": {
+   "name": "工寮",
+   "walk": false
+  },
+  "D": {
+   "name": "工寮門",
+   "walk": false
+  },
+  "r": {
+   "name": "石頭",
+   "walk": false
+  },
+  "V": {
+   "name": "阿伯的小貨車",
+   "walk": false
+  }
+ },
+ "rows": [
+  "TTTTTTTTTTTTTTTTTTTTTTTT",
+  "TTTTTTT..........TTTTTTT",
+  "TTTTTTT..........TTTTTTT",
+  "TTTTTTT..........TTTTTTT",
+  "TTTTTTTTT##=###TTTTTTTTT",
+  "TTTTTTTTT##=..#TTTTTTTTT",
+  "TTOO...TT##=###TTTTTTTTT",
+  "TTOO...TT##=###TTTTTTTTT",
+  "TT.....TT##=###TTTTTTTTT",
+  "TT,,,,,....==.........TT",
+  "TT,,,,,ttt.==.ttttttt.TT",
+  "TT,,,,,....==.........TT",
+  "TT,,,,,ttt.==.ttttttt.TT",
+  "TT.........==.........TT",
+  "T;UUU;;....==....:RRRR:T",
+  "T;UUU;;T,,,==,,,T:RRRR:T",
+  "T;UUU;;T,,,==,,,T::::::T",
+  "T;;;;;;T,,,============T",
+  "T;;==========,,,T::::::T",
+  "T;;;;;;T,,,==,,,T::::::T",
+  "T;;;;;;T,,,==,,,T::::::T",
+  "TTTTTTTTT##==##TTTTTTTTT",
+  "TTTTTTTTT##==##TTTTTTTTT",
+  "TTTTTTTTT##==##TTTTTTTTT",
+  "TT.HHHHH...==.....TTTTTT",
+  "TT.HHHHH...==.....TTTTTT",
+  "TT.HHDHH...==.rrr.TTTTTT",
+  "TT.........==.rrr.TTTTTT",
+  "TT.........==.....TTTTTT",
+  "TTTTTTTTTTTVVTTTTTTTTTTT"
+ ],
+ "spawn": {
+  "x": 11,
+  "y": 28,
+  "facing": "up"
+ },
+ "encounters": {
+  "rate": 0.12,
+  "table": [
+   {
+    "monster": "kite",
+    "minLevel": 10,
+    "maxLevel": 12,
+    "weight": 3,
+    "tile": ","
+   },
+   {
+    "monster": "wax_apple",
+    "minLevel": 10,
+    "maxLevel": 12,
+    "weight": 2,
+    "tile": ","
+   },
+   {
+    "monster": "peanut",
+    "minLevel": 10,
+    "maxLevel": 11,
+    "weight": 1,
+    "tile": ","
+   },
+   {
+    "monster": "tea_bud",
+    "minLevel": 10,
+    "maxLevel": 12,
+    "weight": 5,
+    "tile": ",",
+    "flag": "spring_on"
+   },
+   {
+    "monster": "tung",
+    "minLevel": 11,
+    "maxLevel": 13,
+    "weight": 4,
+    "tile": ";"
+   },
+   {
+    "monster": "kite",
+    "minLevel": 10,
+    "maxLevel": 12,
+    "weight": 1,
+    "tile": ";"
+   },
+   {
+    "monster": "persimmon",
+    "minLevel": 11,
+    "maxLevel": 13,
+    "weight": 4,
+    "tile": ":"
+   },
+   {
+    "monster": "wanglai",
+    "minLevel": 10,
+    "maxLevel": 12,
+    "weight": 1,
+    "tile": ":"
+   }
+  ]
+ },
+ "obstacles": [
+  {
+   "kind": "rockfall",
+   "flag": "rockfall_cleared",
+   "tiles": [
+    [
+     11,
+     22
+    ],
+    [
+     12,
+     22
+    ]
+   ],
+   "script": "rockfall",
+   "verb": "看坍方"
+  },
+  {
+   "kind": "spring",
+   "flag": "spring_on",
+   "tiles": [
+    [
+     2,
+     6
+    ],
+    [
+     3,
+     6
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     3,
+     7
+    ]
+   ],
+   "script": "spring",
+   "verb": "看泉眼"
+  }
+ ],
+ "interactions": [
+  {
+   "x": 3,
+   "y": 7,
+   "text": [
+    "泉水嘩啦啦地流，旁邊的茶樹葉子都抬起頭來了。"
+   ]
+  },
+  {
+   "x": 2,
+   "y": 7,
+   "text": [
+    "泉水嘩啦啦地流，旁邊的茶樹葉子都抬起頭來了。"
+   ]
+  },
+  {
+   "x": 11,
+   "y": 27,
+   "text": [
+    "地上的粉筆字被雨沖掉一半，只剩「阿明到此一」。"
+   ]
+  },
+  {
+   "x": 12,
+   "y": 27,
+   "text": [
+    "地上的粉筆字被雨沖掉一半，只剩「阿明到此一」。"
+   ]
+  },
+  {
+   "x": 5,
+   "y": 26,
+   "text": [
+    "工寮的門鎖著。門上貼了一張紙：「工寮的土豆仔，借用請還。　茶園阿婆」"
+   ]
+  },
+  {
+   "x": 11,
+   "y": 29,
+   "script": "truck_down",
+   "hint": true,
+   "verb": "坐車下山"
+  },
+  {
+   "x": 12,
+   "y": 29,
+   "script": "truck_down",
+   "hint": true,
+   "verb": "坐車下山"
+  },
+  {
+   "x": 11,
+   "y": 1,
+   "text": [
+    "從山頂往下看，海上有一大團雲，慢慢地在轉。"
+   ]
+  }
+ ],
+ "npcs": [
+  {
+   "id": "shed_peanut",
+   "verb": "找土豆仔",
+   "sprite": "peanut_front",
+   "height": 44,
+   "x": 6,
+   "y": 27,
+   "facing": "down",
+   "script": "shed_peanut"
+  },
+  {
+   "id": "tea_granny",
+   "verb": "找阿婆",
+   "sprite": "npc_grandma",
+   "x": 8,
+   "y": 11,
+   "facing": "down",
+   "script": "tea_granny"
+  }
+ ],
+ "decals": [
+  {
+   "x": 11,
+   "y": 27,
+   "text": "阿明到此一",
+   "angle": -4
+  }
+ ],
+ "edgeText": [
+  "阿伯的小貨車停在山腳。",
+  "「阿橘，要下山的話，去找阿伯的車。」"
+ ],
+ "art": {
+  "map": "map_mountain_tea",
+  "battlebg": "battlebg_bamboo"
+ },
+ "bgm": "bgm_route"
+}

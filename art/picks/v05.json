@@ -1,0 +1,11 @@
+{
+ "_說明": "v0.5 新島獸用哪張候選圖（~/Projects/plusform-game-media/art/v05/<來源>/）。Codex、Gemini 各畫一版，三道檢核見 art/review/v05/summary.md，挑選理由在 art/review/v05/picks.md。數字是戰鬥畫面上的高度（設計座標），存成兩倍。Steve 挑之前先用這幾張。",
+ "monsters": {
+  "tea_bud_front": ["codex", "mon_tea_bud.png", 200],
+  "tung_front": ["gemini", "mon_tung.png", 190],
+  "persimmon_front": ["codex", "mon_persimmon_v2.png", 160],
+  "tetrapod_front": ["gemini", "mon_tetrapod.png", 200],
+  "casuarina_front": ["codex", "mon_casuarina.png", 230],
+  "agar_front": ["codex", "mon_agar_v2.png", 190]
+ }
+}

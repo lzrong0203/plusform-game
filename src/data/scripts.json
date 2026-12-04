@@ -95,9 +95,9 @@
   ],
   "uncle": [
    {
-    "if": "beat_ming",
-    "then": "uncle2",
-    "else": "uncle1"
+    "if": "day2",
+    "then": "uncle_ride",
+    "else": "uncle_day1"
    }
   ],
   "uncle1": [
@@ -292,6 +292,190 @@
      "撿到第二張作業：「竹林小路」。",
      "角落的漩渦比上一張大了一點……還多了兩個點，像眼睛。",
      "「到底是誰在我的作業上畫畫？」"
+    ]
+   }
+  ],
+  "uncle_day1": [
+   {
+    "if": "beat_ming",
+    "then": "uncle2",
+    "else": "uncle1"
+   }
+  ],
+  "uncle_ride": [
+   {
+    "say": [
+     "阿伯：「要上山喔？上車！」",
+     "「茶園阿婆說山泉乾掉了，我順便載肥料上去。」"
+    ]
+   },
+   {
+    "goto": "mountain_tea",
+    "x": 11,
+    "y": 28,
+    "facing": "up"
+   }
+  ],
+  "truck_down": [
+   {
+    "say": [
+     "阿伯的小貨車停在山腳，車斗上還有半包肥料。",
+     "阿伯：「要回村子喔？上車！」"
+    ]
+   },
+   {
+    "goto": "village_road",
+    "x": 13,
+    "y": 6,
+    "facing": "down"
+   }
+  ],
+  "rockfall": [
+   {
+    "if": "has:peanut|borrowed_peanut",
+    "then": "rockfall_peanut",
+    "else": "rockfall_stuck"
+   }
+  ],
+  "rockfall_stuck": [
+   {
+    "say": [
+     "山壁上的石頭滑下來，把路堵住了，只剩下面一個小洞。",
+     "阿橘把頭探進洞裡，又退出來，搖搖頭。",
+     "「要是有會鑽洞的島獸就好了……」",
+     "工寮那邊好像有什麼在動。"
+    ]
+   }
+  ],
+  "rockfall_peanut": [
+   {
+    "say": [
+     "土豆仔盯著石頭下面那個小洞，鼻子動來動去。"
+    ]
+   },
+   {
+    "help": "rockfall",
+    "by": "peanut"
+   },
+   {
+    "say": [
+     "土豆仔從石頭堆裡鑽出來，把石頭全部推開了！"
+    ]
+   },
+   {
+    "flag": "rockfall_cleared"
+   }
+  ],
+  "shed_peanut": [
+   {
+    "if": "rockfall_cleared",
+    "then": "shed_peanut_done",
+    "else": "shed_peanut_q"
+   }
+  ],
+  "shed_peanut_q": [
+   {
+    "if": "borrowed_peanut",
+    "then": "shed_peanut_wait",
+    "else": "shed_peanut_borrow"
+   }
+  ],
+  "shed_peanut_borrow": [
+   {
+    "say": [
+     "工寮門口有一隻土豆仔，鼻子一直往坍方那邊嗅。",
+     "門上貼了一張紙：「工寮的土豆仔，借用請還。　茶園阿婆」",
+     "「借我一下喔！」土豆仔點點頭。"
+    ]
+   },
+   {
+    "flag": "borrowed_peanut"
+   }
+  ],
+  "shed_peanut_wait": [
+   {
+    "say": [
+     "土豆仔一直往坍方那邊嗅，好像等不及了。"
+    ]
+   }
+  ],
+  "shed_peanut_done": [
+   {
+    "say": [
+     "工寮的土豆仔在門口打盹，肚子上沾滿了土。"
+    ]
+   }
+  ],
+  "spring": [
+   {
+    "if": "has:wax_apple",
+    "then": "spring_wax",
+    "else": "spring_bucket"
+   }
+  ],
+  "spring_wax": [
+   {
+    "say": [
+     "泉眼乾得裂開了，旁邊的茶樹葉子都垂下來。",
+     "蓮霧仔從背包裡探出頭，鼻子上掛著一滴水。"
+    ]
+   },
+   {
+    "help": "spring",
+    "by": "wax_apple"
+   },
+   {
+    "say": [
+     "一滴、兩滴……泉眼咕嘟一聲，冒出水來了！",
+     "旁邊的高草叢沙沙地動了起來。"
+    ]
+   },
+   {
+    "flag": "spring_on"
+   }
+  ],
+  "spring_bucket": [
+   {
+    "say": [
+     "泉眼乾得裂開了，旁邊的茶樹葉子都垂下來。",
+     "旁邊放著一個水桶，桶底寫著「工寮」。",
+     "「阿橘，我們去山腳提水！」"
+    ]
+   },
+   {
+    "help": "spring",
+    "by": "hero"
+   },
+   {
+    "say": [
+     "來回提了三趟，泉眼終於咕嘟一聲，自己冒出水來了。",
+     "旁邊的高草叢沙沙地動了起來。"
+    ]
+   },
+   {
+    "flag": "spring_on"
+   }
+  ],
+  "tea_granny": [
+   {
+    "if": "spring_on",
+    "then": "tea_granny2",
+    "else": "tea_granny1"
+   }
+  ],
+  "tea_granny1": [
+   {
+    "say": [
+     "阿婆：「山泉乾掉了，茶米仔都躲起來了。」",
+     "阿婆：「今年的春茶還靠牠們呢。」"
+    ]
+   }
+  ],
+  "tea_granny2": [
+   {
+    "say": [
+     "阿婆：「水回來了！茶米仔又會出來打瞌睡了。」",
+     "阿婆：「牠們睡著的時候最好說話，吵醒就跑掉啦。」"
     ]
    }
   ]

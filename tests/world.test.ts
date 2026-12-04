@@ -5,7 +5,7 @@ import { exitAt, npcPlace, trainerSees, type MapDef } from '../src/core/map';
 import { maxHp } from '../src/core/monster';
 import { makeRng } from '../src/core/rng';
 import { runScript, type ScriptHost } from '../src/core/script';
-import { MAPS, START_MAP, validateWorld } from '../src/core/world';
+import { gotos, MAPS, START_MAP, validateWorld } from '../src/core/world';
 
 describe('整個世界', () => {
   it('地圖之間對得上（出口、落腳點、村民、腳本、訓練師）', () => {
@@ -14,7 +14,9 @@ describe('整個世界', () => {
   it('每張地圖都走得到另一張（沒有孤島）', () => {
     const seen = new Set([START_MAP]);
     const q = [START_MAP];
-    while (q.length) for (const e of MAPS[q.shift()!].exits ?? []) if (!seen.has(e.map)) { seen.add(e.map); q.push(e.map); }
+    // 走出地圖邊界、或坐阿伯的小貨車（腳本的 goto）都算
+    const next = (id: string) => [...(MAPS[id].exits ?? []).map((e) => e.map), ...gotos(data(), MAPS[id]).map((t) => t.goto)];
+    while (q.length) for (const k of next(q.shift()!)) if (!seen.has(k)) { seen.add(k); q.push(k); }
     expect([...seen].sort()).toEqual(Object.keys(MAPS).sort());
   });
   it('出口換算落腳點：同一段出口的位移照原本的差距', () => {
@@ -175,7 +177,7 @@ describe('腳本', () => {
       for (const flags of [{}, { beat_ming: true }, { beat_ming: true, beat_lion: true }]) {
         const { g, host } = fakeHost();
         Object.assign(g.flags, flags);
-        await expect(runScript(id, host)).resolves.toMatch(/done|battle/);
+        await expect(runScript(id, host)).resolves.toMatch(/done|battle|goto/);
       }
     }
   });

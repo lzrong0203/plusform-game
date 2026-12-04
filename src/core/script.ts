@@ -1,6 +1,7 @@
 // 腳本直譯器：照順序跑 scripts.json 的步驟。畫面相關的事（說話、開商店、開打）交給 host 做，這裡只管流程，方便測試。
 import { data, type GameData, type ScriptStep } from './data';
 import type { GameState } from './game';
+import type { Dir } from './map';
 import { restore } from './monster';
 
 export interface ScriptHost {
@@ -17,11 +18,25 @@ export interface ScriptHost {
   page?(id: string, lines: string[]): Promise<void>;
   /** 程式演的小過場（沒有畫面時跳過） */
   cutscene?(id: string): Promise<void>;
+  /** 地圖上幫忙的動畫（沒有畫面時跳過） */
+  help?(kind: string, by: string): Promise<void>;
+  /** 換地圖；腳本跟著結束 */
+  goto?(map: string, x: number, y: number, facing: Dir): void;
   ending(): Promise<void>;
 }
 
-/** 跑一個腳本。遇到 battle 就停（戰鬥是另一個畫面），回傳 'battle'；跑完回傳 'done'。 */
-export async function runScript(id: string, host: ScriptHost, d: GameData = data()): Promise<'done' | 'battle'> {
+/**
+ * if 的條件：旗標名；has:島獸 是隊伍或島獸之家裡有沒有這種（地圖上幫忙用）；用 | 隔開是「其中一個成立就好」
+ */
+export function check(cond: string, g: GameState): boolean {
+  return cond.split('|').some((c) => {
+    if (c.startsWith('has:')) { const sp = c.slice(4); return [...g.party, ...g.storage].some((m) => m.species === sp); }
+    return !!g.flags[c];
+  });
+}
+
+/** 跑一個腳本。遇到 battle 就停（戰鬥是另一個畫面），回傳 'battle'；換地圖回傳 'goto'；跑完回傳 'done'。 */
+export async function runScript(id: string, host: ScriptHost, d: GameData = data()): Promise<'done' | 'battle' | 'goto'> {
   let steps: ScriptStep[] | undefined = d.scripts[id];
   if (!steps) throw new Error(`沒有這個腳本：${id}`);
   for (let guard = 0; guard < 50; guard++) {
@@ -41,7 +56,9 @@ export async function runScript(id: string, host: ScriptHost, d: GameData = data
         if (!st.quiet) await host.say([`得到了${d.items.get(st.give)!.name} ×${n}！`]);
       } else if ('money' in st) { host.game.money += st.money; await host.say([`得到了 ${st.money} 元！`]); }
       else if ('flag' in st) host.game.flags[st.flag] = true;
-      else if ('if' in st) { jump = host.game.flags[st.if] ? st.then : st.else; break; }
+      else if ('if' in st) { jump = check(st.if, host.game) ? st.then : st.else; break; }
+      else if ('help' in st) await host.help?.(st.help, st.by);
+      else if ('goto' in st) { host.goto?.(st.goto, st.x, st.y, st.facing ?? 'down'); return 'goto'; }
       else if ('emote' in st) await host.emote?.(st.emote, st.icon);
       else if ('cutscene' in st) await host.cutscene?.(st.cutscene);
       else if ('ending' in st) await host.ending();

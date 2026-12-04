@@ -6,7 +6,8 @@ import { music } from './audio';
 
 export type Sfx =
   | 'hit' | 'hitStrong' | 'hitWeak' | 'miss' | 'faint' | 'heal'
-  | 'throw' | 'open' | 'caught' | 'escape' | 'calm' | 'charge' | 'levelup' | 'peek' | 'encounter';
+  | 'throw' | 'open' | 'caught' | 'escape' | 'calm' | 'charge' | 'levelup' | 'peek' | 'encounter'
+  | 'rumble' | 'splash' | 'creak';
 
 /** 整體音量（音樂是 0.45 左右，音效不要比它大聲太多） */
 const MASTER = 0.55;
@@ -82,6 +83,18 @@ const BANK: Record<Sfx, Part[]> = {
   charge: [...pat(0, 0.55, 82), ...pat(0.18, 0.6, 86), ...pat(0.31, 0.68, 90), ...pat(0.41, 0.78, 95), breeze(0, 0.55, 0.45, 250, 1100)],
   // 進戰鬥：一陣風捲起來，最後兩聲竹子「叩叩」
   encounter: [swoosh(0, 0.42, 0.9, 350, 1200, 2600, 0.9), breeze(0, 0.4, 0.35, 300, 1500), ...wood(880, 0.34, 0.26), ...wood(1180, 0.41, 0.22)],
+  // v0.5 地圖上幫忙。坍方的石頭滾開：低低的悶響＋幾顆石頭碰在一起（低的木頭音）
+  rumble: [noise({ filter: 'lowpass', freq: 160, to: 90, dur: 0.5, vol: 0.7, attack: 0.06 }), ...wood(190, 0.08, 0.35), ...wood(240, 0.2, 0.3), ...wood(170, 0.33, 0.32)],
+  // 山泉湧出來：水聲（帶通噪音往下）＋三滴水（短的高音往上滑）
+  splash: [
+    noise({ filter: 'bandpass', freq: 1800, to: 700, q: 0.9, dur: 0.38, vol: 0.45, attack: 0.03 }),
+    ...[0.05, 0.16, 0.27].map((t, i) => tone({ type: 'sine', from: 900 + i * 220, to: 1500 + i * 260, at: t, dur: 0.06, vol: 0.22, attack: 0.005 })),
+  ],
+  // 竹竿扶起來：竹子嘎吱兩聲往上，最後輕輕敲一下
+  creak: [
+    tone({ type: 'triangle', from: 210, to: 260, dur: 0.18, vol: 0.18, attack: 0.04 }), tone({ type: 'triangle', from: 240, to: 300, at: 0.2, dur: 0.18, vol: 0.18, attack: 0.04 }),
+    ...wood(520, 0.42, 0.32),
+  ],
   // 升級：木琴快速往上五個音＋風鈴
   levelup: [...marimba(C5, 0, 0.3, 0.18), ...marimba(D5, 0.06, 0.3, 0.18), ...marimba(E5, 0.12, 0.3, 0.18), ...marimba(G5, 0.18, 0.3, 0.18), ...marimba(A5, 0.24, 0.36, 0.4), ...bell(E6, 0.27, 0.16, 0.45)],
 };

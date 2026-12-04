@@ -21,3 +21,4 @@ playwright-report/
 CLAUDE.md
 .claude/
 __pycache__/
+test-results-dev/

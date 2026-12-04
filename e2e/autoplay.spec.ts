@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 type Snap = {
   map?: string; x: number; y: number; dialog: string | null; busy?: boolean; menu?: number | null; money?: number;
   npcs?: { id: string; x: number; y: number }[];
-  phase?: string; result?: string | null; enemy?: { hp: number; species: string }; sfx?: string[]; daze?: boolean; enemyShown?: boolean; rustles?: number; habit?: string | null;
+  phase?: string; result?: string | null; enemy?: { hp: number; species: string }; sfx?: string[]; daze?: boolean; enemyShown?: boolean; rustles?: number; habit?: string | null; obstacles?: Record<string, boolean>; act?: string | null;
   /** 最近冒過的頭上符號，例 'cat:heart'（v0.2 阿橘的反應） */
   emotes?: string[];
   /** 地上還沒撿的作業（'page1@18,9'）、現在攤開的作業 */
@@ -133,6 +133,8 @@ async function warp(page: Page, map: string, x: number, y: number) {
   await pf(page, 'warp', map, x, y);
   await expect.poll(async () => { const t = await snap(page); return [t?.map, t?.x, t?.y]; }).toEqual([map, x, y]);
   await waitFree(page);
+  // 剛換地圖的 250 毫秒不收按鍵（Overworld 的 inputGraceUntil），接著按的鍵會被吃掉
+  await page.waitForTimeout(300);
 }
 
 /** 開新遊戲直接進地圖、翻完開場 */
@@ -436,6 +438,77 @@ test('打輸了：回到上次休息的地方，體力恢復', async ({ page }) 
   const g = await game(page);
   expect([g.map, g.x, g.y]).toEqual(['village_road', 23, 6]);
   expect(g.party.every((m) => m.hp > 1)).toBe(true);
+});
+
+// v0.5 地圖上幫忙（docs/design/v05_設計.md 第 4 節）：坍方擋路、借工寮的土豆仔清掉；山泉乾了，提水讓它流出來，茶米仔才會出現。
+// 沒有收服對的島獸也過得去（就地的辦法），不用回頭碰運氣。
+test('山上：坍方借土豆仔推開、山泉提水，茶米仔出來了', async ({ page }) => {
+  test.setTimeout(150_000); // 兩段動畫＋最多十幾場遇敵
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await newGame(page, 11);
+  await pf(page, 'boost', 14); // 山上的野生島獸 10–13 級（第一版沒加：逃跑失敗被打倒，回到村子）
+  await warp(page, 'mountain_tea', 11, 23);
+  await tap(page, 'up');
+  expect((await snap(page)).y).toBe(23);
+  await expect.poll(async () => (await snap(page)).act).toBe('看坍方');
+  await tap(page, 'confirm');
+  await expect.poll(async () => (await snap(page)).dialog ?? '').toContain('石頭滑下來');
+  await clearDialog(page); await waitFree(page);
+  expect((await snap(page)).obstacles).toEqual({ rockfall_cleared: false, spring_on: false });
+  // 工寮的土豆仔
+  await warp(page, 'mountain_tea', 7, 27);
+  await tap(page, 'left');
+  await expect.poll(async () => (await snap(page)).act).toBe('找土豆仔');
+  await tap(page, 'confirm');
+  await clearDialog(page); await waitFree(page);
+  // 回去推開
+  await warp(page, 'mountain_tea', 11, 23);
+  await tap(page, 'up');
+  await tap(page, 'confirm');
+  await expect.poll(async () => { const s = await snap(page); if (s.dialog) await tap(page, 'confirm'); return s.cutscene; }, { timeout: 15000 }).toBe('help:rockfall');
+  await clearDialog(page); await waitFree(page, 20000);
+  expect((await snap(page)).obstacles!.rockfall_cleared).toBe(true);
+  await tap(page, 'up');
+  await expect.poll(async () => (await snap(page)).y).toBe(22);
+  // 山泉：還沒流以前，草叢只遇得到別的島獸
+  await warp(page, 'mountain_tea', 3, 8);
+  await tap(page, 'up');
+  await expect.poll(async () => (await snap(page)).act).toBe('看泉眼');
+  await tap(page, 'confirm');
+  await clearDialog(page); await waitFree(page, 20000);
+  expect((await snap(page)).obstacles!.spring_on).toBe(true);
+  await expect.poll(async () => (await snap(page)).act).toBe('看看');
+  // 泉水流出來以後，左邊的草叢遇得到茶米仔（多試幾次）
+  let sawTea = false;
+  for (let i = 0; i < 12 && !sawTea; i++) {
+    await warp(page, 'mountain_tea', 3, 9);
+    await pf(page, 'forceEncounter');
+    await tap(page, 'down');
+    await waitScene(page, 'battle');
+    sawTea = (await battleTurn(page)) === 'command' && (await snap(page)).enemy?.species === 'tea_bud';
+    await runAway(page);
+    await waitScene(page, 'overworld');
+    await waitFree(page);
+  }
+  expect(sawTea).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+// 坐阿伯的小貨車：颱風前一晚以後（day2）阿伯載你上山；山腳的車載你回村子
+test('阿伯的小貨車：上山、下山', async ({ page }) => {
+  await newGame(page, 11);
+  await pf(page, 'flag', 'day2', true);
+  await warp(page, 'village_road', 13, 6);
+  await tap(page, 'up');
+  await tap(page, 'confirm');
+  await expect.poll(async () => { const s = await snap(page); if (s?.dialog) await tap(page, 'confirm'); return s?.map; }, { timeout: 15000 }).toBe('mountain_tea');
+  await waitFree(page);
+  expect([(await snap(page)).x, (await snap(page)).y]).toEqual([11, 28]);
+  await tap(page, 'down');
+  await expect.poll(async () => (await snap(page)).act).toBe('坐車下山');
+  await tap(page, 'confirm');
+  await expect.poll(async () => { const s = await snap(page); if (s?.dialog) await tap(page, 'confirm'); return s?.map; }, { timeout: 15000 }).toBe('village_road');
 });
 
 // v0.5 習性：狀態一直寫在對方體力框下面。連打兩場（第一版的牌子第二場會當掉：場景物件重用，留著上一場被清掉的參照）

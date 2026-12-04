@@ -4,7 +4,8 @@ import Phaser from 'phaser';
 import { music } from '../audio';
 import { data } from '../core/data';
 import { markSeen, rollEncounter } from '../core/game';
-import { actionVerb, DIRS, exitAt, findPath, interactionAt, isEncounterTile, npcPlace, stepsApart, step, trainerSees, type Dir, type NpcDef, type Pickup } from '../core/map';
+import { actionVerb, DIRS, encounterTable, exitAt, findPath, interactionAt, isEncounterTile, npcPlace, obstacleAt, stepsApart, step, trainerSees, type Dir, type NpcDef, type Pickup } from '../core/map';
+import { drawObstacle, playHelp, type ObstacleView } from '../ui/fieldhelp';
 import { createMon, displayName, maxHp } from '../core/monster';
 import { runScript, type ScriptHost } from '../core/script';
 import { heldDir, reducedMotion, takePressed } from '../input';
@@ -86,6 +87,8 @@ export class OverworldScene extends Phaser.Scene {
   private actLabel: string | null = null;
   /** 草叢沙沙響了幾次（測試看的） */
   private rustleCount = 0;
+  /** 擋路的東西（v0.5 地圖上幫忙） */
+  private obstacles: ObstacleView[] = [];
   /** 颱風倒數：地上的雲影 */
   private clouds!: CloudShadows;
   /** 演過的符號（自動試玩用，最多留 10 個） */
@@ -110,6 +113,7 @@ export class OverworldScene extends Phaser.Scene {
     this.busy = false;
     this.npcs = [];
     this.panels = [];
+    this.obstacles = [];
     // ?look=d：背景調淡（人物不動）。畫風實測的像素風不調。
     const mapKey = DIM_BG && !session.set.pixelArt ? dimmedKey(this, session.tex(m.art.map)) : session.tex(m.art.map);
     this.mapTex = mapKey;
@@ -124,6 +128,7 @@ export class OverworldScene extends Phaser.Scene {
     for (const d of m.decals ?? []) this.drawChalk(d.x * T + T / 2, d.y * T + T / 2, d.text, d.angle ?? 0, d.doodle);
     this.pickups = (m.pickups ?? []).filter((p) => !g.flags[p.id])
       .map((p) => ({ def: p, sprite: makePaper(this, p.x * T + T / 2, p.y * T + T / 2 + 6) }));
+    this.obstacles = (m.obstacles ?? []).map((o) => drawObstacle(this, o, T, !!g.flags[o.flag]));
     if (session.debugGrid) this.drawGrid();
     // 雲影用自己的亂數（照地圖和進度固定），不動到遊戲的亂數：遇敵、戰鬥照樣重現得了
     let seed = [...m.id].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) >>> 0;
@@ -282,7 +287,7 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   private occupied(x: number, y: number) {
-    return this.npcs.some((n) => n.x === x && n.y === y);
+    return this.npcs.some((n) => n.x === x && n.y === y) || !!obstacleAt(session.map, session.game.flags, x, y);
   }
 
   private place(w: Walker, x: number, y: number) {
@@ -519,7 +524,7 @@ export class OverworldScene extends Phaser.Scene {
       const d = DIRS[this.hero.facing];
       const x = hx + d.dx, y = hy + d.dy;
       const npc = this.npcs.find((n) => n.x === x && n.y === y);
-      verb = this.pickupAt(x, y) ? '撿起來' : actionVerb(session.map, npc?.def, !!npc && this.talkable(npc), x, y);
+      verb = this.pickupAt(x, y) ? '撿起來' : actionVerb(session.map, npc?.def, !!npc && this.talkable(npc), x, y, session.game.flags);
     }
     if (verb !== this.actLabel) { this.actLabel = verb; setActionLabel(verb); }
   }
@@ -536,6 +541,8 @@ export class OverworldScene extends Phaser.Scene {
     }
     const pk = this.pickupAt(x, y);
     if (pk) { void this.run(pk.def.script); return true; }
+    const ob = obstacleAt(session.map, session.game.flags, x, y);
+    if (ob) { void this.run(ob.script); return true; }
     const it = interactionAt(session.map, x, y);
     if (it?.script) { void this.run(it.script); return true; }
     if (it?.text) { void this.sayThenFree(it.text); return true; }
@@ -595,7 +602,7 @@ export class OverworldScene extends Phaser.Scene {
       if (!tr || session.game.flags[tr.flag]) continue;
       if (trainerSees(m, n, n.def.sight ?? 3, x, y)) { void this.challenge(n, true); return; }
     }
-    if (isEncounterTile(m, x, y) && m.encounters && session.encounters &&
+    if (isEncounterTile(m, x, y) && m.encounters && session.encounters && encounterTable(m, session.game.flags, x, y).length &&
         (session.forceEncounter || session.rng.chance(m.encounters.rate))) {
       session.forceEncounter = false;
       this.startWild();
@@ -651,9 +658,39 @@ export class OverworldScene extends Phaser.Scene {
       healed: () => { g.lastHeal = { map: g.map, x: g.x, y: g.y, facing: g.facing }; },
       emote: (who, icon) => this.emote(who, icon as Emote),
       page: (id, lines) => this.showPage(id, lines),
+      help: (kind, by) => this.help(kind, by),
+      goto: (map, x, y, facing) => this.warp({ map, x, y, facing }),
       cutscene: (id) => (id === 'wind' ? this.windCutscene() : id === 'pages' ? this.comparePages() : id === 'peek' ? this.peekCutscene() : Promise.resolve()),
       ending: () => this.ending(),
     };
+  }
+
+  /**
+   * 地圖上幫忙：找最近一個還沒清掉、種類對的障礙，演島獸（或主角和阿橘）把它清掉。
+   * 山泉流出來以後，旁邊的高草叢晃一晃：裡面開始有島獸了。
+   */
+  private async help(kind: string, by: string) {
+    const T = session.map.tileSize;
+    const hx = this.hero.sprite.x, hy = this.hero.sprite.y;
+    const v = this.obstacles.filter((o) => o.ob.kind === kind && !o.cleared)
+      .sort((a, b) => Math.hypot(a.x - hx, a.y - hy) - Math.hypot(b.x - hx, b.y - hy))[0];
+    if (!v) return;
+    this.cutsceneOn = `help:${kind}`;
+    const monKey = (sp: string) => {
+      const k = session.tex(data().species.get(sp)?.art.front ?? '');
+      return this.textures.exists(k) ? k : session.tex('wanglai_front');
+    };
+    await playHelp(this, v, by, { hero: { x: hx, y: hy }, monKey, sweat: () => { void this.emote('cat', 'sweat'); } }, T);
+    if (kind === 'spring') {
+      const m = session.map;
+      const tx = Math.floor(v.x / T), ty = Math.floor(v.y / T);
+      const near: [number, number][] = [];
+      for (let y = ty - 4; y <= ty + 4; y++) for (let x = tx - 5; x <= tx + 5; x++) if (isEncounterTile(m, x, y)) near.push([x, y]);
+      near.sort((a, b) => Math.hypot(a[0] - tx, a[1] - ty) - Math.hypot(b[0] - tx, b[1] - ty));
+      for (const [i, [x, y]] of near.slice(0, 4).entries()) this.time.delayedCall(i * 160, () => rustle(this, x * T + T / 2, (y + 1) * T - 4, 1.1));
+      await new Promise((r) => this.time.delayedCall(800, r));
+    }
+    this.cutsceneOn = null;
   }
 
   /** 訓練師：（看到你的話先冒驚嘆號、走過來）說開場白，然後開打 */
@@ -721,7 +758,7 @@ export class OverworldScene extends Phaser.Scene {
     this.busy = true;
     const f = session.forceSpecies;
     session.forceSpecies = null;
-    const enemy = f ? createMon(f.species, f.level, session.rng) : rollEncounter(m.encounters!.table, session.rng);
+    const enemy = f ? createMon(f.species, f.level, session.rng) : rollEncounter(encounterTable(m, session.game.flags, this.hero.tx, this.hero.ty), session.rng);
     markSeen(session.game, enemy.species);
     saveGame();
     this.transition(() => this.scene.start('battle', { enemy }));
@@ -927,7 +964,8 @@ export class OverworldScene extends Phaser.Scene {
       menu: this.menus.open ? this.menus.top!.index : null, money: session.game.money,
       npcs: this.npcs.map((n) => ({ id: n.def.id, x: n.x, y: n.y, bubble: n.bubble.visible })),
       spots: this.spotBubbles.filter((b) => b.g.visible).map((b) => `${b.x},${b.y}`),
-      grass: { hero: this.hero.grass, cat: this.cat.grass }, act: this.actLabel, rustles: this.rustleCount, weather: this.clouds.weather.stage, emotes: this.emoteLog,
+      grass: { hero: this.hero.grass, cat: this.cat.grass }, act: this.actLabel, rustles: this.rustleCount,
+      obstacles: Object.fromEntries(this.obstacles.map((v) => [v.ob.flag, v.cleared])), weather: this.clouds.weather.stage, emotes: this.emoteLog,
       pickups: this.pickups.map((p) => `${p.def.id}@${p.def.x},${p.def.y}`), page: this.pageOpen, cutscene: this.cutsceneOn,
     };
   }

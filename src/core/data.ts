@@ -1,5 +1,6 @@
 // 遊戲資料：怪獸、招式、屬性、道具都從 JSON 讀進來，這裡只定義形狀與載入時的檢查。
 import { HABITS, type HabitId } from './habit';
+import { OBSTACLE_KINDS, type Dir, type ObstacleKind } from './map';
 import typesJson from '../data/types.json';
 import movesJson from '../data/moves.json';
 import monstersJson from '../data/monsters.json';
@@ -78,6 +79,10 @@ export type ScriptStep =
   | { page: string; say: string[] }
   /** 用程式演的小過場（沒有字）：wind 是開場的怪風把作業吹走 */
   | { cutscene: Cutscene }
+  /** 地圖上幫忙（v0.5）：kind 是哪一種障礙；by 是誰來幫：島獸 id，或 hero（主角和阿橘自己來，比較慢） */
+  | { help: ObstacleKind; by: string }
+  /** 換地圖（坐阿伯的小貨車上山、下山）：腳本到這裡結束 */
+  | { goto: string; x: number; y: number; facing?: Dir }
   | { ending: true };
 
 export interface GameData {
@@ -157,6 +162,11 @@ export function validate(d: GameData): string[] {
       if ('emote' in st && !['surprise', 'question', 'sweat', 'heart'].includes(st.icon)) errs.push(`腳本 ${id} 的符號不存在：${st.icon}`);
       if ('page' in st && !d.pages.has(st.page)) errs.push(`腳本 ${id} 的作業不存在：${st.page}`);
       if ('cutscene' in st && !CUTSCENES.includes(st.cutscene)) errs.push(`腳本 ${id} 的過場不存在：${st.cutscene}`);
+      if ('help' in st) {
+        if (!(OBSTACLE_KINDS as readonly string[]).includes(st.help)) errs.push(`腳本 ${id} 的幫忙種類不存在：${st.help}`);
+        if (st.by !== 'hero' && !d.species.has(st.by)) errs.push(`腳本 ${id} 幫忙的島獸不存在：${st.by}`);
+      }
+      if ('if' in st) for (const c of st.if.split('|')) if (c.startsWith('has:') && !d.species.has(c.slice(4))) errs.push(`腳本 ${id} 的條件問的島獸不存在：${c}`);
     }
   }
   for (const p of d.pages.values()) if (!(p.swirl >= 1 && p.swirl <= 4)) errs.push(`作業 ${p.id} 的 swirl 要在 1–4`);

@@ -119,9 +119,25 @@ MIT（見 LICENSE），作者 lzrong0203（不會寫程式 plusForm），由 Cla
 
 兩輪沒選上的候選圖（共 21 張）都留在 plusform-game-media/art/v02/diary/。
 
+### v05 新島獸（2026-12-05，Codex、Gemini 各畫一版）
+
+六隻有習性的新島獸。Codex、Gemini 用同一份提示各畫一張；柿餅仔、石花仔第一輪兩家都畫不對（太圓、像長頭髮），改提示畫第二輪。全部候選圖（含沒選上的 10 張）在 plusform-game-media/art/v05/，三道檢核在 art/review/v05/summary.md，挑選理由在 art/review/v05/picks.md。處理：tools/process_v05.py（去背、裁切、存畫面高度的 2 倍）。
+
+| 遊戲裡的檔案（public/assets/game/） | 素材 | 生成工具 | 原始候選圖 | 提示詞 | 誰挑的 | 盲審分數（Gemini／Codex） |
+|---|---|---|---|---|---|---|
+| tea_bud_front.png | 島獸（茶米仔） | Codex（codex exec 內建生圖工具），風格參考圖是 v0.1 的蓮霧仔 | plusform-game-media/art/v05/codex/mon_tea_bud.png | art/prompts/v05/mon_tea_bud_body.txt＋_style_ehon.txt | Claude 暫選（照三道檢核挑；等 Steve 挑） | 3.75／4.25 |
+| tung_front.png | 島獸（油桐仔） | Gemini（Nano Banana Pro，gemini-3-pro-image，2K），風格參考圖是 v0.1 的蓮霧仔 | plusform-game-media/art/v05/gemini/mon_tung.png | art/prompts/v05/mon_tung_body.txt＋_style_ehon.txt | Claude 暫選（照三道檢核挑；等 Steve 挑） | 4.75／4.50 |
+| persimmon_front.png | 島獸（柿餅仔） | Codex（codex exec 內建生圖工具），風格參考圖是 v0.1 的蓮霧仔 | plusform-game-media/art/v05/codex/mon_persimmon_v2.png | art/prompts/v05/mon_persimmon_body.txt（第二輪；第一輪留在 mon_persimmon_body_第一輪.txt）＋_style_ehon.txt | Claude 暫選（照三道檢核挑；等 Steve 挑） | 4.00／4.25 |
+| tetrapod_front.png | 島獸（消波塊仔） | Gemini（Nano Banana Pro，gemini-3-pro-image，2K），風格參考圖是 v0.1 的蓮霧仔 | plusform-game-media/art/v05/gemini/mon_tetrapod.png | art/prompts/v05/mon_tetrapod_body.txt＋_style_ehon.txt | Claude 暫選（照三道檢核挑；等 Steve 挑） | 5.00／4.50 |
+| casuarina_front.png | 島獸（木麻黃仔） | Codex（codex exec 內建生圖工具），風格參考圖是 v0.1 的蓮霧仔 | plusform-game-media/art/v05/codex/mon_casuarina.png | art/prompts/v05/mon_casuarina_body.txt＋_style_ehon.txt | Claude 暫選（照三道檢核挑；等 Steve 挑） | 3.75／4.25 |
+| agar_front.png | 島獸（石花仔） | Codex（codex exec 內建生圖工具），風格參考圖是 v0.1 的蓮霧仔 | plusform-game-media/art/v05/codex/mon_agar_v2.png | art/prompts/v05/mon_agar_body.txt（第二輪；第一輪留在 mon_agar_body_第一輪.txt）＋_style_ehon.txt | Claude 暫選（照三道檢核挑；等 Steve 挑） | 4.75／3.50 |
+
 ### 程式處理（不是新的生成圖）
 
 - 人物描邊、背景調淡（2026-12-04，畫法實測 ?look=c、?look=d）：遊戲執行時由 src/ui/look.ts 從上面的原圖算出來，不另外存檔。描邊是原圖剪影塗深棕 #2b1d12、往外擴 2 個設計單位、不透明度 90%；調淡是飽和度 ×0.75、亮度 ×0.92。參數依據 docs/research/mobile_readability.md 第三節第 3、5 項。由 Claude 實作；要不要採用，等 Steve 用手機比較後決定。
+- map_mountain_tea.webp（2026-12-05，暫用）：山上茶園的正式地圖還沒畫，先用 tools/map_guide.py 把格子 JSON 畫成色塊圖（放大 2 倍）。之後拿這張當參考圖請 Gemini／Codex 畫正式版，畫好就換掉。
+- 地圖上幫忙的坍方、山泉、竹竿（2026-12-05，暫用）：src/ui/fieldhelp.ts 用程式畫的色塊（灰石頭、石頭圍的泉眼、竹竿＋小魚乾），跟正式地圖一起換成畫的。
+- 音效 rumble（坍方的石頭滾開）、splash（山泉湧出來）、creak（竹竿扶起來）：src/sfx.ts 程式合成，跟其他音效同一套做法。
 
 ## 音效（v0.3）
 

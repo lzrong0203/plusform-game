@@ -3,7 +3,8 @@ export type Dir = 'up' | 'down' | 'left' | 'right';
 
 export interface TileDef { name: string; walk: boolean; encounter?: boolean }
 
-export interface EncounterEntry { monster: string; minLevel: number; maxLevel: number; weight: number }
+/** flag：這個旗標設了才會遇到（例：山泉流出來以後，茶米仔才肯出來）；tile：只在這種草叢遇到（岔路的草叢用不同字元） */
+export interface EncounterEntry { monster: string; minLevel: number; maxLevel: number; weight: number; flag?: string; tile?: string }
 
 /** 對著某一格按確認：直接說幾句話，或跑一個腳本 */
 /** 地圖上可以按 A 看的東西。hint：靠近時頭上浮「…」（門、商店這種容易錯過的）；verb：A 鍵旁的字，沒寫就是「看看」 */
@@ -44,6 +45,34 @@ export interface MapDef {
   decals?: Decal[];
   /** 地上撿得起來的東西（被風吹走的作業）：旗標 id 還沒設就畫在地上，走上去或對著按 A 就跑 script */
   pickups?: Pickup[];
+  /** 擋路的東西（v0.5 地圖上幫忙）：旗標還沒設就擋住、對著按 A 跑 script；設了就不擋（畫成清掉以後的樣子） */
+  obstacles?: Obstacle[];
+}
+
+export const OBSTACLE_KINDS = ['rockfall', 'spring', 'pole'] as const;
+export type ObstacleKind = (typeof OBSTACLE_KINDS)[number];
+
+/** rockfall 坍方、spring 乾掉的山泉（不擋路，只是按 A 的地方）、pole 倒下的曬魚竹竿 */
+export interface Obstacle {
+  kind: ObstacleKind;
+  /** 清掉以後設的旗標 */
+  flag: string;
+  /** 佔的格子 */
+  tiles: [number, number][];
+  /** 對著按 A 跑的腳本；A 鍵旁的字 */
+  script: string;
+  verb: string;
+}
+
+/** (x,y) 上還沒清掉的障礙 */
+export function obstacleAt(m: MapDef, flags: Record<string, boolean>, x: number, y: number): Obstacle | undefined {
+  return m.obstacles?.find((o) => !flags[o.flag] && o.tiles.some(([a, b]) => a === x && b === y));
+}
+
+/** 現在、在這一格遇得到的島獸（有的要先設旗標；有的只在某一種草叢）。沒給 (x,y) 就不管在哪一格 */
+export function encounterTable(m: MapDef, flags: Record<string, boolean>, x?: number, y?: number): EncounterEntry[] {
+  const here = x === undefined || y === undefined ? undefined : m.rows[y]?.[x];
+  return (m.encounters?.table ?? []).filter((e) => (!e.flag || flags[e.flag]) && (!e.tile || here === undefined || e.tile === here));
 }
 
 export interface Pickup {
@@ -122,6 +151,11 @@ export function validateMap(m: MapDef): string[] {
     const len = e.side === 'left' || e.side === 'right' ? m.height : m.width;
     if (e.from > e.to || e.from < 0 || e.to >= len) errs.push(`${m.id}：出口 ${e.side} ${e.from}–${e.to} 範圍不對`);
   }
+  for (const o of m.obstacles ?? []) {
+    if (!(OBSTACLE_KINDS as readonly string[]).includes(o.kind)) errs.push(`${m.id}：障礙 ${o.flag} 的種類不存在：${o.kind}`);
+    if (!o.tiles.length) errs.push(`${m.id}：障礙 ${o.flag} 沒有格子`);
+    for (const [x, y] of o.tiles) if (!inBounds(m, x, y)) errs.push(`${m.id}：障礙 ${o.flag} 的格子 (${x},${y}) 在地圖外`);
+  }
   for (const n of m.npcs ?? []) {
     if (!inBounds(m, n.x, n.y)) errs.push(`${m.id}：${n.id} 站在地圖外`);
     if (!n.script && !n.trainer) errs.push(`${m.id}：${n.id} 沒有腳本也不是訓練師`);
@@ -129,6 +163,7 @@ export function validateMap(m: MapDef): string[] {
   if (m.encounters) {
     if (!(m.encounters.rate > 0 && m.encounters.rate <= 1)) errs.push(`${m.id}：遇敵率要在 0–1`);
     for (const e of m.encounters.table) if (e.minLevel > e.maxLevel) errs.push(`${m.id}：${e.monster} 最低等級比最高等級大`);
+    for (const e of m.encounters.table) if (e.tile && !m.legend[e.tile]?.encounter) errs.push(`${m.id}：${e.monster} 寫在「${e.tile}」，那不是草叢`);
   }
   return errs;
 }
@@ -169,8 +204,10 @@ export function stepsApart(ax: number, ay: number, bx: number, by: number): numb
  * 面前那一格按 A 會做什麼：回傳 A 鍵旁要顯示的字，沒東西回傳 null。
  * talkable：那一格站的村民現在能不能說話（有腳本、或還沒打過的訓練師）；村民優先於地上的東西，跟按 A 的判斷一樣。
  */
-export function actionVerb(m: MapDef, npc: NpcDef | undefined, talkable: boolean, x: number, y: number): string | null {
+export function actionVerb(m: MapDef, npc: NpcDef | undefined, talkable: boolean, x: number, y: number, flags: Record<string, boolean> = {}): string | null {
   if (npc && talkable) return npc.verb ?? '說話';
+  const ob = obstacleAt(m, flags, x, y);
+  if (ob) return ob.verb;
   const it = interactionAt(m, x, y);
   if (it && (it.script || it.text)) return it.verb ?? '看看';
   return null;
