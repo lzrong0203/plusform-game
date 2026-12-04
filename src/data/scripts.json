@@ -280,6 +280,9 @@
    {
     "emote": "cat",
     "icon": "question"
+   },
+   {
+    "cutscene": "peek"
    }
   ],
   "page2_get": [

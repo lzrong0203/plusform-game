@@ -1,6 +1,6 @@
 // 看懂度提示（docs/research/mobile_readability.md 第三節第 4 項）：
 // - 2 步內有可以說話的人、容易錯過的門，頭上浮「…」泡泡
-// - 手機上 A 鍵旁邊寫按了會做什麼（說話／看看／買東西）
+// - 手機上 A 鍵旁邊寫按了會做什麼（找阿嬤／看看／買東西；人的寫在地圖 JSON 的 verb）
 // 平常畫面保持乾淨，只在靠近時出現。
 import Phaser from 'phaser';
 import type { Theme } from '../theme';

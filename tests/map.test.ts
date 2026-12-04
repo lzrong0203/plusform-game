@@ -35,9 +35,10 @@ describe('地圖', () => {
     expect(step(m, 0, 6, 'left')).toEqual({ x: 0, y: 6, moved: false, exit: 'left' });
     expect(step(m, 7, 7, 'down').moved).toBe(true);
   });
-  it('A 鍵旁的字：村民說話、東西看看、商店買東西；沒東西就不顯示', () => {
+  it('A 鍵旁的字：村民寫要找誰、東西看看、商店買東西；沒東西就不顯示', () => {
     const grandma = m.npcs!.find((n) => n.id === 'grandma') as NpcDef;
-    expect(actionVerb(m, grandma, true, 24, 6)).toBe('說話');
+    expect(actionVerb(m, grandma, true, 24, 6)).toBe('找阿嬤'); // v0.3 盲測：兩個「…」擠在一起時，不知道 A 會找誰
+    expect(actionVerb(m, { ...grandma, verb: undefined }, true, 24, 6)).toBe('說話'); // 沒寫就是「說話」
     expect(actionVerb(m, grandma, false, 24, 6)).toBe(null); // 打過的訓練師、沒腳本：按 A 沒反應，就不寫
     expect(actionVerb(m, undefined, false, 9, 5)).toBe('看看');
     expect(actionVerb(m, undefined, false, 6, 5)).toBe('買東西');

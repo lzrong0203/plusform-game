@@ -23,6 +23,7 @@ import { VERSION } from '../version';
 import { CloudShadows } from '../ui/clouds';
 import { showEmote, type Emote } from '../ui/emote';
 import { weatherFor } from '../core/weather';
+import { rustle } from '../ui/rustle';
 
 const STEP_MS = 170;
 /**
@@ -46,6 +47,8 @@ interface Walker {
   phase: number;
   prefix: 'hero' | 'cat';
   baseY: number;
+  /** 上一次沙沙響的格子：同一格只響一次 */
+  rustled?: string;
 }
 
 interface Npc {
@@ -81,6 +84,8 @@ export class OverworldScene extends Phaser.Scene {
   /** 地上容易錯過的東西（門、商店）頭上的「…」 */
   private spotBubbles: { x: number; y: number; g: Phaser.GameObjects.Graphics }[] = [];
   private actLabel: string | null = null;
+  /** 草叢沙沙響了幾次（測試看的） */
+  private rustleCount = 0;
   /** 颱風倒數：地上的雲影 */
   private clouds!: CloudShadows;
   /** 演過的符號（自動試玩用，最多留 10 個） */
@@ -288,7 +293,15 @@ export class OverworldScene extends Phaser.Scene {
     w.sprite.setDepth(y);
     w.shadow.setDepth(y - 1);
     // 腳在格子底邊往上 4，走過格子中線才算換格：走進草叢走到一半，腳才被蓋住
-    w.grass = isEncounterTile(session.map, Math.floor(x / T), Math.floor((y + 4 - T / 2) / T));
+    const gx = Math.floor(x / T), gy = Math.floor((y + 4 - T / 2) / T);
+    w.grass = isEncounterTile(session.map, gx, gy);
+    // 走進一格高草叢：草晃一下（站著不動、讀檔放到草叢裡不算）
+    const key = `${session.map.id}:${gx},${gy}`;
+    if (w.grass && w.moving && w.rustled !== key) {
+      rustle(this, x, y, w.prefix === 'hero' ? 1 : 0.75);
+      this.rustleCount++;
+    }
+    w.rustled = w.grass ? key : undefined;
   }
 
   private applyFacing(w: Walker) {
@@ -385,6 +398,62 @@ export class OverworldScene extends Phaser.Scene {
     });
     this.cutsceneOn = null;
     if (first && !reducedMotion()) await this.lookAt(first.sprite.x, first.sprite.y);
+  }
+
+  /** 草叢裡露出島獸的葉子（撿到第一張作業之後）：最近的高草叢沙沙動、冒出一撮鳳梨葉又縮回去，阿橘嚇一跳。沒有字。
+   *  v0.3 盲測（Codex）：新手看得出哪裡草比較高，卻不知道那是可以走進去找島獸的地方。 */
+  private async peekCutscene() {
+    const m = session.map, T = m.tileSize, hx = this.hero.tx, hy = this.hero.ty;
+    let best: { x: number; y: number } | null = null, bd = Infinity;
+    m.rows.forEach((row, y) => [...row].forEach((_, x) => {
+      const d = Math.abs(x - hx) + Math.abs(y - hy);
+      if (d >= 2 && d < bd && d <= 6 && isEncounterTile(m, x, y)) { bd = d; best = { x, y }; }
+    }));
+    if (!best) return;
+    const { x: gx, y: gy } = best as { x: number; y: number };
+    this.cutsceneOn = 'peek';
+    announce('旁邊的高草叢沙沙動了一下，冒出一撮尖尖的葉子和一雙眼睛，又縮回去了。');
+    const cx = gx * T + T / 2, foot = gy * T + T - 4;
+    if (reducedMotion()) {
+      await this.emote('cat', 'surprise', 800);
+      this.cutsceneOn = null;
+      return;
+    }
+    const wait = (ms: number) => new Promise<void>((r) => this.time.delayedCall(ms, r));
+    // 葉子：旺來仔正面圖只露出頭頂那一段，從草線底下冒上來（每一格重新裁，草線以下不畫）
+    const img = this.add.image(cx, 0, session.tex('wanglai_front')).setOrigin(0.5, 0).setDepth(foot - 1);
+    const sc = (T * 1.15) / img.width;
+    img.setScale(sc);
+    const line = foot - T * 0.55, H = img.height;
+    const show = 0.68; // 露出圖的上面不到七成：葉子和一雙眼睛（只露葉子像一撮黃草，看不出是島獸）
+    // 遮罩：草線以上才看得到，草線是一排鋸齒（草尖），鋸齒裡露出的是地圖本身的草，顏色自然對得上。
+    // 先試過直接裁成一條直線（很假）、前面補畫一排草（顏色對不上、像一塊深色方塊），都不好。
+    const mg = this.make.graphics({}, false);
+    const pts: Phaser.Types.Math.Vector2Like[] = [{ x: cx - T, y: line - T * 2 }, { x: cx + T, y: line - T * 2 }, { x: cx + T, y: line }];
+    for (let i = 0; i <= 12; i++) {
+      const x = cx + T - (i * 2 * T) / 12, lean = (((i * 5) % 3) - 1) * T / 30;
+      pts.push({ x: x + T / 24 + lean, y: line - (5 + ((i * 7) % 5) * 3) }, { x: x + ((i * 3) % 2) * 2, y: line + 2 });
+    }
+    pts.push({ x: cx - T, y: line });
+    mg.fillStyle(0xffffff).fillPoints(pts, true);
+    img.setMask(mg.createGeometryMask());
+    const clip = () => img.setVisible(img.y < line);
+    img.setY(line); clip();
+    rustle(this, cx, foot, 1.15);
+    sfx(this, 'peek');
+    await wait(160);
+    await new Promise<void>((r) => this.tweens.add({ targets: img, y: line - H * sc * show, duration: 240, ease: 'Back.out', onUpdate: clip, onComplete: () => r() }));
+    void this.emote('cat', 'surprise', 800);
+    // 左右張望一下
+    await new Promise<void>((r) => this.tweens.add({ targets: img, x: cx + 3, duration: 110, yoyo: true, repeat: 2, ease: 'Sine.inOut', onComplete: () => r() }));
+    await wait(220);
+    await new Promise<void>((r) => this.tweens.add({ targets: img, y: line + 2, duration: 200, ease: 'Quad.in', onUpdate: clip, onComplete: () => r() }));
+    rustle(this, cx, foot, 0.9);
+    img.clearMask(true);
+    img.destroy();
+    mg.destroy();
+    await wait(250);
+    this.cutsceneOn = null;
   }
 
   /** 三張作業並排看（第三張之後）：漩渦一張一張浮出來，只講一句，讓玩家自己看出它一直跟著 */
@@ -582,7 +651,7 @@ export class OverworldScene extends Phaser.Scene {
       healed: () => { g.lastHeal = { map: g.map, x: g.x, y: g.y, facing: g.facing }; },
       emote: (who, icon) => this.emote(who, icon as Emote),
       page: (id, lines) => this.showPage(id, lines),
-      cutscene: (id) => (id === 'wind' ? this.windCutscene() : id === 'pages' ? this.comparePages() : Promise.resolve()),
+      cutscene: (id) => (id === 'wind' ? this.windCutscene() : id === 'pages' ? this.comparePages() : id === 'peek' ? this.peekCutscene() : Promise.resolve()),
       ending: () => this.ending(),
     };
   }
@@ -856,7 +925,7 @@ export class OverworldScene extends Phaser.Scene {
       menu: this.menus.open ? this.menus.top!.index : null, money: session.game.money,
       npcs: this.npcs.map((n) => ({ id: n.def.id, x: n.x, y: n.y, bubble: n.bubble.visible })),
       spots: this.spotBubbles.filter((b) => b.g.visible).map((b) => `${b.x},${b.y}`),
-      grass: { hero: this.hero.grass, cat: this.cat.grass }, act: this.actLabel, weather: this.clouds.weather.stage, emotes: this.emoteLog,
+      grass: { hero: this.hero.grass, cat: this.cat.grass }, act: this.actLabel, rustles: this.rustleCount, weather: this.clouds.weather.stage, emotes: this.emoteLog,
       pickups: this.pickups.map((p) => `${p.def.id}@${p.def.x},${p.def.y}`), page: this.pageOpen, cutscene: this.cutsceneOn,
     };
   }

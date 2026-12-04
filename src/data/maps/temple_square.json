@@ -75,7 +75,7 @@
  ],
  "npcs": [
   {
-   "id": "keeper",
+   "id": "keeper", "verb": "找廟公",
    "sprite": "npc_keeper",
    "x": 12,
    "y": 6,
@@ -83,7 +83,7 @@
    "script": "keeper"
   },
   {
-   "id": "lion",
+   "id": "lion", "verb": "看石獅仔",
    "sprite": "stone_lion_front",
    "x": 13,
    "y": 9,

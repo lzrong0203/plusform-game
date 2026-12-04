@@ -158,7 +158,7 @@
  ],
  "npcs": [
   {
-   "id": "grandma",
+   "id": "grandma", "verb": "找阿嬤",
    "sprite": "npc_grandma",
    "x": 24,
    "y": 6,
@@ -166,7 +166,7 @@
    "script": "grandma"
   },
   {
-   "id": "uncle",
+   "id": "uncle", "verb": "找阿伯",
    "sprite": "npc_uncle",
    "x": 13,
    "y": 5,

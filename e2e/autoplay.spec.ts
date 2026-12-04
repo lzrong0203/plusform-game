@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 type Snap = {
   map?: string; x: number; y: number; dialog: string | null; busy?: boolean; menu?: number | null; money?: number;
   npcs?: { id: string; x: number; y: number }[];
-  phase?: string; result?: string | null; enemy?: { hp: number; species: string }; sfx?: string[]; daze?: boolean; enemyShown?: boolean;
+  phase?: string; result?: string | null; enemy?: { hp: number; species: string }; sfx?: string[]; daze?: boolean; enemyShown?: boolean; rustles?: number;
   /** 最近冒過的頭上符號，例 'cat:heart'（v0.2 阿橘的反應） */
   emotes?: string[];
   /** 地上還沒撿的作業（'page1@18,9'）、現在攤開的作業 */
@@ -285,6 +285,7 @@ test('竹林小路：走出村子、阿明看到你就來挑戰、打贏才讓�
   await waitScene(page, 'battle');
   // 訓練師的島獸不能收服、不能逃
   await battleTurn(page);
+  expect((await snap(page)).menuItems?.[1]?.sub ?? '', '訓練師的島獸：「道具」下面不寫撐傘機會').toBe('');
   await tap(page, 'down'); await tap(page, 'right'); await tap(page, 'confirm');
   await waitDialog(page, '不能逃跑');
   const money0 = (await game(page)).money;
@@ -437,6 +438,18 @@ test('打輸了：回到上次休息的地方，體力恢復', async ({ page }) 
   expect(g.party.every((m) => m.hp > 1)).toBe(true);
 });
 
+// v0.3 盲測：走進草叢沒有反應，新手不知道可以進去找島獸 → 每走進一格高草叢，草晃一下
+test('走進高草叢：草會晃（同一格只晃一次，走在路上不晃）', async ({ page }) => {
+  await newGame(page, 12);
+  await goTo(page, 12, 8);
+  const before = (await snap(page)).rustles ?? 0;
+  await walk(page, 'right'); // 路邊，不是草叢
+  expect((await snap(page)).rustles, '走在草地上不晃').toBe(before);
+  await walk(page, 'left');
+  await walk(page, 'down'); // (12,9) 高草叢
+  await expect.poll(async () => (await snap(page)).rustles ?? 0).toBeGreaterThan(before);
+});
+
 // 12/04 v0.2.1 錄影：體力滿的時候也能喝青草茶（「恢復了 0 點體力」），白白浪費一回合和一瓶
 test('戰鬥道具：體力滿的時候青草茶反灰，游標直接在小紙傘上', async ({ page }) => {
   await newGame(page, 11);
@@ -445,6 +458,8 @@ test('戰鬥道具：體力滿的時候青草茶反灰，游標直接在小紙�
   await stepIntoGrass(page);
   await waitScene(page, 'battle');
   expect(await battleTurn(page)).toBe('command');
+  // v0.3 盲測：撐傘的機會直接寫在主指令的「道具」下面，不用進到下一層才知道
+  await expect.poll(async () => (await snap(page)).menuItems?.[1]?.sub ?? '').toMatch(/^撐傘約 \d+%$/);
   await tap(page, 'right'); await tap(page, 'confirm'); // 道具
   await expect.poll(async () => (await snap(page)).menuItems?.length ?? 0).toBeGreaterThan(1);
   const s = await snap(page);
@@ -490,12 +505,21 @@ test('作業：開場被怪風吹走，第一張落在草叢旁邊，走過去�
   await goTo(page, 18, 9);
   await waitDialog(page, '第一張作業');
   expect((await snap(page)).page, '攤開作業').toBe('page1');
-  await clearDialog(page);
+  // 撿完：旁邊的高草叢露出島獸的葉子和眼睛又縮回去（v0.3 盲測：新手不知道草叢可以進去找島獸）
+  let sawPeek = false;
+  for (let i = 0; i < 100; i++) {
+    const t = await snap(page);
+    if (t.cutscene === 'peek') sawPeek = true;
+    if (!t.dialog && !t.busy && !t.cutscene && i > 3) break;
+    if (t.dialog) await tap(page, 'confirm');
+    await page.waitForTimeout(80);
+  }
+  expect(sawPeek, '草叢裡露出葉子').toBe(true);
   await waitFree(page);
   s = await snap(page);
   expect(s.page).toBeNull();
   expect(s.pickups, '撿走了').toEqual([]);
-  expect(s.emotes).toContain('cat:question');
+  expect(s.emotes).toEqual(expect.arrayContaining(['cat:question', 'cat:surprise']));
   expect((await game(page)).flags.page1).toBe(true);
   // 選單 → 作業 → 第一張
   await tap(page, 'cancel');
@@ -773,8 +797,8 @@ test.describe('看懂度提示（手機橫放）', () => {
     await expect(page.locator('#actLabel')).toBeVisible();
     await expect(page.locator('#actLabel')).toHaveText('看看');
     await tap(page, 'right');
-    await expect.poll(async () => (await snap(page) as unknown as Snap).act).toBe('說話');
-    await expect(page.locator('#actLabel')).toHaveText('說話');
+    await expect.poll(async () => (await snap(page) as unknown as Snap).act).toBe('找阿嬤');
+    await expect(page.locator('#actLabel')).toHaveText('找阿嬤');
     // 走到商店門口：阿嬤太遠，泡泡收起來；商店門浮泡泡、A 鍵寫「買東西」
     await goTo(page, 6, 6);
     await tap(page, 'up');

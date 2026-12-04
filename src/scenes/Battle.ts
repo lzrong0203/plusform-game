@@ -19,6 +19,7 @@ import { drawPanel, textStyle, type Theme } from '../theme';
 import { BAND, bottomBand, DESIGN_H, DESIGN_W, DialogBox, Menu, uiOffset } from '../ui/widgets';
 import { COMPACT, flatCamera, viewSize } from '../ui/view';
 import { startRain, stopRain } from '../ui/rain';
+import { showEmote } from '../ui/emote';
 
 const MSG_AUTO = 1100;
 
@@ -273,7 +274,17 @@ export class BattleScene extends Phaser.Scene {
     this.showPrompt(`${displayName(activeMon(this.st.player))}要做什麼？`);
     const b = bottomBand(this);
     this.reopenMenu = () => this.commandMenu();
-    const m = new Menu(this, this.theme, [{ label: '招式' }, { label: '道具' }, { label: '隊伍' }, { label: '逃跑' }], { x: b.right - 384, y: BAND.y, w: 384, h: BAND.h });
+    // 野生的：「道具」下面直接寫撐傘的機會（v0.3 盲測：做決定最需要的數字藏在下一層；沒收成回來也一眼看得到現在幾成）
+    let best = 0;
+    if (this.st.wild) {
+      const d = data();
+      for (const [id, n] of Object.entries(session.game.bag)) {
+        const it = d.items.get(id);
+        if (n && n > 0 && it?.kind === 'capture') best = Math.max(best, captureChance(activeMon(this.st.enemy), it.bonus));
+      }
+    }
+    const itemSub = best > 0 ? `撐傘約 ${Math.round(best * 100)}%` : undefined;
+    const m = new Menu(this, this.theme, [{ label: '招式' }, { label: '道具', sub: itemSub }, { label: '隊伍' }, { label: '逃跑' }], { x: b.right - 384, y: BAND.y, w: 384, h: BAND.h });
     m.onSelect = (i) => {
       if (i === 0) this.moveMenu();
       else if (i === 1) this.itemMenu();
@@ -666,10 +677,19 @@ export class BattleScene extends Phaser.Scene {
     }
     await this.wait(260);
     if (success) {
-      // 4. 跳進傘裡、傘收起來、冒亮光
+      // 4. 收起戒備：不抖了、雨停了、身體鬆下來（往下沉一下再回來），傘邊冒一顆愛心
+      //    v0.3 盲測（Codex）：「旺來仔躲進傘裡之後，我也想看到牠終於安心的樣子」
+      this.stopTremble();
+      stopRain(this, rain);
+      sfx(this, 'calm');
+      const s0 = en.scaleX;
+      await this.tweenTo({ targets: en, scaleX: s0 * 1.06, scaleY: s0 * 0.9, duration: 260, ease: 'Sine.out' });
+      void showEmote(this, this.theme, { x: ex + cw * 0.3, y: ey - monH * 0.35, displayHeight: monH * 0.3 }, 'heart', 1000, 1.7);
+      await this.tweenTo({ targets: en, scaleX: s0, scaleY: s0, duration: 320, ease: 'Sine.inOut' });
+      await this.wait(480);
+      // 5. 跳進傘裡、傘收起來、冒亮光
       await this.tweenTo({ targets: en, y: canopyY + 10, scale: 0, alpha: 0, duration: 320, ease: 'Back.in' });
       en.setVisible(false);
-      stopRain(this, rain);
       await this.tweenTo({ targets: u, scaleX: k * 0.25, duration: 180, ease: 'Quad.in' });
       u.setTexture(closedT.key).setScale(k * closedT.squash, k);
       sfx(this, 'caught');

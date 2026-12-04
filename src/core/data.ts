@@ -56,8 +56,8 @@ export interface TrainerDef {
 }
 
 /** 腳本步驟（見 src/data/scripts.json 的說明） */
-/** 程式演的過場：wind 開場怪風；pages 三張作業並排（第三張之後） */
-export const CUTSCENES = ['wind', 'pages'] as const;
+/** 程式演的過場：wind 開場怪風；pages 三張作業並排（第三張之後）；peek 旁邊草叢露出島獸的葉子（第一張之後） */
+export const CUTSCENES = ['wind', 'pages', 'peek'] as const;
 export type Cutscene = (typeof CUTSCENES)[number];
 
 export type ScriptStep =

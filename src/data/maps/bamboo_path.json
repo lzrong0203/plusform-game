@@ -109,7 +109,7 @@
  ],
  "npcs": [
   {
-   "id": "ming",
+   "id": "ming", "verb": "找阿明",
    "sprite": "npc_ming",
    "x": 16,
    "y": 3,

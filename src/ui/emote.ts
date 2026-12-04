@@ -46,7 +46,8 @@ function draw(scene: Phaser.Scene, theme: Theme, icon: Emote) {
  * 在 at 的頭上冒一個符號，彈出來、停一下、淡掉；人在走的話符號跟著走。回傳 Promise，演完才 resolve。
  * at：有 x、y（腳底）和 displayHeight 的圖
  */
-export function showEmote(scene: Phaser.Scene, theme: Theme, at: { x: number; y: number; displayHeight: number }, icon: Emote, ms = 900): Promise<void> {
+/** size：戰鬥畫面的島獸比地圖上的人大很多，符號跟著放大（1 = 地圖上的大小） */
+export function showEmote(scene: Phaser.Scene, theme: Theme, at: { x: number; y: number; displayHeight: number }, icon: Emote, ms = 900, size = 1): Promise<void> {
   const place = () => c.setPosition(at.x, at.y - at.displayHeight - 4);
   const c = draw(scene, theme, icon).setDepth(9500);
   place();
@@ -63,9 +64,10 @@ export function showEmote(scene: Phaser.Scene, theme: Theme, at: { x: number; y:
       done();
     };
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, end);
+    c.setScale(size);
     if (reducedMotion()) { scene.time.delayedCall(ms, end); return; }
-    c.setScale(0.3).setAlpha(0);
-    scene.tweens.add({ targets: c, scale: 1, alpha: 1, duration: 170, ease: 'Back.out' });
+    c.setScale(0.3 * size).setAlpha(0);
+    scene.tweens.add({ targets: c, scale: size, alpha: 1, duration: 170, ease: 'Back.out' });
     scene.tweens.add({ targets: c, alpha: 0, delay: ms - 160, duration: 160, onComplete: end });
   });
 }
