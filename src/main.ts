@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { initInput, testInput, type Key } from './input';
+import { initInput, isTouch, testInput, type Key } from './input';
 import { BootScene } from './scenes/Boot';
 import { OverworldScene } from './scenes/Overworld';
 import { BattleScene } from './scenes/Battle';
@@ -17,6 +17,7 @@ async function boot() {
   // 字型先載好，不然 Phaser 會先用系統字型畫字
   await Promise.all([document.fonts.load('24px Huninn'), document.fonts.load('22px Cubic11')]).catch(() => {});
 
+  setupShell();
   const gameEl = document.getElementById('game')!;
   initInput(gameEl);
   const game = new Phaser.Game({
@@ -25,7 +26,8 @@ async function boot() {
     width: 960,
     height: 640,
     backgroundColor: '#1f2d26',
-    scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+    // EXPAND：960×640 這塊一定看得到，畫面比較寬（手機橫放）就往兩邊多畫，不留黑邊
+    scale: { mode: Phaser.Scale.EXPAND, autoCenter: Phaser.Scale.CENTER_BOTH },
     render: { antialias: true, roundPixels: false },
     scene: [BootScene, OverworldScene, BattleScene],
   });
@@ -38,6 +40,78 @@ async function boot() {
 
   buildSetPicker(game);
   exposeTestHooks(game);
+}
+
+/**
+ * 網頁外框：手機、平板（或電腦按了全螢幕）時遊戲撐滿整個螢幕，控制鍵半透明疊在上面，
+ * 畫風按鈕收進右上角的「選單」。手機先顯示「開始玩」，按下去切全螢幕、鎖橫向（瀏覽器支援才做得到）。
+ */
+function setupShell() {
+  const root = document.documentElement;
+  const touch = isTouch();
+  const fsOk = !!document.fullscreenEnabled;
+  const standalone = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
+  const syncMode = () => {
+    root.classList.toggle('touch', touch);
+    root.classList.toggle('immersive', touch || !!document.fullscreenElement);
+    fsBtn.textContent = document.fullscreenElement ? '離開全螢幕' : '全螢幕';
+  };
+
+  const fsBtn = document.getElementById('fsBtn') as HTMLButtonElement;
+  fsBtn.hidden = !fsOk;
+  const goFullscreen = async () => {
+    if (!fsOk || document.fullscreenElement) return;
+    try {
+      await root.requestFullscreen({ navigationUI: 'hide' });
+      // 鎖橫向：大部分手機瀏覽器要先全螢幕才能鎖
+      await (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }).lock?.('landscape');
+    } catch { /* 不支援就算了，直的時候會提示轉橫 */ }
+  };
+  fsBtn.addEventListener('click', async () => {
+    if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
+    else await goFullscreen();
+    closeMenu();
+  });
+  document.getElementById('installHint')!.hidden = !(touch && !fsOk && !standalone);
+  document.addEventListener('fullscreenchange', syncMode);
+  syncMode();
+
+  // 選單（全畫面時才看得到選單鈕）
+  const menuBtn = document.getElementById('menuBtn') as HTMLButtonElement;
+  const bar = document.getElementById('bar')!;
+  const openMenu = () => {
+    root.classList.add('menu-open');
+    menuBtn.setAttribute('aria-expanded', 'true');
+    bar.querySelector<HTMLButtonElement>('[aria-checked="true"]')?.focus();
+  };
+  const closeMenu = () => {
+    if (!root.classList.contains('menu-open')) return;
+    root.classList.remove('menu-open');
+    menuBtn.setAttribute('aria-expanded', 'false');
+  };
+  menuBtn.addEventListener('click', () => (root.classList.contains('menu-open') ? closeMenu() : openMenu()));
+  document.getElementById('closeMenu')!.addEventListener('click', () => { closeMenu(); menuBtn.focus(); });
+  document.addEventListener('pointerdown', (e) => {
+    const t = e.target as Node;
+    if (!bar.contains(t) && !menuBtn.contains(t)) closeMenu();
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && root.classList.contains('menu-open')) { closeMenu(); menuBtn.focus(); } });
+  (window as unknown as { __closeMenu: () => void }).__closeMenu = closeMenu;
+
+  // 開始畫面：只有觸控裝置，而且沒有從主畫面打開時才需要
+  const start = document.getElementById('start')!;
+  if (touch && !standalone && !params.has('nostart')) {
+    document.getElementById('startNote')!.textContent = fsOk
+      ? '會切成全螢幕、橫向。'
+      : '這個瀏覽器不能切全螢幕：用瀏覽器選單的「加入主畫面」，從主畫面打開就是全螢幕。';
+    start.hidden = false;
+    const btn = document.getElementById('startBtn') as HTMLButtonElement;
+    btn.focus();
+    btn.addEventListener('click', async () => {
+      start.hidden = true;
+      await goFullscreen();
+    });
+  }
 }
 
 function buildSetPicker(game: Phaser.Game) {
@@ -99,6 +173,11 @@ function exposeTestHooks(game: Phaser.Game) {
     forceEncounter: () => { session.forceEncounter = true; },
     game: () => JSON.parse(JSON.stringify(session.game)),
     set: () => session.set.key,
+    // 對話框在畫布上的位置（遊戲座標），自動試玩檢查有沒有被觸控按鈕蓋住
+    dialogRect: () => {
+      const sc = active() as unknown as { dialogRect?: () => { x: number; y: number; w: number; h: number } };
+      return { ...(sc?.dialogRect?.() ?? { x: 0, y: 0, w: 0, h: 0 }), canvasW: game.scale.width };
+    },
   };
 }
 

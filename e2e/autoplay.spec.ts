@@ -160,3 +160,109 @@ test('畫風切換按鈕：鍵盤可以操作、焦點看得到', async ({ page 
   await expect.poll(() => pf(page, 'set')).toBe('ehon-codex');
   await expect(page.locator('.sets button[aria-checked="true"]')).toHaveText('繪本風・Codex 畫');
 });
+
+// ── 手機：橫向全畫面、半透明控制鍵疊在畫面上 ──
+async function holdPad(page: Page, sel: string, fx: number, fy: number, ms: number) {
+  const r = (await page.locator(sel).boundingBox())!;
+  const at = { clientX: r.x + r.width * fx, clientY: r.y + r.height * fy, pointerId: 11, pointerType: 'touch', isPrimary: true };
+  await page.locator(sel).dispatchEvent('pointerdown', at);
+  await page.waitForTimeout(ms);
+  await page.locator(sel).dispatchEvent('pointerup', at);
+}
+
+const alphaOf = (c: string) => { const m = c.match(/rgba?\(([^)]+)\)/); const v = m ? m[1].split(/[ ,/]+/).filter(Boolean) : []; return v.length > 3 ? Number(v[3]) : 1; };
+
+test.describe('手機橫放（844×390）', () => {
+  test.use({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
+
+  test('撐滿螢幕、控制鍵半透明、螢幕方向鍵與 A 鍵能玩、選單能換畫風', async ({ page }) => {
+    await page.goto('/?new=1&seed=11&set=ehon-gemini');
+    // 開始畫面
+    await expect(page.locator('#start')).toBeVisible();
+    await page.locator('#startBtn').click();
+    await expect(page.locator('#start')).toBeHidden();
+    await waitScene(page, 'overworld');
+
+    // 遊戲撐滿整個螢幕，沒有上面的按鈕列、沒有下面的說明字
+    const cv = (await page.locator('#game canvas').boundingBox())!;
+    expect(cv.x).toBe(0); expect(cv.y).toBe(0);
+    expect(Math.round(cv.width)).toBe(844); expect(Math.round(cv.height)).toBe(390);
+    await expect(page.locator('#bar')).toBeHidden();
+    await expect(page.locator('#help')).toBeHidden();
+    await expect(page.locator('#menuBtn')).toBeVisible();
+
+    // 控制鍵疊在畫面上、半透明
+    for (const sel of ['#dpad', '.ab .a', '.ab .b']) {
+      const b = (await page.locator(sel).boundingBox())!;
+      expect(b.x >= 0 && b.y >= 0 && b.x + b.width <= 844 && b.y + b.height <= 390, `${sel} 在畫面內`).toBe(true);
+    }
+    const aBg = await page.locator('.ab .a').evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(alphaOf(aBg)).toBeLessThan(0.5);
+
+    // 按螢幕上的 A 鍵翻開場對話
+    await expect.poll(async () => (await pf<Snap>(page, 'snapshot')).dialog ?? '').toContain('颱風');
+    for (let i = 0; i < 12 && (await pf<Snap>(page, 'snapshot')).dialog; i++) { await holdPad(page, '.ab .a', 0.5, 0.5, 60); await page.waitForTimeout(120); }
+    expect((await pf<Snap>(page, 'snapshot')).dialog).toBeNull();
+
+    // 按住螢幕方向鍵右邊：主角往右走好幾格
+    const before = await pf<Snap>(page, 'snapshot');
+    await holdPad(page, '#dpad', 0.88, 0.5, 700);
+    await expect.poll(async () => (await pf<{ moving: boolean }>(page, 'snapshot')).moving).toBe(false);
+    const after = await pf<Snap>(page, 'snapshot');
+    expect(after.y).toBe(before.y);
+    expect(after.x).toBeGreaterThanOrEqual(before.x + 2);
+
+    // 右上角選單：換畫風、關掉
+    await page.locator('#menuBtn').click();
+    await expect(page.locator('#bar')).toBeVisible();
+    await page.getByRole('radio', { name: '像素風・Codex 畫' }).click();
+    await expect.poll(() => pf(page, 'set')).toBe('pixel-codex');
+    await page.locator('#closeMenu').click();
+    await expect(page.locator('#bar')).toBeHidden();
+  });
+
+  test('戰鬥：寬畫面的戰鬥能打、能逃', async ({ page }) => {
+    await page.goto('/?new=1&seed=12&set=pixel-gemini&nostart=1');
+    await waitScene(page, 'overworld');
+    await clearDialog(page);
+    await walk(page, 'right', 6);
+    await walk(page, 'down', 2);
+    await pf(page, 'forceEncounter');
+    await tap(page, 'down');
+    await waitScene(page, 'battle');
+    await battleUntilCommand(page);
+    // 逃跑（選單右下那格）直到逃掉
+    for (let i = 0; i < 8; i++) {
+      if ((await pf(page, 'scene')) !== 'battle' || (await pf<Snap>(page, 'snapshot')).phase === 'done') break;
+      await tap(page, 'down'); await tap(page, 'right'); await tap(page, 'confirm');
+      await battleUntilCommand(page);
+    }
+    await waitScene(page, 'overworld');
+  });
+});
+
+test.describe('小手機橫放（667×375）', () => {
+  test.use({ viewport: { width: 667, height: 375 }, isMobile: true, hasTouch: true });
+  test('對話框避開兩邊的按鈕', async ({ page }) => {
+    await page.goto('/?new=1&seed=13&set=ehon-codex&nostart=1');
+    await waitScene(page, 'overworld');
+    await expect.poll(async () => (await pf<Snap>(page, 'snapshot')).dialog ?? '').toContain('颱風');
+    const box = await page.evaluate(() => (window as any).__pf.dialogRect());
+    const cv = (await page.locator('#game canvas').boundingBox())!;
+    const k = cv.width / box.canvasW;
+    const d = (await page.locator('#dpad').boundingBox())!;
+    const b = (await page.locator('.ab .b').boundingBox())!;
+    expect(box.x * k, '對話框左邊在方向鍵右邊').toBeGreaterThan(d.x + d.width);
+    expect((box.x + box.w) * k, '對話框右邊在 B 鍵左邊').toBeLessThan(b.x);
+  });
+});
+
+test.describe('手機拿直的（390×844）', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  test('提示轉成橫的', async ({ page }) => {
+    await page.goto('/?new=1&seed=14&set=ehon-gemini&nostart=1');
+    await waitScene(page, 'overworld');
+    await expect(page.locator('#rotate')).toBeVisible();
+    await expect(page.locator('#rotate')).toContainText('轉成橫的');
+  });
+});

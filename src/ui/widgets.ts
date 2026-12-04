@@ -4,6 +4,37 @@ import type { Key } from '../input';
 import { reducedMotion } from '../input';
 import { drawPanel, textStyle, type Theme } from '../theme';
 
+/** 介面設計尺寸。手機橫放時畫布會比這個寬（Phaser EXPAND），介面放在正中間這塊。 */
+export const DESIGN_W = 960;
+export const DESIGN_H = 640;
+
+/** 設計區塊左上角在畫面上的位置（畫布比設計尺寸寬或高時置中）。 */
+export function uiOffset(scene: Phaser.Scene) {
+  return { x: Math.round((scene.scale.width - DESIGN_W) / 2), y: Math.round((scene.scale.height - DESIGN_H) / 2) };
+}
+
+/**
+ * 觸控裝置上，畫面下緣左右被方向鍵、A/B 蓋住的寬度（遊戲座標）。
+ * 對話框與選單避開這兩塊，字才不會壓在半透明按鈕底下。
+ */
+export function touchInsets(scene: Phaser.Scene) {
+  if (!document.documentElement.classList.contains('touch')) return { left: 0, right: 0 };
+  const c = scene.game.canvas.getBoundingClientRect();
+  const d = document.getElementById('dpad')?.getBoundingClientRect();
+  const ab = document.querySelector('#pad .ab')?.getBoundingClientRect();
+  if (!c.width || !d?.width || !ab?.width) return { left: 0, right: 0 };
+  const k = scene.scale.width / c.width;
+  return { left: (d.right - c.left + 10) * k, right: (c.right - ab.left + 10) * k };
+}
+
+/** 畫面下方介面列可以用的左右範圍（設計座標：960×640 那塊的左上角是 0,0；可以超出 0–960） */
+export function bottomBand(scene: Phaser.Scene) {
+  const o = uiOffset(scene), t = touchInsets(scene);
+  const left = Math.round(Math.max(16, t.left - o.x)), right = Math.round(Math.min(944, scene.scale.width - t.right - o.x));
+  // 太窄（例如手機拿直的，反正會蓋上「請轉橫」提示）就不避了，用整條
+  return right - left >= 560 ? { left, right } : { left: 16, right: 944 };
+}
+
 /** 一次顯示一句，逐字出現；按確認先顯示完整句子，再按一次換下一句。 */
 export class DialogBox {
   private g: Phaser.GameObjects.Graphics;
@@ -17,21 +48,44 @@ export class DialogBox {
   private autoMs = 0;
   private waited = 0;
   readonly container: Phaser.GameObjects.Container;
+  private zone: Phaser.GameObjects.Zone;
+  private rect: { x: number; y: number; w: number; h: number };
 
-  constructor(scene: Phaser.Scene, theme: Theme, rect = { x: 16, y: 470, w: 928, h: 154 }) {
+  /** 不給 rect 就放在畫面下方，觸控時避開兩邊的按鈕 */
+  constructor(private scene: Phaser.Scene, private theme: Theme, private fixedRect?: { x: number; y: number; w: number; h: number }) {
+    this.rect = fixedRect ?? { x: 16, y: 470, w: 928, h: 154 };
     this.g = scene.add.graphics();
-    drawPanel(this.g, theme, rect.x, rect.y, rect.w, rect.h);
-    this.txt = scene.add.text(rect.x + 28, rect.y + 24, '', { ...textStyle(theme), wordWrap: { width: rect.w - 70, useAdvancedWrap: true } });
-    this.more = scene.add.text(rect.x + rect.w - 40, rect.y + rect.h - 40, '▼', textStyle(theme, theme.smallSize));
-    this.container = scene.add.container(0, 0, [this.g, this.txt, this.more]).setDepth(1000).setScrollFactor(0).setVisible(false);
+    this.txt = scene.add.text(0, 0, '', { ...textStyle(theme), wordWrap: { width: 100, useAdvancedWrap: true } });
+    this.more = scene.add.text(0, 0, '▼', textStyle(theme, theme.smallSize));
+    this.container = scene.add.container(0, 0, [this.g, this.txt, this.more]).setDepth(1000).setVisible(false);
     if (!reducedMotion()) scene.tweens.add({ targets: this.more, alpha: 0.2, duration: 450, yoyo: true, repeat: -1 });
-    const zone = scene.add.zone(rect.x, rect.y, rect.w, rect.h).setOrigin(0).setScrollFactor(0).setInteractive().setDepth(1001);
-    zone.on('pointerdown', () => this.isOpen && this.handle(['confirm']));
-    this.container.add(zone);
+    this.zone = scene.add.zone(0, 0, 10, 10).setOrigin(0).setInteractive();
+    this.zone.on('pointerdown', () => this.isOpen && this.handle(['confirm']));
+    this.container.add(this.zone);
+    this.container.setScrollFactor(0, 0, true);
+    this.relayout();
+  }
+
+  /** 畫布大小變了（轉螢幕、全螢幕）就重新置中、重畫 */
+  relayout() {
+    const o = uiOffset(this.scene);
+    this.container.setPosition(o.x, o.y);
+    if (!this.fixedRect) { const b = bottomBand(this.scene); this.rect = { x: b.left, y: 470, w: b.right - b.left, h: 154 }; }
+    const r = this.rect;
+    this.g.clear();
+    drawPanel(this.g, this.theme, r.x, r.y, r.w, r.h);
+    this.txt.setPosition(r.x + 28, r.y + 24).setWordWrapWidth(r.w - 70, true);
+    this.more.setPosition(r.x + r.w - 40, r.y + r.h - 40);
+    this.zone.setPosition(r.x, r.y).setSize(r.w, r.h);
   }
 
   get isOpen() {
     return this.container.visible;
+  }
+
+  /** 在畫布上的位置（遊戲座標） */
+  get screenRect() {
+    return { x: this.container.x + this.rect.x, y: this.container.y + this.rect.y, w: this.rect.w, h: this.rect.h };
   }
 
   get currentText() {
@@ -120,13 +174,26 @@ export class Menu {
       this.texts.push(t);
       const s = scene.add.text(cx + 36, cy + ch / 2 + 2, it.sub ?? '', textStyle(theme, theme.smallSize - (theme.pixel ? 0 : 2), theme.textDim)).setOrigin(0, 0);
       this.subs.push(s);
+      // 格子比字窄（小手機、觸控時要避開按鈕）就把字縮小，不要擠到隔壁格
+      const room = cw - 48;
+      for (const o of [t, s]) if (o.width > room) o.setScale(room / o.width);
       const z = scene.add.zone(cx, cy, cw, ch).setOrigin(0).setInteractive({ useHandCursor: true });
       z.on('pointerdown', () => { this.index = i; this.refresh(); if (!it.disabled) this.onSelect(i); });
       this.container.add([t, s, z]);
     });
     this.container.add(this.cursor);
+    this.container.setScrollFactor(0, 0, true);
     this.cellW = cw; this.cellH = ch;
+    this.scene = scene;
+    this.relayout();
     this.refresh();
+  }
+
+  private scene: Phaser.Scene;
+
+  relayout() {
+    const o = uiOffset(this.scene);
+    this.container.setPosition(o.x, o.y);
   }
 
   private cellW: number;

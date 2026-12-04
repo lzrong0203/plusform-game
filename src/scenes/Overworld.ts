@@ -2,7 +2,7 @@
 import Phaser from 'phaser';
 import { DIRS, interactionAt, isEncounterTile, step, type Dir } from '../core/map';
 import { markSeen, rollEncounter } from '../core/game';
-import { heldDir, reducedMotion, takePressed } from '../input';
+import { heldDir, isTouch, reducedMotion, takePressed } from '../input';
 import { saveGame, session } from '../session';
 import { DialogBox } from '../ui/widgets';
 
@@ -33,9 +33,14 @@ export class OverworldScene extends Phaser.Scene {
 
   create(data: { message?: string[] } = {}) {
     const m = session.map;
-    const T = m.tileSize;
     this.busy = false;
     this.add.image(0, 0, session.tex('map')).setOrigin(0).setDepth(0);
+    // 畫面比地圖寬（手機橫放）時，四邊補上鏡像的地圖：邊緣是樹林和路，接起來很自然，不會留黑邊
+    const mw = m.width * m.tileSize, mh = m.height * m.tileSize;
+    this.add.image(0, 0, session.tex('map')).setOrigin(1, 0).setFlipX(true).setDepth(0);
+    this.add.image(mw, 0, session.tex('map')).setOrigin(0, 0).setFlipX(true).setDepth(0);
+    this.add.image(0, 0, session.tex('map')).setOrigin(0, 1).setFlipY(true).setDepth(0);
+    this.add.image(0, mh, session.tex('map')).setOrigin(0, 0).setFlipY(true).setDepth(0);
     if (session.debugGrid) this.drawGrid();
     const g = session.game;
     this.hero = this.makeWalker('hero', g.x, g.y, g.facing);
@@ -44,17 +49,29 @@ export class OverworldScene extends Phaser.Scene {
     const cx = g.x - back.dx, cy = g.y - back.dy;
     const catOk = m.legend[m.rows[cy]?.[cx]]?.walk;
     this.cat = this.makeWalker('cat', catOk ? cx : g.x, catOk ? cy : g.y, g.facing);
-    this.cameras.main.setBounds(0, 0, m.width * T, m.height * T);
     this.cameras.main.startFollow(this.hero.sprite, true, 0.2, 0.2, 0, 30);
     this.cameras.main.setRoundPixels(session.set.pixelArt);
     this.dialog = new DialogBox(this, session.theme);
+    this.layout();
+    this.scale.on('resize', this.layout, this);
+    this.events.once('shutdown', () => this.scale.off('resize', this.layout, this));
     if (!reducedMotion()) this.cameras.main.fadeIn(250, 0, 0, 0);
-    const msg = data.message ?? (session.game.flags.introSeen ? null : ['颱風要來了，島上的守護小獸被一陣怪風吹散了。', '「阿橘，我們去田邊看看有沒有島獸躲在草叢裡。」', '（方向鍵走路，Z 或空白鍵確認。走進深色的草叢會遇到野生島獸。）']);
+    const msg = data.message ?? (session.game.flags.introSeen ? null : ['颱風要來了，島上的守護小獸被一陣怪風吹散了。', '「阿橘，我們去田邊看看有沒有島獸躲在草叢裡。」', isTouch() ? '（左下的方向鍵走路，右下的 A 確認、B 取消。走進深色的草叢會遇到野生島獸。）' : '（方向鍵走路，Z 或空白鍵確認。走進深色的草叢會遇到野生島獸。）']);
     if (msg) {
       this.busy = true;
       this.dialog.show(msg).then(() => { this.busy = false; session.game.flags.introSeen = true; saveGame(); });
     }
     this.events.once('shutdown', () => takePressed());
+  }
+
+  /** 畫布比地圖寬（手機橫放）時，讓地圖置中，兩邊留森林色；不然鏡頭跟著主角捲動。 */
+  private layout() {
+    const m = session.map, T = m.tileSize;
+    const mw = m.width * T, mh = m.height * T;
+    const { width: W, height: H } = this.scale;
+    const bx = mw < W ? (mw - W) / 2 : 0, by = mh < H ? (mh - H) / 2 : 0;
+    this.cameras.main.setBounds(bx, by, Math.max(mw, W), Math.max(mh, H));
+    this.dialog.relayout();
   }
 
   private makeWalker(prefix: 'hero' | 'cat', tx: number, ty: number, facing: Dir): Walker {
@@ -205,6 +222,10 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   /** 自動試玩用 */
+  dialogRect() {
+    return this.dialog.screenRect;
+  }
+
   snapshot() {
     return {
       x: this.hero.tx, y: this.hero.ty, facing: this.hero.facing, moving: this.hero.moving,

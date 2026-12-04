@@ -3,31 +3,69 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#2f4a3a" />
+  <meta name="theme-color" content="#1f2d26" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-180.png" />
   <title>颱風假（暫定）— 畫風實測</title>
   <link rel="stylesheet" href="./src/style.css" />
 </head>
 <body>
-  <header class="bar">
+  <header class="bar" id="bar">
     <h1>畫風實測</h1>
     <div class="sets" role="radiogroup" aria-label="選一套畫風來玩" id="sets"></div>
+    <div class="bar-tools">
+      <button type="button" class="tool" id="fsBtn" hidden>全螢幕</button>
+      <button type="button" class="tool close" id="closeMenu">關閉</button>
+    </div>
+    <p class="bar-hint" id="installHint" hidden>這個瀏覽器不能切全螢幕：用瀏覽器選單的「加入主畫面」，從主畫面打開就是全螢幕。</p>
   </header>
   <main>
     <div id="game" aria-label="遊戲畫面"></div>
     <p class="help" id="help">方向鍵或 WASD 走路　Z／空白鍵／Enter 確認　X／Esc 取消　走進深色草叢會遇到野生島獸</p>
   </main>
+
+  <!-- 手機、平板：全螢幕時的選單鈕（畫風、全螢幕） -->
+  <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="bar">選單</button>
+
+  <!-- 觸控控制：半透明疊在畫面上。方向鍵可以按著滑動換方向。 -->
   <div class="pad" id="pad" aria-hidden="true">
-    <div class="dpad">
-      <button data-key="up" class="up" tabindex="-1">▲</button>
-      <button data-key="left" class="left" tabindex="-1">◀</button>
-      <button data-key="right" class="right" tabindex="-1">▶</button>
-      <button data-key="down" class="down" tabindex="-1">▼</button>
+    <div class="dpad" id="dpad">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <path class="cross" d="M33 10 Q33 2 41 2 H59 Q67 2 67 10 V33 H90 Q98 33 98 41 V59 Q98 67 90 67 H67 V90 Q67 98 59 98 H41 Q33 98 33 90 V67 H10 Q2 67 2 59 V41 Q2 33 10 33 H33 Z" />
+        <rect class="hl" data-dir="up" x="33" y="2" width="34" height="31" rx="7" />
+        <rect class="hl" data-dir="down" x="33" y="67" width="34" height="31" rx="7" />
+        <rect class="hl" data-dir="left" x="2" y="33" width="31" height="34" rx="7" />
+        <rect class="hl" data-dir="right" x="67" y="33" width="31" height="34" rx="7" />
+        <path class="arrow" d="M50 9 L58 21 H42 Z M50 91 L58 79 H42 Z M9 50 L21 42 V58 Z M91 50 L79 42 V58 Z" />
+      </svg>
     </div>
     <div class="ab">
       <button data-key="cancel" class="b" tabindex="-1">B</button>
       <button data-key="confirm" class="a" tabindex="-1">A</button>
     </div>
   </div>
+
+  <!-- 手機拿直的：請轉成橫的 -->
+  <div class="rotate" id="rotate">
+    <svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true">
+      <rect x="20" y="6" width="24" height="40" rx="4" fill="none" stroke="currentColor" stroke-width="3" />
+      <path d="M12 52 Q32 64 52 52" fill="none" stroke="currentColor" stroke-width="3" />
+      <path d="M52 52 l-7 -1 M52 52 l-2 6" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+    </svg>
+    <p class="big">把手機轉成橫的來玩</p>
+    <p>轉了沒反應：先關掉手機的「螢幕方向鎖定」。</p>
+  </div>
+
+  <!-- 手機、平板：點一下開始（順便切全螢幕、鎖橫向；之後也用來解鎖音樂） -->
+  <div class="start" id="start" hidden>
+    <button type="button" id="startBtn">開始玩</button>
+    <p id="startNote"></p>
+  </div>
+
   <script type="module" src="./src/main.ts"></script>
 </body>
 </html>

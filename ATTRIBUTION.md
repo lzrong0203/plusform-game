@@ -43,6 +43,10 @@ MIT（見 LICENSE），作者 lzrong0203（不會寫程式 plusForm），由 Cla
 
 收服用的「小紙傘」圖示是程式直接畫的（src/scenes/Boot.ts），不是生成圖。
 
+網頁圖示（public/icons/，加到主畫面用）：用上面繪本・Gemini 那張旺來仔放在米色底上（tools/make_icons.py），畫風定了再換。
+
+手機的方向鍵、A／B 鍵、轉橫提示的圖形是手寫的 SVG（index.html）。
+
 ## 字型
 
 | 檔案 | 字型 | 授權 | 來源 |

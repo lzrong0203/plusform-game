@@ -15,6 +15,12 @@
   --fg: #f3ecdc;
   --accent: #f2c14e;
   --focus: #ffe066;
+  /* 觸控按鈕大小：跟著螢幕高度，手機橫放約 140／64 px */
+  --dpad: clamp(118px, 36vh, 172px);
+  --btn: clamp(54px, 17vh, 78px);
+  --edge-l: calc(env(safe-area-inset-left) + 18px);
+  --edge-r: calc(env(safe-area-inset-right) + 18px);
+  --edge-b: calc(env(safe-area-inset-bottom) + 14px);
 }
 
 * { box-sizing: border-box; }
@@ -27,6 +33,9 @@ html, body {
   min-height: 100%;
 }
 
+button { font: inherit; }
+button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
 .bar {
   display: flex;
   flex-wrap: wrap;
@@ -36,10 +45,11 @@ html, body {
   padding-top: max(8px, env(safe-area-inset-top));
 }
 .bar h1 { font-size: 18px; margin: 0; font-weight: normal; opacity: 0.8; }
+.bar-tools { display: flex; gap: 8px; }
+.bar-hint { margin: 0; font-size: 14px; opacity: 0.8; max-width: 34em; }
 
 .sets { display: flex; flex-wrap: wrap; gap: 6px; }
-.sets button {
-  font: inherit;
+.sets button, .tool {
   font-size: 15px;
   padding: 6px 12px;
   border-radius: 999px;
@@ -49,10 +59,7 @@ html, body {
   cursor: pointer;
 }
 .sets button[aria-checked='true'] { background: var(--accent); color: #2a2216; border-color: var(--accent); }
-.sets button:focus-visible, .pad button:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
-}
+.tool.close { display: none; }
 
 main { display: flex; flex-direction: column; align-items: center; }
 
@@ -61,44 +68,163 @@ main { display: flex; flex-direction: column; align-items: center; }
   aspect-ratio: 3 / 2;
   position: relative;
 }
-#game canvas { display: block; width: 100% !important; height: 100% !important; }
-#game:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+#game canvas { display: block; }
+#game:has(canvas:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+#game canvas:focus { outline: none; }
 
 .help { font-size: 14px; opacity: 0.75; margin: 8px 12px; text-align: center; }
 
-/* 觸控方向鍵：只在觸控裝置顯示，貼齊安全區，不擋到畫面 */
-.pad { display: none; }
-@media (pointer: coarse) {
-  .help { display: none; }
-  #game { width: min(100vw, calc((100dvh - 240px) * 1.5)); }
-  .pad {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12px 20px;
-    padding-bottom: max(16px, env(safe-area-inset-bottom));
-    user-select: none;
-    -webkit-user-select: none;
-    touch-action: none;
-  }
-}
-.dpad { display: grid; grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(3, 56px); }
-.dpad .up { grid-area: 1 / 2; }
-.dpad .left { grid-area: 2 / 1; }
-.dpad .right { grid-area: 2 / 3; }
-.dpad .down { grid-area: 3 / 2; }
-.pad button {
-  font-size: 22px;
-  border: 2px solid #5b7364;
-  background: #2b3d33cc;
-  color: var(--fg);
-  border-radius: 12px;
+.menu-btn, .pad, .rotate { display: none; }
+
+/* ── 全畫面版面：手機、平板一律用；電腦按「全螢幕」時也用 ── */
+html.immersive, html.immersive body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+html.immersive body { position: fixed; inset: 0; }
+html.immersive .help { display: none; }
+html.immersive #game {
+  position: fixed;
+  inset: 0;
+  width: auto;
+  aspect-ratio: auto;
   touch-action: none;
 }
-.pad button.pressed { background: #5b7364; }
-.ab { display: flex; gap: 16px; align-items: center; }
-.ab button { width: 68px; height: 68px; border-radius: 50%; font-size: 24px; }
-.ab .a { background: #8a4f2a; }
+html.immersive #game:has(canvas:focus-visible) { outline-offset: -3px; }
+
+/* 選單鈕：右上角，半透明 */
+html.immersive .menu-btn {
+  display: block;
+  position: fixed;
+  z-index: 30;
+  top: calc(env(safe-area-inset-top) + 10px);
+  right: var(--edge-r);
+  min-width: 44px;
+  min-height: 36px;
+  padding: 4px 14px;
+  font-size: 15px;
+  color: #fff;
+  background: rgba(16, 22, 19, 0.38);
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  border-radius: 999px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  touch-action: manipulation;
+}
+/* 選單面板：平常收起來，按「選單」才出現 */
+html.immersive .bar {
+  display: none;
+  position: fixed;
+  z-index: 40;
+  top: calc(env(safe-area-inset-top) + 10px);
+  right: var(--edge-r);
+  max-width: min(460px, calc(100vw - 36px));
+  max-height: calc(100dvh - 20px);
+  overflow: auto;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 14px 16px;
+  background: rgba(18, 26, 22, 0.95);
+  border: 2px solid #5b7364;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+html.immersive.menu-open .bar { display: flex; }
+html.immersive .tool.close { display: inline-block; }
+
+/* 觸控控制：疊在畫面上、半透明，只有按鈕本身吃觸控，其他地方點得到遊戲 */
+html.touch .pad {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.dpad {
+  position: absolute;
+  left: var(--edge-l);
+  bottom: var(--edge-b);
+  width: var(--dpad);
+  height: var(--dpad);
+  pointer-events: auto;
+  touch-action: none;
+}
+.dpad svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.dpad .cross { fill: rgba(16, 22, 19, 0.32); stroke: rgba(255, 255, 255, 0.55); stroke-width: 1.6; }
+.dpad .hl { fill: rgba(255, 255, 255, 0.34); opacity: 0; }
+.dpad .hl.on { opacity: 1; }
+.dpad .arrow { fill: rgba(255, 255, 255, 0.8); }
+
+.ab {
+  position: absolute;
+  right: var(--edge-r);
+  bottom: var(--edge-b);
+  width: calc(var(--btn) * 2.15);
+  height: calc(var(--btn) * 1.6);
+}
+.ab button {
+  position: absolute;
+  width: var(--btn);
+  height: var(--btn);
+  border-radius: 50%;
+  font-family: system-ui, sans-serif;
+  font-weight: 700;
+  font-size: calc(var(--btn) * 0.36);
+  color: rgba(255, 255, 255, 0.9);
+  background: rgba(16, 22, 19, 0.32);
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+/* A 在右上、B 在左下，跟掌機一樣斜排 */
+.ab .a { right: 0; top: 0; border-color: rgba(242, 193, 78, 0.85); }
+.ab .b { left: 0; bottom: 0; }
+.ab button.pressed { background: rgba(255, 255, 255, 0.34); }
+
+/* 拿直的：請轉成橫的 */
+@media (orientation: portrait) {
+  html.touch .rotate {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 24px;
+    text-align: center;
+    background: var(--bg);
+  }
+}
+.rotate p { margin: 4px 0; font-size: 15px; opacity: 0.8; }
+.rotate .big { font-size: 22px; opacity: 1; }
+
+/* 開始畫面（只有觸控裝置） */
+.start {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+  background: rgba(12, 18, 15, 0.72);
+}
+.start[hidden] { display: none; }
+.start button {
+  font-size: 24px;
+  padding: 14px 40px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--accent);
+  color: #2a2216;
+}
+.start p { margin: 0; font-size: 15px; opacity: 0.85; max-width: 26em; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }

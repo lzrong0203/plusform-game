@@ -36,16 +36,58 @@ export function initInput(gameEl: HTMLElement) {
   });
   window.addEventListener('blur', () => held.clear());
 
-  // 觸控方向鍵
+  initTouchPad();
+}
+
+/** 觸控：方向鍵是一整塊，看手指在中心的哪一邊；按著滑動會換方向。A、B 各自一顆。可以一手按方向、一手按 A。 */
+function initTouchPad() {
+  const buzz = () => navigator.vibrate?.(6);
+  const dpad = document.getElementById('dpad');
+  if (dpad) {
+    const arms = new Map([...dpad.querySelectorAll<SVGElement>('.hl')].map((el) => [el.dataset.dir as Dir, el]));
+    let pointer: number | null = null;
+    let cur: Dir | null = null;
+    const set = (d: Dir | null) => {
+      if (d === cur) return;
+      if (cur) release(cur);
+      cur = d;
+      if (d) { press(d); buzz(); }
+      for (const [k, el] of arms) el.classList.toggle('on', k === d);
+    };
+    const dirAt = (e: PointerEvent): Dir | null => {
+      const r = dpad.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      if (Math.hypot(dx, dy) < r.width * 0.12) return cur; // 中間一小塊不動，免得抖來抖去
+      return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+    };
+    dpad.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (pointer !== null) return;
+      pointer = e.pointerId;
+      try { dpad.setPointerCapture(e.pointerId); } catch { /* 模擬事件沒有真的指標 */ }
+      set(dirAt(e));
+    });
+    dpad.addEventListener('pointermove', (e) => { if (e.pointerId === pointer) set(dirAt(e)); });
+    const end = (e: PointerEvent) => { if (e.pointerId !== pointer) return; pointer = null; set(null); };
+    dpad.addEventListener('pointerup', end);
+    dpad.addEventListener('pointercancel', end);
+    dpad.addEventListener('lostpointercapture', end);
+  }
   for (const b of document.querySelectorAll<HTMLButtonElement>('#pad button')) {
     const k = b.dataset.key as Key;
-    const down = (e: PointerEvent) => { e.preventDefault(); b.setPointerCapture(e.pointerId); b.classList.add('pressed'); press(k); };
+    const down = (e: PointerEvent) => {
+      e.preventDefault();
+      try { b.setPointerCapture(e.pointerId); } catch { /* 同上 */ }
+      b.classList.add('pressed'); press(k); buzz();
+    };
     const up = () => { b.classList.remove('pressed'); release(k); };
     b.addEventListener('pointerdown', down);
     b.addEventListener('pointerup', up);
     b.addEventListener('pointercancel', up);
     b.addEventListener('lostpointercapture', up);
   }
+  // 長按不要跳出選字、放大鏡
+  document.getElementById('pad')?.addEventListener('contextmenu', (e) => e.preventDefault());
 }
 
 // 搖桿：每格輪詢一次
@@ -83,5 +125,8 @@ export function heldDir(): Dir | null {
 
 /** 自動試玩用：模擬按下、放開 */
 export const testInput = { press, release, clear: () => { held.clear(); pressedQueue.length = 0; } };
+
+/** 手指操作的裝置（手機、平板）：顯示螢幕上的方向鍵，提示文字也跟著換 */
+export const isTouch = () => window.matchMedia('(pointer: coarse)').matches;
 
 export const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
