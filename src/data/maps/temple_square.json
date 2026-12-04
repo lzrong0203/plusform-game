@@ -75,7 +75,8 @@
  ],
  "npcs": [
   {
-   "id": "keeper", "verb": "找廟公",
+   "id": "keeper",
+   "verb": "找廟公",
    "sprite": "npc_keeper",
    "x": 12,
    "y": 6,
@@ -83,7 +84,8 @@
    "script": "keeper"
   },
   {
-   "id": "lion", "verb": "看石獅仔",
+   "id": "lion",
+   "verb": "看石獅仔",
    "sprite": "stone_lion_front",
    "x": 13,
    "y": 9,
@@ -151,6 +153,16 @@
     "地上用粉筆寫著大大的「阿明到此一遊」，旁邊還畫了一個比 YA 的小人。",
     "旁邊還有一行小字：「怪風跑去哪了？」"
    ]
+  },
+  {
+   "x": 21,
+   "y": 5,
+   "script": "banyan_temple"
+  },
+  {
+   "x": 22,
+   "y": 6,
+   "script": "banyan_temple"
   }
  ],
  "art": {
@@ -165,6 +177,16 @@
    "text": "阿明到此一遊",
    "angle": 4,
    "doodle": "yeah"
+  }
+ ],
+ "props": [
+  {
+   "flag": "kite_home",
+   "kind": "kite",
+   "x": 19.4,
+   "y": 1.2,
+   "w": 2.0,
+   "h": 2.2
   }
  ]
 }

@@ -65,7 +65,8 @@ export interface MapDef {
   gusts?: { lane: [number, number, number, number]; every: number; warn: number; push: number; from?: string; until?: string };
 }
 
-export const PROP_KINDS = ['planks', 'rope'] as const;
+/** planks 窗戶釘木板、rope 長椅綁繩子（v0.5）；kite 廟口榕樹上接回去的風箏線，線的另一頭是風吹仔（v1.0） */
+export const PROP_KINDS = ['planks', 'rope', 'kite'] as const;
 export interface Prop { flag: string; kind: (typeof PROP_KINDS)[number]; x: number; y: number; w: number; h: number }
 
 export const OBSTACLE_KINDS = ['rockfall', 'spring', 'pole'] as const;

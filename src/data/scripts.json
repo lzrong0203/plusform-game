@@ -1092,6 +1092,9 @@
     "cutscene": "sendoff_far"
    },
    {
+    "cutscene": "card_sendoff"
+   },
+   {
     "say": [
      "阿明：「……它有回去嗎？」",
      "你沒有回答，一直看著那團雲。"
@@ -1113,10 +1116,16 @@
     "cutscene": "storm"
    },
    {
+    "cutscene": "card_night"
+   },
+   {
     "say": [
      "回到阿嬤家，停電了。",
      "阿嬤把昨晚剩的鹹粥熱了：「累了吧？趁熱吃。」"
     ]
+   },
+   {
+    "cutscene": "card_close"
    },
    {
     "cutscene": "radio"
@@ -1171,12 +1180,53 @@
     "cutscene": "partner_back"
    },
    {
+    "if": "has:kite",
+    "then": "morning_kite",
+    "else": "morning_end"
+   }
+  ],
+  "morning_kite": [
+   {
+    "flag": "kite_home"
+   },
+   {
+    "next": "morning_end"
+   }
+  ],
+  "morning_end": [
+   {
+    "cutscene": "card_morning"
+   },
+   {
     "say": [
-     "阿嬤從屋裡出來，看了看天：「走，去鎮上吃剉冰。」"
+     "阿嬤牽起你的手：「走，去鎮上吃剉冰。」"
     ]
    },
    {
     "credits": true
+   }
+  ],
+  "banyan_temple": [
+   {
+    "if": "kite_home",
+    "then": "banyan_kite",
+    "else": "banyan_plain"
+   }
+  ],
+  "banyan_plain": [
+   {
+    "say": [
+     "廟口的大榕樹。",
+     "最上面的樹枝綁著一小段斷掉的線，被風吹得一直晃。"
+    ]
+   }
+  ],
+  "banyan_kite": [
+   {
+    "say": [
+     "樹枝上那段斷掉的線，被接回去了。",
+     "風吹仔掛在線的另一頭，跟著風一直飛。想回家的時候，它就飛回這裡。"
+    ]
    }
   ]
  }

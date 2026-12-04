@@ -1,12 +1,32 @@
-import type Phaser from 'phaser';
+import Phaser from 'phaser';
 import type { Prop } from '../core/map';
+import { reducedMotion } from '../input';
 
 /** 旗標設了才畫的小東西（v0.5 第二天颱風倒數）。畫在地圖上、人物後面（depth 0.5），程式畫，不是新的生成圖。 */
 const WOOD = 0xa9784a, WOOD_DARK = 0x6e4a2c, LINE = 0x3d2a1a, NAIL = 0x2b2b2b, ROPE = 0xd8bf86, ROPE_DARK = 0x8a7040;
 
-export function drawProp(scene: Phaser.Scene, p: Prop, T: number): Phaser.GameObjects.Graphics {
+export function drawProp(scene: Phaser.Scene, p: Prop, T: number, kiteKey?: string): Phaser.GameObjects.GameObject {
   const g = scene.add.graphics().setDepth(0.5);
   const x = p.x * T, y = p.y * T, w = p.w * T, h = p.h * T;
+  if (p.kind === 'kite') {
+    // 樹枝（右下角）綁著線，線往左上飄，另一頭是風吹仔，跟著風晃（畫在樹上面）
+    g.setDepth(99000);
+    const kite = kiteKey && scene.textures.exists(kiteKey) ? scene.add.image(x + w * 0.2, y + h * 0.2, kiteKey).setDepth(99001) : null;
+    kite?.setScale((T * 1.1) / (kite.height || 1));
+    const anchor = { x: x + w, y: y + h };
+    const draw = () => {
+      const kx = kite ? kite.x : x, ky = kite ? kite.y + (kite.displayHeight * 0.4) : y;
+      g.clear().lineStyle(1.6, 0xf4ecd8, 0.95).beginPath();
+      const midX = (anchor.x + kx) / 2 + T * 0.15, midY = (anchor.y + ky) / 2 + T * 0.35;
+      const curve = new Phaser.Curves.QuadraticBezier(new Phaser.Math.Vector2(anchor.x, anchor.y), new Phaser.Math.Vector2(midX, midY), new Phaser.Math.Vector2(kx, ky));
+      g.strokePoints(curve.getPoints(16));
+    };
+    draw();
+    if (kite && !reducedMotion()) {
+      scene.tweens.add({ targets: kite, x: kite.x - T * 0.25, y: kite.y - T * 0.15, angle: -8, duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.inOut', onUpdate: draw });
+    }
+    return g;
+  }
   if (p.kind === 'planks') {
     // 窗戶釘兩片木板，一片斜一點；兩頭超出窗框、四個釘子
     const bh = Math.max(6, h * 0.24);

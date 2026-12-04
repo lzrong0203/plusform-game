@@ -53,7 +53,8 @@ export class CreditsScene extends Phaser.Scene {
     flatCamera(this);
     const t = session.theme;
     const { width: W, height: H } = viewSize(this);
-    const key = this.textures.exists(session.tex('title')) ? session.tex('title') : session.tex('map_village');
+    // 背景：隔天早上的插畫（還沒有就用標題插畫）
+    const key = ['ill_morning', 'title', 'map_village'].map((k) => session.tex(k)).find((k) => this.textures.exists(k))!;
     const bg = this.add.image(W / 2, H / 2, key);
     bg.setScale(Math.max(W / bg.width, H / bg.height));
     this.add.rectangle(0, 0, W, H, 0x101826, 0.74).setOrigin(0);

@@ -33,6 +33,7 @@ import { dimmedKey, outlinedKey } from '../ui/look';
 import { makeBubble, setActionLabel, showBubble } from '../ui/hints';
 import { kidLine, makePaper, openPage, openPagesRow } from '../ui/page';
 import { leafSwirl, pageFall, partnerBack } from '../ui/morning';
+import { StoryCard } from '../ui/card';
 import { playWind } from '../ui/wind';
 import { announce } from '../ui/announce';
 import { rgbOf, windWipe } from '../ui/transition';
@@ -136,6 +137,8 @@ export class OverworldScene extends Phaser.Scene {
   private pageOpen: string | null = null;
   /** 隔天早上從天上飄下來的那張紙（攤開就收掉） */
   private fallen?: Phaser.GameObjects.Image;
+  /** 插畫卡（送它回去、颱風夜、隔天早上） */
+  private card?: StoryCard;
   /** 隔天早上跑回來的那隻（快照用） */
   private partner?: Phaser.GameObjects.Image;
   private partnerSpecies: string | null = null;
@@ -163,6 +166,7 @@ export class OverworldScene extends Phaser.Scene {
     this.bellWisp = undefined;
     this.sendoff = undefined;
     this.fallen = undefined; this.partner = undefined; this.partnerSpecies = null;
+    this.card = new StoryCard(this);
     // ?look=d：背景調淡（人物不動）。畫風實測的像素風不調。
     const mapKey = DIM_BG && !session.set.pixelArt ? dimmedKey(this, session.tex(m.art.map)) : session.tex(m.art.map);
     this.mapTex = mapKey;
@@ -174,7 +178,7 @@ export class OverworldScene extends Phaser.Scene {
     this.add.image(mw, 0, mapKey).setOrigin(0, 0).setFlipX(true).setDepth(0).setDisplaySize(mw, mh);
     this.add.image(0, 0, mapKey).setOrigin(0, 1).setFlipY(true).setDepth(0).setDisplaySize(mw, mh);
     this.add.image(0, mh, mapKey).setOrigin(0, 0).setFlipY(true).setDepth(0).setDisplaySize(mw, mh);
-    for (const p of m.props ?? []) if (g.flags[p.flag]) drawProp(this, p, T);
+    for (const p of m.props ?? []) if (g.flags[p.flag]) drawProp(this, p, T, session.tex(data().species.get('kite')?.art.front ?? ''));
     for (const d of m.decals ?? []) this.drawChalk(d.x * T + T / 2, d.y * T + T / 2, d.text, d.angle ?? 0, d.doodle);
     this.pickups = (m.pickups ?? []).filter((p) => !g.flags[p.id])
       .map((p) => ({ def: p, sprite: makePaper(this, p.x * T + T / 2, p.y * T + T / 2 + 6) }));
@@ -881,7 +885,10 @@ export class OverworldScene extends Phaser.Scene {
     } else if (id === 'tv') await this.nightShow?.tv();
     else if (id === 'swirl') await this.nightShow?.peek(NIGHT_WIND);
     else if (id === 'chase') await this.nightShow?.chase(this.cat.sprite, NIGHT_DOOR);
-    else if (id === 'page_fall') {
+    else if (id.startsWith('card_')) {
+      if (id === 'card_close') await this.card?.close();
+      else await this.card?.open(`ill_${id.slice(5)}`);
+    } else if (id === 'page_fall') {
       const T = session.map.tileSize, d = DIRS[this.hero.facing];
       this.fallen = await pageFall(this, (this.hero.tx + d.dx) * T + T / 2, (this.hero.ty + d.dy) * T + T * 0.7);
     } else if (id === 'partner_back') {
@@ -1263,6 +1270,7 @@ export class OverworldScene extends Phaser.Scene {
       npcs: this.npcs.map((n) => ({ id: n.def.id, x: n.x, y: n.y, bubble: n.bubble.visible })),
       sendoff: this.sendoff ? { stage: this.sendoff.stage, pulls: this.sendoff.pulls, waiting: this.sendoff.waiting } : null,
       morning: { fallen: !!this.fallen?.active, partner: this.partner?.active ? this.partnerSpecies : null },
+      card: this.card?.shown ?? null,
       tower: this.gusts || this.guide ? { guide: this.guide?.index ?? null, guideGone: this.guide?.gone ?? null, gusts: this.gusts?.count ?? 0, pushes: this.gusts?.pushes ?? 0, warning: this.gusts?.warning ?? false } : null,
       spots: this.spotBubbles.filter((b) => b.g.visible).map((b) => `${b.x},${b.y}`),
       grass: { hero: this.hero.grass, cat: this.cat.grass }, act: this.actLabel, rustles: this.rustleCount, ambient: this.ambientCount, ambientAt: this.ambientAt,
