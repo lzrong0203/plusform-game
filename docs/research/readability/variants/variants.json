@@ -1,0 +1,624 @@
+{
+ "versions": {
+  "A": {
+   "name": "現在",
+   "say": "現在的樣子。"
+  },
+  "B": {
+   "name": "鏡頭拉近",
+   "say": "鏡頭拉近、畫面畫得更細：人物變大，但一次看到的範圍變小。"
+  },
+  "C": {
+   "name": "拉近＋人物描邊",
+   "say": "再幫人物和島獸描一圈深色邊，腳下的影子加深。"
+  },
+  "D": {
+   "name": "拉近＋描邊＋背景淡一點",
+   "say": "再把背景的顏色調淡、調暗一點，讓人物更跳出來。"
+  }
+ },
+ "spots": {
+  "1_黃雨衣在廟埕石板上": {
+   "scrollY": 222,
+   "hero_fit_err": 10.6,
+   "actors": {
+    "keeper": {
+     "tex": "npc_keeper",
+     "tile": [
+      12,
+      6
+     ],
+     "flip": false
+    },
+    "lion": {
+     "tex": "stone_lion_front",
+     "tile": [
+      13,
+      9
+     ],
+     "flip": false
+    },
+    "hero": {
+     "tex": "hero_front",
+     "tile": [
+      8,
+      11
+     ],
+     "flip": false
+    },
+    "cat": {
+     "tex": "cat_front",
+     "tile": [
+      8,
+      10
+     ],
+     "flip": false
+    }
+   },
+   "versions": {
+    "A": {
+     "廟公": {
+      "L": 59.72,
+      "L_ring": 69.13,
+      "contrast": 1.36,
+      "edge_dL_median": 15.35,
+      "edge_lost_pct": 34.97,
+      "chroma": 25.68,
+      "chroma_ring": 32.32,
+      "dE": 11.72,
+      "height_pt": 60.3
+     },
+     "石獅仔": {
+      "L": 66.65,
+      "L_ring": 79.71,
+      "contrast": 1.45,
+      "edge_dL_median": 11.22,
+      "edge_lost_pct": 41.78,
+      "chroma": 28.21,
+      "chroma_ring": 32.41,
+      "dE": 14.28,
+      "height_pt": 47.3
+     },
+     "阿橘": {
+      "L": 67.62,
+      "L_ring": 65.46,
+      "contrast": 1.08,
+      "edge_dL_median": 4.22,
+      "edge_lost_pct": 94.21,
+      "chroma": 46.91,
+      "chroma_ring": 29.47,
+      "dE": 17.66,
+      "height_pt": 24.7
+     },
+     "主角": {
+      "L": 68.84,
+      "L_ring": 70.85,
+      "contrast": 1.01,
+      "edge_dL_median": 6.69,
+      "edge_lost_pct": 66.72,
+      "chroma": 40.72,
+      "chroma_ring": 31.55,
+      "dE": 8.44,
+      "height_pt": 58.7
+     }
+    },
+    "B": {
+     "廟公": {
+      "L": 53.76,
+      "L_ring": 77.33,
+      "contrast": 1.94,
+      "edge_dL_median": 28.11,
+      "edge_lost_pct": 28.96,
+      "chroma": 29.0,
+      "chroma_ring": 32.07,
+      "dE": 23.92,
+      "height_pt": 22.0
+     },
+     "石獅仔": {
+      "L": 66.48,
+      "L_ring": 79.47,
+      "contrast": 1.42,
+      "edge_dL_median": 12.48,
+      "edge_lost_pct": 34.85,
+      "chroma": 28.36,
+      "chroma_ring": 32.37,
+      "dE": 14.23,
+      "height_pt": 63.7
+     },
+     "阿橘": {
+      "L": 69.16,
+      "L_ring": 65.55,
+      "contrast": 1.15,
+      "edge_dL_median": 4.31,
+      "edge_lost_pct": 93.77,
+      "chroma": 48.61,
+      "chroma_ring": 29.2,
+      "dE": 19.68,
+      "height_pt": 32.0
+     },
+     "主角": {
+      "L": 68.62,
+      "L_ring": 70.73,
+      "contrast": 1.01,
+      "edge_dL_median": 7.19,
+      "edge_lost_pct": 61.02,
+      "chroma": 41.14,
+      "chroma_ring": 31.71,
+      "dE": 8.3,
+      "height_pt": 78.3
+     }
+    },
+    "C": {
+     "廟公": {
+      "L": 46.42,
+      "L_ring": 75.61,
+      "contrast": 2.27,
+      "edge_dL_median": 39.33,
+      "edge_lost_pct": 0.0,
+      "chroma": 25.5,
+      "chroma_ring": 31.61,
+      "dE": 29.94,
+      "height_pt": 23.7
+     },
+     "石獅仔": {
+      "L": 61.08,
+      "L_ring": 78.76,
+      "contrast": 1.56,
+      "edge_dL_median": 44.49,
+      "edge_lost_pct": 0.0,
+      "chroma": 26.68,
+      "chroma_ring": 32.12,
+      "dE": 18.94,
+      "height_pt": 67.0
+     },
+     "阿橘": {
+      "L": 42.09,
+      "L_ring": 63.46,
+      "contrast": 1.63,
+      "edge_dL_median": 35.25,
+      "edge_lost_pct": 5.1,
+      "chroma": 29.52,
+      "chroma_ring": 28.56,
+      "dE": 21.38,
+      "height_pt": 35.3
+     },
+     "主角": {
+      "L": 56.73,
+      "L_ring": 67.3,
+      "contrast": 1.18,
+      "edge_dL_median": 37.78,
+      "edge_lost_pct": 15.7,
+      "chroma": 34.49,
+      "chroma_ring": 30.4,
+      "dE": 11.04,
+      "height_pt": 81.7
+     }
+    },
+    "D": {
+     "廟公": {
+      "L": 45.95,
+      "L_ring": 69.08,
+      "contrast": 1.88,
+      "edge_dL_median": 34.34,
+      "edge_lost_pct": 0.0,
+      "chroma": 24.81,
+      "chroma_ring": 22.03,
+      "dE": 23.4,
+      "height_pt": 23.7
+     },
+     "石獅仔": {
+      "L": 60.83,
+      "L_ring": 71.99,
+      "contrast": 1.28,
+      "edge_dL_median": 39.43,
+      "edge_lost_pct": 0.0,
+      "chroma": 26.31,
+      "chroma_ring": 22.33,
+      "dE": 12.21,
+      "height_pt": 67.0
+     },
+     "阿橘": {
+      "L": 41.65,
+      "L_ring": 57.88,
+      "contrast": 1.36,
+      "edge_dL_median": 30.94,
+      "edge_lost_pct": 4.71,
+      "chroma": 28.84,
+      "chroma_ring": 19.9,
+      "dE": 18.32,
+      "height_pt": 35.3
+     },
+     "主角": {
+      "L": 56.32,
+      "L_ring": 61.41,
+      "contrast": 1.02,
+      "edge_dL_median": 33.23,
+      "edge_lost_pct": 16.22,
+      "chroma": 33.88,
+      "chroma_ring": 21.23,
+      "dE": 12.4,
+      "height_pt": 81.7
+     }
+    }
+   },
+   "A_vs_reference_abs_diff": {
+    "median": 0.0,
+    "mean": 0.27,
+    "p90": 0.67
+   }
+  },
+  "2_小石獅跟地磚": {
+   "scrollY": 224,
+   "hero_fit_err": 10.5,
+   "actors": {
+    "keeper": {
+     "tex": "npc_keeper",
+     "tile": [
+      12,
+      6
+     ],
+     "flip": false
+    },
+    "lion": {
+     "tex": "stone_lion_front",
+     "tile": [
+      13,
+      9
+     ],
+     "flip": false
+    },
+    "hero": {
+     "tex": "hero_front",
+     "tile": [
+      12,
+      12
+     ],
+     "flip": false
+    },
+    "cat": {
+     "tex": "cat_front",
+     "tile": [
+      12,
+      11
+     ],
+     "flip": false
+    }
+   },
+   "versions": {
+    "A": {
+     "廟公": {
+      "L": 59.7,
+      "L_ring": 69.52,
+      "contrast": 1.37,
+      "edge_dL_median": 15.43,
+      "edge_lost_pct": 35.82,
+      "chroma": 25.68,
+      "chroma_ring": 32.22,
+      "dE": 12.02,
+      "height_pt": 60.3
+     },
+     "石獅仔": {
+      "L": 66.65,
+      "L_ring": 79.73,
+      "contrast": 1.45,
+      "edge_dL_median": 10.79,
+      "edge_lost_pct": 43.47,
+      "chroma": 28.22,
+      "chroma_ring": 32.41,
+      "dE": 14.3,
+      "height_pt": 47.7
+     },
+     "阿橘": {
+      "L": 68.79,
+      "L_ring": 78.81,
+      "contrast": 1.32,
+      "edge_dL_median": 10.75,
+      "edge_lost_pct": 42.86,
+      "chroma": 47.26,
+      "chroma_ring": 30.95,
+      "dE": 19.47,
+      "height_pt": 24.7
+     },
+     "主角": {
+      "L": 69.07,
+      "L_ring": 79.5,
+      "contrast": 1.28,
+      "edge_dL_median": 6.36,
+      "edge_lost_pct": 68.23,
+      "chroma": 40.62,
+      "chroma_ring": 31.93,
+      "dE": 12.85,
+      "height_pt": 58.7
+     }
+    },
+    "B": {
+     "石獅仔": {
+      "L": 66.48,
+      "L_ring": 79.47,
+      "contrast": 1.42,
+      "edge_dL_median": 12.36,
+      "edge_lost_pct": 34.96,
+      "chroma": 28.36,
+      "chroma_ring": 32.38,
+      "dE": 14.23,
+      "height_pt": 63.7
+     },
+     "阿橘": {
+      "L": 70.05,
+      "L_ring": 78.6,
+      "contrast": 1.25,
+      "edge_dL_median": 11.73,
+      "edge_lost_pct": 35.78,
+      "chroma": 48.66,
+      "chroma_ring": 30.92,
+      "dE": 19.84,
+      "height_pt": 32.3
+     },
+     "主角": {
+      "L": 68.72,
+      "L_ring": 79.17,
+      "contrast": 1.25,
+      "edge_dL_median": 6.94,
+      "edge_lost_pct": 62.03,
+      "chroma": 41.1,
+      "chroma_ring": 31.97,
+      "dE": 12.88,
+      "height_pt": 78.3
+     }
+    },
+    "C": {
+     "石獅仔": {
+      "L": 61.08,
+      "L_ring": 78.86,
+      "contrast": 1.57,
+      "edge_dL_median": 44.31,
+      "edge_lost_pct": 0.0,
+      "chroma": 26.68,
+      "chroma_ring": 32.13,
+      "dE": 19.04,
+      "height_pt": 67.0
+     },
+     "阿橘": {
+      "L": 43.18,
+      "L_ring": 76.52,
+      "contrast": 2.36,
+      "edge_dL_median": 44.74,
+      "edge_lost_pct": 4.3,
+      "chroma": 29.76,
+      "chroma_ring": 30.27,
+      "dE": 33.38,
+      "height_pt": 35.7
+     },
+     "主角": {
+      "L": 56.92,
+      "L_ring": 76.27,
+      "contrast": 1.53,
+      "edge_dL_median": 39.77,
+      "edge_lost_pct": 11.74,
+      "chroma": 34.41,
+      "chroma_ring": 30.83,
+      "dE": 19.5,
+      "height_pt": 81.7
+     }
+    },
+    "D": {
+     "石獅仔": {
+      "L": 60.83,
+      "L_ring": 72.09,
+      "contrast": 1.28,
+      "edge_dL_median": 39.32,
+      "edge_lost_pct": 0.0,
+      "chroma": 26.31,
+      "chroma_ring": 22.34,
+      "dE": 12.3,
+      "height_pt": 67.0
+     },
+     "阿橘": {
+      "L": 42.68,
+      "L_ring": 70.05,
+      "contrast": 1.95,
+      "edge_dL_median": 39.83,
+      "edge_lost_pct": 4.3,
+      "chroma": 29.06,
+      "chroma_ring": 21.11,
+      "dE": 28.4,
+      "height_pt": 35.7
+     },
+     "主角": {
+      "L": 56.51,
+      "L_ring": 69.79,
+      "contrast": 1.26,
+      "edge_dL_median": 35.11,
+      "edge_lost_pct": 13.81,
+      "chroma": 33.81,
+      "chroma_ring": 21.54,
+      "dE": 17.18,
+      "height_pt": 81.7
+     }
+    }
+   },
+   "A_vs_reference_abs_diff": {
+    "median": 0.0,
+    "mean": 0.27,
+    "p90": 0.67
+   }
+  },
+  "3_竹林小路": {
+   "scrollY": 0,
+   "hero_fit_err": 10.6,
+   "actors": {
+    "ming": {
+     "tex": "npc_ming",
+     "tile": [
+      16,
+      3
+     ],
+     "flip": false
+    },
+    "hero": {
+     "tex": "hero_front",
+     "tile": [
+      10,
+      6
+     ],
+     "flip": false
+    },
+    "cat": {
+     "tex": "cat_front",
+     "tile": [
+      10,
+      5
+     ],
+     "flip": false
+    }
+   },
+   "versions": {
+    "A": {
+     "阿明": {
+      "L": 69.94,
+      "L_ring": 63.19,
+      "contrast": 1.18,
+      "edge_dL_median": 6.28,
+      "edge_lost_pct": 67.14,
+      "chroma": 28.64,
+      "chroma_ring": 40.39,
+      "dE": 16.49,
+      "height_pt": 50.0
+     },
+     "阿橘": {
+      "L": 68.7,
+      "L_ring": 74.53,
+      "contrast": 1.18,
+      "edge_dL_median": 8.38,
+      "edge_lost_pct": 57.61,
+      "chroma": 49.11,
+      "chroma_ring": 52.23,
+      "dE": 23.88,
+      "height_pt": 25.0
+     },
+     "主角": {
+      "L": 68.87,
+      "L_ring": 75.16,
+      "contrast": 1.15,
+      "edge_dL_median": 7.51,
+      "edge_lost_pct": 65.85,
+      "chroma": 41.22,
+      "chroma_ring": 48.02,
+      "dE": 13.11,
+      "height_pt": 58.7
+     }
+    },
+    "B": {
+     "阿明": {
+      "L": 70.0,
+      "L_ring": 64.13,
+      "contrast": 1.18,
+      "edge_dL_median": 8.29,
+      "edge_lost_pct": 59.71,
+      "chroma": 28.76,
+      "chroma_ring": 40.99,
+      "dE": 16.87,
+      "height_pt": 67.3
+     },
+     "阿橘": {
+      "L": 69.68,
+      "L_ring": 74.1,
+      "contrast": 1.12,
+      "edge_dL_median": 9.73,
+      "edge_lost_pct": 52.34,
+      "chroma": 49.64,
+      "chroma_ring": 51.92,
+      "dE": 24.59,
+      "height_pt": 32.0
+     },
+     "主角": {
+      "L": 68.64,
+      "L_ring": 74.67,
+      "contrast": 1.11,
+      "edge_dL_median": 8.5,
+      "edge_lost_pct": 58.06,
+      "chroma": 41.37,
+      "chroma_ring": 47.32,
+      "dE": 12.22,
+      "height_pt": 78.3
+     }
+    },
+    "C": {
+     "阿明": {
+      "L": 56.41,
+      "L_ring": 62.42,
+      "contrast": 1.07,
+      "edge_dL_median": 33.24,
+      "edge_lost_pct": 3.78,
+      "chroma": 25.47,
+      "chroma_ring": 39.99,
+      "dE": 17.95,
+      "height_pt": 70.7
+     },
+     "阿橘": {
+      "L": 42.71,
+      "L_ring": 71.97,
+      "contrast": 2.11,
+      "edge_dL_median": 40.74,
+      "edge_lost_pct": 4.31,
+      "chroma": 30.99,
+      "chroma_ring": 50.9,
+      "dE": 37.94,
+      "height_pt": 35.3
+     },
+     "主角": {
+      "L": 56.72,
+      "L_ring": 72.13,
+      "contrast": 1.37,
+      "edge_dL_median": 35.73,
+      "edge_lost_pct": 14.03,
+      "chroma": 35.02,
+      "chroma_ring": 46.17,
+      "dE": 21.11,
+      "height_pt": 81.7
+     }
+    },
+    "D": {
+     "阿明": {
+      "L": 55.85,
+      "L_ring": 56.03,
+      "contrast": 1.16,
+      "edge_dL_median": 28.54,
+      "edge_lost_pct": 6.99,
+      "chroma": 24.44,
+      "chroma_ring": 28.36,
+      "dE": 9.51,
+      "height_pt": 70.7
+     },
+     "阿橘": {
+      "L": 42.12,
+      "L_ring": 64.31,
+      "contrast": 1.67,
+      "edge_dL_median": 35.14,
+      "edge_lost_pct": 4.31,
+      "chroma": 29.86,
+      "chroma_ring": 36.67,
+      "dE": 26.72,
+      "height_pt": 35.3
+     },
+     "主角": {
+      "L": 56.29,
+      "L_ring": 64.88,
+      "contrast": 1.09,
+      "edge_dL_median": 30.87,
+      "edge_lost_pct": 15.32,
+      "chroma": 34.24,
+      "chroma_ring": 32.9,
+      "dE": 12.03,
+      "height_pt": 81.7
+     }
+    }
+   },
+   "A_vs_reference_abs_diff": {
+    "median": 0.0,
+    "mean": 0.24,
+    "p90": 0.67
+   }
+  }
+ }
+}

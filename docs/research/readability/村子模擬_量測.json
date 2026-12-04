@@ -1,0 +1,378 @@
+{
+ "fidelity_median_abs_diff_vs_real_screenshot": 2.33,
+ "variants": {
+  "1_目前": {
+   "title": "目前（v0.1）",
+   "metrics": {
+    "阿伯": {
+     "px_h": 179,
+     "px_w": 62,
+     "L": 71.18,
+     "L_ring": 47.54,
+     "dL": 23.63,
+     "contrast": 1.94,
+     "chroma": 30.62,
+     "chroma_ring": 30.08,
+     "dE": 25.52,
+     "edge_dL_median": 19.5,
+     "edge_lost_pct": 27.63,
+     "detail_in": 7.59,
+     "detail_ring": 8.84,
+     "bbox": [
+      1236,
+      110,
+      1297,
+      288
+     ]
+    },
+    "阿嬤": {
+     "px_h": 169,
+     "px_w": 64,
+     "L": 62.8,
+     "L_ring": 64.1,
+     "dL": -1.3,
+     "contrast": 1.02,
+     "chroma": 30.26,
+     "chroma_ring": 22.97,
+     "dE": 10.36,
+     "edge_dL_median": 13.75,
+     "edge_lost_pct": 31.16,
+     "detail_in": 8.09,
+     "detail_ring": 7.97,
+     "bbox": [
+      2201,
+      208,
+      2264,
+      376
+     ]
+    },
+    "阿橘": {
+     "px_h": 92,
+     "px_w": 60,
+     "L": 73.1,
+     "L_ring": 57.01,
+     "dL": 16.08,
+     "contrast": 1.63,
+     "chroma": 44.06,
+     "chroma_ring": 45.79,
+     "dE": 36.8,
+     "edge_dL_median": 14.89,
+     "edge_lost_pct": 30.83,
+     "detail_in": 9.75,
+     "detail_ring": 7.27,
+     "bbox": [
+      1148,
+      548,
+      1207,
+      639
+     ]
+    },
+    "主角": {
+     "px_h": 176,
+     "px_w": 71,
+     "L": 67.74,
+     "L_ring": 63.42,
+     "dL": 4.32,
+     "contrast": 1.15,
+     "chroma": 40.9,
+     "chroma_ring": 47.1,
+     "dE": 23.78,
+     "edge_dL_median": 14.14,
+     "edge_lost_pct": 35.45,
+     "detail_in": 11.98,
+     "detail_ring": 5.96,
+     "bbox": [
+      1232,
+      464,
+      1302,
+      639
+     ]
+    }
+   },
+   "hero_on_road": {
+    "L": 69.17,
+    "L_ring": 78.13,
+    "contrast": 1.23,
+    "edge_dL_median": 6.25,
+    "edge_lost_pct": 60.66
+   },
+   "hero_in_tall_grass": {
+    "L": 67.3,
+    "L_ring": 51.64,
+    "contrast": 1.74,
+    "edge_dL_median": 17.61,
+    "edge_lost_pct": 27.79
+   },
+   "tiles_visible": [
+    28.9,
+    13.3
+   ],
+   "tile_pt": 29.2,
+   "hero_pt": 58.5
+  },
+  "2_鏡頭拉近": {
+   "title": "鏡頭拉近：解析度對齊手機＋放大 1.35 倍",
+   "metrics": {
+    "阿伯": {
+     "px_h": 184,
+     "px_w": 85,
+     "L": 71.31,
+     "L_ring": 51.49,
+     "dL": 19.81,
+     "contrast": 1.77,
+     "chroma": 29.59,
+     "chroma_ring": 33.32,
+     "dE": 24.22,
+     "edge_dL_median": 17.42,
+     "edge_lost_pct": 25.71,
+     "detail_in": 8.29,
+     "detail_ring": 7.01,
+     "bbox": [
+      1224,
+      0,
+      1308,
+      183
+     ]
+    },
+    "阿橘": {
+     "px_h": 122,
+     "px_w": 81,
+     "L": 73.41,
+     "L_ring": 55.9,
+     "dL": 17.51,
+     "contrast": 1.72,
+     "chroma": 44.8,
+     "chroma_ring": 45.33,
+     "dE": 38.35,
+     "edge_dL_median": 15.64,
+     "edge_lost_pct": 25.0,
+     "detail_in": 10.32,
+     "detail_ring": 6.97,
+     "bbox": [
+      1107,
+      537,
+      1187,
+      658
+     ]
+    },
+    "主角": {
+     "px_h": 235,
+     "px_w": 96,
+     "L": 68.07,
+     "L_ring": 62.9,
+     "dL": 5.17,
+     "contrast": 1.2,
+     "chroma": 41.22,
+     "chroma_ring": 47.13,
+     "dE": 25.49,
+     "edge_dL_median": 16.25,
+     "edge_lost_pct": 28.79,
+     "detail_in": 12.61,
+     "detail_ring": 5.86,
+     "bbox": [
+      1218,
+      423,
+      1313,
+      657
+     ]
+    }
+   },
+   "hero_on_road": {
+    "L": 68.8,
+    "L_ring": 78.34,
+    "contrast": 1.22,
+    "edge_dL_median": 7.89,
+    "edge_lost_pct": 55.86
+   },
+   "hero_in_tall_grass": {
+    "L": 67.77,
+    "L_ring": 50.71,
+    "contrast": 1.87,
+    "edge_dL_median": 18.1,
+    "edge_lost_pct": 21.11
+   },
+   "tiles_visible": [
+    21.4,
+    9.9
+   ],
+   "tile_pt": 39.5,
+   "hero_pt": 79.0
+  },
+  "3_拉近描邊背景淡": {
+   "title": "拉近＋人物描邊＋影子加深＋背景飽和度 −25%、亮度 −8%",
+   "metrics": {
+    "阿伯": {
+     "px_h": 189,
+     "px_w": 95,
+     "L": 59.94,
+     "L_ring": 44.73,
+     "dL": 15.2,
+     "contrast": 1.88,
+     "chroma": 25.94,
+     "chroma_ring": 22.75,
+     "dE": 18.71,
+     "edge_dL_median": 18.47,
+     "edge_lost_pct": 21.04,
+     "detail_in": 14.34,
+     "detail_ring": 6.5,
+     "bbox": [
+      1219,
+      0,
+      1313,
+      188
+     ]
+    },
+    "阿橘": {
+     "px_h": 132,
+     "px_w": 91,
+     "L": 63.32,
+     "L_ring": 48.49,
+     "dL": 14.83,
+     "contrast": 1.86,
+     "chroma": 39.12,
+     "chroma_ring": 32.35,
+     "dE": 31.09,
+     "edge_dL_median": 17.11,
+     "edge_lost_pct": 14.4,
+     "detail_in": 14.32,
+     "detail_ring": 6.74,
+     "bbox": [
+      1102,
+      532,
+      1192,
+      663
+     ]
+    },
+    "主角": {
+     "px_h": 245,
+     "px_w": 106,
+     "L": 55.1,
+     "L_ring": 55.34,
+     "dL": -0.25,
+     "contrast": 1.18,
+     "chroma": 33.7,
+     "chroma_ring": 33.55,
+     "dE": 18.04,
+     "edge_dL_median": 20.22,
+     "edge_lost_pct": 2.32,
+     "detail_in": 17.3,
+     "detail_ring": 5.76,
+     "bbox": [
+      1213,
+      418,
+      1318,
+      662
+     ]
+    }
+   },
+   "hero_on_road": {
+    "L": 56.79,
+    "L_ring": 69.31,
+    "contrast": 1.22,
+    "edge_dL_median": 37.59,
+    "edge_lost_pct": 0.0
+   },
+   "hero_in_tall_grass": {
+    "L": 54.44,
+    "L_ring": 44.22,
+    "contrast": 1.81,
+    "edge_dL_median": 16.15,
+    "edge_lost_pct": 20.49
+   },
+   "tiles_visible": [
+    21.4,
+    9.9
+   ],
+   "tile_pt": 39.5,
+   "hero_pt": 79.0
+  },
+  "4_加提示": {
+   "title": "再加提示：高草叢保留原色、走進去腳被草蓋住",
+   "metrics": {
+    "阿伯": {
+     "px_h": 189,
+     "px_w": 95,
+     "L": 59.94,
+     "L_ring": 44.73,
+     "dL": 15.2,
+     "contrast": 1.88,
+     "chroma": 25.94,
+     "chroma_ring": 22.75,
+     "dE": 18.71,
+     "edge_dL_median": 18.47,
+     "edge_lost_pct": 21.04,
+     "detail_in": 14.34,
+     "detail_ring": 6.5,
+     "bbox": [
+      1219,
+      0,
+      1313,
+      188
+     ]
+    },
+    "阿橘": {
+     "px_h": 73,
+     "px_w": 81,
+     "L": 59.88,
+     "L_ring": 52.3,
+     "dL": 7.58,
+     "contrast": 1.51,
+     "chroma": 37.81,
+     "chroma_ring": 38.41,
+     "dE": 28.95,
+     "edge_dL_median": 19.33,
+     "edge_lost_pct": 22.71,
+     "detail_in": 14.92,
+     "detail_ring": 5.81,
+     "bbox": [
+      1108,
+      532,
+      1188,
+      604
+     ]
+    },
+    "主角": {
+     "px_h": 187,
+     "px_w": 106,
+     "L": 57.44,
+     "L_ring": 59.66,
+     "dL": -2.22,
+     "contrast": 1.1,
+     "chroma": 36.89,
+     "chroma_ring": 38.34,
+     "dE": 19.54,
+     "edge_dL_median": 28.73,
+     "edge_lost_pct": 8.78,
+     "detail_in": 16.2,
+     "detail_ring": 5.87,
+     "bbox": [
+      1213,
+      418,
+      1318,
+      604
+     ]
+    }
+   },
+   "hero_on_road": {
+    "L": 56.79,
+    "L_ring": 69.31,
+    "contrast": 1.22,
+    "edge_dL_median": 37.59,
+    "edge_lost_pct": 0.0
+   },
+   "hero_in_tall_grass": {
+    "L": 57.0,
+    "L_ring": 47.45,
+    "contrast": 1.7,
+    "edge_dL_median": 20.21,
+    "edge_lost_pct": 9.16
+   },
+   "tiles_visible": [
+    21.4,
+    9.9
+   ],
+   "tile_pt": 39.5,
+   "hero_pt": 79.0
+  }
+ }
+}

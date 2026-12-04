@@ -1,0 +1,8 @@
+{"type":"object","properties":{
+ "directions":{"type":"array","items":{"type":"object","properties":{
+  "code":{"type":"string"},"hook_first5":{"type":"integer"},"characters":{"type":"integer"},"emotion":{"type":"integer"},"humor":{"type":"integer"},"want_to_finish":{"type":"integer"},
+  "best":{"type":"string"},"weakest":{"type":"string"},"fix":{"type":"string"},"too_similar":{"type":"string"},"sensitivity":{"type":"string"}},
+  "required":["code","hook_first5","characters","emotion","humor","want_to_finish","best","weakest","fix","too_similar","sensitivity"]}},
+ "ranking":{"type":"array","items":{"type":"string"}},"ranking_reason":{"type":"string"},
+ "pitch_fairness":{"type":"string"},"pitch_clarity":{"type":"string"}},
+ "required":["directions","ranking","ranking_reason","pitch_fairness","pitch_clarity"]}
