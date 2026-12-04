@@ -683,20 +683,42 @@ test('燈塔裡：小風帶路、阿明追上來、陣風往回推、陽台上�
   await expect.poll(async () => {
     const s = await snap(page), so = await send();
     if (so?.waiting) { pulls.push(so.pulls); await tap(page, 'confirm'); return 'pulling'; }
-    if (s?.dialog?.includes('到這裡')) return 'end';
+    if ((await pf(page, 'scene')) === 'credits') return 'end';
     if (s?.dialog?.includes('你沒有畫過') && !morning.length) morning.push((s as unknown as { morning: { fallen: boolean } }).morning.fallen ? 'paper' : 'opened');
     if (s?.dialog) await tap(page, 'confirm');
     return 'wait';
   }, { timeout: 120000, intervals: [150] }).toBe('end');
   expect(pulls, '一下一段，按了五下').toEqual([0, 1, 2, 3, 4]);
   expect((await send())?.stage ?? 'done', '回到阿嬤家以後送別的畫面收掉了').toBe('done');
-  const g = await game(page);
-  expect(g.flags.sent_off && g.flags.storm_night && g.flags.page5 && g.flags.page5_drawn && g.flags.finished, '颱風夜、最後一張作業都走過').toBe(true);
-  expect(g.map).toBe('village_road');
-  // 颱風夜：停電、收音機、電話；隔天早上：紙從天上飄下來，攤開時地上那張收掉
-  expect((await snap(page)).cutscenes).toEqual(expect.arrayContaining(['storm', 'radio', 'phone', 'page_fall', 'partner_back']));
   expect(morning[0], '攤開最後一張作業時，地上的紙已經收掉').toBe('opened');
-  expect((await snap(page) as unknown as { morning: { partner: string | null } }).morning.partner, '最常上場的那隻跑回來').toBe('wanglai');
+  // 片尾：一段一段往上捲（按 A 捲快一點），捲完回到村子
+  type Cred = { credits: boolean; from: string; index: number; of: number; text: string };
+  const seen = new Set<string>();
+  await expect.poll(async () => {
+    if ((await pf(page, 'scene')) !== 'credits') return 'left';
+    const c = (await snap(page)) as unknown as Cred;
+    for (const part of c.text.split('／')) seen.add(part);
+    await tap(page, 'confirm');
+    return 'rolling';
+  }, { timeout: 90000, intervals: [400] }).toBe('left');
+  expect([...seen], '名單上有四個人').toEqual(expect.arrayContaining(['Steve', 'Claude', 'Gemini', 'Codex', '謝謝你玩到最後。']));
+  await waitScene(page, 'overworld');
+  await waitDialog(page, '島獸都還在', 20000);
+  const g = await game(page);
+  expect(g.flags.sent_off && g.flags.storm_night && g.flags.page5 && g.flags.page5_drawn && g.flags.finished, '颱風夜、最後一張作業、片尾都走過').toBe(true);
+  expect(g.map).toBe('village_road');
+  expect(g.party.length, '片尾之後島獸都還在').toBeGreaterThan(1);
+  // 颱風夜：停電、收音機、電話；隔天早上：紙從天上飄下來；片尾之後：榕樹梢的落葉
+  expect((await snap(page)).cutscenes).toEqual(expect.arrayContaining(['storm', 'radio', 'phone', 'page_fall', 'partner_back', 'leaves']));
+  await clearDialog(page); await waitFree(page);
+  await walk(page, 'down', 2);
+  expect((await snap(page)).y, '片尾之後可以繼續走').toBeGreaterThan(6);
+  // 標題畫面多一個「看片尾」（第三項）
+  await page.goto('/');
+  await waitScene(page, 'title');
+  await tap(page, 'down'); await tap(page, 'down'); await tap(page, 'confirm');
+  await waitScene(page, 'credits');
+  expect(((await snap(page)) as unknown as Cred).from).toBe('title');
   expect(errors).toEqual([]);
 });
 

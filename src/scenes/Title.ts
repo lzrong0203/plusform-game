@@ -2,11 +2,11 @@
 import Phaser from 'phaser';
 import { music } from '../audio';
 import { takePressed } from '../input';
-import { hasSave, session, startSession } from '../session';
+import { hasSave, savedFlags, session, startSession } from '../session';
 import { textStyle } from '../theme';
 import { DESIGN_H, DESIGN_W, DialogBox, Menu, uiOffset } from '../ui/widgets';
 import { flatCamera, viewSize } from '../ui/view';
-import { VERSION } from '../version';
+import { GAME_NAME, VERSION } from '../version';
 
 export class TitleScene extends Phaser.Scene {
   private menu: Menu | null = null;
@@ -25,7 +25,7 @@ export class TitleScene extends Phaser.Scene {
     this.bg = this.add.image(0, 0, key).setOrigin(0.5);
     const shade = this.add.rectangle(0, 0, 10, 10, 0x000000, 0.18).setOrigin(0);
     this.ui = this.add.container(0, 0).setScrollFactor(0);
-    const title = this.add.text(DESIGN_W / 2, 150, '颱風假', { ...textStyle(t, 86, '#fff8ea'), stroke: '#3a2a1c', strokeThickness: 10 }).setOrigin(0.5);
+    const title = this.add.text(DESIGN_W / 2, 150, GAME_NAME, { ...textStyle(t, 86, '#fff8ea'), stroke: '#3a2a1c', strokeThickness: 10 }).setOrigin(0.5);
     const tag = this.add.text(DESIGN_W / 2 + 170, 104, '暫定名稱', { ...textStyle(t, 18, '#3a2a1c'), backgroundColor: '#f2c14e', padding: { x: 8, y: 4 } }).setOrigin(0.5);
     const sub = this.add.text(DESIGN_W / 2, 232, '颱風來之前，把島獸找回家', { ...textStyle(t, 26, '#fff8ea'), stroke: '#3a2a1c', strokeThickness: 6 }).setOrigin(0.5);
     const foot = this.add.text(DESIGN_W / 2, DESIGN_H - 26, `${VERSION} 製作中　不會寫程式 plusForm`, { ...textStyle(t, 16, '#fff8ea'), stroke: '#3a2a1c', strokeThickness: 4 }).setOrigin(0.5);
@@ -52,9 +52,18 @@ export class TitleScene extends Phaser.Scene {
 
   private openMenu() {
     const saved = hasSave();
-    const items = saved ? [{ label: '繼續' }, { label: '新遊戲' }] : [{ label: '開始' }];
-    const m = new Menu(this, session.theme, items, { x: DESIGN_W / 2 - 170, y: 330, w: 340, h: saved ? 150 : 84 }, 1);
+    // 破關過（看過片尾）的存檔：多一個「看片尾」
+    const ended = saved && !!savedFlags().finished;
+    const items = saved ? [{ label: '繼續' }, { label: '新遊戲' }, ...(ended ? [{ label: '看片尾' }] : [])] : [{ label: '開始' }];
+    const m = new Menu(this, session.theme, items, { x: DESIGN_W / 2 - 170, y: 330, w: 340, h: saved ? (ended ? 216 : 150) : 84 }, 1);
     m.onSelect = async (i) => {
+      if (ended && i === 2) {
+        this.menu?.destroy();
+        this.menu = null;
+        this.cameras.main.fadeOut(300, 0, 0, 0);
+        this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('credits', { from: 'title' }));
+        return;
+      }
       if (saved && i === 1) {
         this.menu?.setVisible(false);
         const sure = await this.confirm(['開新遊戲會蓋掉原本的存檔，確定嗎？']);

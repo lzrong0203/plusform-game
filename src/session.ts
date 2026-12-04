@@ -53,6 +53,8 @@ export const storage = (() => {
 })();
 
 export const hasSave = () => !!(storage && load(storage));
+/** 存檔裡的旗標（標題畫面看要不要多「看片尾」） */
+export const savedFlags = (): Record<string, boolean> => (storage && load(storage))?.flags ?? {};
 
 /** 讀存檔（沒有或 ?new=1 就開新遊戲） */
 export function startSession(fresh = params.get('new') === '1') {

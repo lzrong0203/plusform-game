@@ -17,6 +17,8 @@ import { Guide, Gusts } from '../ui/tower';
 const NIGHT_DOOR: [number, number] = [23, 5];
 const NIGHT_WINDOW: [number, number] = [20.5, 4];
 const NIGHT_WIND: [number, number] = [20.4, 4.4];
+/** 村口榕樹的樹梢（片尾之後落葉在這裡轉一圈） */
+const BANYAN_TOP: [number, number] = [13.5, 1.1];
 // 山頂：小風出現的地方、阿明演完站回去的小平台（跟 mountain_tea.json 阿明的 moved 一樣）
 const SUMMIT_WIND: [number, number] = [11.5, 2.2];
 const MING_LEDGE: [number, number] = [12, 5];
@@ -30,7 +32,7 @@ import { DIM_BG, OUTLINE, RES, mapZoom, splitCameras, viewSize } from '../ui/vie
 import { dimmedKey, outlinedKey } from '../ui/look';
 import { makeBubble, setActionLabel, showBubble } from '../ui/hints';
 import { kidLine, makePaper, openPage, openPagesRow } from '../ui/page';
-import { pageFall, partnerBack } from '../ui/morning';
+import { leafSwirl, pageFall, partnerBack } from '../ui/morning';
 import { playWind } from '../ui/wind';
 import { announce } from '../ui/announce';
 import { rgbOf, windWipe } from '../ui/transition';
@@ -88,6 +90,8 @@ export interface OverworldData {
   fromBattle?: boolean;
   /** 剛收服、而且是第一次收服這種島獸：說話前先演牠靠著阿橘（島獸 id） */
   rescued?: string;
+  /** 片尾看完回來：鏡頭移到村口的榕樹梢，一小團落葉逆時針轉一圈 */
+  afterCredits?: boolean;
 }
 
 export class OverworldScene extends Phaser.Scene {
@@ -246,7 +250,8 @@ export class OverworldScene extends Phaser.Scene {
     if (d.arrive) this.banner(m.name);
     // 高草叢每隔幾秒自己晃一下（v0.5 盲測 Codex：遇敵的高草叢跟林子邊緣都是深綠，分不出哪叢會遇到島獸）
     this.time.addEvent({ delay: 2400, loop: true, callback: () => this.ambientRustle() });
-    if (d.rescued) void this.rescued(d.rescued, d.message ?? []);
+    if (d.afterCredits) void this.afterCredits();
+    else if (d.rescued) void this.rescued(d.rescued, d.message ?? []);
     else if (g.pending) void this.run(g.pending, d.message);
     else if (d.message) void this.sayThenFree(d.message);
     else if (!g.flags.introSeen) void this.run('intro');
@@ -839,6 +844,7 @@ export class OverworldScene extends Phaser.Scene {
       },
       choose: (q, labels) => this.choose(q, labels),
       ending: () => this.ending(),
+      credits: () => { void this.toCredits(); },
     };
   }
 
@@ -1042,6 +1048,30 @@ export class OverworldScene extends Phaser.Scene {
     });
   }
 
+
+  /** 片尾：存檔、淡出、換到片尾畫面（看完回到村子） */
+  private async toCredits() {
+    this.busy = true;
+    saveGame();
+    if (!reducedMotion()) {
+      this.cameras.main.fadeOut(900, 0, 0, 0);
+      await new Promise<void>((r) => this.cameras.main.once('camerafadeoutcomplete', () => r()));
+    }
+    this.scene.start('credits', { from: 'game' });
+  }
+
+  /** 片尾之後：村口的榕樹梢，一小團落葉逆時針轉了一圈（設計第 6 節的最後一個畫面），再回到主角、可以繼續玩 */
+  private async afterCredits() {
+    this.busy = true;
+    const T = session.map.tileSize;
+    const at = session.map.id === 'village_road' ? BANYAN_TOP : null;
+    if (at) {
+      this.cutsceneLog = [...this.cutsceneLog, 'leaves'].slice(-20);
+      await leafSwirl(this, at[0] * T, at[1] * T, T);
+    }
+    await this.dialog.show(['（島獸都還在。可以繼續在島上逛、收服島獸；坐阿伯的車可以去山上和海邊。）']);
+    this.busy = false;
+  }
 
   private async ending() {
     session.game.flags.demoEnd = true;

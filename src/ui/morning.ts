@@ -49,3 +49,46 @@ export async function partnerBack(scene: Phaser.Scene, key: string, cat: Phaser.
   m.setAngle(0);
   return m;
 }
+
+/**
+ * 片尾之後的最後一個畫面：鏡頭移到榕樹梢，一小團落葉逆時針轉一圈、散開（不講破，跟作業上的漩渦同一個方向）。
+ * (x, y)：樹梢的位置（設計座標）。結束時鏡頭回到原本跟著的人。
+ */
+export async function leafSwirl(scene: Phaser.Scene, x: number, y: number, T: number) {
+  const cam = scene.cameras.main;
+  const follow = (cam as unknown as { _follow?: Phaser.GameObjects.GameObject })._follow;
+  const rm = reducedMotion();
+  cam.stopFollow();
+  cam.pan(x, y + T * 1.2, rm ? 1 : 900, 'Sine.easeInOut');
+  await new Promise<void>((r) => scene.time.delayedCall(rm ? 30 : 1100, r));
+  const c = scene.add.container(x, y).setDepth(99990);
+  const COLORS = [0x6f9a4a, 0x8db35a, 0xc9b04a, 0x5d8a3c, 0xa8c46a, 0xd4a84a, 0x7fa650, 0xb8c85a, 0x93b04e];
+  const n = COLORS.length;
+  for (let i = 0; i < n; i++) {
+    // 螺線排：越外圈越遠，看得出是一團在轉的風
+    const a = (i / n) * Math.PI * 2 * 1.6, r = T * (0.3 + (i / n) * 0.75);
+    const leaf = scene.add.ellipse(Math.cos(a) * r, Math.sin(a) * r, T * 0.3, T * 0.15, COLORS[i]).setAngle((a * 180) / Math.PI + 90);
+    leaf.setStrokeStyle(1, 0x3d5a2a, 0.6);
+    c.add(leaf);
+  }
+  if (rm) {
+    await new Promise<void>((r) => scene.time.delayedCall(1800, r));
+    c.destroy();
+  } else {
+    sfx(scene, 'gust', 0.25);
+    c.setScale(0.6).setAlpha(0);
+    await tween(scene, { targets: c, alpha: 1, scale: 1, duration: 400, ease: 'Sine.out' });
+    // 逆時針轉一圈
+    await tween(scene, { targets: c, angle: -360, duration: 2200, ease: 'Sine.inOut' });
+    // 散開、飄走
+    await tween(scene, { targets: c, scale: 1.8, alpha: 0, x: x + T * 1.2, y: y - T * 0.6, duration: 900, ease: 'Quad.in' });
+    c.destroy();
+  }
+  await new Promise<void>((r) => scene.time.delayedCall(rm ? 30 : 500, r));
+  if (follow) {
+    const f = follow as unknown as { x: number; y: number };
+    cam.pan(f.x, f.y - 30, rm ? 1 : 700, 'Sine.easeInOut');
+    await new Promise<void>((r) => scene.time.delayedCall(rm ? 30 : 720, r));
+    cam.startFollow(follow, true, 0.2, 0.2, 0, 30);
+  }
+}

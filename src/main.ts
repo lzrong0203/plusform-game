@@ -4,6 +4,7 @@ import { BootScene } from './scenes/Boot';
 import { music } from './audio';
 import { measureSfx, sfxWav, SFX_NAMES, type Sfx } from './sfx';
 import { OverworldScene } from './scenes/Overworld';
+import { CreditsScene } from './scenes/Credits';
 import { BattleScene } from './scenes/Battle';
 import { createMon, expForLevel, gainExp, restore } from './core/monster';
 import { TitleScene } from './scenes/Title';
@@ -43,7 +44,7 @@ async function boot() {
     // EXPAND：960×640 這塊一定看得到，畫面比較寬（手機橫放）就往兩邊多畫，不留黑邊
     scale: { mode: Phaser.Scale.EXPAND, autoCenter: Phaser.Scale.CENTER_BOTH },
     render: { antialias: true, roundPixels: false },
-    scene: [BootScene, TitleScene, OverworldScene, BattleScene],
+    scene: [BootScene, TitleScene, OverworldScene, BattleScene, CreditsScene],
   });
   // 畫布可以拿到焦點（鍵盤操作時看得到外框）
   game.events.once(Phaser.Core.Events.READY, () => {
@@ -200,6 +201,7 @@ function exposeTestHooks(game: Phaser.Game) {
   const active = () => game.scene.getScenes(true)[0];
   (window as unknown as Record<string, unknown>).__pf = {
     scene: () => active()?.scene.key,
+    scenes: () => game.scene.getScenes(true).map((s) => s.scene.key),
     snapshot: () => {
       const s = active() as unknown as { snapshot?: () => unknown };
       return s?.snapshot ? s.snapshot() : null;

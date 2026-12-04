@@ -25,6 +25,8 @@ export interface ScriptHost {
   /** 換地圖；腳本跟著結束 */
   goto?(map: string, x: number, y: number, facing: Dir, then?: string): void;
   ending(): Promise<void>;
+  /** 片尾：換到片尾畫面；腳本跟著結束 */
+  credits?(): void;
 }
 
 /**
@@ -71,6 +73,7 @@ export async function runScript(id: string, host: ScriptHost, d: GameData = data
       else if ('emote' in st) await host.emote?.(st.emote, st.icon);
       else if ('cutscene' in st) await host.cutscene?.(st.cutscene);
       else if ('ending' in st) await host.ending();
+      else if ('credits' in st) { host.game.flags.finished = true; host.credits?.(); return 'goto'; }
     }
     if (!jump) return 'done';
     steps = d.scripts[jump];

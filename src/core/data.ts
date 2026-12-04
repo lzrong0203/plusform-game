@@ -93,7 +93,9 @@ export type ScriptStep =
   | { goto: string; x: number; y: number; facing?: Dir; then?: string }
   /** 問玩家（v0.5，阿伯問要去哪）：choose 是問句（左上角小框裡一直看得到），選了就接著跑那個選項的腳本；按取消就結束 */
   | { choose: string; options: { label: string; then: string }[] }
-  | { ending: true };
+  | { ending: true }
+  /** 片尾：工作人員名單，看完回到村子（設 finished 旗標） */
+  | { credits: true };
 
 export interface GameData {
   types: Map<string, TypeDef>;

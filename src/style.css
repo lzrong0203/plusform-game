@@ -155,6 +155,8 @@ html.touch .pad {
 /* 地圖上幫忙的動畫演的時候，方向鍵淡下去：泉眼就在左下角，v0.5 盲測（Codex）說變化被方向鍵蓋住看不到 */
 .dpad { transition: opacity 0.3s; }
 html.busy .dpad { opacity: 0.12; }
+/* 片尾：方向鍵、B、選單收起來（只剩 A，按了捲快一點） */
+html.credits .dpad, html.credits .menu-btn, html.credits .ab .b { visibility: hidden; }
 .dpad .cross { fill: rgba(16, 22, 19, 0.32); stroke: rgba(255, 255, 255, 0.55); stroke-width: 1.6; }
 .dpad .hl { fill: rgba(255, 255, 255, 0.34); opacity: 0; }
 .dpad .hl.on { opacity: 1; }
