@@ -22,6 +22,8 @@
   "peanut_front": "assets/game/peanut_front.webp",
   "stone_lion_front": "assets/game/stone_lion_front.webp",
   "title": "assets/game/title.webp",
+  "umbrella_closed": "assets/game/umbrella_closed.webp",
+  "umbrella_open": "assets/game/umbrella_open.webp",
   "wanglai_front": "assets/game/wanglai_front.webp",
   "wax_apple_front": "assets/game/wax_apple_front.webp"
  },

@@ -6,7 +6,8 @@ export interface TileDef { name: string; walk: boolean; encounter?: boolean }
 export interface EncounterEntry { monster: string; minLevel: number; maxLevel: number; weight: number }
 
 /** 對著某一格按確認：直接說幾句話，或跑一個腳本 */
-export interface Interaction { x: number; y: number; text?: string[]; script?: string }
+/** 地圖上可以按 A 看的東西。hint：靠近時頭上浮「…」（門、商店這種容易錯過的）；verb：A 鍵旁的字，沒寫就是「看看」 */
+export interface Interaction { x: number; y: number; text?: string[]; script?: string; hint?: boolean; verb?: string }
 
 /** 走出地圖邊界的某一段就換地圖：side 那一邊、第 from–to 格（左右邊是列、上下邊是行），到 map 的 (x,y)，位移照原本的差距 */
 export interface ExitDef { side: Dir; from: number; to: number; map: string; x: number; y: number }
@@ -15,6 +16,8 @@ export interface ExitDef { side: Dir; from: number; to: number; map: string; x: 
 export interface NpcDef {
   id: string; sprite: string; x: number; y: number; facing: Dir;
   script?: string; trainer?: string; sight?: number;
+  /** A 鍵旁的字，沒寫就是「說話」 */
+  verb?: string;
   /** 在地圖上顯示的高度（px），沒寫就跟主角差不多 */
   height?: number;
   moved?: { flag: string; x: number; y: number; facing: Dir };
@@ -126,6 +129,22 @@ export function step(m: MapDef, x: number, y: number, dir: Dir, occupied?: (x: n
 
 export function interactionAt(m: MapDef, x: number, y: number): Interaction | undefined {
   return m.interactions?.find((i) => i.x === x && i.y === y);
+}
+
+/** 走幾步到得了（不算斜走）：2 步內就在頭上浮「…」 */
+export function stepsApart(ax: number, ay: number, bx: number, by: number): number {
+  return Math.abs(ax - bx) + Math.abs(ay - by);
+}
+
+/**
+ * 面前那一格按 A 會做什麼：回傳 A 鍵旁要顯示的字，沒東西回傳 null。
+ * talkable：那一格站的村民現在能不能說話（有腳本、或還沒打過的訓練師）；村民優先於地上的東西，跟按 A 的判斷一樣。
+ */
+export function actionVerb(m: MapDef, npc: NpcDef | undefined, talkable: boolean, x: number, y: number): string | null {
+  if (npc && talkable) return npc.verb ?? '說話';
+  const it = interactionAt(m, x, y);
+  if (it && (it.script || it.text)) return it.verb ?? '看看';
+  return null;
 }
 
 /** 從起點出發走得到的所有格子（測試用：確認地圖沒有被擋住的死區、互動點走得到旁邊） */

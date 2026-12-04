@@ -16,6 +16,7 @@ import { saveGame, session } from '../session';
 import { drawPanel, textStyle, type Theme } from '../theme';
 import { BAND, bottomBand, DESIGN_H, DESIGN_W, DialogBox, Menu, uiOffset } from '../ui/widgets';
 import { COMPACT, flatCamera, viewSize } from '../ui/view';
+import { startRain, stopRain } from '../ui/rain';
 
 const MSG_AUTO = 1100;
 
@@ -46,6 +47,10 @@ export class BattleScene extends Phaser.Scene {
   private bg!: Phaser.GameObjects.Image;
   /** 目前選單是哪一個（轉螢幕時照原樣重開一次，位置才會對） */
   private reopenMenu: (() => void) | null = null;
+  /** 野生的島獸冷靜下來了：下一次打開指令選單，「道具」亮一下（只亮一次） */
+  private calmPulse = false;
+  /** 野生的島獸害怕時的發抖（冷靜、收服、打倒就停） */
+  private tremble: Phaser.Tweens.Tween | null = null;
   /** 資訊框顯示的是隊伍裡第幾隻：戰鬥核心會先算完整個回合，畫面要等播到「換人」才換名字和血條 */
   private shown: Record<Side, number> = { player: 0, enemy: 0 };
 
@@ -109,7 +114,11 @@ export class BattleScene extends Phaser.Scene {
     }
     this.time.delayedCall(rm ? 50 : 650, async () => {
       const foe = this.st.foe;
-      const first = !foe ? `野生的${displayName(this.enemy)}跳出來了！` : foe.guardian ? `${displayName(this.enemy)}撲過來了！` : `${foe.name}派出了${displayName(this.enemy)}！`;
+      // 野生的島獸是被怪風嚇到的：開場寫牠害怕的樣子（研究：story_research.md 第 4 節「戰鬥改成安撫」）
+      const scared = data().species.get(this.enemy.species)?.scared;
+      const first = !foe ? (scared ? `野生的${displayName(this.enemy)}${scared}！` : `野生的${displayName(this.enemy)}跳出來了！`)
+        : foe.guardian ? `${displayName(this.enemy)}撲過來了！` : `${foe.name}派出了${displayName(this.enemy)}！`;
+      if (!foe && scared) this.startTremble();
       await this.dialog.show([first, `上吧，${displayName(activeMon(this.st.player))}！`], MSG_AUTO);
       this.commandMenu();
     });
@@ -263,6 +272,7 @@ export class BattleScene extends Phaser.Scene {
       else this.act({ kind: 'run' });
     };
     this.setMenu(m);
+    if (this.calmPulse) { this.calmPulse = false; m.pulse(1); }
   }
 
   private moveMenu() {
@@ -356,6 +366,25 @@ export class BattleScene extends Phaser.Scene {
     return new Promise<void>((r) => this.tweens.add({ ...cfg, onComplete: () => r() }));
   }
 
+  /**
+   * 野生的島獸發抖：腳底為軸左右小晃（角度 ±4 度）四下，停一秒多再抖。
+   * 用角度不用位置：出招、受傷的動畫動的是位置和透明度，不會打架。減少動態：不抖。
+   */
+  private startTremble() {
+    if (reducedMotion()) return;
+    const s = this.sprites.enemy;
+    this.tremble = this.tweens.add({
+      targets: s, angle: { from: -4, to: 4 }, duration: 55, yoyo: true, repeat: 3, ease: 'Sine.inOut',
+      loop: -1, loopDelay: 1300, onStop: () => s.setAngle(0), onLoop: () => s.setAngle(0),
+    });
+  }
+
+  private stopTremble() {
+    this.tremble?.stop();
+    this.tremble = null;
+    this.sprites.enemy.setAngle(0);
+  }
+
   private async play(events: BattleEvent[]) {
     const rm = reducedMotion();
     for (const e of events) {
@@ -383,6 +412,7 @@ export class BattleScene extends Phaser.Scene {
           await this.animateHp(e.side, e.hp);
           break;
         case 'faint': {
+          if (e.side === 'enemy') this.stopTremble();
           const s = this.sprites[e.side];
           if (rm) s.setVisible(false);
           else await this.tweenTo({ targets: s, y: s.y + 80, alpha: 0, duration: 450, ease: 'Quad.in' });
@@ -401,7 +431,19 @@ export class BattleScene extends Phaser.Scene {
           break;
         }
         case 'throw':
+          this.stopTremble();
           await this.playThrow(e.shakes, e.success);
+          break;
+        case 'charge': {
+          // 頭目蓄力：原地抖幾下，讓玩家注意到下一句預告
+          if (rm) break;
+          const s = this.sprites[e.side];
+          await this.tweenTo({ targets: s, x: s.x + 6, duration: 50, yoyo: true, repeat: 4, ease: 'Sine.inOut' });
+          break;
+        }
+        case 'calm':
+          this.calmPulse = true;
+          this.stopTremble();
           break;
         case 'exp':
           this.boxes.player.shownHp = activeMon(this.st.player).hp;
@@ -465,39 +507,84 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /** 撐開紙傘：飛過去、打開、島獸躲進去、搖幾下。 */
+  /** 收服用的傘：有畫好的圖就用（打開、收起兩張），沒有就用程式畫的小傘（收起時壓扁） */
+  private umbrellaTex(open: boolean) {
+    if (session.set.pixelArt) return { key: 'umbrella:pixel', squash: open ? 1 : 0.3 };
+    const k = open ? 'umbrella_open' : 'umbrella_closed';
+    if (this.textures.exists(k)) return { key: k, squash: 1 };
+    return { key: 'umbrella:ehon', squash: open ? 1 : 0.3 };
+  }
+
+  /**
+   * 撐傘收服（研究：story_research.md 第 4 節「收服演出」；不做成任何現有作品的抓怪動畫）：
+   * 1. 收著的傘從主角這邊飄到島獸頭上，「啪」一聲打開
+   * 2. 四周下起細雨，只有傘下沒有雨；島獸縮一點、躲到傘下
+   * 3. 猶豫幾次（shakes）：每次從傘緣探頭出去又縮回來
+   * 4. 成功：跳進傘裡、傘收起來、冒出幾點亮光；失敗：跳回原位，傘被風吹走
+   */
   private async playThrow(shakes: number, success: boolean) {
-    const px = session.set.pixelArt;
     const rm = reducedMotion();
-    const u = this.add.image(this.home.player.x + 60, this.home.player.y - 160, px ? 'umbrella:pixel' : 'umbrella:ehon').setScale(px ? 5 : 0.9).setDepth(700);
-    const target = { x: this.home.enemy.x, y: this.home.enemy.y - 40 };
     const en = this.sprites.enemy;
-    if (!rm) {
-      await this.tweenTo({ targets: u, x: target.x, y: target.y - 80, angle: 360, duration: 520, ease: 'Sine.out' });
-      await this.tweenTo({ targets: u, scale: u.scale * 1.5, duration: 160 });
-      await this.tweenTo({ targets: en, scale: 0, alpha: 0, y: target.y, duration: 300, ease: 'Back.in' });
-      await this.tweenTo({ targets: u, y: target.y, scale: u.scale / 1.5, duration: 200 });
-      for (let i = 0; i < shakes; i++) {
-        await this.wait(250);
-        await this.tweenTo({ targets: u, angle: { from: 0, to: 18 }, duration: 110, yoyo: true });
-        await this.tweenTo({ targets: u, angle: { from: 0, to: -18 }, duration: 110, yoyo: true });
-      }
-      await this.wait(300);
-    } else {
-      u.setPosition(target.x, target.y);
-      en.setVisible(false);
+    const hi = session.set.hiDpi ? 0.5 : 1;
+    const ex = this.home.enemy.x, ey = this.home.enemy.y;
+    const openT = this.umbrellaTex(true), closedT = this.umbrellaTex(false);
+    // 傘打開時寬 230 個設計單位；收著的傘用同一個倍率（兩張圖是同一張原圖切的）
+    const k = 230 / this.textures.getFrame(openT.key).width;
+    const tuck = 0.72; // 躲到傘下時島獸縮成幾倍
+    const monH = en.displayHeight * tuck;
+    const canopyY = ey - monH - 8; // 傘面下緣，剛好蓋過島獸頭頂
+    const openH = this.textures.getFrame(openT.key).height * k;
+    const u = this.add.image(this.home.player.x + 70, this.home.player.y - 170, closedT.key)
+      .setOrigin(0.5, 0.42).setScale(k * closedT.squash, k).setDepth(700);
+    const uy = canopyY - openH * 0.1; // 傘的位置（原點在傘面中間偏上）
+    if (rm) {
+      u.setTexture(openT.key).setScale(k * openT.squash, k).setPosition(ex, uy);
+      en.setScale(hi * tuck);
       await this.wait(400);
-    }
-    if (success) {
-      if (!rm) await this.tweenTo({ targets: u, scale: u.scale * 1.15, duration: 150, yoyo: true });
+      if (success) { en.setVisible(false); u.setTexture(closedT.key).setScale(k * closedT.squash, k); return; }
+      u.destroy();
+      en.setScale(hi);
       return;
     }
-    u.destroy();
-    en.setVisible(true);
-    const hi = session.set.hiDpi ? 0.5 : 1;
-    if (!rm) {
-      en.setPosition(this.home.enemy.x, this.home.enemy.y);
-      await this.tweenTo({ targets: en, scale: hi, alpha: 1, duration: 250, ease: 'Back.out' });
-    } else en.setScale(hi).setAlpha(1).setPosition(this.home.enemy.x, this.home.enemy.y);
+    // 1. 飄過去（小小的弧線、不旋轉），打開
+    await this.tweenTo({ targets: u, x: ex, y: uy, duration: 480, ease: 'Sine.inOut' });
+    u.setTexture(openT.key).setScale(k * 0.25, k);
+    await this.tweenTo({ targets: u, scaleX: k * openT.squash, duration: 220, ease: 'Back.out' });
+    // 2. 下雨（傘面擋雨）、島獸躲到傘下
+    const cw = this.textures.getFrame(openT.key).width * k;
+    const shelter = new Phaser.Geom.Rectangle(ex - cw * 0.46, uy - openH * 0.42, cw * 0.92, openH * 0.55);
+    const { width: W } = viewSize(this);
+    const o = uiOffset(this);
+    const rain = startRain(this, { x0: -o.x, x1: W - o.x, top: -o.y, bottom: DESIGN_H + o.y }, shelter, 690);
+    await this.tweenTo({ targets: en, scale: hi * tuck, duration: 260, ease: 'Quad.out' });
+    // 3. 猶豫：左右輪流從傘緣探頭
+    for (let i = 0; i < shakes; i++) {
+      await this.wait(260);
+      const dx = (i % 2 === 0 ? -1 : 1) * cw * 0.27; // 探出半個身體就好，整隻跑出去像要走了
+      await this.tweenTo({ targets: en, x: ex + dx, y: ey - 10, duration: 170, ease: 'Quad.out' });
+      await this.wait(160);
+      await this.tweenTo({ targets: en, x: ex, y: ey, duration: 170, ease: 'Quad.in' });
+    }
+    await this.wait(260);
+    if (success) {
+      // 4. 跳進傘裡、傘收起來、冒亮光
+      await this.tweenTo({ targets: en, y: canopyY + 10, scale: 0, alpha: 0, duration: 320, ease: 'Back.in' });
+      en.setVisible(false);
+      stopRain(this, rain);
+      await this.tweenTo({ targets: u, scaleX: k * 0.25, duration: 180, ease: 'Quad.in' });
+      u.setTexture(closedT.key).setScale(k * closedT.squash, k);
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        const dot = this.add.circle(ex, uy, 5, 0xffe9a8).setDepth(701);
+        this.tweens.add({ targets: dot, x: ex + Math.cos(a) * 70, y: uy + Math.sin(a) * 50, alpha: 0, duration: 420, ease: 'Quad.out', onComplete: () => dot.destroy() });
+      }
+      await this.tweenTo({ targets: u, scale: u.scaleY * 1.12, duration: 150, yoyo: true });
+      return;
+    }
+    // 失敗：跳回原位，傘被風吹走
+    stopRain(this, rain);
+    this.tweens.add({ targets: u, x: ex + 260, y: uy - 220, angle: 35, alpha: 0, duration: 520, ease: 'Quad.in', onComplete: () => u.destroy() });
+    await this.tweenTo({ targets: en, x: ex, y: ey, scale: hi, duration: 260, ease: 'Back.out' });
   }
 
   private async finish() {
@@ -506,8 +593,12 @@ export class BattleScene extends Phaser.Scene {
     const tr = this.trainer ? data().trainers.get(this.trainer) : undefined;
     const out: OverworldData = {};
     if (this.st.result === 'caught') {
+      const first = !g.caught.includes(this.enemy.species);
       const where = addCaught(g, this.enemy);
       out.message = [where === 'party' ? `${displayName(this.enemy)}加入隊伍了！` : `${displayName(this.enemy)}被送到島獸之家了。`];
+      // 第一次收服這種：交代家在哪、誰在等（之後每隻都要送回家）
+      const home = data().species.get(this.enemy.species)?.home;
+      if (first && home) out.message.push(home);
     } else if (this.st.result === 'win' && tr) {
       g.flags[tr.flag] = true;
       const lines = [...tr.lose];
@@ -544,6 +635,8 @@ export class BattleScene extends Phaser.Scene {
     return {
       phase: this.phase, result: this.st.result, dialog: this.dialog.isOpen ? this.dialog.currentText : null,
       menu: this.menu ? this.menu.index : null,
+      itemColor: this.phase === 'command' ? this.menu?.colorOf(1) ?? null : null,
+      charging: this.st.enemy.charging !== null,
       player: { species: p.species, hp: p.hp, level: p.level }, enemy: { species: e.species, hp: e.hp, level: e.level },
     };
   }

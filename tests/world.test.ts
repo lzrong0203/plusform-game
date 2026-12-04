@@ -64,6 +64,7 @@ function fakeHost() {
     shop: async (items) => { log.push(`shop:${items.join(',')}`); },
     battle(id, win) { this.battles.push([id, win]); },
     healed() { this.healedAt += 1; },
+    emote: async (who, icon) => { log.push(`emote:${who}:${icon}`); },
     ending: async () => { host.ended = true; },
   };
   return { g, log, host };
@@ -82,6 +83,19 @@ describe('腳本', () => {
     await runScript('grandma', host);
     expect(g.party[0].hp).toBe(maxHp(g.party[0]));
     expect(host.healedAt).toBe(1);
+  });
+  it('阿橘的反應：阿嬤補完體力冒愛心、石獅仔開打前冒汗（照順序，在開打之前）', async () => {
+    const a = fakeHost(); await runScript('grandma', a.host);
+    expect(a.log).toContain('emote:cat:heart');
+    expect(a.log.indexOf('emote:cat:heart')).toBeLessThan(a.log.indexOf('隊伍的體力都恢復了！'));
+    const b = fakeHost(); await runScript('lion', b.host);
+    expect(b.log).toEqual(['emote:cat:sweat']);
+    expect(b.host.battles).toHaveLength(1);
+  });
+  it('沒有畫面的 host（不會冒符號）也跑得完', async () => {
+    const { host } = fakeHost();
+    delete (host as Partial<ScriptHost>).emote;
+    expect(await runScript('grandma', host)).toBe('done');
   });
   it('阿嬤的話跟著進度變', async () => {
     const a = fakeHost(); await runScript('grandma', a.host);

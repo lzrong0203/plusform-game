@@ -221,6 +221,8 @@ function exposeTestHooks(game: Phaser.Game) {
       else sc?.scene.start('overworld');
     },
     game: () => JSON.parse(JSON.stringify(session.game)),
+    /** 設劇情旗標（測天色倒數這種跟進度有關的畫面；下次換地圖或重開場景才看得到） */
+    flag: (k: string, v = true) => { session.game.flags[k] = v; },
     set: () => session.set.key,
     // 對話框在畫布上的位置（遊戲座標），自動試玩檢查有沒有被觸控按鈕蓋住
     say: (lines: string[]) => (active() as unknown as { testSay?: (l: string[]) => void })?.testSay?.(lines),

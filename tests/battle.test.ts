@@ -339,3 +339,116 @@ describe('隨機打很多場也不會壞', () => {
     }
   });
 });
+
+// v0.2：戰鬥改成「安撫」、頭目招式先預告（docs/research/story_research.md 第 4 節）
+describe('頭目的蓄力大招', () => {
+  const lionFight = (seed: number, catLv = 9, wlLv = 8) => {
+    const rng = makeRng(seed);
+    const lion = createMon('stone_lion', 9, rng);
+    const party = [createMon('orange_cat', catLv, rng), createMon('wanglai', wlLv, rng)];
+    return { rng, lion, st: startBattle(party, [lion], false, { name: '石獅仔', guardian: true }) };
+  };
+  /** 打一場：每回合出傷害最高的招，體力剩三成以下喝青草茶；smart 時看到預告就用「瞪你喔」降石獅仔的攻擊 */
+  const play = (seed: number, smart: boolean, catLv: number, wlLv: number) => {
+    const { rng, lion, st } = lionFight(seed, catLv, wlLv);
+    const bag: Record<string, number> = { herb_tea: 3 };
+    let charged = false;
+    for (let t = 0; t < 60 && !st.result; t++) {
+      const me = activeMon(st.player);
+      if (me.hp <= 0) { forcedSwitch(st, st.player.party.findIndex((m) => m.hp > 0)); continue; }
+      const glare = me.moves.findIndex((x) => x.id === 'glare' && x.pp > 0);
+      let a;
+      if (smart && charged && glare >= 0 && st.enemy.stages.atk > -2) a = { kind: 'move' as const, index: glare };
+      else if (me.hp < maxHp(me) * 0.3 && bag.herb_tea > 0) a = { kind: 'item' as const, itemId: 'herb_tea' };
+      else {
+        let best = 0, bs = -1;
+        me.moves.forEach((x, i) => {
+          const mv = d.moves.get(x.id)!;
+          if (x.pp <= 0 || mv.power <= 0) return;
+          const sc = calcDamage(me, st.player.stages, lion, st.enemy.stages, mv, 0.92, false).damage * mv.accuracy;
+          if (sc > bs) { bs = sc; best = i; }
+        });
+        a = { kind: 'move' as const, index: best };
+      }
+      charged = resolveTurn(st, a, rng, bag).some((e) => e.t === 'charge');
+    }
+    return st.result === 'win';
+  };
+  const winRate = (smart: boolean, catLv: number, wlLv: number, n = 200) => {
+    let w = 0;
+    for (let s = 1; s <= n; s++) if (play(s, smart, catLv, wlLv)) w++;
+    return w / n;
+  };
+
+  it('先預告、下一回合才撞；預告那回合不扣次數；撞完下一回合不會馬上再用', () => {
+    const { rng, st } = lionFight(3);
+    const seq: string[] = [];
+    for (let t = 0; t < 12 && !st.result; t++) {
+      const before = activeMon(st.enemy).moves.find((x) => x.id === 'stone_rush')!.pp;
+      const ev = resolveTurn(st, { kind: 'move', index: 1 }, rng, {}); // 阿橘用「瞪你喔」，不太傷到石獅仔
+      if (activeMon(st.player).hp <= 0) break;
+      const charge = ev.find((e) => e.t === 'charge');
+      const mv = ev.find((e): e is Extract<BattleEvent, { t: 'move' }> => e.t === 'move' && e.side === 'enemy');
+      const after = activeMon(st.enemy).moves.find((x) => x.id === 'stone_rush')!.pp;
+      if (charge) {
+        expect(after, '預告那回合不扣次數').toBe(before);
+        expect(ev.some((e) => e.t === 'msg' && e.text.includes('石球越轉越快'))).toBe(true);
+      }
+      seq.push(charge ? 'charge' : mv?.moveId ?? '-');
+    }
+    expect(seq).toContain('charge');
+    seq.forEach((x, i) => {
+      if (x === 'charge' && i + 1 < seq.length) expect(seq[i + 1], `第 ${i + 2} 回合要撞`).toBe('stone_rush');
+      if (x === 'stone_rush' && i + 1 < seq.length) expect(seq[i + 1], '撞完不會馬上再蓄力').not.toBe('charge');
+    });
+  });
+
+  it('平衡：一般等級（阿橘 9、旺來仔 8）照最簡單的打法也打得贏九成以上', () => {
+    expect(winRate(false, 9, 8)).toBeGreaterThanOrEqual(0.9);
+  });
+
+  it('預告有用：等級偏低（阿橘 8、旺來仔 7）時，看到預告就降牠攻擊，贏面明顯比不理它高', () => {
+    const naive = winRate(false, 8, 7), smart = winRate(true, 8, 7);
+    expect(smart - naive).toBeGreaterThanOrEqual(0.1);
+  });
+
+  it('蓄力大招只給頭目，玩家的島獸學不到', () => {
+    const bad = { ...d, species: new Map(d.species) };
+    bad.species.set('wanglai', { ...d.species.get('wanglai')!, learnset: [[1, 'stone_rush']] });
+    expect(validate(bad).some((e) => e.includes('蓄力大招'))).toBe(true);
+  });
+});
+
+describe('野生島獸：安撫', () => {
+  const wild = (bag: Record<string, number>) => {
+    const rng = makeRng(5);
+    const st = startBattle([createMon('orange_cat', 8, rng)], [createMon('wanglai', 6, rng)], true);
+    // 用威力最小的攻擊招，一下打不倒，才看得到「剩一半」那一刻
+    const me = activeMon(st.player);
+    const atk = me.moves.map((x, i) => ({ i, p: d.moves.get(x.id)!.power })).filter((x) => x.p > 0).sort((a, b) => a.p - b.p)[0].i;
+    const hits: BattleEvent[][] = [];
+    for (let t = 0; t < 20 && !st.result; t++) hits.push(resolveTurn(st, { kind: 'move', index: atk }, rng, bag));
+    return { st, all: hits.flat() };
+  };
+  it('體力剩一半以下、背包有傘：提示一次「可以撐傘了」', () => {
+    const { all } = wild({ paper_umbrella: 2 });
+    expect(all.filter((e) => e.t === 'calm')).toHaveLength(1);
+    expect(all.some((e) => e.t === 'msg' && e.text.includes('現在撐傘'))).toBe(true);
+  });
+  it('沒有傘就不提示', () => {
+    const { all } = wild({ herb_tea: 2 });
+    expect(all.some((e) => e.t === 'calm')).toBe(false);
+  });
+  it('打倒野生的島獸是「累了、跑回草叢」，不是「倒下」', () => {
+    const { all } = wild({});
+    const msgs = all.filter((e): e is Extract<BattleEvent, { t: 'msg' }> => e.t === 'msg').map((e) => e.text);
+    expect(msgs.some((m) => m.includes('跑回草叢'))).toBe(true);
+    expect(msgs.some((m) => m.includes('倒下'))).toBe(false);
+  });
+  it('會在野外遇到的島獸都寫了害怕的樣子、家在哪', () => {
+    for (const s of d.species.values()) if (s.catchRate > 0) {
+      expect(s.scared, s.id).toBeTruthy();
+      expect(s.home, s.id).toBeTruthy();
+    }
+  });
+});

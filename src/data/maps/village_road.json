@@ -105,7 +105,9 @@
   {
    "x": 6,
    "y": 5,
-   "script": "shop_village"
+   "script": "shop_village",
+   "hint": true,
+   "verb": "買東西"
   },
   {
    "x": 9,
@@ -118,7 +120,8 @@
   {
    "x": 23,
    "y": 5,
-   "script": "grandma_home"
+   "script": "grandma_home",
+   "hint": true
   },
   {
    "x": 12,

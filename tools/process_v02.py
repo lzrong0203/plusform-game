@@ -16,6 +16,8 @@ MEDIA = Path.home() / 'Projects/plusform-game-media/art/v02'
 OUT = ROOT / 'public/assets/game'
 sys.path.insert(0, str(ROOT / 'docs/research/readability'))
 from palette_eval import to_lab  # noqa: E402
+sys.path.insert(0, str(ROOT / 'tools'))
+from process_art import remove_bg, split_views, trim  # noqa: E402
 
 
 def lab_to_rgb(lab):
@@ -72,6 +74,13 @@ def main():
             img = grade(img, maps[key], c['grade'])
         Image.fromarray(img).save(OUT / f'{key}.png', optimize=True)
         print('MAP', key, c['file'], '調色' if 'grade' in c else '')
+    # 道具（一張原圖有好幾個樣子，例：傘打開、收起）：去背、照空白縫切開，全部用同一個倍率（第一個樣子寬 open_width）
+    for key, c in cfg.get('props', {}).items():
+        views = [trim(v) for v in split_views(remove_bg(Image.open(MEDIA / c['file']).convert('RGB')), n=len(c['views']))]
+        f = c['open_width'] / views[0].width
+        for name, v in zip(c['views'], views):
+            v.resize((round(v.width * f), round(v.height * f)), Image.LANCZOS).save(OUT / f'{name}.png', optimize=True)
+            print('PROP', name, round(v.width * f), round(v.height * f))
     subprocess.run([sys.executable, str(ROOT / 'tools/build_manifest.py')], check=True)
 
 

@@ -117,7 +117,8 @@
   {
    "x": 16,
    "y": 5,
-   "script": "pedestal"
+   "script": "pedestal",
+   "hint": true
   },
   {
    "x": 12,

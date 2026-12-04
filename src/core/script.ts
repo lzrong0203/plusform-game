@@ -11,6 +11,8 @@ export interface ScriptHost {
   battle(trainerId: string, win?: string): void;
   /** 回復點：記下來，打輸時回到這裡 */
   healed?(): void;
+  /** 頭上冒符號（沒有畫面時可以不做） */
+  emote?(who: string, icon: string): Promise<void>;
   ending(): Promise<void>;
 }
 
@@ -32,6 +34,7 @@ export async function runScript(id: string, host: ScriptHost, d: GameData = data
       } else if ('money' in st) { host.game.money += st.money; await host.say([`得到了 ${st.money} 元！`]); }
       else if ('flag' in st) host.game.flags[st.flag] = true;
       else if ('if' in st) { jump = host.game.flags[st.if] ? st.then : st.else; break; }
+      else if ('emote' in st) await host.emote?.(st.emote, st.icon);
       else if ('ending' in st) await host.ending();
     }
     if (!jump) return 'done';

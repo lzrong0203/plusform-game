@@ -77,6 +77,14 @@ MIT（見 LICENSE），作者 lzrong0203（不會寫程式 plusForm），由 Cla
 
 沒選上的候選圖（各 3 張）都留在 plusform-game-media/art/v02/，盲評紀錄在 docs/research/palette_review/。
 
+### v02 收服用的傘（2026-12-04）
+
+| 遊戲裡的檔案（public/assets/game/） | 生成工具 | 原始候選圖（plusform-game-media/art/v02/props/） | 提示詞 | 誰挑的 |
+|---|---|---|---|---|
+| umbrella_open、umbrella_closed（同一張原圖去背、切成打開和收起兩張，同一個倍率） | Codex（codex exec 內建生圖工具），畫風參考圖是 v0.1 的 Codex 風吹仔 | codex/umbrella_1.png | art/prompts/v02/prop_umbrella_body.txt＋art/prompts/v01/_style_ehon.txt（完整提示：同資料夾 .prompt.txt） | Claude：收服時傘要正著撐在島獸頭上，Codex 1 正面、對稱，最像在擋雨；Gemini 兩張（gemini/umbrella_1、_2）是斜拿的傘，動感好但蓋不住下面的島獸 |
+
+沒選上的候選圖都留在 plusform-game-media/art/v02/props/。
+
 ### 程式處理（不是新的生成圖）
 
 - 人物描邊、背景調淡（2026-12-04，畫法實測 ?look=c、?look=d）：遊戲執行時由 src/ui/look.ts 從上面的原圖算出來，不另外存檔。描邊是原圖剪影塗深棕 #2b1d12、往外擴 2 個設計單位、不透明度 90%；調淡是飽和度 ×0.75、亮度 ×0.92。參數依據 docs/research/mobile_readability.md 第三節第 3、5 項。由 Claude 實作；要不要採用，等 Steve 用手機比較後決定。

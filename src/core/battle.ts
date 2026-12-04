@@ -11,6 +11,10 @@ export interface Fighter {
   stages: Record<StageKey, number>;
   /** 頭暈還剩幾回合 */
   dizzy: number;
+  /** 正在蓄力的招式（招式欄位置）；下一回合一定放出來 */
+  charging: number | null;
+  /** 剛放完的蓄力大招，下一回合不會馬上再用 */
+  cooldown: string | null;
 }
 
 export interface BattleState {
@@ -23,6 +27,8 @@ export interface BattleState {
   runAttempts: number;
   /** 這場有上場過的我方島獸（分經驗用） */
   participants: string[];
+  /** 野生的島獸體力剩一半以下時，提示過「可以撐傘了」（每場只提示一次） */
+  calmHinted: boolean;
   result: null | 'win' | 'lose' | 'run' | 'caught';
 }
 
@@ -43,6 +49,10 @@ export type BattleEvent =
   | { t: 'faint'; side: Side }
   | { t: 'switch'; side: Side; index: number }
   | { t: 'throw'; itemId: string; shakes: number; success: boolean }
+  /** 頭目在蓄力（畫面可以晃一下、讓玩家注意） */
+  | { t: 'charge'; side: Side; moveId: string }
+  /** 野生的島獸冷靜下來了：可以撐傘（畫面把「道具」亮一下） */
+  | { t: 'calm' }
   | { t: 'exp'; uid: string; amount: number }
   | { t: 'levelup'; uid: string; result: LevelUpResult }
   | { t: 'end'; result: NonNullable<BattleState['result']> };
@@ -58,11 +68,12 @@ export function startBattle(playerParty: Mon[], enemyParty: Mon[], wild: boolean
   return {
     wild,
     foe,
-    player: { party: playerParty, active: first, stages: freshStages(), dizzy: 0 },
-    enemy: { party: enemyParty, active: 0, stages: freshStages(), dizzy: 0 },
+    player: { party: playerParty, active: first, stages: freshStages(), dizzy: 0, charging: null, cooldown: null },
+    enemy: { party: enemyParty, active: 0, stages: freshStages(), dizzy: 0, charging: null, cooldown: null },
     turn: 0,
     runAttempts: 0,
     participants: [playerParty[first].uid],
+    calmHinted: false,
     result: null,
   };
 }
@@ -195,6 +206,17 @@ function useMove(st: BattleState, side: Side, index: number, rng: Rng, ev: Battl
       return;
     }
   }
+  // 蓄力大招（只有敵方會用）：第一回合只預告，下一回合才放
+  if (side === 'enemy' && move.charge) {
+    if (f.charging === null) {
+      f.charging = index;
+      ev.push({ t: 'charge', side, moveId: move.id });
+      ev.push({ t: 'msg', text: move.charge.replace('{mon}', name) });
+      return;
+    }
+    f.charging = null;
+    f.cooldown = move.id;
+  } else if (side === 'enemy') f.cooldown = null;
   if (slot) slot.pp = Math.max(0, slot.pp - 1);
   ev.push({ t: 'move', side, moveId: move.id });
   ev.push({ t: 'msg', text: `${name}使出了${move.name}！` });
@@ -227,8 +249,11 @@ export function chooseEnemyMove(st: BattleState, rng: Rng, d: GameData = data())
   const foe = activeMon(st.player);
   const foeType = d.species.get(foe.species)!.type;
   const myType = d.species.get(me.species)!.type;
-  const usable = me.moves.map((s, i) => ({ s, i })).filter(({ s }) => s.pp > 0);
-  if (!usable.length) return -1;
+  if (st.enemy.charging !== null) return st.enemy.charging;
+  const all = me.moves.map((s, i) => ({ s, i })).filter(({ s }) => s.pp > 0);
+  if (!all.length) return -1;
+  const rest = all.filter(({ s }) => s.id !== st.enemy.cooldown);
+  const usable = rest.length ? rest : all;
   if (rng.chance(0.3)) return rng.pick(usable).i;
   let best = usable[0].i, bestScore = -1;
   for (const { s, i } of usable) {
@@ -283,7 +308,8 @@ function checkFaints(st: BattleState, ev: BattleEvent[], d: GameData): void {
   const em = activeMon(st.enemy);
   if (em.hp <= 0 && !ev.some((e) => e.t === 'faint' && e.side === 'enemy')) {
     ev.push({ t: 'faint', side: 'enemy' });
-    ev.push({ t: 'msg', text: `${foeLabel(st)}${displayName(em, d)}倒下了！` });
+    // 野生的：打倒其實是「累了、跑回草叢」，跟安撫的說法一致
+    ev.push({ t: 'msg', text: st.wild ? `${displayName(em, d)}累壞了，一溜煙跑回草叢裡。` : `${foeLabel(st)}${displayName(em, d)}倒下了！` });
     const alive = st.participants.map((u) => st.player.party.find((m) => m.uid === u)!).filter((m) => m && m.hp > 0);
     const total = expReward(em, d);
     const each = Math.max(1, Math.floor(total / Math.max(1, alive.length)));
@@ -305,6 +331,8 @@ function checkFaints(st: BattleState, ev: BattleEvent[], d: GameData): void {
     st.enemy.active = next;
     st.enemy.stages = freshStages();
     st.enemy.dizzy = 0;
+    st.enemy.charging = null;
+    st.enemy.cooldown = null;
     ev.push({ t: 'switch', side: 'enemy', index: next });
     ev.push({ t: 'msg', text: `${st.foe?.name ?? '對方'}派出了${displayName(activeMon(st.enemy), d)}！` });
   }
@@ -429,5 +457,20 @@ export function resolveTurn(st: BattleState, action: Action, rng: Rng, bag: Reco
     endOfTurn(st, ev, d);
     checkFaints(st, ev, d);
   }
+  if (!st.result) calmHint(st, bag, ev, d);
   return ev;
+}
+
+/**
+ * 野生的島獸體力剩一半以下（還沒倒）、背包裡有傘：提示一次「現在撐傘，牠可能會躲進來」。
+ * 研究：docs/research/story_research.md 第 4 節「戰鬥改成安撫」。
+ */
+function calmHint(st: BattleState, bag: Record<string, number>, ev: BattleEvent[], d: GameData) {
+  if (!st.wild || st.calmHinted) return;
+  const em = activeMon(st.enemy);
+  if (em.hp <= 0 || em.hp * 2 > maxHp(em, d)) return;
+  if (!Object.entries(bag).some(([id, n]) => n > 0 && d.items.get(id)?.kind === 'capture')) return;
+  st.calmHinted = true;
+  ev.push({ t: 'calm' });
+  ev.push({ t: 'msg', text: `${displayName(em, d)}好像沒那麼害怕了。現在撐傘，牠可能會躲進來！` });
 }

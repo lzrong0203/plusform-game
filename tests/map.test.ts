@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import village from '../src/data/maps/village_road.json';
 import { MAPS } from '../src/core/world';
-import { findPath, interactionAt, isEncounterTile, reachable, step, validateMap, DIRS, type MapDef } from '../src/core/map';
+import { actionVerb, findPath, interactionAt, isEncounterTile, reachable, step, stepsApart, validateMap, DIRS, type MapDef, type NpcDef } from '../src/core/map';
 import { addCaught, load, MAX_PARTY, newGame, rollEncounter, save, SAVE_KEY, type Storage } from '../src/core/game';
 import { createMon } from '../src/core/monster';
 import { makeRng } from '../src/core/rng';
@@ -34,6 +34,20 @@ describe('地圖', () => {
     expect(step(m, 2, 5, 'right')).toEqual({ x: 2, y: 5, moved: false });
     expect(step(m, 0, 6, 'left')).toEqual({ x: 0, y: 6, moved: false, exit: 'left' });
     expect(step(m, 7, 7, 'down').moved).toBe(true);
+  });
+  it('A 鍵旁的字：村民說話、東西看看、商店買東西；沒東西就不顯示', () => {
+    const grandma = m.npcs!.find((n) => n.id === 'grandma') as NpcDef;
+    expect(actionVerb(m, grandma, true, 24, 6)).toBe('說話');
+    expect(actionVerb(m, grandma, false, 24, 6)).toBe(null); // 打過的訓練師、沒腳本：按 A 沒反應，就不寫
+    expect(actionVerb(m, undefined, false, 9, 5)).toBe('看看');
+    expect(actionVerb(m, undefined, false, 6, 5)).toBe('買東西');
+    expect(actionVerb(m, undefined, false, 7, 7)).toBe(null);
+  });
+  it('「…」泡泡：走 2 步到得了才算（不算斜走）', () => {
+    expect(stepsApart(5, 5, 6, 6)).toBe(2);
+    expect(stepsApart(5, 5, 5, 8)).toBe(3);
+    // 容易錯過的門都有標：商店、阿嬤家
+    expect((m.interactions ?? []).filter((i) => i.hint).map((i) => i.script).sort()).toEqual(['grandma_home', 'shop_village']);
   });
   it('草叢會遇敵、路不會', () => {
     expect(isEncounterTile(m, 13, 10)).toBe(true);
@@ -98,6 +112,20 @@ describe('進度與存檔', () => {
       const w = rollEncounter(m.encounters!.table, rng);
       expect(w.level).toBeGreaterThanOrEqual(3);
       expect(w.level).toBeLessThanOrEqual(5);
+    }
+  });
+});
+
+describe('颱風倒數（天色）', () => {
+  it('打贏阿明、石獅仔回座，天一段比一段陰：雲更多、更暗、風更大', async () => {
+    const { weatherFor } = await import('../src/core/weather');
+    const a = weatherFor({}), b = weatherFor({ beat_ming: true }), c = weatherFor({ beat_ming: true, beat_lion: true });
+    expect([a.stage, b.stage, c.stage]).toEqual([0, 1, 2]);
+    for (const [x, y] of [[a, b], [b, c]]) {
+      expect(y.clouds).toBeGreaterThan(x.clouds);
+      expect(y.cloudAlpha).toBeGreaterThan(x.cloudAlpha);
+      expect(y.dim).toBeGreaterThanOrEqual(x.dim);
+      expect(y.wind).toBeGreaterThan(x.wind);
     }
   });
 });

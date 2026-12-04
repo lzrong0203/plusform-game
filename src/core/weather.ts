@@ -1,0 +1,28 @@
+// 颱風倒數：故事越往後，天越陰（docs/research/story_research.md 第 4 節「倒數要看得到」）。
+// 俯視的地圖看不到天空，用飄過地面的雲影表現：雲越來越多、越來越暗，整張地圖也再暗一點。
+// 只暗地圖、不暗人物，越暗人物反而越清楚。純資料，畫面在 src/ui/clouds.ts。
+
+export interface Weather {
+  /** 第幾段（0 早上、1 近中午、2 下午），對應故事 A 的時間表 */
+  stage: number;
+  /** 地面上同時有幾片雲影 */
+  clouds: number;
+  /** 每片雲影最深處的不透明度 */
+  cloudAlpha: number;
+  /** 整張地圖再蓋一層深藍灰的不透明度 */
+  dim: number;
+  /** 雲飄的速度（設計單位／秒，往右） */
+  wind: number;
+}
+
+const STAGES: Omit<Weather, 'stage'>[] = [
+  { clouds: 2, cloudAlpha: 0.1, dim: 0, wind: 14 },
+  { clouds: 3, cloudAlpha: 0.15, dim: 0.06, wind: 22 },
+  { clouds: 4, cloudAlpha: 0.22, dim: 0.15, wind: 32 },
+];
+
+/** 照劇情進度：打贏阿明是近中午、石獅仔回座是下午。 */
+export function weatherFor(flags: Record<string, boolean>): Weather {
+  const stage = flags.beat_lion ? 2 : flags.beat_ming ? 1 : 0;
+  return { stage, ...STAGES[stage] };
+}

@@ -246,6 +246,23 @@ export class Menu {
     return this;
   }
 
+  /** 第 i 個選項亮一下（變成強調色、放大縮小三次），提醒玩家現在可以用。減少動態：只變色。 */
+  pulse(i: number, color = '#c2410c') {
+    const t = this.texts[i];
+    if (!t) return this;
+    t.setColor(color);
+    if (!reducedMotion()) {
+      const s = t.scaleX;
+      this.scene.tweens.add({ targets: t, scaleX: s * 1.18, scaleY: s * 1.18, duration: 220, yoyo: true, repeat: 2, ease: 'Sine.inOut' });
+    }
+    return this;
+  }
+
+  /** 第 i 個選項現在的顏色（測試用） */
+  colorOf(i: number) {
+    return this.texts[i]?.style.color;
+  }
+
   /** 游標移到第 i 個 */
   setIndex(i: number) {
     this.index = Math.max(0, Math.min(this.items.length - 1, i));

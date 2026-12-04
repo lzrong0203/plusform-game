@@ -184,6 +184,22 @@ html.touch .pad {
 .ab .a { right: 0; top: 0; border-color: rgba(242, 193, 78, 0.85); }
 .ab .b { left: 0; bottom: 0; }
 .ab button.pressed { background: rgba(255, 255, 255, 0.34); }
+/* A 鍵左邊：按了會做什麼（說話、看看）。只在面對可以互動的東西時出現 */
+.ab .act {
+  position: absolute;
+  right: calc(var(--btn) + 8px);
+  top: calc(var(--btn) * 0.5);
+  transform: translateY(-50%);
+  padding: 3px 10px;
+  border-radius: 999px;
+  font: 700 calc(var(--btn) * 0.3) / 1.3 system-ui, sans-serif;
+  color: rgba(255, 255, 255, 0.95);
+  background: rgba(16, 22, 19, 0.55);
+  border: 1.5px solid rgba(242, 193, 78, 0.7);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.ab .act[hidden] { display: none; }
 
 /* 拿直的：請轉成橫的 */
 @media (orientation: portrait) {

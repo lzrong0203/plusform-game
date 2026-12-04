@@ -22,12 +22,18 @@ export type MoveEffect =
 export interface MoveDef {
   id: string; name: string; type: string; power: number; accuracy: number; pp: number;
   effect?: MoveEffect; text: string;
+  /** 蓄力大招（頭目用）：第一回合只說這句預告（{mon} 換成島獸名字），下一回合才打。打完下一回合不會馬上再用。 */
+  charge?: string;
 }
 
 export interface SpeciesDef {
   id: string; name: string; type: string;
   base: Record<StatKey, number>;
   catchRate: number; baseExp: number;
+  /** 野生遇到時害怕的樣子（「野生的旺來仔」後面接這句） */
+  scared?: string;
+  /** 第一次收服時說的一句：家在哪、誰在等牠（故事 A：最後要送牠們回家） */
+  home?: string;
   learnset: [number, string][];
   evolve?: { level: number; into: string };
   dex: string;
@@ -58,6 +64,8 @@ export type ScriptStep =
   | { money: number }
   | { flag: string }
   | { if: string; then?: string; else?: string }
+  /** 頭上冒符號：who 是 cat、hero 或村民的 id；icon 見 src/ui/emote.ts */
+  | { emote: string; icon: 'surprise' | 'question' | 'sweat' | 'heart' }
   | { ending: true };
 
 export interface GameData {
@@ -91,6 +99,7 @@ export function validate(d: GameData): string[] {
     if (m.accuracy < 1 || m.accuracy > 100) errs.push(`招式 ${m.id} 命中率要在 1–100`);
     if (m.power < 0) errs.push(`招式 ${m.id} 威力不能是負的`);
     if (m.power === 0 && !m.effect) errs.push(`招式 ${m.id} 沒威力也沒效果`);
+    if (m.charge && m.power === 0) errs.push(`招式 ${m.id} 蓄力大招要有威力`);
   }
   for (const s of d.species.values()) {
     if (!d.types.has(s.type)) errs.push(`怪獸 ${s.id} 的屬性不存在：${s.type}`);
@@ -99,6 +108,10 @@ export function validate(d: GameData): string[] {
     if (!s.learnset.some(([lv]) => lv <= 1)) errs.push(`怪獸 ${s.id} 一級沒有任何招式`);
     for (const [, mv] of s.learnset) if (!d.moves.has(mv)) errs.push(`怪獸 ${s.id} 要學的招式不存在：${mv}`);
     if (s.evolve && !d.species.has(s.evolve.into)) errs.push(`怪獸 ${s.id} 的進化目標不存在：${s.evolve.into}`);
+    // 蓄力大招只給頭目：玩家的島獸用了，介面要能鎖住下一回合，現在沒做
+    if (s.catchRate > 0 || s.id === 'orange_cat') for (const [, mv] of s.learnset) if (d.moves.get(mv)?.charge) errs.push(`怪獸 ${s.id} 是玩家會有的島獸，不能學蓄力大招：${mv}`);
+    if (s.catchRate > 0 && !s.scared) errs.push(`怪獸 ${s.id} 會在野外遇到，要寫 scared（害怕的樣子）`);
+    if (s.catchRate > 0 && !s.home) errs.push(`怪獸 ${s.id} 收得到，要寫 home（家在哪、誰在等）`);
   }
   for (const t of d.trainers.values()) {
     if (!t.party.length) errs.push(`訓練師 ${t.id} 沒有島獸`);
@@ -115,6 +128,7 @@ export function validate(d: GameData): string[] {
       if ('give' in st && !d.items.has(st.give)) errs.push(`腳本 ${id} 要給的道具不存在：${st.give}`);
       if ('battle' in st) { if (!d.trainers.has(st.battle)) errs.push(`腳本 ${id} 的訓練師不存在：${st.battle}`); ref(st.win); }
       if ('if' in st) { ref(st.then); ref(st.else); }
+      if ('emote' in st && !['surprise', 'question', 'sweat', 'heart'].includes(st.icon)) errs.push(`腳本 ${id} 的符號不存在：${st.icon}`);
     }
   }
   return errs;

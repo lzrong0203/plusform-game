@@ -6,6 +6,8 @@ type Snap = {
   map?: string; x: number; y: number; dialog: string | null; busy?: boolean; menu?: number | null; money?: number;
   npcs?: { id: string; x: number; y: number }[];
   phase?: string; result?: string | null; enemy?: { hp: number; species: string };
+  /** 最近冒過的頭上符號，例 'cat:heart'（v0.2 阿橘的反應） */
+  emotes?: string[];
 };
 type Game = { map: string; x: number; y: number; money: number; flags: Record<string, boolean>; bag: Record<string, number>; party: { species: string; hp: number; level: number }[]; lastHeal?: { map: string; x: number; y: number } };
 
@@ -29,13 +31,23 @@ async function waitDialog(page: Page, text: string, timeout = 10000) {
   await expect.poll(async () => (await snap(page))?.dialog ?? '', { timeout }).toContain(text);
 }
 
-/** 一直按確認直到對話框關掉（還在同一個場景時） */
+/**
+ * 一直按確認直到對話框關掉（還在同一個場景時）。
+ * 劇情中間會有沒有對話的空檔（例：阿橘頭上冒符號），地圖還在忙、也沒開選單時就等一下，像真的玩家一樣。
+ */
 async function clearDialog(page: Page, max = 40) {
-  for (let i = 0; i < max; i++) {
+  const end = Date.now() + 20000;
+  for (let i = 0; i < max && Date.now() < end;) {
     const s = await snap(page);
-    if (!s?.dialog) return;
+    if (!s?.dialog) {
+      const busyScript = s && (s as { busy?: boolean }).busy && s.menu === null && (await pf(page, 'scene')) === 'overworld';
+      if (!busyScript) return;
+      await page.waitForTimeout(120);
+      continue;
+    }
     await tap(page, 'confirm');
     await page.waitForTimeout(110);
+    i++;
   }
   throw new Error('對話一直關不掉');
 }
@@ -131,6 +143,8 @@ test.beforeEach(({ page }) => {
 test.afterEach(() => expect(errors, '頁面不能有錯誤').toEqual([]));
 
 test('村子：標題、開場、阿嬤補血、柑仔店、草叢收服、存檔', async ({ page }) => {
+  // 整條村子流程很長；v0.2 的收服演出（傘飄過去、打開、探頭）又多了幾秒，收服失敗還要重來，給兩分鐘
+  test.setTimeout(120_000);
   await page.goto('/?seed=20261204');
   await page.evaluate(() => localStorage.clear());
   await page.goto('/?seed=20261204');
@@ -152,6 +166,7 @@ test('村子：標題、開場、阿嬤補血、柑仔店、草叢收服、存�
   await tap(page, 'confirm');
   await waitDialog(page, '鹹粥');
   await clearDialog(page);
+  expect((await snap(page)).emotes, '阿嬤補完體力，阿橘冒愛心').toContain('cat:heart');
   g = await game(page);
   expect(g.party[0].hp).toBeGreaterThan(1);
   expect(g.lastHeal).toMatchObject({ map: 'village_road', x: 23, y: 6 });
@@ -180,11 +195,14 @@ test('村子：標題、開場、阿嬤補血、柑仔店、草叢收服、存�
   // 走到草叢邊、遇到野生島獸、削一點血後撐紙傘（太弱打倒了就再找一隻）
   await waitFree(page);
   await goTo(page, 12, 8);
+  expect((await snap(page)).emotes, '第一次走到高草叢旁邊，阿橘冒問號').toContain('cat:question');
   let caught = false;
   for (let tries = 0; tries < 3 && !caught; tries++) {
     await pf(page, 'forceEncounter');
     await stepIntoGrass(page);
     await waitScene(page, 'battle');
+    // v0.2 安撫：開場寫野生島獸害怕的樣子，不是「跳出來了」
+    await expect.poll(async () => (await snap(page)).dialog ?? '').toMatch(/^野生的.+(發抖|滴水|團團轉|滾來滾去)！$/);
     for (let turn = 0; turn < 14; turn++) {
       const ph = await battleTurn(page);
       if (ph === 'left') break;
@@ -197,7 +215,9 @@ test('村子：標題、開場、阿嬤補血、柑仔店、草叢收服、存�
         const bag = (await game(page)).bag;
         const idx = Object.keys(bag).filter((k) => bag[k] > 0).indexOf('paper_umbrella');
         await tap(page, 'right'); await tap(page, 'confirm'); await page.waitForTimeout(80);
-        for (let k = 0; k < idx; k++) await tap(page, 'down');
+        // 道具選單是兩欄：往下一列是 +2、往右是 +1
+        for (let k = 0; k < Math.floor(idx / 2); k++) await tap(page, 'down');
+        if (idx % 2) await tap(page, 'right');
         await tap(page, 'confirm');
       }
     }
@@ -240,6 +260,7 @@ test('竹林小路：走出村子、阿明看到你就來挑戰、打贏才讓�
   await waitDialog(page, '阿明');
   s = await snap(page);
   expect(s.npcs!.find((n) => n.id === 'ming')!.x, '阿明走到主角面前').toBe(13);
+  expect(s.emotes, '被看到：阿明「！」，阿橘也嚇一跳').toEqual(expect.arrayContaining(['ming:surprise', 'cat:surprise']));
   await clearDialog(page);
   await waitScene(page, 'battle');
   // 訓練師的島獸不能收服、不能逃
@@ -602,4 +623,91 @@ test.describe('畫法切換（手機橫放）', () => {
       await walk(page, 'left', 2);
     });
   }
+});
+
+// v0.2 看懂度提示（研究第三節第 4 項）：「…」泡泡、A 鍵旁的字、高草叢蓋住腳
+test.describe('看懂度提示（手機橫放）', () => {
+  test.use({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
+  type Snap = { x: number; y: number; dialog: string | null; act: string | null; spots: string[]; npcs: { id: string; bubble: boolean }[]; grass: { hero: boolean; cat: boolean } };
+  const bubble = (s: Snap, id: string) => s.npcs.find((n) => n.id === id)?.bubble;
+
+  test('靠近才浮「…」、A 鍵旁寫按了會做什麼、對話時全部藏起來', async ({ page }) => {
+    await page.goto('/?new=1&skiptitle=1&seed=5&encounters=0');
+    await waitScene(page, 'overworld');
+    await page.locator('.start button').click().catch(() => {});
+    await waitDialog(page, '颱風');
+    let s = await snap(page) as unknown as Snap;
+    expect(bubble(s, 'grandma'), '開場對話時不浮泡泡').toBe(false);
+    expect(s.act).toBe(null);
+    await clearDialog(page);
+    await waitFree(page);
+    // 出生點 (23,6)：阿嬤在右邊一格、阿嬤家門在上面一格
+    s = await snap(page) as unknown as Snap;
+    expect(bubble(s, 'grandma')).toBe(true);
+    expect(s.spots).toContain('23,5');
+    await tap(page, 'up');
+    await expect.poll(async () => (await snap(page) as unknown as Snap).act).toBe('看看');
+    await expect(page.locator('#actLabel')).toBeVisible();
+    await expect(page.locator('#actLabel')).toHaveText('看看');
+    await tap(page, 'right');
+    await expect.poll(async () => (await snap(page) as unknown as Snap).act).toBe('說話');
+    await expect(page.locator('#actLabel')).toHaveText('說話');
+    // 走到商店門口：阿嬤太遠，泡泡收起來；商店門浮泡泡、A 鍵寫「買東西」
+    await goTo(page, 6, 6);
+    await tap(page, 'up');
+    await expect.poll(async () => (await snap(page) as unknown as Snap).act).toBe('買東西');
+    s = await snap(page) as unknown as Snap;
+    expect(bubble(s, 'grandma')).toBe(false);
+    expect(s.spots).toEqual(['6,5']);
+    // 招牌：按 A 看，對話時泡泡和 A 鍵的字都藏起來
+    await goTo(page, 9, 6);
+    await tap(page, 'up');
+    await expect.poll(async () => (await snap(page) as unknown as Snap).act).toBe('看看');
+    await tap(page, 'confirm');
+    await waitDialog(page, '招牌');
+    s = await snap(page) as unknown as Snap;
+    expect([s.act, s.spots]).toEqual([null, []]);
+    await expect(page.locator('#actLabel')).toBeHidden();
+    await clearDialog(page);
+    await waitFree(page);
+    // 面對空地：不寫字
+    await tap(page, 'down');
+    await expect.poll(async () => (await snap(page) as unknown as Snap).act).toBe(null);
+    await expect(page.locator('#actLabel')).toBeHidden();
+    expect(errors).toEqual([]);
+  });
+
+  test('高草叢：走進去腳被蓋住，貓跟進來也是，走出來恢復', async ({ page }) => {
+    await page.goto('/?new=1&skiptitle=1&seed=5&encounters=0');
+    await waitScene(page, 'overworld');
+    await page.locator('.start button').click().catch(() => {});
+    await waitDialog(page, '颱風');
+    await clearDialog(page);
+    await waitFree(page);
+    await goTo(page, 12, 8);
+    let s = await snap(page) as unknown as Snap;
+    expect(s.grass).toEqual({ hero: false, cat: false });
+    await walk(page, 'down');
+    s = await snap(page) as unknown as Snap;
+    expect(s.grass, '主角在草叢、貓還在路上').toEqual({ hero: true, cat: false });
+    await walk(page, 'right');
+    s = await snap(page) as unknown as Snap;
+    expect(s.grass, '貓也跟進草叢').toEqual({ hero: true, cat: true });
+    await walk(page, 'up');
+    s = await snap(page) as unknown as Snap;
+    expect(s.grass.hero, '走出草叢').toBe(false);
+    expect(errors).toEqual([]);
+  });
+});
+
+test('颱風倒數：打贏阿明、石獅仔回座後，換地圖天色一段比一段陰', async ({ page }) => {
+  await newGame(page, 4, '&encounters=0');
+  expect((await snap(page) as unknown as { weather: number }).weather).toBe(0);
+  await pf(page, 'flag', 'beat_ming');
+  await warp(page, 'bamboo_path', 2, 8);
+  expect((await snap(page) as unknown as { weather: number }).weather).toBe(1);
+  await pf(page, 'flag', 'beat_lion');
+  await warp(page, 'village_road', 15, 7);
+  expect((await snap(page) as unknown as { weather: number }).weather).toBe(2);
+  expect(errors).toEqual([]);
 });
