@@ -65,6 +65,14 @@
    "assets/game/audio/bgm_boss.opus",
    "assets/game/audio/bgm_boss.m4a"
   ],
+  "bgm_credits": [
+   "assets/game/audio/bgm_credits.opus",
+   "assets/game/audio/bgm_credits.m4a"
+  ],
+  "bgm_lighthouse": [
+   "assets/game/audio/bgm_lighthouse.opus",
+   "assets/game/audio/bgm_lighthouse.m4a"
+  ],
   "bgm_mountain": [
    "assets/game/audio/bgm_mountain.opus",
    "assets/game/audio/bgm_mountain.m4a"
@@ -76,6 +84,10 @@
   "bgm_sea": [
    "assets/game/audio/bgm_sea.opus",
    "assets/game/audio/bgm_sea.m4a"
+  ],
+  "bgm_sendoff": [
+   "assets/game/audio/bgm_sendoff.opus",
+   "assets/game/audio/bgm_sendoff.m4a"
   ],
   "bgm_temple": [
    "assets/game/audio/bgm_temple.opus",

@@ -133,9 +133,11 @@ def main(rnd, only=None):
     loops = dict(cfg.get('_loops', {}))
     for key, f in cfg['picks'].items():
         if only and key not in only: continue
-        y, _ = librosa.load(MEDIA / rnd / f, sr=SR, mono=False)
+        # picks 的值可以是檔名，或 {"file": 檔名, "max_s": 秒}：循環最長幾秒（避開後面有人聲的段落，v10 燈塔曲）
+        opt = f if isinstance(f, dict) else {'file': f}
+        y, _ = librosa.load(MEDIA / rnd / opt['file'], sr=SR, mono=False)
         if y.ndim == 1: y = np.stack([y, y])
-        lp = find_loop(y, SR)
+        lp = find_loop(y, SR, opt.get('min_s', 55), opt.get('max_s', 95))
         loop = make_loop(y, lp)
         lp['seam_jump'] = seam_jump(loop)
         with tempfile.TemporaryDirectory() as d:

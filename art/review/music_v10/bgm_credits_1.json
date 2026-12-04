@@ -1,0 +1,28 @@
+{
+ "file": "music/v10/bgm_credits_1.wav",
+ "track": "bgm_credits",
+ "measure": {
+  "key_wander": 0.15,
+  "out_scale": 0.303,
+  "key_clarity": 0.731,
+  "key": "F",
+  "CE": 7.876,
+  "CU": 8.31,
+  "PC": 5.675,
+  "PQ": 8.304,
+  "line": "MUSIC_WEIRD_OK game：調性飄 0.15、不在調上 0.30、PQ 8.30（F）"
+ },
+ "gemini": {
+  "fits_brief": 5,
+  "mood_match": 5,
+  "loopable_steady": 5,
+  "sound_quality": 5,
+  "appeal": 5,
+  "has_vocals": false,
+  "sounds_like": "集合啦！動物森友會 (Animal Crossing: New Horizons)",
+  "issues": [],
+  "verdict": "keep",
+  "one_line": "完美契合所有配器與情緒要求，溫暖純樸且節奏平穩，非常適合無縫循環播放。",
+  "_model": "gemini-3.8-flash"
+ }
+}

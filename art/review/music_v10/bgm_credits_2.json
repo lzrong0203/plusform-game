@@ -1,0 +1,30 @@
+{
+ "file": "music/v10/bgm_credits_2.wav",
+ "track": "bgm_credits",
+ "measure": {
+  "key_wander": 0.133,
+  "out_scale": 0.3,
+  "key_clarity": 0.769,
+  "key": "D",
+  "CE": 7.87,
+  "CU": 8.337,
+  "PC": 5.671,
+  "PQ": 8.334,
+  "line": "MUSIC_WEIRD_OK game：調性飄 0.13、不在調上 0.30、PQ 8.33（D）"
+ },
+ "gemini": {
+  "fits_brief": 5,
+  "mood_match": 5,
+  "loopable_steady": 4,
+  "sound_quality": 5,
+  "appeal": 5,
+  "has_vocals": false,
+  "sounds_like": "集合啦！動物森友會 晴天午後BGM",
+  "issues": [
+   "2:50–2:55 結尾帶有自然衰減的收束感，直接循環需手動修剪尾音"
+  ],
+  "verdict": "keep",
+  "one_line": "旋律清澈溫暖且配器完全符合需求，完美呈現颱風放晴後的台灣鄉村早晨氛圍。",
+  "_model": "gemini-3.8-flash"
+ }
+}

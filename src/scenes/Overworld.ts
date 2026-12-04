@@ -248,7 +248,9 @@ export class OverworldScene extends Phaser.Scene {
       const [r, g, b] = d.fromBattle ? rgbOf(session.theme.panel) : [0, 0, 0];
       this.cameras.main.fadeIn(250, r, g, b);
     }
-    music.play(this, m.bgm);
+    // 送它回去以後到颱風夜結束：送別的配樂接著放（回到村子不換回白天的村子曲）
+    const g0 = session.game.flags;
+    music.play(this, g0.sent_off && !g0.storm_night ? 'bgm_sendoff' : m.bgm);
     music.prefetch(this, 'bgm_battle');
 
     if (d.arrive) this.banner(m.name);

@@ -1,0 +1,32 @@
+{
+ "file": "music/v10/bgm_lighthouse_1.wav",
+ "track": "bgm_lighthouse",
+ "measure": {
+  "key_wander": 0.491,
+  "out_scale": 0.362,
+  "key_clarity": 0.706,
+  "key": "A",
+  "CE": 7.847,
+  "CU": 8.206,
+  "PC": 5.843,
+  "PQ": 8.165,
+  "line": "MUSIC_WEIRD_NOTE game：調性飄 0.49（門檻 0.4），PQ 8.16（A）。ACE 床換 seed／caption 重生一次再比；取樣或 MIDI 床看和弦與旋律設定"
+ },
+ "gemini": {
+  "fits_brief": 2,
+  "mood_match": 4,
+  "loopable_steady": 3,
+  "sound_quality": 4,
+  "appeal": 4,
+  "has_vocals": true,
+  "sounds_like": "聖靈之光 (Ori and the Blind Forest)",
+  "issues": [
+   "0:45–0:58 出現明顯的人聲哼唱（明確違反不可有人聲／哼唱要求）",
+   "1:20–1:33 再次出現人聲哼唱與和聲",
+   "1:54–1:58 結尾出現樂句終止與淡出殘響，無法無縫循環"
+  ],
+  "verdict": "reject",
+  "one_line": "木質撥弦與旋律情感極佳且切題，但明確出現了被嚴格禁止的人聲哼唱，且結尾有收尾痕跡。",
+  "_model": "gemini-3.8-flash"
+ }
+}

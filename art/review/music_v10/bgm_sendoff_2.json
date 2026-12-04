@@ -1,0 +1,30 @@
+{
+ "file": "music/v10/bgm_sendoff_2.wav",
+ "track": "bgm_sendoff",
+ "measure": {
+  "key_wander": 0.117,
+  "out_scale": 0.293,
+  "key_clarity": 0.839,
+  "key": "G",
+  "CE": 7.819,
+  "CU": 8.061,
+  "PC": 5.353,
+  "PQ": 8.181,
+  "line": "MUSIC_WEIRD_OK game：調性飄 0.12、不在調上 0.29、PQ 8.18（G）"
+ },
+ "gemini": {
+  "fits_brief": 5,
+  "mood_match": 5,
+  "loopable_steady": 4,
+  "sound_quality": 5,
+  "appeal": 5,
+  "has_vocals": false,
+  "sounds_like": "久石讓（吉卜力配樂風格）",
+  "issues": [
+   "02:52–02:59 帶有自然收尾衰減，若需完全無縫循環需手動修整尾段"
+  ],
+  "verdict": "keep",
+  "one_line": "配器與意境完全契合需求，旋律溫暖真摯且極具感染力，是非常出色的告別場景配樂。",
+  "_model": "gemini-3.8-flash"
+ }
+}

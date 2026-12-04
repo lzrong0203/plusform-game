@@ -1,0 +1,31 @@
+{
+ "file": "music/v10/bgm_lighthouse_4.wav",
+ "track": "bgm_lighthouse",
+ "measure": {
+  "key_wander": 0.233,
+  "out_scale": 0.331,
+  "key_clarity": 0.684,
+  "key": "Dm",
+  "CE": 8.007,
+  "CU": 8.266,
+  "PC": 5.955,
+  "PQ": 8.189,
+  "line": "MUSIC_WEIRD_OK game：調性飄 0.23、不在調上 0.33、PQ 8.19（Dm）"
+ },
+ "gemini": {
+  "fits_brief": 2,
+  "mood_match": 2,
+  "loopable_steady": 4,
+  "sound_quality": 4,
+  "appeal": 3,
+  "has_vocals": false,
+  "sounds_like": "原神 (Genshin Impact) 蒙德野外探索配樂",
+  "issues": [
+   "0:08 旋律主奏大量使用木笛／愛爾蘭哨笛，違反指定樂器規範（指定僅由鐵琴、電顫琴、大提琴與吉他演奏旋律）",
+   "曲風偏向陽光輕快的民謠冒險，缺乏颱風風雨交加的焦急與為受驚旋風擔憂的情緒"
+  ],
+  "verdict": "reject",
+  "one_line": "民謠木笛主奏帶來的是晴朗草原的郊遊感，完全偏離颱風夜攀登燈塔的緊張與憐惜氛圍。",
+  "_model": "gemini-3.8-flash"
+ }
+}

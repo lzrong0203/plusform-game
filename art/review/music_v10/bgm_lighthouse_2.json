@@ -1,0 +1,33 @@
+{
+ "file": "music/v10/bgm_lighthouse_2.wav",
+ "track": "bgm_lighthouse",
+ "measure": {
+  "key_wander": 0.167,
+  "out_scale": 0.316,
+  "key_clarity": 0.75,
+  "key": "Am",
+  "CE": 7.832,
+  "CU": 8.143,
+  "PC": 5.803,
+  "PQ": 8.137,
+  "line": "MUSIC_WEIRD_OK game：調性飄 0.17、不在調上 0.32、PQ 8.14（Am）"
+ },
+ "gemini": {
+  "fits_brief": 2,
+  "mood_match": 4,
+  "loopable_steady": 3,
+  "sound_quality": 4,
+  "appeal": 4,
+  "has_vocals": true,
+  "sounds_like": "Ori and the Blind Forest 配樂風格",
+  "issues": [
+   "0:13–0:37 出現明確女聲吟唱／哼唱，嚴重違反無人聲需求",
+   "1:29–1:36 再次出現人聲吟唱",
+   "2:16–2:30 又有女聲哼唱穿插",
+   "2:56–3:02 樂曲出現明確收尾與殘響淡出，無法無縫循環"
+  ],
+  "verdict": "reject",
+  "one_line": "旋律與氛圍極佳，但多次出現嚴格禁用的女聲吟唱且有結尾收束，無法作為無縫背景音樂。",
+  "_model": "gemini-3.8-flash"
+ }
+}

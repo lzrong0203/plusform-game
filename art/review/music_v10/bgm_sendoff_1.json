@@ -1,0 +1,28 @@
+{
+ "file": "music/v10/bgm_sendoff_1.wav",
+ "track": "bgm_sendoff",
+ "measure": {
+  "key_wander": 0.033,
+  "out_scale": 0.26,
+  "key_clarity": 0.821,
+  "key": "C",
+  "CE": 7.678,
+  "CU": 7.857,
+  "PC": 5.143,
+  "PQ": 7.914,
+  "line": "MUSIC_WEIRD_OK game：調性飄 0.03、不在調上 0.26、PQ 7.91（C）"
+ },
+ "gemini": {
+  "fits_brief": 5,
+  "mood_match": 5,
+  "loopable_steady": 5,
+  "sound_quality": 5,
+  "appeal": 5,
+  "has_vocals": false,
+  "sounds_like": "久石讓風格吉卜力動畫配樂",
+  "issues": [],
+  "verdict": "keep",
+  "one_line": "完美契合需求，尼龍吉他與音樂盒交織出溫暖且帶希望的離別氛圍，層次乾淨極適合循環。",
+  "_model": "gemini-3.8-flash"
+ }
+}

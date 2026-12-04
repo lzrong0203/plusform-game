@@ -1,0 +1,28 @@
+{
+ "file": "music/v10/bgm_lighthouse_5.wav",
+ "track": "bgm_lighthouse",
+ "measure": {
+  "key_wander": 0.333,
+  "out_scale": 0.317,
+  "key_clarity": 0.797,
+  "key": "D#m",
+  "CE": 7.932,
+  "CU": 8.213,
+  "PC": 5.779,
+  "PQ": 8.216,
+  "line": "MUSIC_WEIRD_OK game：調性飄 0.33、不在調上 0.32、PQ 8.22（D#m）"
+ },
+ "gemini": {
+  "fits_brief": 5,
+  "mood_match": 5,
+  "loopable_steady": 5,
+  "sound_quality": 5,
+  "appeal": 4,
+  "has_vocals": false,
+  "sounds_like": "Ori and the Blind Forest",
+  "issues": [],
+  "verdict": "keep",
+  "one_line": "完全符合提示詞的所有配器與情緒要求，節奏穩定且原聲混音溫暖乾淨，極適合無縫循環。",
+  "_model": "gemini-3.8-flash"
+ }
+}

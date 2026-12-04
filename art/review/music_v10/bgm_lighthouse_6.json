@@ -1,0 +1,28 @@
+{
+ "file": "music/v10/bgm_lighthouse_6.wav",
+ "track": "bgm_lighthouse",
+ "measure": {
+  "key_wander": 0.133,
+  "out_scale": 0.33,
+  "key_clarity": 0.666,
+  "key": "A#m",
+  "CE": 7.987,
+  "CU": 8.201,
+  "PC": 5.845,
+  "PQ": 8.226,
+  "line": "MUSIC_WEIRD_OK game：調性飄 0.13、不在調上 0.33、PQ 8.23（A#m）"
+ },
+ "gemini": {
+  "fits_brief": 5,
+  "mood_match": 5,
+  "loopable_steady": 5,
+  "sound_quality": 5,
+  "appeal": 5,
+  "has_vocals": false,
+  "sounds_like": "Chrono Cross 原聲帶木吉他與弦樂風格",
+  "issues": [],
+  "verdict": "keep",
+  "one_line": "完美契合需求的所有樂器配置與情緒要求，急迫中帶有溫柔，節奏穩定且極度適合循環播放。",
+  "_model": "gemini-3.8-flash"
+ }
+}

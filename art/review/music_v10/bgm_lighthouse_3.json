@@ -1,0 +1,28 @@
+{
+ "file": "music/v10/bgm_lighthouse_3.wav",
+ "track": "bgm_lighthouse",
+ "measure": {
+  "key_wander": 0.033,
+  "out_scale": 0.326,
+  "key_clarity": 0.734,
+  "key": "A",
+  "CE": 7.836,
+  "CU": 8.128,
+  "PC": 5.87,
+  "PQ": 8.176,
+  "line": "MUSIC_WEIRD_OK game：調性飄 0.03、不在調上 0.33、PQ 8.18（A）"
+ },
+ "gemini": {
+  "fits_brief": 5,
+  "mood_match": 5,
+  "loopable_steady": 5,
+  "sound_quality": 5,
+  "appeal": 5,
+  "has_vocals": false,
+  "sounds_like": "Ori and the Blind Forest (Gareth Coker)",
+  "issues": [],
+  "verdict": "keep",
+  "one_line": "完全精準命中配器與情緒需求，撥弦緊湊且大提琴線條溫柔，留白恰到好處，極為適合無縫循環。",
+  "_model": "gemini-3.8-flash"
+ }
+}

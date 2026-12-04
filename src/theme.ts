@@ -87,11 +87,37 @@ export function drawPanel(g: Phaser.GameObjects.Graphics, t: Theme, x: number, y
   g.lineStyle(t.borderWidth, t.border, 1);
   if (t.radius) {
     g.fillRoundedRect(x, y, w, h, t.radius);
+    paperGrain(g, x, y, w, h, t.radius);
+    g.lineStyle(t.borderWidth, t.border, 1);
     g.strokeRoundedRect(x, y, w, h, t.radius);
   } else {
     g.fillRect(x, y, w, h);
     g.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3);
     g.lineStyle(3, 0x5b6c9a, 1);
     g.strokeRect(x + 6, y + 6, w - 12, h - 12);
+  }
+}
+
+/**
+ * 紙質（v1.0；v0.5 盲測 Gemini：選單是平平的米色框，跟水彩場景不搭）：
+ * 框內側一圈淡淡的水彩積色，加上很淡的紙纖維和小點。用框的大小當種子，每次重畫都一樣；夠淡，不影響字。
+ */
+function paperGrain(g: Phaser.GameObjects.Graphics, x: number, y: number, w: number, h: number, r: number) {
+  let seed = (Math.round(w) * 73856093) ^ (Math.round(h) * 19349663);
+  const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+  // 水彩在紙邊積色：內側兩圈，越裡面越淡
+  g.lineStyle(7, 0xc9ad7a, 0.16).strokeRoundedRect(x + 5, y + 5, w - 10, h - 10, Math.max(2, r - 4));
+  g.lineStyle(5, 0xc9ad7a, 0.08).strokeRoundedRect(x + 11, y + 11, w - 22, h - 22, Math.max(2, r - 8));
+  // 紙纖維：短短的細線，方向亂
+  const n = Math.min(260, Math.round((w * h) / 1500));
+  for (let i = 0; i < n; i++) {
+    const px = x + r + rnd() * (w - 2 * r), py = y + r * 0.6 + rnd() * (h - 1.2 * r);
+    const len = 3 + rnd() * 8, a = rnd() * Math.PI;
+    g.lineStyle(1, rnd() < 0.5 ? 0xa88b5c : 0xffffff, rnd() < 0.5 ? 0.13 : 0.22);
+    g.lineBetween(px, py, px + Math.cos(a) * len, py + Math.sin(a) * len);
+  }
+  // 小點
+  for (let i = 0; i < n / 3; i++) {
+    g.fillStyle(0x9c7f52, 0.12).fillCircle(x + r + rnd() * (w - 2 * r), y + r * 0.6 + rnd() * (h - 1.2 * r), 0.6 + rnd() * 0.8);
   }
 }

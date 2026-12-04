@@ -83,6 +83,7 @@ def main(rnd):
     rng = np.random.default_rng(1204)
     for key, f in cfg['picks'].items():
         lp = cfg['_loops'][key]
+        f = f['file'] if isinstance(f, dict) else f  # picks 的值可以是 {file, max_s}（process_music.py）
         y, _ = librosa.load(MEDIA / rnd / f, sr=SR, mono=True)
         beat = 60 / lp['tempo'] * SR
         a, b = int(round(lp['start_s'] * SR)), int(round(lp['end_s'] * SR))

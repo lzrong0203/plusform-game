@@ -1,0 +1,17 @@
+{
+ "bgm_sendoff": {
+  "segments": 7,
+  "voice": [],
+  "errors": 0
+ },
+ "bgm_credits": {
+  "segments": 5,
+  "voice": [],
+  "errors": 0
+ },
+ "bgm_lighthouse": {
+  "segments": 5,
+  "voice": [],
+  "errors": 0
+ }
+}

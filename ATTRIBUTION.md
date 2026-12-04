@@ -200,6 +200,17 @@ v0.5 盲測 Codex 說程式畫的色塊「太像圖示」，跟水彩地圖落�
 
 沒選上：gemini/mon_fengtai_1.png（3.0／3.75，中心像實心的球）、gemini/mon_fengtai_2.png（3.25／3.75，畫成龍捲風漏斗）。表情沒選上：gemini/mon_fengtai_wide_1、_2（4.0／4.5，眼睛加了白框，像卡通大眼珠）、gemini/mon_fengtai_calm_1（3.75／4.5，整團轉了一個角度）、gemini/mon_fengtai_calm_2（3.75／3.75，自己加了嘴巴）。
 
+### v10 配樂：燈塔／最後一場、送別、片尾（2026-12-05）
+
+做法同 v01。檢核與挑選理由在 art/review/music_v10/picks.md。
+
+| 檔案 | 用在哪 | 工具 | 原檔（plusform-game-media/） | 提示 | 誰挑的 | 循環 |
+|---|---|---|---|---|---|---|
+| public/assets/game/audio/bgm_lighthouse.opus、.m4a | 燈塔裡、最後一場 | Google Lyria（lyria-3.5，經 youtube_proj/motion/tools/lyria_gen.py） | music/v10/bgm_lighthouse_5.wav | art/music/v10/bgm_lighthouse.txt（第二批）＋_common.txt；第一批的提示存在 music/v10/bgm_lighthouse_1.prompt.txt | Claude（照檢核挑） | 原曲 1.37–55.925 秒，25 小節，54.56 秒（避開後面有人聲的段落） |
+| public/assets/game/audio/bgm_sendoff.opus、.m4a | 送它回去、颱風夜 | Google Lyria（lyria-3.5，經 youtube_proj/motion/tools/lyria_gen.py） | music/v10/bgm_sendoff_2.wav | art/music/v10/bgm_sendoff.txt＋_common.txt | Claude（照檢核挑） | 原曲 1.486–81.479 秒，28 小節，79.99 秒 |
+| public/assets/game/audio/bgm_credits.opus、.m4a | 片尾 | Google Lyria（lyria-3.5，經 youtube_proj/motion/tools/lyria_gen.py） | music/v10/bgm_credits_1.wav | art/music/v10/bgm_credits.txt＋_common.txt | Claude（照檢核挑） | 原曲 1.254–58.282 秒，24 小節，57.03 秒 |
+
+
 ### v10 燈塔裡、燈塔頂（2026-12-05，Codex、Gemini 各畫）
 
 燈塔裡是三層樓疊在一張圖上的剖面地圖，配置圖是 tools/map_guide.py 畫的（plusform-game-media/art/v10/ref/lighthouse_guide.png），風格參考圖是漁港的地圖。燈塔頂的戰鬥背景參考漁港的戰鬥背景。全部候選圖在 plusform-game-media/art/v10/，三道檢核在 art/review/v10/summary.md，挑選理由在 art/picks/v10.json。處理：tools/process_v10.py。

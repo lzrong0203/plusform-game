@@ -1,0 +1,47 @@
+{
+ "_說明": "v1.0 配樂用哪首 Lyria 候選（~/Projects/plusform-game-media/music/v10/）。檢核結果在 art/review/music_v10/，挑選理由在 art/review/music_v10/picks.md。_loops 是 tools/process_music.py 找到的循環接點（自動寫入）。",
+ "picks": {
+  "bgm_sendoff": "bgm_sendoff_2.wav",
+  "bgm_credits": "bgm_credits_1.wav",
+  "bgm_lighthouse": {
+   "file": "bgm_lighthouse_5.wav",
+   "min_s": 40,
+   "max_s": 58
+  }
+ },
+ "_loops": {
+  "bgm_credits": {
+   "tempo": 101.3,
+   "seconds": 57.03,
+   "bars": 24,
+   "score": 1.365,
+   "chroma": 0.662,
+   "gain_db": -5.11,
+   "seam_jump": 0.061,
+   "start_s": 1.254,
+   "end_s": 58.282
+  },
+  "bgm_sendoff": {
+   "tempo": 84.7,
+   "seconds": 79.99,
+   "bars": 28,
+   "score": 1.494,
+   "chroma": 0.68,
+   "gain_db": -5.35,
+   "seam_jump": 0.103,
+   "start_s": 1.486,
+   "end_s": 81.479
+  },
+  "bgm_lighthouse": {
+   "tempo": 110.0,
+   "seconds": 54.56,
+   "bars": 25,
+   "score": 1.591,
+   "chroma": 0.7,
+   "gain_db": -5.65,
+   "seam_jump": 0.308,
+   "start_s": 1.37,
+   "end_s": 55.925
+  }
+ }
+}

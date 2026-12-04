@@ -89,7 +89,7 @@ export class CreditsScene extends Phaser.Scene {
     // 最後那段停在畫面正中間
     this.stopY = H / 2 - (y + eh / 2);
 
-    music.play(this, 'bgm_title');
+    music.play(this, 'bgm_credits');
     this.cameras.main.fadeIn(reducedMotion() ? 0 : 600, 0, 0, 0);
     if (reducedMotion()) this.pageMode(H);
     else this.roll.setY(H + 20);

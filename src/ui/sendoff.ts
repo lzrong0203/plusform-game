@@ -5,6 +5,7 @@
 // 整段畫在介面層（scrollFactor 0）蓋住地圖，深度在對話框下面。「減少動態」時不飄、不轉、不下雨，按一下直接換位置。
 import Phaser from 'phaser';
 import { isTouch, reducedMotion } from '../input';
+import { music } from '../audio';
 import { sfx } from '../sfx';
 import { startRain, stopRain } from './rain';
 import { RES, viewSize } from './view';
@@ -88,6 +89,8 @@ export class SendOff {
   }
 
   async open() {
+    // 送別的配樂（Lyria）：一直放到颱風夜結束
+    music.play(this.scene, 'bgm_sendoff');
     const sc = this.scene;
     const { width: W, height: H } = viewSize(sc);
     this.W = W; this.H = H;

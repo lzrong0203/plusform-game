@@ -1,0 +1,30 @@
+{
+ "file": "music/v10/bgm_sendoff_3.wav",
+ "track": "bgm_sendoff",
+ "measure": {
+  "key_wander": 0.0,
+  "out_scale": 0.258,
+  "key_clarity": 0.856,
+  "key": "E",
+  "CE": 7.735,
+  "CU": 7.993,
+  "PC": 5.306,
+  "PQ": 8.033,
+  "line": "MUSIC_WEIRD_OK game：調性飄 0.00、不在調上 0.26、PQ 8.03（E）"
+ },
+ "gemini": {
+  "fits_brief": 5,
+  "mood_match": 5,
+  "loopable_steady": 4,
+  "sound_quality": 5,
+  "appeal": 5,
+  "has_vocals": false,
+  "sounds_like": "Chrono Cross - Radical Dreamers",
+  "issues": [
+   "2:52–2:58 結尾有自然衰退與收尾感，無縫循環前需手動裁切銜接點"
+  ],
+  "verdict": "keep",
+  "one_line": "木吉他、音樂盒與大提琴交織出極佳的離別溫暖感，完全契合情境需求。",
+  "_model": "gemini-3.8-flash"
+ }
+}
