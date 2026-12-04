@@ -1,7 +1,7 @@
 // 戰鬥畫面：照 core/battle.ts 回傳的事件一個一個播（訊息、扣血、收服搖晃…）。
 import Phaser from 'phaser';
 import {
-  activeMon, captureChance, forcedSwitch, matchup, needSwitch, resolveTurn, startBattle,
+  activeMon, captureChance, effectiveness, forcedSwitch, matchup, needSwitch, resolveTurn, startBattle,
   type Action, type BattleEvent, type BattleState, type Side,
   outOfMoves, STRUGGLE,
 } from '../core/battle';
@@ -273,10 +273,13 @@ export class BattleScene extends Phaser.Scene {
   }
 
   // ---------- 選單 ----------
-  private showPrompt(text: string) {
+  private showPrompt(text: string, shrinkOnly = false) {
     this.promptPanel.setVisible(true);
     this.prompt.setVisible(true).setText(text);
-    this.fitPrompt();
+    if (!shrinkOnly) return this.fitPrompt();
+    // 自己分好行的（招式說明）：只縮小不換行（Phaser 的進階換行遇到 \n 會多空一行）
+    this.prompt.setScale(1).setWordWrapWidth(null);
+    this.prompt.setScale(Math.max(0.7, Math.min(1, this.promptW / this.prompt.width)));
   }
 
   /** 提示放不下一行時先縮小字（最多縮到 78%），還是放不下才換行；免得只剩一個問號掉到第二行 */
@@ -337,7 +340,6 @@ export class BattleScene extends Phaser.Scene {
   private moveMenu() {
     const d = data();
     const me = activeMon(this.st.player);
-    this.hidePrompt();
     const out = outOfMoves(me);
     const items = out
       ? [{ label: d.moves.get(STRUGGLE)!.name, sub: '招式都用完了　自己也會受傷' }]
@@ -346,7 +348,20 @@ export class BattleScene extends Phaser.Scene {
         return { label: mv.name, sub: `${d.types.get(mv.type)!.name}　${s.pp}/${mv.pp} 次`, disabled: s.pp <= 0 };
       });
     this.reopenMenu = () => this.moveMenu();
-    const m = new Menu(this, this.theme, items, this.wideRect());
+    // 招式選單放右邊（跟主指令一樣寬），左邊的提示框寫游標停的那一招做什麼、打牠有沒有效
+    // （v0.5 盲測 Codex：撐傘的機會寫得很清楚，招式卻只有名字、屬性、次數，沒辦法照這個決定出招或換隊）
+    const b = bottomBand(this);
+    const m = new Menu(this, this.theme, items, { x: b.right - 384, y: BAND.y, w: 384, h: BAND.h });
+    const foeType = d.species.get(activeMon(this.st.enemy).species)!.type;
+    const explain = (i: number) => {
+      if (out) return '招式都用完了，只能硬撞一下，\n自己也會受傷。';
+      const mv = d.moves.get(me.moves[i].id)!;
+      if (!mv.power) return `${mv.text}\n不會造成傷害`;
+      const e = effectiveness(mv.type, foeType, d);
+      return `${mv.text}\n威力 ${mv.power}${e > 1 ? '　對牠效果很好' : e < 1 ? '　對牠效果不好' : ''}`;
+    };
+    m.onMove = (i) => this.showPrompt(explain(i), true);
+    this.showPrompt(explain(0), true);
     m.onSelect = (i) => this.act({ kind: 'move', index: out ? -1 : i });
     m.onCancel = () => this.commandMenu();
     this.setMenu(m);
@@ -812,6 +827,7 @@ export class BattleScene extends Phaser.Scene {
       habit: this.habitText(),
       enemyShown: this.sprites.enemy.visible && this.sprites.enemy.alpha > 0.5,
       menuItems: this.menu ? this.menu.entries : null,
+      prompt: this.prompt.visible ? this.prompt.text : null,
       itemColor: this.phase === 'command' ? this.menu?.colorOf(1) ?? null : null,
       charging: this.st.enemy.charging !== null,
       player: { species: p.species, hp: p.hp, level: p.level }, enemy: { species: e.species, hp: e.hp, level: e.level },

@@ -15,6 +15,8 @@ type Snap = {
   /** 演過的過場（最近 20 個） */
   cutscenes?: string[];
   menuItems?: { label: string; sub: string; disabled: boolean }[] | null;
+  /** 戰鬥左邊提示框的字（看不到就是 null） */
+  prompt?: string | null;
 };
 type Game = { map: string; x: number; y: number; money: number; flags: Record<string, boolean>; bag: Record<string, number>; party: { species: string; hp: number; level: number }[]; lastHeal?: { map: string; x: number; y: number } };
 
@@ -686,6 +688,23 @@ test('戰鬥道具：體力滿的時候青草茶反灰，游標直接在小紙�
   expect(after.phase).toBe('command');
   expect(after.dialog ?? '').not.toContain('恢復了');
   expect((await game(page)).bag.herb_tea, '青草茶沒有少').toBeGreaterThan(0);
+});
+
+// v0.5 盲測（Codex）：招式只有名字、屬性、次數，看不出做什麼 → 游標停在哪一招，左邊就寫那招做什麼、威力、打牠效果好不好
+test('戰鬥招式：游標停的那一招，左邊寫它做什麼', async ({ page }) => {
+  await newGame(page, 11);
+  await goTo(page, 12, 8);
+  await pf(page, 'forceEncounter');
+  await stepIntoGrass(page);
+  await waitScene(page, 'battle');
+  expect(await battleTurn(page)).toBe('command');
+  await tap(page, 'confirm'); // 招式
+  await expect.poll(async () => (await snap(page)).prompt ?? '').toContain('用身體撞過去');
+  expect((await snap(page)).prompt).toMatch(/威力 \d+/);
+  await tap(page, 'right'); // 瞪你喔：不造成傷害
+  await expect.poll(async () => (await snap(page)).prompt ?? '').toContain('不會造成傷害');
+  await tap(page, 'cancel'); // 回主指令：提示換回「要做什麼？」
+  await expect.poll(async () => (await snap(page)).prompt ?? '').toContain('要做什麼');
 });
 
 // 12/04：剛進地圖大圖上傳到顯示卡會卡一下，過場的時鐘直接用 scene.time.now 相減，卡住的那幾秒就「演完了」；
