@@ -95,7 +95,9 @@ export type ScriptStep =
   | { choose: string; options: { label: string; then: string }[] }
   | { ending: true }
   /** 片尾：工作人員名單，看完回到村子（設 finished 旗標） */
-  | { credits: true };
+  | { credits: true }
+  /** 馬上存檔（演完一大段、後面還有一串對話時：關掉網頁再回來不用重做，v1.0 Codex review） */
+  | { save: true };
 
 export interface GameData {
   types: Map<string, TypeDef>;

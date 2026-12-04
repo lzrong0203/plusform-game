@@ -145,9 +145,11 @@ function buildSetPicker(game: Phaser.Game) {
   // 只有一套（正式版）就不用切換鈕
   if (session.sets.length < 2) {
     box.hidden = true;
-    document.querySelector('.bar h1')!.textContent = '颱風假（暫定名稱）';
     return;
   }
+  // ?styletest=1：四套畫風並排比較（12/04 的畫風實測）
+  document.querySelector('.bar h1')!.textContent = '畫風實測';
+  document.title = '颱風假（暫定名稱）— 畫風實測';
   const buttons: HTMLButtonElement[] = [];
   const select = (s: ArtSet, focus = false) => {
     session.set = s;
@@ -171,7 +173,8 @@ function buildSetPicker(game: Phaser.Game) {
     const ow = game.scene.getScene('overworld') as OverworldScene;
     if (isOn('battle') || (isOn('overworld') && !ow.canRestyle())) { restyleTimer = window.setTimeout(applyStyle, 250); return; }
     saveGame();
-    for (const key of ['title', 'overworld']) if (isOn(key)) game.scene.getScene(key)!.scene.restart();
+    // 傳空的資料：不傳的話 Phaser 沿用上次進場的資料，剛收服的動畫、片尾之後的落葉會再演一次（v1.0 e2e 抓到）
+    for (const key of ['title', 'overworld']) if (isOn(key)) game.scene.getScene(key)!.scene.restart({});
   };
   for (const s of session.sets) {
     const b = document.createElement('button');
@@ -237,14 +240,15 @@ function exposeTestHooks(game: Phaser.Game) {
       g.map = map; g.x = x; g.y = y; g.facing = 'down';
       saveGame();
       const sc = active();
-      if (sc?.scene.key === 'overworld') sc.scene.restart();
-      else sc?.scene.start('overworld');
+      if (sc?.scene.key === 'overworld') sc.scene.restart({});
+      else sc?.scene.start('overworld', {});
     },
     /** 直接開一場訓練師／頭目戰（測 v1.0 風颱仔用；打完回到原本的地圖） */
     fight: (trainer: string) => { active()?.scene.start('battle', { trainer }); return true; },
     game: () => JSON.parse(JSON.stringify(session.game)),
     /** 設劇情旗標（測天色倒數這種跟進度有關的畫面；下次換地圖或重開場景才看得到） */
     flag: (k: string, v = true) => { session.game.flags[k] = v; },
+    save: () => saveGame(),
     set: () => session.set.key,
     // 對話框在畫布上的位置（遊戲座標），自動試玩檢查有沒有被觸控按鈕蓋住
     say: (lines: string[]) => (active() as unknown as { testSay?: (l: string[]) => boolean })?.testSay?.(lines) ?? false,

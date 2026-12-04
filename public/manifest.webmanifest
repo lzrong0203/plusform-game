@@ -1,7 +1,7 @@
 {
-  "name": "颱風假（暫定）",
+  "name": "颱風假（暫定名稱）",
   "short_name": "颱風假",
-  "description": "台灣風味的怪獸收集 RPG（製作中）",
+  "description": "台灣風味的怪獸收集 RPG：颱風來之前，撐開紙傘把島獸找回家",
   "lang": "zh-Hant-TW",
   "start_url": "./",
   "scope": "./",

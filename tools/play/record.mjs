@@ -1,5 +1,6 @@
 // 里程碑錄影：自動玩一輪（v0.2：標題 → 開場怪風 → 阿嬤 → 撿第一張作業 → 柑仔店 → 草叢收服 → 竹林粉筆字、被阿明攔、撿第二張作業 → 廟埕粉筆字 → 石獅仔、第三張作業；
-// v0.5 接著：颱風前一晚 → 第二天的村子 → 阿伯載上山 → 坍方、山泉、茶米仔 → 阿明第二場、山頂、第四張作業 → 下山、阿伯問要去哪 → 漁港：警鐘、竹竿、燈塔門口 → 選單看作業），
+// v0.5 接著：颱風前一晚 → 第二天的村子 → 阿伯載上山 → 坍方、山泉、茶米仔 → 阿明第二場、山頂、第四張作業 → 下山、阿伯問要去哪 → 漁港：警鐘、竹竿、燈塔門口；
+// v1.0 接著：燈塔裡 → 最後一場 → 送它回去 → 颱風夜 → 隔天早上 → 片尾 → 片尾之後 → 選單看作業 5/5），
 // 用一般人看得懂的速度（對話停留讀得完、走路按住方向鍵連續走）。
 // 用法：node tools/play/record.mjs <網址，例 http://localhost:5189/> <輸出資料夾> [寬 高] [phone]
 //   加 phone：照手機橫拿錄（例 844 390 phone），有觸控鍵、手機版面的字，給 AI 試玩員評手機清晰度用（v0.2 盲測：電腦版面縮小會誤判字太小）
@@ -30,7 +31,8 @@ const bgm = [];
 let polling = true;
 // 長劇情裡的過場一開始就記一筆（讀對話的迴圈會一路讀過去，在迴圈外面標記會標晚）
 const CUTS = { night: '　過場：天黑，阿嬤家', tv: '　過場：電視的颱風路徑', swirl: '　過場：窗外的小風', chase: '　過場：阿橘追出去',
-  summit_look: '　過場：山頂的小風', ming_catch: '　過場：阿明用傘罩住小風', ming_release: '　過場：阿明把小風放走', bell_wind: '　過場：纏在警鐘上的小風' };
+  summit_look: '　過場：山頂的小風', ming_catch: '　過場：阿明用傘罩住小風', ming_release: '　過場：阿明把小風放走', bell_wind: '　過場：纏在警鐘上的小風',
+  card_sendoff: '　插畫：送它回去', card_night: '　插畫：颱風夜', radio: '　過場：收音機', phone: '　過場：阿明打電話來', page_fall: '　過場：紙從天上飄下來', partner_back: '　過場：夥伴跑回來', card_morning: '　插畫：去鎮上吃剉冰', leaves: '　過場：榕樹梢的落葉' };
 const poller = (async () => {
   let last = null, lastCut = null;
   while (polling) {
@@ -346,16 +348,78 @@ await goTo(24, 13); await face('up'); await wait(300); await tap('confirm');
 await readAll(() => flag('poles_up'), 60000);
 await wait(800);
 
-mark('燈塔門口：纏在警鐘上的小風（v0.5 結尾）');
+mark('燈塔門口：纏在警鐘上的小風往上飛、門被吹開');
 await goTo(26, 4); await face('up'); await wait(300); await tap('confirm');
-await readAll(() => flag('sea_door'), 90000, 1700);
+await readAll(async () => (await snap()).map === 'lighthouse', 90000, 1700);
+await wait(1200);
+
+// v1.0：燈塔裡（docs/design/v10_設計.md 第 3、4 節）
+const tower = async () => (await snap()).tower;
+mark('燈塔裡：小風帶路往上飛');
+await goTo(13, 22); await wait(1600);
+await goTo(6, 12); await wait(1600);
+mark('三樓：紙片飛過去、阿明追上來');
+await goTo(5, 8); await tap('up');
+await readAll(() => flag('tower_ming'), 40000);
+await wait(900);
+mark('頂樓走道：陣風把人往回推（不扣血）');
+await goTo(10, 7);
+await pf('press', 'up');
+try { await until(async () => (await tower()).pushes > 0, 20000); } finally { await pf('release', 'up'); }
+await until(async () => { const s = await snap(); return !s.busy && !s.moving; }, 8000).catch(() => {});
+await wait(900);
+mark('　等這陣風過去，衝到門口');
+await until(async () => (await tower()).warning, 12000);
+await until(async () => !(await tower()).warning, 8000);
+await goTo(10, 2);
 await wait(1500);
 
-mark('選單：作業 4/4');
+mark('最後一場：風颱仔（用傘擋風，再讓牠躲）');
+await face('up'); await wait(300); await tap('confirm');
+await readUntil(async () => (await pf('scene')) === 'battle', 30000);
+await scene('battle');
+// 主指令右下那格是傘（擋風 → 讓牠躲）
+await fight(async () => { await tap('up'); await tap('left'); await tap('down'); await tap('right'); await wait(450); await tap('confirm'); });
+await scene('overworld');
+
+// 送它回去：按 A 一下放一段線。手機版每一步都存原尺寸截圖（長片短片製作中心要的，檔名帶「送它回去」）
+let sendN = 0;
+const sendShot = async (tag) => {
+  if (!phone) return;
+  const file = `送它回去_${String(sendN++).padStart(2, '0')}_${tag}.png`;
+  try { await p.screenshot({ path: path.join(out, file) }); shots.push({ t: +((Date.now() - t0) / 1000).toFixed(1), file }); } catch { /* 換頁中 */ }
+};
+let sendMarked = false, lastStage = '', lastSendShot = 0;
+await until(async () => {
+  const s = await snap(), so = s?.sendoff;
+  if (so && !sendMarked) { sendMarked = true; mark('送它回去：阿明跑過來一起抓線，按 A 放線'); }
+  if (so && so.stage !== lastStage) { lastStage = so.stage; await sendShot(so.stage); lastSendShot = Date.now(); }
+  if (so?.waiting) { await wait(1500); await sendShot(`放第${so.pulls + 1}段之前`); await tap('confirm'); await wait(400); return false; }
+  if (so && so.stage !== 'done' && Date.now() - lastSendShot > 900) { lastSendShot = Date.now(); await sendShot('畫面'); }
+  if (s?.dialog) {
+    if (so) await sendShot('對話');
+    await wait(1300 + Math.min(1600, s.dialog.length * 35)); await tap('confirm'); await wait(150);
+    return false;
+  }
+  return flag('sent_off');
+}, 180000);
+
+mark('颱風夜：停電、鹹粥、收音機、電話');
+await readUntil(() => flag('storm_night'), 120000);
+mark('隔天早上：最後一張作業從天上飄下來');
+await readUntil(async () => (await pf('scene')) === 'credits', 120000);
+
+mark('片尾：名單往上捲（不按，照原本的速度）');
+await scene('overworld', 180000);
+mark('片尾之後：榕樹梢的落葉，可以繼續逛');
+await readNext(1400);
+await wait(1500);
+
+mark('選單：作業 5/5');
 await tap('cancel'); await until(async () => (await snap()).menu === 0); await wait(900);
 await tap('down'); await wait(250); await tap('down'); await wait(500); await tap('confirm');
 await until(async () => (await snap()).menu !== null); await wait(900);
-for (let k = 0; k < 3; k++) { await tap('down'); await wait(250); }
+for (let k = 0; k < 4; k++) { await tap('down'); await wait(250); }
 await wait(500); await tap('confirm');
 await until(async () => (await snap()).page, 8000);
 await read(2200);

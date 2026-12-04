@@ -230,3 +230,78 @@ describe('訓練師資料', () => {
     for (const id of data().trainers.keys()) expect(onMap.has(id) || inScript.has(id), id).toBe(true);
   });
 });
+
+// v1.0 Codex review：破關以後重玩、讀舊存檔、關掉網頁再回來，劇情不能重跑或跳過
+describe('v1.0 結局的存檔與重跑', () => {
+  const v10 = () => {
+    const a = fakeHost();
+    const saves: number[] = [];
+    a.host.save = () => { saves.push(1); };
+    return { ...a, saves };
+  };
+  it('破關以後再推陽台的門：不會再打風颱仔', async () => {
+    const { g, host, log } = v10();
+    expect(await runScript('lighthouse_top', host)).toBe('battle');
+    host.battles.length = 0;
+    g.flags.calm_fengtai = true;
+    expect(await runScript('lighthouse_top', host)).toBe('done');
+    expect(host.battles).toEqual([]);
+    expect(log.at(-1)).toContain('看得好遠');
+  });
+  it('v0.6 的存檔（門打不開就存了 sea_door）：再推一次門，補看小風開門、走進燈塔', async () => {
+    const { g, host, log } = v10();
+    g.flags.sea_door = true; // v0.6 結尾的存檔
+    expect(await runScript('lighthouse_door', host)).toBe('goto');
+    expect(log).toContain('cutscene:bell_wind_go');
+    expect(host.went.at(-1)).toBe('lighthouse@10,29→tower_enter');
+    expect(g.flags.door_open).toBe(true);
+    // 進過一次以後：直接進去，不再演
+    log.length = 0;
+    expect(await runScript('lighthouse_door', host)).toBe('goto');
+    expect(log).not.toContain('cutscene:bell_wind_go');
+    expect(host.went.at(-1)).toBe('lighthouse@10,29');
+  });
+  it('第一次在 v1.0 推門：演完開門、設 door_open', async () => {
+    const { g, host, log } = v10();
+    await runScript('lighthouse_door', host);
+    expect(log).toContain('cutscene:bell_wind');
+    expect(log).toContain('cutscene:bell_wind_go');
+    expect(g.flags.sea_door && g.flags.door_open).toBe(true);
+  });
+  it('線放完馬上存檔；關掉網頁再回來，從插畫接著演，不用再撐傘、放線', async () => {
+    const { g, host, log, saves } = v10();
+    expect(await runScript('send_off', host)).toBe('goto');
+    const at = log.indexOf('cutscene:sendoff_far');
+    expect(at).toBeGreaterThan(0);
+    expect(g.flags.sent_off).toBe(true);
+    expect(saves.length).toBe(1);
+    expect(log.indexOf('cutscene:card_sendoff')).toBeGreaterThan(at);
+    expect(host.went.at(-1)).toBe('village_road@22,6→storm_night');
+    // 讀檔：pending 還是 send_off，但線已經放完了
+    log.length = 0;
+    expect(await runScript('send_off', host)).toBe('goto');
+    expect(log[0]).toBe('cutscene:card_sendoff');
+    expect(log).not.toContain('cutscene:sendoff_line');
+    expect(host.went.at(-1)).toBe('village_road@22,6→storm_night');
+  });
+  it('颱風過後：阿嬤和電視講颱風走了（不再說今晚才到）', async () => {
+    const { g, host, log } = v10();
+    Object.assign(g.flags, { beat_ming: true, beat_lion: true, day2: true, storm_night: true });
+    await runScript('grandma', host);
+    expect(log.join('')).toContain('颱風走了');
+    expect(log.join('')).not.toContain('今天晚上就到了');
+    log.length = 0;
+    await runScript('grandma_home', host);
+    expect(log.join('')).toContain('颱風過後');
+    expect(log.join('')).not.toContain('接近');
+  });
+  it('開發中的存檔（看完片尾、待辦還留著隔天早上）讀進來時清掉待辦', () => {
+    const { g } = v10();
+    g.flags.finished = true;
+    g.pending = 'last_morning';
+    const store = new Map<string, string>();
+    const st = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, v); } } as unknown as Storage;
+    save(g, st);
+    expect(load(st)?.pending).toBeUndefined();
+  });
+});

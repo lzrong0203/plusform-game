@@ -155,6 +155,8 @@ export class OverworldScene extends Phaser.Scene {
     const m = session.map;
     const T = m.tileSize;
     const g = session.game;
+    // 片尾看到一半關掉網頁：讀檔回來直接接著看片尾，看完才回村子（v1.0 Codex review：之前會重演隔天早上）
+    if (g.flags.credits_owed && !d.afterCredits) { this.scene.start('credits', { from: 'game' }); return; }
     this.busy = false;
     this.npcs = [];
     this.panels = [];
@@ -215,7 +217,10 @@ export class OverworldScene extends Phaser.Scene {
     if (nudge) this.place(this.cat, this.cat.sprite.x + nudge, this.cat.sprite.y);
     // 燈塔裡（v1.0）：小風帶路、三樓的陣風
     if (m.guide && !(m.guide.until && g.flags[m.guide.until])) {
-      this.guide = new Guide(this, T, m.guide.points);
+      // 從離主角最近的路標開始：在樓上存檔、讀檔回來，小風不會跑回一樓（v1.0 Codex review）
+      const pts = m.guide.points;
+      const near = pts.reduce((bi, [px, py], i) => (Math.abs(px - g.x) + Math.abs(py - g.y) < Math.abs(pts[bi][0] - g.x) + Math.abs(pts[bi][1] - g.y) ? i : bi), 0);
+      this.guide = new Guide(this, T, pts, 3, near);
       this.guide.update(g.x, g.y);
     }
     if (m.gusts && !(m.gusts.until && g.flags[m.gusts.until])) {
@@ -224,7 +229,7 @@ export class OverworldScene extends Phaser.Scene {
         hero: () => [this.hero.tx, this.hero.ty],
         idle: () => !this.busy && !this.dialog.isOpen && !this.menus.open && !this.cutsceneOn,
         on: () => (!gd.from || !!session.game.flags[gd.from]) && !(gd.until && session.game.flags[gd.until]),
-        push: (n) => this.pushHero(n),
+        push: (n, still) => this.pushHero(n, still),
       });
     }
 
@@ -237,6 +242,10 @@ export class OverworldScene extends Phaser.Scene {
     this.scale.on('resize', this.layout, this);
     this.events.once('shutdown', () => {
       this.scale.off('resize', this.layout, this);
+      // 送別的畫面、插畫卡掛在場景上的監聽（每格重畫線、畫面大小改變）：腳本換地圖、進片尾時不一定有收，這裡一定收（v1.0 Codex review）
+      this.sendoff?.destroy();
+      this.sendoff = undefined;
+      this.card?.dispose();
       this.menus.closeAll();
       takePressed();
       setActionLabel(null);
@@ -680,8 +689,9 @@ export class OverworldScene extends Phaser.Scene {
    * 被陣風往下（地圖的下方）推 n 格：碰到牆、村民就停。臉的方向不變，阿橘跟在主角下面一格。
    * 走到一半被吹到：等這一步走完再推。
    */
-  private pushHero(n: number) {
-    if (this.hero.moving) { this.time.delayedCall(STEP_MS + 20, () => this.pushHero(n)); return; }
+  private pushHero(n: number, still: () => boolean = () => true, tries = 0) {
+    // 等這一步走完再推；走完已經離開走道、或開了選單、對話，就不推了（v1.0 Codex review：會追到走道外面去推）
+    if (this.hero.moving) { if (tries < 3) this.time.delayedCall(STEP_MS + 20, () => { if (still()) this.pushHero(n, still, tries + 1); }); return; }
     const T = session.map.tileSize, m = session.map;
     let y = this.hero.ty;
     const x = this.hero.tx;
@@ -851,6 +861,7 @@ export class OverworldScene extends Phaser.Scene {
       choose: (q, labels) => this.choose(q, labels),
       ending: () => this.ending(),
       credits: () => { void this.toCredits(); },
+      save: () => { saveGame(); },
     };
   }
 
@@ -894,9 +905,9 @@ export class OverworldScene extends Phaser.Scene {
       const T = session.map.tileSize, d = DIRS[this.hero.facing];
       this.fallen = await pageFall(this, (this.hero.tx + d.dx) * T + T / 2, (this.hero.ty + d.dy) * T + T * 0.7);
     } else if (id === 'partner_back') {
-      // 隊伍裡最常上場的那隻：用經驗值最多的代表（阿橘本來就在旁邊，不算）
+      // 隊伍裡最常上場的那隻：用經驗值最多的代表（阿橘本來就在旁邊，不算）。只看隊伍：剛抓到就送去島獸之家的不算（v1.0 Codex review）
       const g = session.game;
-      const mon = [...g.party, ...g.storage].filter((m) => m.species !== 'orange_cat').sort((a, b) => b.exp - a.exp)[0];
+      const mon = g.party.filter((m) => m.species !== 'orange_cat').sort((a, b) => b.exp - a.exp)[0];
       if (mon) {
         const k = session.tex(data().species.get(mon.species)?.art.front ?? '');
         if (this.textures.exists(k)) {
@@ -1061,6 +1072,10 @@ export class OverworldScene extends Phaser.Scene {
   /** 片尾：存檔、淡出、換到片尾畫面（看完回到村子） */
   private async toCredits() {
     this.busy = true;
+    // 隔天早上演完了，不要再留著待辦（v1.0 Codex review：之前 pending 留著 last_morning，看完片尾換地圖會重演一次）；
+    // 片尾還沒看完先記著，看到一半關掉網頁，讀檔直接回片尾
+    delete session.game.pending;
+    session.game.flags.credits_owed = true;
     saveGame();
     if (!reducedMotion()) {
       this.cameras.main.fadeOut(900, 0, 0, 0);
@@ -1078,7 +1093,7 @@ export class OverworldScene extends Phaser.Scene {
       this.cutsceneLog = [...this.cutsceneLog, 'leaves'].slice(-20);
       await leafSwirl(this, at[0] * T, at[1] * T, T);
     }
-    await this.dialog.show(['（島獸都還在。可以繼續在島上逛、收服島獸；坐阿伯的車可以去山上和海邊。）']);
+    await this.dialog.show(['（島獸都還在。可以繼續逛、收服島獸，坐阿伯的車去山上和海邊。）']);
     this.busy = false;
   }
 

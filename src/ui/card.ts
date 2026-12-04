@@ -30,6 +30,12 @@ export class StoryCard {
     old?.destroy();
   }
 
+  /** 場景關掉時：腳本直接換地圖、進片尾，沒有走 close()（v1.0 Codex review：resize 監聽留著） */
+  dispose() {
+    this.scene.scale.off(Phaser.Scale.Events.RESIZE, this.relayout);
+    this.img = undefined;
+  }
+
   async close() {
     const s = this.scene, img = this.img;
     this.img = undefined;

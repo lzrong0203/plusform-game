@@ -18,7 +18,7 @@ type Snap = {
   /** 戰鬥左邊提示框的字（看不到就是 null） */
   prompt?: string | null;
 };
-type Game = { map: string; x: number; y: number; money: number; flags: Record<string, boolean>; bag: Record<string, number>; party: { species: string; hp: number; level: number }[]; lastHeal?: { map: string; x: number; y: number } };
+type Game = { map: string; x: number; y: number; money: number; pending?: string; flags: Record<string, boolean>; bag: Record<string, number>; party: { species: string; hp: number; level: number }[]; lastHeal?: { map: string; x: number; y: number } };
 
 const pf = <T = unknown>(page: Page, fn: string, ...args: unknown[]) =>
   page.evaluate(([f, a]) => { const h = (window as any).__pf; return h ? h[f as string](...(a as unknown[])) : null; }, [fn, args] as const) as Promise<T>;
@@ -696,7 +696,9 @@ test('燈塔裡：小風帶路、阿明追上來、陣風往回推、陽台上�
   const seen = new Set<string>();
   await expect.poll(async () => {
     if ((await pf(page, 'scene')) !== 'credits') return 'left';
-    const c = (await snap(page)) as unknown as Cred;
+    const c = (await snap(page)) as unknown as Cred | null;
+    // 兩次查詢之間片尾剛好結束、換回村子：拿到的是地圖的快照（負載高時遇過）
+    if (!c?.credits) return 'left';
     for (const part of c.text.split('／')) seen.add(part);
     await tap(page, 'confirm');
     return 'rolling';
@@ -735,8 +737,8 @@ test('最後一場打輸：回到燈塔頂樓門口再來一次', async ({ page 
   await fightToEnd(page);
   await waitScene(page, 'overworld');
   await waitDialog(page, '吹回門裡', 15000);
-  await tap(page, 'confirm');
-  await waitDialog(page, '再一次');
+  // 字還在打的時候按確認只會把字打完：一直按到下一句出來（負載高時遇過）
+  await expect.poll(async () => { const d = (await snap(page)).dialog ?? ''; if (!d.includes('再一次')) await tap(page, 'confirm'); return d; }, { timeout: 10000, intervals: [300] }).toContain('再一次');
   const g = await game(page);
   expect([g.map, g.x, g.y]).toEqual(['lighthouse', 10, 2]);
   expect(g.flags.calm_fengtai ?? false).toBe(false);
@@ -1285,4 +1287,66 @@ test('打完戰鬥連按確認：回地圖的第一句話不會被跳掉', async
   }
   expect(back, '有回到地圖').toBeGreaterThan(0);
   await waitDialog(page, '眼前一片黑', 3000);
+});
+
+// v1.0 Codex review 第 1 條：片尾看到一半關掉網頁，讀檔要接回片尾；看完片尾換地圖，不能重演隔天早上
+test('片尾看到一半重新整理：接回片尾；看完換地圖不會重演隔天早上', async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await newGame(page, 21);
+  for (const f of ['beat_ming', 'beat_lion', 'day2', 'sea_door', 'door_open', 'calm_fengtai', 'sent_off', 'storm_night', 'page5', 'page5_drawn']) await pf(page, 'flag', f, true);
+  await warp(page, 'village_road', 22, 6);
+  void pf(page, 'run', 'morning_end');
+  await expect.poll(async () => { const s = await snap(page); if (s?.dialog) await tap(page, 'confirm'); return pf(page, 'scene'); }, { timeout: 20000 }).toBe('credits');
+  await page.waitForTimeout(1500);
+  // 看到一半：重新整理（存檔裡記著還欠一次片尾）
+  await page.goto('/?skiptitle=1');
+  await waitScene(page, 'credits');
+  expect(((await snap(page)) as unknown as { from: string }).from, '讀檔接回片尾，看完回村子').toBe('game');
+  await expect.poll(async () => { if ((await pf(page, 'scene')) !== 'credits') return 'left'; await tap(page, 'confirm'); return 'rolling'; }, { timeout: 60000, intervals: [400] }).toBe('left');
+  await waitScene(page, 'overworld');
+  await waitDialog(page, '島獸都還在', 20000);
+  await clearDialog(page); await waitFree(page);
+  let g = await game(page);
+  expect(g.pending, '待辦清掉了').toBeUndefined();
+  expect(g.flags.credits_owed ?? false).toBe(false);
+  // 換地圖再回來：不會再演「天亮了」
+  await warp(page, 'temple_square', 4, 8);
+  await warp(page, 'village_road', 22, 7);
+  await page.waitForTimeout(1500);
+  expect((await snap(page)).dialog ?? '', '沒有重演隔天早上').not.toContain('天亮了');
+  // 再重新整理：直接回村子，不會又進片尾
+  await page.goto('/?skiptitle=1');
+  await waitScene(page, 'overworld');
+  await page.waitForTimeout(1200);
+  expect(await pf(page, 'scene')).toBe('overworld');
+  g = await game(page);
+  expect(g.flags.finished).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+// v1.0 Codex review 第 2 條：「減少動態」的片尾一段一段換；按過 A 以後還是會自己往下換，換完回標題
+test('減少動態的片尾：按一下 A 以後照樣自己往下換，最後回標題', async ({ page }) => {
+  test.setTimeout(90_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await newGame(page, 22);
+  await pf(page, 'flag', 'finished', true);
+  await pf(page, 'save');
+  await page.goto('/');
+  await waitScene(page, 'title');
+  await tap(page, 'down'); await tap(page, 'down'); await tap(page, 'confirm');
+  await waitScene(page, 'credits');
+  type Cred = { index: number; of: number; paged: boolean };
+  const c0 = (await snap(page)) as unknown as Cred;
+  expect(c0.paged).toBe(true);
+  await tap(page, 'confirm');
+  const i1 = ((await snap(page)) as unknown as Cred).index;
+  expect(i1).toBe(c0.index + 1);
+  // 不再按：3 秒內自己換到下一段
+  await expect.poll(async () => ((await snap(page)) as unknown as Cred).index, { timeout: 5000 }).toBeGreaterThan(i1);
+  await waitScene(page, 'title', 60000);
+  expect(errors).toEqual([]);
 });

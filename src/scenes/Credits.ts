@@ -3,8 +3,9 @@
 import Phaser from 'phaser';
 import { music } from '../audio';
 import { reducedMotion, takePressed } from '../input';
-import { session } from '../session';
+import { saveGame, session } from '../session';
 import { textStyle } from '../theme';
+import { announce } from '../ui/announce';
 import { flatCamera, RES, viewSize } from '../ui/view';
 import { GAME_NAME } from '../version';
 
@@ -35,6 +36,15 @@ export class CreditsScene extends Phaser.Scene {
   private done = false;
   private index = 0;
   private leaving = false;
+  /** 一段一段換（「減少動態」）；看到一半打開「減少動態」也切過來 */
+  private paged = false;
+  private pageTimer?: Phaser.Time.TimerEvent;
+  private bg!: Phaser.GameObjects.Image;
+  private veil!: Phaser.GameObjects.Rectangle;
+  private endY = 0;
+  private endH = 0;
+  private lastH = 640;
+  private spoken = -1;
 
   constructor() {
     super('credits');
@@ -47,6 +57,9 @@ export class CreditsScene extends Phaser.Scene {
     this.done = false;
     this.index = 0;
     this.leaving = false;
+    this.paged = false;
+    this.pageTimer = undefined;
+    this.spoken = -1;
   }
 
   create() {
@@ -55,10 +68,11 @@ export class CreditsScene extends Phaser.Scene {
     const { width: W, height: H } = viewSize(this);
     // 背景：隔天早上的插畫（還沒有就用標題插畫）
     const key = ['ill_morning', 'title', 'map_village'].map((k) => session.tex(k)).find((k) => this.textures.exists(k))!;
-    const bg = this.add.image(W / 2, H / 2, key);
-    bg.setScale(Math.max(W / bg.width, H / bg.height));
-    this.add.rectangle(0, 0, W, H, 0x101826, 0.74).setOrigin(0);
+    this.bg = this.add.image(W / 2, H / 2, key);
+    this.bg.setScale(Math.max(W / this.bg.width, H / this.bg.height));
+    this.veil = this.add.rectangle(0, 0, W, H, 0x101826, 0.74).setOrigin(0);
     this.roll = this.add.container(W / 2, 0);
+    this.lastH = H;
 
     let y = 0;
     for (const s of SECTIONS) {
@@ -87,40 +101,71 @@ export class CreditsScene extends Phaser.Scene {
     end.setSize(10, eh);
     this.roll.add(end); this.blocks.push(end);
     // 最後那段停在畫面正中間
+    this.endY = y; this.endH = eh;
     this.stopY = H / 2 - (y + eh / 2);
 
     music.play(this, 'bgm_credits');
     this.cameras.main.fadeIn(reducedMotion() ? 0 : 600, 0, 0, 0);
-    if (reducedMotion()) this.pageMode(H);
+    this.paged = reducedMotion();
+    if (this.paged) this.showPage(0);
     else this.roll.setY(H + 20);
     document.documentElement.classList.add('credits');
-    this.events.once('shutdown', () => { takePressed(); document.documentElement.classList.remove('credits'); });
+    // 看片尾的時候畫面大小變了（手機網址列收起、轉向、全螢幕）：背景、名單跟著重排，捲到哪裡不變（v1.0 Codex review）
+    this.scale.on(Phaser.Scale.Events.RESIZE, this.relayout, this);
+    this.events.once('shutdown', () => {
+      this.scale.off(Phaser.Scale.Events.RESIZE, this.relayout, this);
+      takePressed();
+      document.documentElement.classList.remove('credits');
+    });
   }
 
-  /** 減少動態：一段一段換，每段放在畫面中間 */
-  private pageMode(H: number) {
-    const show = (i: number) => {
-      this.index = i;
-      this.blocks.forEach((b, k) => b.setVisible(k === i));
-      this.roll.setY(H / 2 - this.blocks[i].y - this.blocks[i].height / 2);
-      if (i === this.blocks.length - 1) { this.done = true; this.time.delayedCall(3200, () => this.leave()); return; }
-      this.time.delayedCall(2800, () => { if (this.index === i) show(i + 1); });
-    };
-    show(0);
+  private relayout() {
+    const { width: W, height: H } = viewSize(this);
+    this.bg.setPosition(W / 2, H / 2).setScale(Math.max(W / this.bg.width, H / this.bg.height));
+    this.veil.setSize(W, H);
+    this.roll.x = W / 2;
+    this.roll.y += (H - this.lastH) / 2;
+    this.lastH = H;
+    this.stopY = H / 2 - (this.endY + this.endH / 2);
+    if (this.done && !this.paged) this.roll.setY(this.stopY);
+  }
+
+  /** 減少動態：一段一段換，每段放在畫面中間。手動（按 A）和自動都走這裡，舊的計時器先取消（v1.0 Codex review：按過 A 以後不會自己往下換） */
+  private showPage(i: number) {
+    this.pageTimer?.remove();
+    const last = this.blocks.length - 1;
+    i = Math.min(i, last);
+    this.index = i;
+    this.blocks.forEach((b, k) => b.setVisible(k === i));
+    this.roll.setY(viewSize(this).height / 2 - this.blocks[i].y - this.blocks[i].height / 2);
+    this.speak(i);
+    if (i === last) {
+      if (!this.done) { this.done = true; this.pageTimer = this.time.delayedCall(3200, () => this.leave()); }
+      return;
+    }
+    this.pageTimer = this.time.delayedCall(2800, () => this.showPage(i + 1));
+  }
+
+  /** 名單畫在畫布上，螢幕閱讀器念不到：每換一段念一次 */
+  private speak(i: number) {
+    if (i === this.spoken) return;
+    this.spoken = i;
+    announce(this.texts(i).join('，'));
+  }
+
+  private texts(i: number) {
+    return (this.blocks[i]?.list ?? []).filter((o): o is Phaser.GameObjects.Text => o instanceof Phaser.GameObjects.Text).map((o) => o.text.replace(/\n/g, '、'));
   }
 
   update(_t: number, dt: number) {
     const keys = takePressed();
+    // 捲到一半打開「減少動態」：從現在這段開始改成一段一段換
+    if (!this.paged && !this.done && reducedMotion()) { this.paged = true; this.showPage(this.index); }
     if (keys.includes('confirm') || keys.includes('cancel')) {
-      if (reducedMotion() && !this.done) {
-        const i = this.index + 1;
-        this.blocks.forEach((b, k) => b.setVisible(k === i));
-        this.index = i;
-        this.roll.setY(viewSize(this).height / 2 - this.blocks[i].y - this.blocks[i].height / 2);
-        if (i === this.blocks.length - 1) { this.done = true; this.time.delayedCall(2400, () => this.leave()); }
-      } else this.fast = true;
+      if (this.paged) { if (!this.done) this.showPage(this.index + 1); }
+      else this.fast = true;
     }
-    if (reducedMotion() || this.done) return;
+    if (this.paged || this.done) return;
     const y = this.roll.y - (SPEED * (this.fast ? 4 : 1) * dt) / 1000;
     if (y <= this.stopY) {
       this.roll.setY(this.stopY);
@@ -130,11 +175,14 @@ export class CreditsScene extends Phaser.Scene {
     // 正中間是第幾段（快照用）
     const mid = viewSize(this).height / 2 - this.roll.y;
     this.index = Math.max(0, this.blocks.findIndex((b) => b.y + b.height >= mid));
+    this.speak(this.index);
   }
 
   private leave() {
     if (this.leaving) return;
     this.leaving = true;
+    // 從遊戲進來的：看完了，下次讀檔不用再補播（v1.0 Codex review）
+    if (this.from === 'game') { delete session.game.flags.credits_owed; saveGame(); }
     const next = () => (this.from === 'game' ? this.scene.start('overworld', { afterCredits: true }) : this.scene.start('title'));
     if (reducedMotion()) { next(); return; }
     this.cameras.main.fadeOut(700, 0, 0, 0);
@@ -142,8 +190,7 @@ export class CreditsScene extends Phaser.Scene {
   }
 
   snapshot() {
-    const b = this.blocks[this.index];
-    const texts = (b?.list ?? []).filter((o): o is Phaser.GameObjects.Text => o instanceof Phaser.GameObjects.Text).map((o) => o.text);
-    return { credits: true, from: this.from, done: this.done, index: this.index, of: this.blocks.length, text: texts.join('／'), res: RES };
+    const texts = (this.blocks[this.index]?.list ?? []).filter((o): o is Phaser.GameObjects.Text => o instanceof Phaser.GameObjects.Text).map((o) => o.text);
+    return { credits: true, from: this.from, done: this.done, index: this.index, of: this.blocks.length, text: texts.join('／'), paged: this.paged, res: RES };
   }
 }

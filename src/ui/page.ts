@@ -172,7 +172,8 @@ export function openPage(scene: Phaser.Scene, _theme: Theme, p: PageDef) {
   // 第五張第一次攤開：漩渦還差最後一筆，過一下自己補上、揮一揮、轉一圈離開紙面（設計第 6 節；Codex：玩家等的答案是誰畫了漩渦）。
   // 之後再打開，右上角就是空的（它回去了）。
   let drawn = Promise.resolve();
-  if (p.swirl === 5 && session.game.flags.page5_drawn) sw.setVisible(false);
+  // 再打開第五張：漩渦已經回去了，不畫。一樣交給紙張容器，關頁時一起清掉（v1.0 Codex review：之前每開一次留一個）
+  if (p.swirl === 5 && session.game.flags.page5_drawn) { sw.setVisible(false); card.add(sw); }
   else if (p.swirl === 5) {
     session.game.flags.page5_drawn = true;
     const rm = reducedMotion();

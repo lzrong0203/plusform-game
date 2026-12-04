@@ -34,6 +34,7 @@ function glowTexture(scene: Phaser.Scene) {
 export class NightScene {
   private wind?: Phaser.GameObjects.Container;
   private radioBox?: Phaser.GameObjects.Container;
+  private radioWave?: Phaser.Tweens.Tween;
 
   constructor(private scene: Phaser.Scene, private T: number) {}
 
@@ -109,11 +110,13 @@ export class NightScene {
     // 燭火晃：亮度、大小一直小小地變
     const flick = () => {
       if (!candle.active) return;
+      // 演到一半打開「減少動態」：燭光停在固定的亮度（v1.0 Codex review）
+      if (reducedMotion()) { candle.setAlpha(0.85); return; }
       s.tweens.add({ targets: candle, alpha: 0.65 + Math.random() * 0.3, scaleX: candle.scaleX * (0.94 + Math.random() * 0.12), duration: 120 + Math.random() * 220, onComplete: flick });
     };
     flick();
     // 風一陣一陣：每隔幾秒鏡頭晃一下、風聲
-    s.time.addEvent({ delay: 3800, loop: true, callback: () => { s.cameras.main.shake(220, 0.0025); sfx(s, 'gust', 0.35); } });
+    s.time.addEvent({ delay: 3800, loop: true, callback: () => { if (!reducedMotion()) s.cameras.main.shake(220, 0.0025); sfx(s, 'gust', 0.35); } });
   }
 
   /** 收音機：畫面上方中間，木頭外殼、圓圓的喇叭、轉台的刻度；喇叭旁邊一圈一圈的聲波 */
@@ -146,7 +149,8 @@ export class NightScene {
     this.radioBox = c;
     if (reducedMotion()) return;
     const wave = { t: 0 };
-    s.tweens.add({ targets: wave, t: 1, duration: 1100, repeat: -1, onUpdate: () => {
+    this.radioWave = s.tweens.add({ targets: wave, t: 1, duration: 1100, repeat: -1, onUpdate: () => {
+      if (!waves.active) return;
       waves.clear();
       for (let k = 0; k < 2; k++) {
         const t = (wave.t + k * 0.5) % 1;
@@ -162,6 +166,9 @@ export class NightScene {
     const s = this.scene, T = this.T;
     const r = this.radioBox;
     this.radioBox = undefined;
+    // 收音機收起來，聲波也停（v1.0 Codex review：不停的話一直重畫到換地圖）
+    this.radioWave?.remove();
+    this.radioWave = undefined;
     if (r) { if (reducedMotion()) r.destroy(); else void tween(s, { targets: r, y: -200, duration: 300, ease: 'Quad.in' }).then(() => r.destroy()); }
     for (let k = 0; k < 2; k++) {
       sfx(s, 'ring', 0.9);

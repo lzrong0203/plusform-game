@@ -7,6 +7,7 @@ import Phaser from 'phaser';
 import { isTouch, reducedMotion } from '../input';
 import { music } from '../audio';
 import { sfx } from '../sfx';
+import { announce } from './announce';
 import { startRain, stopRain } from './rain';
 import { RES, viewSize } from './view';
 
@@ -62,13 +63,44 @@ export class SendOff {
   private start = { x: 0, y: 0 };
   private resolvePull?: () => void;
   private draw = () => this.drawLine();
+  /** 全部東西都放在這個容器裡，用打開那一刻的畫面大小排；之後畫面大小變了（網址列收起、轉向、全螢幕）整個等比縮放置中（v1.0 Codex review） */
+  private root!: Phaser.GameObjects.Container;
+  /** 縮放以後兩邊空出來的地方塗暗 */
+  private backdrop?: Phaser.GameObjects.Rectangle;
+  /** 放線時點畫面任何地方都算按一下（觸控 A 鍵在螢幕閱讀器裡讀不到，v1.0 Codex review） */
+  private tapZone?: Phaser.GameObjects.Zone;
+  private refit = () => this.fit();
 
   constructor(private scene: Phaser.Scene) {}
 
   private add<T extends Obj>(o: T, depth = 0): T {
     o.setScrollFactor(0).setDepth(DEPTH + depth);
+    this.root.add(o);
+    this.root.sort('depth');
     this.objs.push(o);
     return o;
+  }
+
+  private rainArea() {
+    const { width: W, height: H } = viewSize(this.scene);
+    return { x0: -40, x1: W, top: 0, bottom: H };
+  }
+
+  private fit() {
+    if (!this.root?.active) return;
+    const sc = this.scene;
+    const { width: W, height: H } = viewSize(sc);
+    const k = Math.min(W / this.W, H / this.H);
+    this.root.setScale(k).setPosition((W - this.W * k) / 2, (H - this.H * k) / 2);
+    this.backdrop?.setSize(W, H);
+    if (this.rain) {
+      const old = this.rain;
+      stopRain(sc, old);
+      this.rain = startRain(sc, this.rainArea(), new Phaser.Geom.Rectangle(0, 0, 0, 0), DEPTH + 20, { alpha: 0.55, quantity: 2 });
+      this.rain?.setScrollFactor(0);
+      this.objs = this.objs.filter((o) => o !== old);
+      if (this.rain) this.objs.push(this.rain);
+    }
   }
 
   /** 背景圖上的點 → 畫面座標 */
@@ -94,12 +126,15 @@ export class SendOff {
     const sc = this.scene;
     const { width: W, height: H } = viewSize(sc);
     this.W = W; this.H = H;
+    this.root = sc.add.container(0, 0).setScrollFactor(0).setDepth(DEPTH);
+    this.backdrop = sc.add.rectangle(0, 0, W, H, 0x0b1018, 1).setOrigin(0).setScrollFactor(0).setDepth(DEPTH - 1);
+    sc.scale.on(Phaser.Scale.Events.RESIZE, this.refit);
     this.s = Math.max(W / 1920, H / 1280);
     this.ox = (W - 1920 * this.s) / 2;
     this.oy = (H - 1280 * this.s) / 2;
     const veil = this.add(sc.add.rectangle(0, 0, W, H, 0x000000, 1).setOrigin(0), 40);
     this.add(sc.add.image(this.ox, this.oy, 'battlebg_lighthouse_top').setOrigin(0).setScale(this.s));
-    this.rain = startRain(sc, { x0: -40, x1: W, top: 0, bottom: H }, new Phaser.Geom.Rectangle(0, 0, 0, 0), DEPTH + 20, { alpha: 0.55, quantity: 2 });
+    this.rain = startRain(sc, this.rainArea(), new Phaser.Geom.Rectangle(0, 0, 0, 0), DEPTH + 20, { alpha: 0.55, quantity: 2 });
     this.rain?.setScrollFactor(0);
     if (this.rain) this.objs.push(this.rain);
 
@@ -194,7 +229,11 @@ export class SendOff {
     g.fillStyle(0x1d2633, 0.8).fillRoundedRect(-t.width / 2 - 18, -t.height / 2 - 8, t.width + 36, t.height + 16, 18);
     this.prompt = this.add(sc.add.container(this.W / 2, this.H * 0.12, [g, t]), 30);
     if (!reducedMotion()) sc.tweens.add({ targets: this.prompt, alpha: 0.7, duration: 800, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    this.tapZone = this.add(sc.add.zone(0, 0, this.W, this.H).setOrigin(0), 50);
+    this.tapZone.setInteractive().on('pointerdown', () => this.pull());
+    announce(`你和阿明一起抓著線。按確認鍵，或點一下畫面，放一段線。總共放 ${PULLS} 段。`);
     while (this.pulls < PULLS) {
+      if (this.pulls > 0) announce(`傘往上飛了一段。還要放 ${PULLS - this.pulls} 段。`);
       this.waiting = true;
       await new Promise<void>((r) => { this.resolvePull = r; });
       this.waiting = false;
@@ -203,6 +242,9 @@ export class SendOff {
     }
     this.prompt.destroy();
     this.prompt = undefined;
+    this.tapZone.destroy();
+    this.tapZone = undefined;
+    announce('線放完了。');
   }
 
   /** 玩家按了 A（Overworld 的 update 轉過來） */
@@ -292,8 +334,14 @@ export class SendOff {
   /** 換地圖前收掉（場景重開時也會一起清掉，這裡是保險） */
   destroy() {
     this.scene.events.off('update', this.draw);
-    stopRain(this.scene, this.rain);
-    for (const o of this.objs) if (o !== this.rain) o.destroy();
+    this.scene.scale.off(Phaser.Scale.Events.RESIZE, this.refit);
+    const rain = this.rain;
+    stopRain(this.scene, rain); // 雨自己淡掉再收
+    this.rain = null;
+    for (const o of this.objs) if (o !== rain && o.active) o.destroy();
     this.objs = [];
+    this.backdrop?.destroy();
+    this.backdrop = undefined;
+    if (this.root?.active) this.root.destroy();
   }
 }

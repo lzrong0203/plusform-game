@@ -93,7 +93,8 @@ export class TitleScene extends Phaser.Scene {
     this.menu?.destroy();
     this.menu = null;
     this.cameras.main.fadeOut(300, 0, 0, 0);
-    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('overworld'));
+    // 傳空的資料：不傳的話沿用上次進地圖的資料（例如看完片尾回村子的那次，會再演一次落葉）
+    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('overworld', {}));
   }
 
   update(_t: number, dt: number) {

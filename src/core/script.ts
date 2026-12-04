@@ -27,6 +27,8 @@ export interface ScriptHost {
   ending(): Promise<void>;
   /** 片尾：換到片尾畫面；腳本跟著結束 */
   credits?(): void;
+  /** 存檔（沒有畫面時可以不做） */
+  save?(): void;
 }
 
 /**
@@ -74,6 +76,7 @@ export async function runScript(id: string, host: ScriptHost, d: GameData = data
       else if ('cutscene' in st) await host.cutscene?.(st.cutscene);
       else if ('ending' in st) await host.ending();
       else if ('credits' in st) { host.game.flags.finished = true; host.credits?.(); return 'goto'; }
+      else if ('save' in st) host.save?.();
     }
     if (!jump) return 'done';
     steps = d.scripts[jump];

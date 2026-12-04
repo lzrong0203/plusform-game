@@ -116,8 +116,9 @@ function paperGrain(g: Phaser.GameObjects.Graphics, x: number, y: number, w: num
     g.lineStyle(1, rnd() < 0.5 ? 0xa88b5c : 0xffffff, rnd() < 0.5 ? 0.13 : 0.22);
     g.lineBetween(px, py, px + Math.cos(a) * len, py + Math.sin(a) * len);
   }
-  // 小點
+  // 小點：用小方塊畫。WebGL 每格都重播圖形指令，小圓每個都要重新切成一圈三角形；1–3 像素的點看不出是方是圓（v1.0 Codex review）
   for (let i = 0; i < n / 3; i++) {
-    g.fillStyle(0x9c7f52, 0.12).fillCircle(x + r + rnd() * (w - 2 * r), y + r * 0.6 + rnd() * (h - 1.2 * r), 0.6 + rnd() * 0.8);
+    const d = 1.2 + rnd() * 1.6;
+    g.fillStyle(0x9c7f52, 0.12).fillRect(x + r + rnd() * (w - 2 * r), y + r * 0.6 + rnd() * (h - 1.2 * r), d, d);
   }
 }

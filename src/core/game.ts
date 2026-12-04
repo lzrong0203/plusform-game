@@ -101,5 +101,7 @@ function migrate(g: GameState): GameState {
   g.caught ??= [];
   // v0.2 起第三張作業是石獅仔打完的腳本給的；v0.1 已經打完的存檔不會再跑那段，直接補上（12/04 Codex review）
   if (g.flags.beat_lion && !g.flags.page3) g.flags.page3 = true;
+  // v1.0 開發中的存檔：進片尾時待辦還留著隔天早上，看完片尾一換地圖就重演（v1.0 Codex review）
+  if (g.flags.finished && g.pending === 'last_morning') delete g.pending;
   return g;
 }

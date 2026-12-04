@@ -954,6 +954,8 @@ export class BattleScene extends Phaser.Scene {
       const lines = [...tr.lose];
       if (tr.money) { g.money += tr.money; lines.push(`得到了 ${tr.money} 元！`); }
       if (this.after) g.pending = this.after; // 跟勝利旗標一起存
+      // 先存再講話：最後一場打贏、勝利的話還沒講完就關掉網頁，不用重打（v1.0 Codex review）
+      saveGame();
       await this.dialog.show(lines, 0);
     } else if (this.st.result === 'lose' && tr?.retry) {
       // 最後一場打輸：不回休息的地方，回到門口再來一次（體力恢復）

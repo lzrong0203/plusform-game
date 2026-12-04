@@ -13,8 +13,9 @@ export class Guide {
   private flying = false;
   gone = false;
 
-  constructor(private scene: Phaser.Scene, private T: number, private points: [number, number][], private near = 3) {
-    const [x, y] = this.at(0);
+  constructor(private scene: Phaser.Scene, private T: number, private points: [number, number][], private near = 3, start = 0) {
+    this.i = start;
+    const [x, y] = this.at(start);
     this.c = scene.add.container(x, y).setDepth(y + T);
     const g = scene.add.graphics();
     drawSwirl(g, 2, 1.4, { color: 0xdfe9f5 });
@@ -81,7 +82,7 @@ export class Gusts {
   warning = false;
 
   constructor(private scene: Phaser.Scene, private T: number, private def: GustDef,
-    private hooks: { hero: () => [number, number]; idle: () => boolean; on: () => boolean; push: (n: number) => void }) {
+    private hooks: { hero: () => [number, number]; idle: () => boolean; on: () => boolean; push: (n: number, still: () => boolean) => void }) {
     this.ev = scene.time.addEvent({ delay: def.every, loop: true, callback: () => this.cycle() });
   }
 
@@ -116,16 +117,23 @@ export class Gusts {
       const [hx, hy] = this.hooks.hero();
       if (this.hooks.idle() && this.inLane(hx, hy)) {
         this.pushes++;
-        this.hooks.push(this.def.push);
+        this.hooks.push(this.def.push, () => this.hooks.idle() && this.inLane(...this.hooks.hero()));
       }
     });
   }
 
-  /** 預告：走道上幾張紙片抖一下、飄起來 */
+  /** 預告：走道上幾張紙片抖一下、飄起來。「減少動態」時紙片不飛，靜靜地出現在走道上、風過了就收掉（v1.0 Codex review：不然沒有任何預告） */
   private papers() {
-    if (reducedMotion()) return;
     const [x0, y0, x1, y1] = this.def.lane;
     const T = this.T;
+    if (reducedMotion()) {
+      for (let i = 0; i < 6; i++) {
+        const x = (x0 + ((i * 0.37) % 1) * (x1 - x0 + 1)) * T, y = (y0 + ((i * 0.61) % 1) * (y1 - y0 + 1)) * T + T * 0.6;
+        const p = this.scene.add.rectangle(x, y, T * 0.22, T * 0.16, 0xf4ecd8).setStrokeStyle(1.5, 0x8a7a5a).setDepth(y + T).setAngle(i % 2 ? 20 : -15);
+        this.scene.time.delayedCall(this.def.warn, () => p.destroy());
+      }
+      return;
+    }
     for (let i = 0; i < 6; i++) {
       const x = (x0 + Math.random() * (x1 - x0 + 1)) * T, y = (y0 + Math.random() * (y1 - y0 + 1)) * T + T * 0.6;
       const p = this.scene.add.rectangle(x, y, T * 0.22, T * 0.16, 0xf4ecd8).setStrokeStyle(1.5, 0x8a7a5a).setDepth(y + T).setAngle(Math.random() * 60 - 30);

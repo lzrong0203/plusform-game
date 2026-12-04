@@ -80,16 +80,16 @@
   ],
   "grandma_end": [
    {
-    "if": "day2",
-    "then": "grandma_day2",
-    "else": "grandma_d1end"
+    "if": "storm_night",
+    "then": "grandma_after",
+    "else": "grandma_end2"
    }
   ],
   "grandma_home": [
    {
-    "if": "day2",
-    "then": "grandma_home_day2",
-    "else": "grandma_home_d1"
+    "if": "storm_night",
+    "then": "grandma_home_after",
+    "else": "grandma_home2"
    }
   ],
   "uncle": [
@@ -757,9 +757,9 @@
   ],
   "lighthouse_door": [
    {
-    "if": "sea_door",
+    "if": "door_open",
     "then": "lighthouse_after",
-    "else": "lighthouse_story"
+    "else": "lighthouse_door2"
    }
   ],
   "lighthouse_story": [
@@ -787,6 +787,9 @@
    },
    {
     "flag": "sea_door"
+   },
+   {
+    "flag": "door_open"
    },
    {
     "cutscene": "bell_wind_go"
@@ -953,29 +956,16 @@
   ],
   "lighthouse_top": [
    {
-    "say": [
-     "推開門，燈塔頂的陽台風大到站不穩。"
-    ]
-   },
-   {
-    "battle": "fengtai",
-    "win": "send_off"
+    "if": "calm_fengtai",
+    "then": "lighthouse_top_after",
+    "else": "lighthouse_top_fight"
    }
   ],
   "send_off": [
    {
-    "cutscene": "sendoff_open"
-   },
-   {
-    "say": [
-     "傘撐在陽台上，風颱仔躲在傘底下。",
-     "它從傘緣探出頭，一直看著海上那團大雲。"
-    ]
-   },
-   {
-    "if": "has:kite",
-    "then": "send_off_mine",
-    "else": "send_off_wild"
+    "if": "sent_off",
+    "then": "send_off_after",
+    "else": "send_off_start"
    }
   ],
   "tower_enter": [
@@ -1092,23 +1082,13 @@
     "cutscene": "sendoff_far"
    },
    {
-    "cutscene": "card_sendoff"
-   },
-   {
-    "say": [
-     "阿明：「……它有回去嗎？」",
-     "你沒有回答，一直看著那團雲。"
-    ]
-   },
-   {
     "flag": "sent_off"
    },
    {
-    "goto": "village_road",
-    "x": 22,
-    "y": 6,
-    "facing": "up",
-    "then": "storm_night"
+    "save": true
+   },
+   {
+    "next": "send_off_after"
    }
   ],
   "storm_night": [
@@ -1226,6 +1206,126 @@
     "say": [
      "樹枝上那段斷掉的線，被接回去了。",
      "風吹仔掛在線的另一頭，跟著風一直飛。想回家的時候，它就飛回這裡。"
+    ]
+   }
+  ],
+  "lighthouse_door2": [
+   {
+    "if": "sea_door",
+    "then": "lighthouse_reopen",
+    "else": "lighthouse_story"
+   }
+  ],
+  "lighthouse_reopen": [
+   {
+    "say": [
+     "燈塔的門還是被風頂住，打不開。",
+     "那團小風還纏在警鐘的繩子上。"
+    ]
+   },
+   {
+    "cutscene": "bell_wind"
+   },
+   {
+    "flag": "door_open"
+   },
+   {
+    "cutscene": "bell_wind_go"
+   },
+   {
+    "say": [
+     "小風鬆開繩子，咻地往燈塔上面飛。",
+     "門被它帶起來的風吹開了一條縫。"
+    ]
+   },
+   {
+    "goto": "lighthouse",
+    "x": 10,
+    "y": 29,
+    "facing": "up",
+    "then": "tower_enter"
+   }
+  ],
+  "lighthouse_top_fight": [
+   {
+    "say": [
+     "推開門，燈塔頂的陽台風大到站不穩。"
+    ]
+   },
+   {
+    "battle": "fengtai",
+    "win": "send_off"
+   }
+  ],
+  "lighthouse_top_after": [
+   {
+    "say": [
+     "推開門，陽台上的風輕輕的。",
+     "海上那團大雲不見了，天邊亮亮的，看得好遠。"
+    ]
+   }
+  ],
+  "send_off_start": [
+   {
+    "cutscene": "sendoff_open"
+   },
+   {
+    "say": [
+     "傘撐在陽台上，風颱仔躲在傘底下。",
+     "它從傘緣探出頭，一直看著海上那團大雲。"
+    ]
+   },
+   {
+    "if": "has:kite",
+    "then": "send_off_mine",
+    "else": "send_off_wild"
+   }
+  ],
+  "send_off_after": [
+   {
+    "cutscene": "card_sendoff"
+   },
+   {
+    "say": [
+     "阿明：「……它有回去嗎？」",
+     "你沒有回答，一直看著那團雲。"
+    ]
+   },
+   {
+    "goto": "village_road",
+    "x": 22,
+    "y": 6,
+    "facing": "up",
+    "then": "storm_night"
+   }
+  ],
+  "grandma_end2": [
+   {
+    "if": "day2",
+    "then": "grandma_day2",
+    "else": "grandma_d1end"
+   }
+  ],
+  "grandma_after": [
+   {
+    "say": [
+     "阿嬤：「颱風走了，大家都平安。想去哪裡就去，天黑以前回來喔。」"
+    ]
+   }
+  ],
+  "grandma_home2": [
+   {
+    "if": "day2",
+    "then": "grandma_home_day2",
+    "else": "grandma_home_d1"
+   }
+  ],
+  "grandma_home_after": [
+   {
+    "say": [
+     "鐵皮屋裡的電視在播颱風過後的新聞：",
+     "「……颱風昨晚擦過北邊的海面，各地陸續恢復供電……」",
+     "「……另外，有民眾在漁港拍到一支紅色的紙傘，一路飛進颱風眼裡……」"
     ]
    }
   ]
