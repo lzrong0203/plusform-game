@@ -1,0 +1,53 @@
+{
+ "source": "gemini",
+ "file": "styletest/gemini/cat_ehon_2.png",
+ "asset": "cat",
+ "style": "ehon",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "styletest/gemini/cat_ehon_2.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2752,
+    1536
+   ],
+   "bg_dev": 1.1,
+   "fg_frac": 0.38,
+   "parts": 3
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "背面視角缺少頸部領結繫帶",
+   "正面領結中央未繪出藍綠色鈕扣"
+  ],
+  "verdict": "maybe",
+  "one_line": "風格溫馨且符合繪本感，但背面遺漏項圈繫帶細節需補正。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 5,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "正面領結的鈕扣是深藍色，只有側面畫成指定的藍綠色。",
+   "背面漏畫了繞過後頸的深藍色頸帶。",
+   "白底帶有淡淡紙紋，切圖時需要清理。"
+  ],
+  "verdict": "maybe",
+  "one_line": "三個視角的輪廓清楚，暖褐色筆觸很有繪本感，統一領結細節並清理白底後即可切圖。"
+ }
+}

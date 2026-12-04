@@ -1,0 +1,55 @@
+{
+ "source": "gemini",
+ "file": "styletest/gemini/battlebg_pixel_1.png",
+ "asset": "battlebg",
+ "style": "pixel",
+ "auto": [
+  {
+   "kind": "pixel",
+   "file": "styletest/gemini/battlebg_pixel_1.png",
+   "pass": false,
+   "reasons": [
+    "橫向格子 52.0px、直向 23.0px 不一樣",
+    "只有 14% 的邊緣落在格線上（<60%，不是真的像素格，處理後會亂）"
+   ],
+   "cell": 37.5,
+   "on_grid": 0.136,
+   "grid": [
+    73,
+    41
+   ]
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "寶可夢系列戰鬥背景",
+  "has_text_or_logo": false,
+  "defects": [
+   "左側電線桿透視與地面交接處稍生硬",
+   "前景草地邊緣像素過渡略顯機械感"
+  ],
+  "verdict": "keep",
+  "one_line": "準確呈現台灣田園元素與氣候對比，戰鬥前景留白適當且像素風格清晰。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 3,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "天空和前景草地都有漸層，樹冠也用了過多相近的綠色。",
+   "前景草地後緣橫著一道醒目的鋸齒黑線，縮小後像畫面接縫。",
+   "左側近景電桿粗黑搶眼，右上方的颱風雲占幅也偏大。"
+  ],
+  "verdict": "maybe",
+  "one_line": "水田、灌溉溝與榕樹帶出台灣農村特色，前景也留足對戰空間，收斂色階並修整草地後緣後即可採用。"
+ }
+}

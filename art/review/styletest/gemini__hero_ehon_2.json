@@ -1,0 +1,54 @@
+{
+ "source": "gemini",
+ "file": "styletest/gemini/hero_ehon_2.png",
+ "asset": "hero",
+ "style": "ehon",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "styletest/gemini/hero_ehon_2.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2752,
+    1536
+   ],
+   "bg_dev": 1.5,
+   "fg_frac": 0.304,
+   "parts": 3
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 5,
+  "game_ready": 3,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "背面視圖雨傘換到角色的左手拿取，與正側面拿在右手不一致",
+   "側面視圖雨傘握持角度傾斜，與正背面垂直持傘姿勢不統一",
+   "背景帶有斜向紙質紋理，非純白（#FFFFFF）"
+  ],
+  "verdict": "maybe",
+  "one_line": "繪本手繪質感與在地特色表現極為出色，但背面雨傘左右手拿反且側面持傘角度不一致，需修圖後方可使用。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 5,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "側面圖的臉朝右，雙腳的腳趾和拖鞋鞋頭卻朝左。",
+   "側面圖的油紙傘明顯較長，三個視角露出的竹柄長度也不一致。",
+   "白底可見斜向紙紋，未達指定的純白背景。"
+  ],
+  "verdict": "maybe",
+  "one_line": "黃雨衣與淡紅紙傘很有辨識度，修正側面雙腳朝向、統一傘長並清除底紋後，即可拆圖使用。"
+ }
+}

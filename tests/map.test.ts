@@ -1,0 +1,101 @@
+import { describe, expect, it } from 'vitest';
+import village from '../src/data/maps/village_road.json';
+import { findPath, interactionAt, isEncounterTile, reachable, step, validateMap, DIRS, type MapDef } from '../src/core/map';
+import { addCaught, load, MAX_PARTY, newGame, rollEncounter, save, SAVE_KEY, type Storage } from '../src/core/game';
+import { createMon } from '../src/core/monster';
+import { makeRng } from '../src/core/rng';
+import { data } from '../src/core/data';
+
+const maps = [village as MapDef];
+
+describe('地圖', () => {
+  for (const m of maps) {
+    it(`${m.id} 格式正確`, () => expect(validateMap(m)).toEqual([]));
+    it(`${m.id} 每個可走的格子都走得到（沒有被圍住的死區）`, () => {
+      const r = reachable(m, m.spawn.x, m.spawn.y);
+      const walkable: string[] = [];
+      m.rows.forEach((row, y) => [...row].forEach((c, x) => { if (m.legend[c].walk) walkable.push(`${x},${y}`); }));
+      expect(walkable.filter((k) => !r.has(k))).toEqual([]);
+    });
+    it(`${m.id} 每個互動點旁邊都站得到`, () => {
+      const r = reachable(m, m.spawn.x, m.spawn.y);
+      for (const it of m.interactions ?? []) {
+        const ok = Object.values(DIRS).some((d) => r.has(`${it.x + d.dx},${it.y + d.dy}`));
+        expect(ok, `(${it.x},${it.y})`).toBe(true);
+      }
+    });
+    it(`${m.id} 遇敵表的島獸都存在`, () => {
+      for (const e of m.encounters?.table ?? []) expect(data().species.has(e.monster)).toBe(true);
+    });
+  }
+  const m = village as MapDef;
+  it('撞牆不會動、走出邊界回報出口', () => {
+    expect(step(m, 2, 5, 'right')).toEqual({ x: 2, y: 5, moved: false });
+    expect(step(m, 0, 6, 'left')).toEqual({ x: 0, y: 6, moved: false, exit: 'left' });
+    expect(step(m, 7, 7, 'down').moved).toBe(true);
+  });
+  it('草叢會遇敵、路不會', () => {
+    expect(isEncounterTile(m, 13, 10)).toBe(true);
+    expect(isEncounterTile(m, 7, 7)).toBe(false);
+  });
+  it('找得到從出生點到草叢的路', () => {
+    const p = findPath(m, m.spawn.x, m.spawn.y, 13, 10)!;
+    expect(p).not.toBeNull();
+    let x = m.spawn.x, y = m.spawn.y;
+    for (const d of p) ({ x, y } = step(m, x, y, d));
+    expect([x, y]).toEqual([13, 10]);
+    expect(findPath(m, 7, 7, 5, 10)).toBeNull(); // 稻田走不進去
+  });
+  it('互動點', () => {
+    expect(interactionAt(m, 6, 5)?.text[0]).toContain('柑仔店');
+    expect(interactionAt(m, 7, 7)).toBeUndefined();
+  });
+});
+
+function memStore(): Storage & { data: Record<string, string> } {
+  const data: Record<string, string> = {};
+  return { data, getItem: (k) => data[k] ?? null, setItem: (k, v) => { data[k] = v; }, removeItem: (k) => { delete data[k]; } };
+}
+
+describe('進度與存檔', () => {
+  const m = village as MapDef;
+  it('新遊戲：帶著橘貓、有紙傘', () => {
+    const g = newGame(m, makeRng(1));
+    expect(g.party[0].species).toBe('orange_cat');
+    expect(g.bag.paper_umbrella).toBeGreaterThan(0);
+    expect([g.x, g.y]).toEqual([m.spawn.x, m.spawn.y]);
+  });
+  it('存了讀得回來', () => {
+    const s = memStore();
+    const g = newGame(m, makeRng(1));
+    g.x = 13; g.money = 123;
+    save(g, s);
+    const back = load(s)!;
+    expect(back.x).toBe(13);
+    expect(back.money).toBe(123);
+    expect(back.party[0]).toEqual(g.party[0]);
+  });
+  it('壞掉的存檔當成沒有', () => {
+    const s = memStore();
+    expect(load(s)).toBeNull();
+    s.setItem(SAVE_KEY, '{亂碼');
+    expect(load(s)).toBeNull();
+    s.setItem(SAVE_KEY, JSON.stringify({ version: 999, party: [{}] }));
+    expect(load(s)).toBeNull();
+  });
+  it('隊伍滿了放進島獸之家', () => {
+    const g = newGame(m, makeRng(1));
+    for (let i = 1; i < MAX_PARTY; i++) expect(addCaught(g, createMon('wanglai', 3))).toBe('party');
+    expect(addCaught(g, createMon('wanglai', 3))).toBe('storage');
+    expect(g.party).toHaveLength(MAX_PARTY);
+    expect(g.caught).toContain('wanglai');
+  });
+  it('遇敵等級在範圍內', () => {
+    const rng = makeRng(3);
+    for (let i = 0; i < 200; i++) {
+      const w = rollEncounter(m.encounters!.table, rng);
+      expect(w.level).toBeGreaterThanOrEqual(3);
+      expect(w.level).toBeLessThanOrEqual(5);
+    }
+  });
+});

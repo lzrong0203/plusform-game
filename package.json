@@ -1,0 +1,28 @@
+{
+  "name": "plusform-game",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "description": "台灣風味的怪獸收集 RPG：颱風來之前，把被怪風吹散的島獸找回家。",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "e2e": "playwright test",
+    "check": "npm run typecheck && npm run test && npm run e2e",
+    "fonts": ".venv/bin/python tools/subset_fonts.py"
+  },
+  "dependencies": {
+    "phaser": "^3.90.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65",
+    "typescript": "5.9",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

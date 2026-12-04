@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#2f4a3a" />
+  <title>颱風假（暫定）— 畫風實測</title>
+  <link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+  <header class="bar">
+    <h1>畫風實測</h1>
+    <div class="sets" role="radiogroup" aria-label="選一套畫風來玩" id="sets"></div>
+  </header>
+  <main>
+    <div id="game" aria-label="遊戲畫面"></div>
+    <p class="help" id="help">方向鍵或 WASD 走路　Z／空白鍵／Enter 確認　X／Esc 取消　走進深色草叢會遇到野生島獸</p>
+  </main>
+  <div class="pad" id="pad" aria-hidden="true">
+    <div class="dpad">
+      <button data-key="up" class="up" tabindex="-1">▲</button>
+      <button data-key="left" class="left" tabindex="-1">◀</button>
+      <button data-key="right" class="right" tabindex="-1">▶</button>
+      <button data-key="down" class="down" tabindex="-1">▼</button>
+    </div>
+    <div class="ab">
+      <button data-key="cancel" class="b" tabindex="-1">B</button>
+      <button data-key="confirm" class="a" tabindex="-1">A</button>
+    </div>
+  </div>
+  <script type="module" src="./src/main.ts"></script>
+</body>
+</html>

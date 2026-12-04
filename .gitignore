@@ -1,0 +1,20 @@
+node_modules/
+dist/
+.env
+.env.*
+*.key
+*.pem
+.DS_Store
+# 影音檔不進 git，放 ~/Projects/plusform-game-media/
+*.mp4
+*.mov
+*.wav
+*.flac
+*.m4a
+.venv/
+test-results/
+playwright-report/
+
+# 本機工作設定（內部流程、路徑），不公開
+CLAUDE.md
+.claude/

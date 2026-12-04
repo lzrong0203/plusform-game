@@ -1,0 +1,12 @@
+Paint a complete top-down game map for an ORIGINAL Taiwanese countryside monster-collecting RPG, seen from a high three-quarter overhead angle like a classic top-down RPG (we look down on the ground; buildings show their roof and a little of their front wall).
+Follow the attached layout image EXACTLY: same positions, sizes and shapes for every element, same framing, nothing moved, nothing added that would block the open paths. The layout image is a flat color-block plan; repaint it as a finished, detailed illustration. Legend of the plan:
+- Tan horizontal band across the middle: a packed dirt village road running left to right, leaving the map on both sides.
+- Red-roof building on the top left: a small old-fashioned Taiwanese corner grocery shop with a red tiled roof, cream plaster walls, a rolled-down metal shutter door at the brown door spot, plastic stools and crates by the wall. The small yellow sign next to it: a blank wooden signboard on a post (no writing).
+- Grey-blue building on the top right: a corrugated tin-roof farmhouse with light grey walls, potted plants and a parked old scooter beside the brown door spot.
+- Big dark green blob at the top center: a huge banyan tree with a thick trunk and hanging aerial roots, two wooden benches on either side of the trunk.
+- Light green striped areas on the bottom left: flooded green rice paddies with neat rows of young rice reflecting the sky.
+- Brown strips through the paddies: narrow raised earth paddy ridges (walkable paths).
+- Blue vertical strip: a concrete irrigation channel with flowing water; the brown block across it is a small concrete footbridge.
+- Dark green textured patches on the right: tall wild grass thickets, clearly taller and darker than the lawn.
+- Plain light green: short grass lawn. Dark green circles: trees and bushes along the map border. Grey posts: wooden electric poles.
+Everything must line up with the plan so the map can be used as a game background. Daytime, gentle sunshine, before a typhoon (a few leaves blowing). No people, no animals, no vehicles on the road, no text.

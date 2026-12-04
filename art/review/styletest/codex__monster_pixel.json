@@ -1,0 +1,69 @@
+{
+ "source": "codex",
+ "file": "styletest/codex/monster_pixel.png",
+ "asset": "monster",
+ "style": "pixel",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "styletest/codex/monster_pixel.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    1254,
+    1254
+   ],
+   "bg_dev": 0.6,
+   "fg_frac": 0.445,
+   "parts": 1
+  },
+  {
+   "kind": "pixel",
+   "file": "styletest/codex/monster_pixel.png",
+   "pass": false,
+   "reasons": [
+    "橫向格子 8.0px、直向 16.0px 不一樣",
+    "只有 38% 的邊緣落在格線上（<60%，不是真的像素格，處理後會亂）"
+   ],
+   "cell": 12.0,
+   "on_grid": 0.383,
+   "grid": [
+    104,
+    104
+   ]
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 3,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "腮紅與部分邊緣像素密度不一",
+   "白色背景帶有些微雜訊"
+  ],
+  "verdict": "maybe",
+  "one_line": "角色討喜且符合需求，僅需清理非標準像素即可成為正式素材。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 3,
+  "game_ready": 3,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "角色佔畫面高度約九成五，葉冠與腳底留白太少。",
+   "雙眼與嘴的位置接近正面，四分之三側視角不夠明顯。",
+   "葉冠與果皮的色塊內可見漸層，輪廓的像素階梯大小也不一致。",
+   "白底有淡灰色差，去背時需清理邊緣。"
+  ],
+  "verdict": "maybe",
+  "one_line": "挑眉和抬起的葉片小手讓旺來顯得俏皮，統一像素格線、收斂色階並增加留白後，會更適合當戰鬥圖像。"
+ }
+}

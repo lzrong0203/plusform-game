@@ -1,0 +1,413 @@
+// 回合制戰鬥：純邏輯，不碰畫面。resolveTurn 吃玩家這回合的選擇，回傳一串事件（訊息、扣血、收服搖晃…），畫面照順序播。
+import { data, type GameData, type MoveDef, type StageKey, type StatusId } from './data';
+import { displayName, gainExp, maxHp, stats, type LevelUpResult, type Mon } from './monster';
+import type { Rng } from './rng';
+
+export type Side = 'player' | 'enemy';
+
+export interface Fighter {
+  party: Mon[];
+  active: number;
+  stages: Record<StageKey, number>;
+  /** 頭暈還剩幾回合 */
+  dizzy: number;
+}
+
+export interface BattleState {
+  wild: boolean;
+  player: Fighter;
+  enemy: Fighter;
+  turn: number;
+  runAttempts: number;
+  /** 這場有上場過的我方島獸（分經驗用） */
+  participants: string[];
+  result: null | 'win' | 'lose' | 'run' | 'caught';
+}
+
+export type Action =
+  | { kind: 'move'; index: number }
+  | { kind: 'item'; itemId: string; targetIndex?: number }
+  | { kind: 'switch'; index: number }
+  | { kind: 'run' };
+
+export type BattleEvent =
+  | { t: 'msg'; text: string }
+  | { t: 'move'; side: Side; moveId: string }
+  | { t: 'damage'; side: Side; amount: number; hp: number; maxHp: number; eff: number; crit: boolean }
+  | { t: 'heal'; side: Side; amount: number; hp: number; maxHp: number }
+  | { t: 'miss'; side: Side }
+  | { t: 'stat'; side: Side; stat: StageKey; delta: number }
+  | { t: 'status'; side: Side; status: StatusId | 'dizzy' }
+  | { t: 'faint'; side: Side }
+  | { t: 'switch'; side: Side; index: number }
+  | { t: 'throw'; itemId: string; shakes: number; success: boolean }
+  | { t: 'exp'; uid: string; amount: number }
+  | { t: 'levelup'; uid: string; result: LevelUpResult }
+  | { t: 'end'; result: NonNullable<BattleState['result']> };
+
+const STAGE_NAME: Record<StageKey, string> = { atk: '攻擊', def: '防禦', spd: '速度', acc: '命中' };
+const STATUS_NAME: Record<StatusId, string> = { burn: '曬傷', soaked: '濕透' };
+
+const freshStages = (): Record<StageKey, number> => ({ atk: 0, def: 0, spd: 0, acc: 0 });
+
+export function startBattle(playerParty: Mon[], enemyParty: Mon[], wild: boolean): BattleState {
+  const first = playerParty.findIndex((m) => m.hp > 0);
+  if (first < 0) throw new Error('隊伍裡沒有能上場的島獸');
+  return {
+    wild,
+    player: { party: playerParty, active: first, stages: freshStages(), dizzy: 0 },
+    enemy: { party: enemyParty, active: 0, stages: freshStages(), dizzy: 0 },
+    turn: 0,
+    runAttempts: 0,
+    participants: [playerParty[first].uid],
+    result: null,
+  };
+}
+
+export const activeMon = (f: Fighter) => f.party[f.active];
+const other = (s: Side): Side => (s === 'player' ? 'enemy' : 'player');
+
+/** 能力階段倍率：+1 = 1.5 倍、-1 = 2/3 倍，最多 ±6 */
+export function stageMul(stage: number): number {
+  return stage >= 0 ? (2 + stage) / 2 : 2 / (2 - stage);
+}
+
+export function effectiveness(moveType: string, defType: string, d: GameData = data()): number {
+  return d.chart[moveType]?.[defType] ?? 1;
+}
+
+function effStat(f: Fighter, key: 'atk' | 'def' | 'spd', d: GameData): number {
+  const m = activeMon(f);
+  let v = stats(m, d)[key] * stageMul(f.stages[key]);
+  if (key === 'spd' && m.status === 'soaked') v *= 0.5;
+  return v;
+}
+
+/** 傷害公式。roll 是 0.85–1.0 的亂數係數，crit 會心一擊 1.5 倍；同屬性加成 1.5 倍。 */
+export function calcDamage(attacker: Mon, aStages: Record<StageKey, number>, defender: Mon, dStages: Record<StageKey, number>,
+  move: MoveDef, roll: number, crit: boolean, d: GameData = data()): { damage: number; eff: number } {
+  const as = d.species.get(attacker.species)!;
+  const ds = d.species.get(defender.species)!;
+  // 會心一擊無視對自己不利的階段
+  const atkStage = crit ? Math.max(0, aStages.atk) : aStages.atk;
+  const defStage = crit ? Math.min(0, dStages.def) : dStages.def;
+  const atk = stats(attacker, d).atk * stageMul(atkStage);
+  const def = stats(defender, d).def * stageMul(defStage);
+  const eff = effectiveness(move.type, ds.type, d);
+  const stab = move.type === as.type ? 1.5 : 1;
+  const base = ((2 * attacker.level) / 5 + 2) * move.power * (atk / def) / 50 + 2;
+  const damage = Math.max(1, Math.floor(base * stab * eff * roll * (crit ? 1.5 : 1)));
+  return { damage, eff };
+}
+
+export function speedOf(st: BattleState, side: Side, d: GameData = data()): number {
+  return effStat(st[side], 'spd', d);
+}
+
+function applyDamage(st: BattleState, side: Side, amount: number, ev: BattleEvent[], eff: number, crit: boolean, d: GameData) {
+  const m = activeMon(st[side]);
+  const dealt = Math.min(m.hp, amount);
+  m.hp -= dealt;
+  ev.push({ t: 'damage', side, amount: dealt, hp: m.hp, maxHp: maxHp(m, d), eff, crit });
+}
+
+function changeStage(st: BattleState, side: Side, stat: StageKey, delta: number, ev: BattleEvent[], d: GameData) {
+  const f = st[side];
+  const name = displayName(activeMon(f), d);
+  const before = f.stages[stat];
+  f.stages[stat] = Math.max(-6, Math.min(6, before + delta));
+  if (f.stages[stat] === before) {
+    ev.push({ t: 'msg', text: `${name}的${STAGE_NAME[stat]}已經${delta > 0 ? '不能再升高' : '不能再降低'}了！` });
+    return;
+  }
+  ev.push({ t: 'stat', side, stat, delta });
+  ev.push({ t: 'msg', text: `${name}的${STAGE_NAME[stat]}${delta > 0 ? '上升' : '下降'}了！` });
+}
+
+function applyEffect(st: BattleState, user: Side, move: MoveDef, rng: Rng, ev: BattleEvent[], d: GameData) {
+  const e = move.effect;
+  if (!e) return;
+  if (e.kind !== 'heal' && e.chance !== undefined && !rng.chance(e.chance / 100)) return;
+  const target = e.target === 'self' ? user : other(user);
+  const tm = activeMon(st[target]);
+  if (e.kind !== 'heal' && e.target === 'foe' && tm.hp <= 0) return;
+  switch (e.kind) {
+    case 'stat':
+      changeStage(st, target, e.stat, e.delta, ev, d);
+      break;
+    case 'status':
+      if (tm.status) {
+        if (move.power === 0) ev.push({ t: 'msg', text: '但是沒有效果。' });
+        return;
+      }
+      tm.status = e.status;
+      ev.push({ t: 'status', side: target, status: e.status });
+      ev.push({ t: 'msg', text: `${displayName(tm, d)}${STATUS_NAME[e.status]}了！` });
+      break;
+    case 'dizzy':
+      if (st[target].dizzy > 0) return;
+      st[target].dizzy = rng.int(2, 4);
+      ev.push({ t: 'status', side: target, status: 'dizzy' });
+      ev.push({ t: 'msg', text: `${displayName(tm, d)}被吹得頭暈眼花！` });
+      break;
+    case 'heal': {
+      const mx = maxHp(tm, d);
+      const amt = Math.min(mx - tm.hp, Math.ceil(mx * e.fraction));
+      if (amt <= 0) { ev.push({ t: 'msg', text: '但是體力已經是滿的。' }); return; }
+      tm.hp += amt;
+      ev.push({ t: 'heal', side: target, amount: amt, hp: tm.hp, maxHp: mx });
+      ev.push({ t: 'msg', text: `${displayName(tm, d)}恢復了體力！` });
+      break;
+    }
+  }
+}
+
+function useMove(st: BattleState, side: Side, index: number, rng: Rng, ev: BattleEvent[], d: GameData) {
+  const f = st[side];
+  const m = activeMon(f);
+  const slot = m.moves[index];
+  const move = d.moves.get(slot.id)!;
+  const name = displayName(m, d);
+  if (f.dizzy > 0) {
+    f.dizzy -= 1;
+    if (f.dizzy === 0) {
+      ev.push({ t: 'msg', text: `${name}不暈了！` });
+    } else if (rng.chance(1 / 3)) {
+      ev.push({ t: 'msg', text: `${name}頭暈到搞錯方向，撞到自己了！` });
+      const dmg = Math.max(1, Math.floor(maxHp(m, d) / 10));
+      applyDamage(st, side, dmg, ev, 1, false, d);
+      return;
+    }
+  }
+  slot.pp = Math.max(0, slot.pp - 1);
+  ev.push({ t: 'move', side, moveId: move.id });
+  ev.push({ t: 'msg', text: `${name}使出了${move.name}！` });
+  const foe = other(side);
+  const accMul = stageMul(f.stages.acc);
+  if (!rng.chance((move.accuracy / 100) * accMul)) {
+    ev.push({ t: 'miss', side });
+    ev.push({ t: 'msg', text: '但是沒有打中！' });
+    return;
+  }
+  if (move.power > 0) {
+    const crit = rng.chance(1 / 16);
+    const roll = 0.85 + rng.next() * 0.15;
+    const { damage, eff } = calcDamage(m, f.stages, activeMon(st[foe]), st[foe].stages, move, roll, crit, d);
+    applyDamage(st, foe, damage, ev, eff, crit, d);
+    if (crit) ev.push({ t: 'msg', text: '打到要害了！' });
+    if (eff > 1) ev.push({ t: 'msg', text: '效果很好！' });
+    else if (eff < 1) ev.push({ t: 'msg', text: '效果不太好……' });
+  }
+  applyEffect(st, side, move, rng, ev, d);
+}
+
+/** 野生／對手怎麼選招：大多選預期傷害最高的，偶爾亂出。招式次數用完的不選。 */
+export function chooseEnemyMove(st: BattleState, rng: Rng, d: GameData = data()): number {
+  const me = activeMon(st.enemy);
+  const foe = activeMon(st.player);
+  const foeType = d.species.get(foe.species)!.type;
+  const myType = d.species.get(me.species)!.type;
+  const usable = me.moves.map((s, i) => ({ s, i })).filter(({ s }) => s.pp > 0);
+  if (!usable.length) return -1;
+  if (rng.chance(0.3)) return rng.pick(usable).i;
+  let best = usable[0].i, bestScore = -1;
+  for (const { s, i } of usable) {
+    const mv = d.moves.get(s.id)!;
+    let score: number;
+    if (mv.power > 0) score = mv.power * effectiveness(mv.type, foeType, d) * (mv.type === myType ? 1.5 : 1) * mv.accuracy / 100;
+    else if (mv.effect?.kind === 'heal') score = me.hp < maxHp(me, d) * 0.4 ? 90 : 0;
+    else score = 25;
+    if (score > bestScore) { bestScore = score; best = i; }
+  }
+  return best;
+}
+
+/** 收服：體力越少、捕獲率越高、傘越好越容易。回傳搖了幾下（0–3）和成不成功。 */
+export function captureRoll(target: Mon, bonus: number, rng: Rng, d: GameData = data()): { shakes: number; success: boolean } {
+  const s = d.species.get(target.species)!;
+  const mx = maxHp(target, d);
+  const statusBonus = target.status ? 1.5 : 1;
+  const a = ((3 * mx - 2 * target.hp) * s.catchRate * bonus * statusBonus) / (3 * mx);
+  const p = Math.min(1, a / 255);
+  if (p >= 1) return { shakes: 3, success: true };
+  const each = Math.cbrt(p);
+  let shakes = 0;
+  while (shakes < 3 && rng.chance(each)) shakes++;
+  return { shakes, success: shakes === 3 };
+}
+
+export function captureChance(target: Mon, bonus: number, d: GameData = data()): number {
+  const s = d.species.get(target.species)!;
+  const mx = maxHp(target, d);
+  const a = ((3 * mx - 2 * target.hp) * s.catchRate * bonus * (target.status ? 1.5 : 1)) / (3 * mx);
+  return Math.min(1, a / 255);
+}
+
+export function expReward(defeated: Mon, d: GameData = data()): number {
+  const s = d.species.get(defeated.species)!;
+  return Math.max(1, Math.floor((s.baseExp * defeated.level) / 6));
+}
+
+function endOfTurn(st: BattleState, ev: BattleEvent[], d: GameData) {
+  for (const side of ['player', 'enemy'] as Side[]) {
+    const m = activeMon(st[side]);
+    if (m.hp > 0 && m.status === 'burn') {
+      ev.push({ t: 'msg', text: `${displayName(m, d)}曬傷了，好痛！` });
+      applyDamage(st, side, Math.max(1, Math.floor(maxHp(m, d) / 12)), ev, 1, false, d);
+    }
+  }
+}
+
+/** 處理倒下：敵方倒下 → 分經驗；全倒 → 結束。我方倒下但還有別隻 → 等玩家換（state.result 仍是 null，needSwitch 為 true）。 */
+function checkFaints(st: BattleState, ev: BattleEvent[], d: GameData): void {
+  const em = activeMon(st.enemy);
+  if (em.hp <= 0 && !ev.some((e) => e.t === 'faint' && e.side === 'enemy')) {
+    ev.push({ t: 'faint', side: 'enemy' });
+    ev.push({ t: 'msg', text: `${st.wild ? '野生的' : '對方的'}${displayName(em, d)}倒下了！` });
+    const alive = st.participants.map((u) => st.player.party.find((m) => m.uid === u)!).filter((m) => m && m.hp > 0);
+    const total = expReward(em, d);
+    const each = Math.max(1, Math.floor(total / Math.max(1, alive.length)));
+    for (const m of alive) {
+      ev.push({ t: 'exp', uid: m.uid, amount: each });
+      ev.push({ t: 'msg', text: `${displayName(m, d)}得到了 ${each} 點經驗！` });
+      for (const r of gainExp(m, each, d)) {
+        ev.push({ t: 'levelup', uid: m.uid, result: r });
+        ev.push({ t: 'msg', text: `${displayName(m, d)}升到 ${r.level} 級了！` });
+        for (const id of r.learned) ev.push({ t: 'msg', text: `${displayName(m, d)}學會了${d.moves.get(id)!.name}！` });
+      }
+    }
+    const next = st.enemy.party.findIndex((m) => m.hp > 0);
+    if (next < 0) {
+      st.result = 'win';
+      ev.push({ t: 'end', result: 'win' });
+      return;
+    }
+    st.enemy.active = next;
+    st.enemy.stages = freshStages();
+    st.enemy.dizzy = 0;
+    ev.push({ t: 'switch', side: 'enemy', index: next });
+    ev.push({ t: 'msg', text: `對方派出了${displayName(activeMon(st.enemy), d)}！` });
+  }
+  const pm = activeMon(st.player);
+  if (pm.hp <= 0 && !ev.some((e) => e.t === 'faint' && e.side === 'player')) {
+    ev.push({ t: 'faint', side: 'player' });
+    ev.push({ t: 'msg', text: `${displayName(pm, d)}倒下了！` });
+    if (!st.player.party.some((m) => m.hp > 0)) {
+      st.result = 'lose';
+      ev.push({ t: 'msg', text: '隊伍裡沒有能戰鬥的島獸了……' });
+      ev.push({ t: 'end', result: 'lose' });
+    }
+  }
+}
+
+export const needSwitch = (st: BattleState) => st.result === null && activeMon(st.player).hp <= 0;
+
+function doSwitch(st: BattleState, index: number, ev: BattleEvent[], d: GameData) {
+  const m = st.player.party[index];
+  if (!m || m.hp <= 0 || index === st.player.active) throw new Error('不能換成這隻');
+  st.player.active = index;
+  st.player.stages = freshStages();
+  st.player.dizzy = 0;
+  if (!st.participants.includes(m.uid)) st.participants.push(m.uid);
+  ev.push({ t: 'switch', side: 'player', index });
+  ev.push({ t: 'msg', text: `上吧，${displayName(m, d)}！` });
+}
+
+/** 我方倒下後換上另一隻（不算一回合） */
+export function forcedSwitch(st: BattleState, index: number, d: GameData = data()): BattleEvent[] {
+  const ev: BattleEvent[] = [];
+  doSwitch(st, index, ev, d);
+  return ev;
+}
+
+/** 道具用完之後要從背包扣掉；這裡只處理效果。bag 傳進來檢查有沒有。 */
+export function resolveTurn(st: BattleState, action: Action, rng: Rng, bag: Record<string, number>, d: GameData = data()): BattleEvent[] {
+  if (st.result) throw new Error('戰鬥已經結束了');
+  if (needSwitch(st)) throw new Error('要先換上另一隻');
+  const ev: BattleEvent[] = [];
+  st.turn += 1;
+  let playerActsWithMove = false;
+
+  // 1. 不是出招的選擇先處理（換人、道具、逃跑都比出招早）
+  if (action.kind === 'run') {
+    if (!st.wild) {
+      ev.push({ t: 'msg', text: '這是對戰，不能逃跑！' });
+      return ev;
+    }
+    st.runAttempts += 1;
+    const ps = speedOf(st, 'player', d), es = speedOf(st, 'enemy', d);
+    const p = Math.min(1, (ps * 128) / Math.max(1, es) / 256 + 0.1 * st.runAttempts + 0.2);
+    if (rng.chance(p)) {
+      st.result = 'run';
+      ev.push({ t: 'msg', text: '順利逃走了！' });
+      ev.push({ t: 'end', result: 'run' });
+      return ev;
+    }
+    ev.push({ t: 'msg', text: '逃不掉！' });
+  } else if (action.kind === 'switch') {
+    doSwitch(st, action.index, ev, d);
+  } else if (action.kind === 'item') {
+    const item = d.items.get(action.itemId);
+    if (!item || !(bag[action.itemId] > 0)) throw new Error(`背包裡沒有 ${action.itemId}`);
+    bag[action.itemId] -= 1;
+    if (item.kind === 'capture') {
+      if (!st.wild) {
+        ev.push({ t: 'msg', text: '別人的島獸不能收服！' });
+      } else {
+        const target = activeMon(st.enemy);
+        const r = captureRoll(target, item.bonus, rng, d);
+        ev.push({ t: 'msg', text: `撐開了${item.name}！` });
+        ev.push({ t: 'throw', itemId: item.id, shakes: r.shakes, success: r.success });
+        if (r.success) {
+          st.result = 'caught';
+          ev.push({ t: 'msg', text: `${displayName(target, d)}躲進傘裡了！收服成功！` });
+          ev.push({ t: 'end', result: 'caught' });
+          return ev;
+        }
+        ev.push({ t: 'msg', text: ['牠跑出來了！', '差一點點！', '可惜，就差一點！'][Math.min(2, r.shakes)] });
+      }
+    } else {
+      const m = st.player.party[action.targetIndex ?? st.player.active];
+      const mx = maxHp(m, d);
+      const amt = Math.min(mx - m.hp, item.amount);
+      m.hp += amt;
+      ev.push({ t: 'heal', side: 'player', amount: amt, hp: m.hp, maxHp: mx });
+      ev.push({ t: 'msg', text: `${displayName(m, d)}喝了${item.name}，恢復了 ${amt} 點體力。` });
+    }
+  } else {
+    const slot = activeMon(st.player).moves[action.index];
+    if (!slot) throw new Error('沒有這一招');
+    if (slot.pp <= 0) throw new Error('這招已經用完了');
+    playerActsWithMove = true;
+  }
+
+  // 2. 出招：速度快的先（玩家沒出招就只有敵方出）
+  const enemyIdx = chooseEnemyMove(st, rng, d);
+  const order: Side[] = [];
+  if (playerActsWithMove) {
+    const ps = speedOf(st, 'player', d), es = speedOf(st, 'enemy', d);
+    const playerFirst = ps > es || (ps === es && rng.chance(0.5));
+    order.push(...((playerFirst ? ['player', 'enemy'] : ['enemy', 'player']) as Side[]));
+  } else order.push('enemy');
+
+  // 回合中倒下被換上的那隻，這回合不出招
+  const startActive = { player: st.player.active, enemy: st.enemy.active };
+  for (const side of order) {
+    if (st.result) break;
+    if (st[side].active !== startActive[side] && side === 'enemy') continue;
+    if (activeMon(st[side]).hp <= 0) continue;
+    if (side === 'enemy' && enemyIdx < 0) {
+      ev.push({ t: 'msg', text: `${displayName(activeMon(st.enemy), d)}沒有招式可以用了，只能乾瞪眼。` });
+      continue;
+    }
+    if (side === 'player' && action.kind === 'move') useMove(st, 'player', action.index, rng, ev, d);
+    else if (side === 'enemy') useMove(st, 'enemy', enemyIdx, rng, ev, d);
+    checkFaints(st, ev, d);
+    if (side === 'enemy' && needSwitch(st)) break;
+  }
+  if (!st.result) {
+    endOfTurn(st, ev, d);
+    checkFaints(st, ev, d);
+  }
+  return ev;
+}

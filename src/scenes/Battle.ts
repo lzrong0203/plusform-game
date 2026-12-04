@@ -1,0 +1,416 @@
+// 戰鬥畫面：照 core/battle.ts 回傳的事件一個一個播（訊息、扣血、收服搖晃…）。
+import Phaser from 'phaser';
+import {
+  activeMon, captureChance, forcedSwitch, needSwitch, resolveTurn, startBattle,
+  type Action, type BattleEvent, type BattleState, type Side,
+} from '../core/battle';
+import { data } from '../core/data';
+import { addCaught } from '../core/game';
+import { displayName, expForLevel, maxHp, restore, type Mon } from '../core/monster';
+import { reducedMotion, takePressed } from '../input';
+import { saveGame, session } from '../session';
+import { drawPanel, textStyle, type Theme } from '../theme';
+import { DialogBox, Menu } from '../ui/widgets';
+
+const MSG_AUTO = 1100;
+
+interface InfoBox {
+  g: Phaser.GameObjects.Graphics;
+  name: Phaser.GameObjects.Text;
+  hpText?: Phaser.GameObjects.Text;
+  bar: Phaser.GameObjects.Graphics;
+  exp?: Phaser.GameObjects.Graphics;
+  shownHp: number;
+  rect: { x: number; y: number; w: number; h: number };
+}
+
+export class BattleScene extends Phaser.Scene {
+  private st!: BattleState;
+  private enemy!: Mon;
+  private dialog!: DialogBox;
+  private menu: Menu | null = null;
+  private prompt!: Phaser.GameObjects.Text;
+  private promptPanel!: Phaser.GameObjects.Graphics;
+  private sprites: Record<Side, Phaser.GameObjects.Image> = {} as never;
+  private home: Record<Side, { x: number; y: number }> = { player: { x: 250, y: 470 }, enemy: { x: 720, y: 352 } };
+  private boxes: Record<Side, InfoBox> = {} as never;
+  private phase: 'intro' | 'command' | 'anim' | 'done' = 'intro';
+  private theme!: Theme;
+
+  constructor() {
+    super('battle');
+  }
+
+  init(d: { enemy: Mon }) {
+    this.enemy = d.enemy;
+    this.menu = null;
+    this.phase = 'intro';
+  }
+
+  create() {
+    const t = (this.theme = session.theme);
+    const hi = session.set.hiDpi ? 0.5 : 1;
+    this.add.image(0, 0, session.tex('battlebg')).setOrigin(0).setDisplaySize(960, 640);
+    this.st = startBattle(session.game.party, [this.enemy], true);
+
+    // 地上的影子
+    this.add.ellipse(this.home.enemy.x, this.home.enemy.y - 6, 220, 40, 0x000000, 0.18);
+    this.add.ellipse(this.home.player.x, this.home.player.y - 4, 260, 46, 0x000000, 0.2);
+    this.sprites.enemy = this.add.image(this.home.enemy.x, this.home.enemy.y, this.monTex(this.enemy, 'front')).setOrigin(0.5, 1).setScale(hi);
+    this.sprites.player = this.add.image(this.home.player.x, this.home.player.y + 40, this.monTex(activeMon(this.st.player), 'back')).setOrigin(0.5, 1).setScale(hi);
+    if (activeMon(this.st.player).species !== 'orange_cat') this.sprites.player.setFlipX(true);
+
+    this.boxes.enemy = this.makeBox('enemy', { x: 40, y: 36, w: 380, h: 96 });
+    this.boxes.player = this.makeBox('player', { x: 560, y: 366, w: 384, h: 96 });
+    this.dialog = new DialogBox(this, t);
+    this.promptPanel = this.add.graphics().setDepth(900);
+    drawPanel(this.promptPanel, t, 16, 470, 928, 154);
+    this.prompt = this.add.text(44, 494, '', textStyle(t)).setDepth(901);
+    this.promptPanel.setVisible(false); this.prompt.setVisible(false);
+
+    // 出場動畫
+    const rm = reducedMotion();
+    if (!rm) {
+      this.cameras.main.fadeIn(300, 0, 0, 0);
+      this.sprites.enemy.x += 400;
+      this.tweens.add({ targets: this.sprites.enemy, x: this.home.enemy.x, duration: 600, ease: 'Cubic.out' });
+      this.sprites.player.x -= 400;
+      this.tweens.add({ targets: this.sprites.player, x: this.home.player.x, duration: 600, ease: 'Cubic.out' });
+    }
+    this.time.delayedCall(rm ? 50 : 650, async () => {
+      await this.dialog.show([`野生的${displayName(this.enemy)}跳出來了！`, `上吧，${displayName(activeMon(this.st.player))}！`], MSG_AUTO);
+      this.commandMenu();
+    });
+    this.events.once('shutdown', () => takePressed());
+  }
+
+  private monTex(m: Mon, view: 'front' | 'back') {
+    if (m.species === 'orange_cat') return session.tex(view === 'back' ? 'cat_battle_back' : 'cat_battle_front');
+    return session.tex(data().species.get(m.species)!.art[view]);
+  }
+
+  private makeBox(side: Side, rect: { x: number; y: number; w: number; h: number }): InfoBox {
+    const t = this.theme;
+    const g = this.add.graphics().setDepth(800);
+    drawPanel(g, t, rect.x, rect.y, rect.w, rect.h);
+    const name = this.add.text(rect.x + 22, rect.y + 14, '', textStyle(t)).setDepth(801);
+    const bar = this.add.graphics().setDepth(801);
+    const box: InfoBox = { g, name, bar, shownHp: 0, rect };
+    if (side === 'player') {
+      box.hpText = this.add.text(rect.x + rect.w - 22, rect.y + 16, '', textStyle(t, t.smallSize)).setOrigin(1, 0).setDepth(801);
+      box.exp = this.add.graphics().setDepth(801);
+    }
+    const m = activeMon(this.st[side]);
+    box.shownHp = m.hp;
+    this.boxes[side] = box;
+    this.refreshBox(side);
+    return box;
+  }
+
+  private refreshBox(side: Side) {
+    const t = this.theme;
+    const b = this.boxes[side];
+    if (!b) return;
+    const m = activeMon(this.st[side]);
+    const d = data();
+    const sp = d.species.get(m.species)!;
+    const type = d.types.get(sp.type)!;
+    b.name.setText(`${displayName(m)}　Lv${m.level}`);
+    const tagX = b.rect.x + 22 + b.name.width + 12;
+    const mx = maxHp(m);
+    const ratio = Math.max(0, Math.min(1, b.shownHp / mx));
+    const bx = b.rect.x + 70, by = b.rect.y + 56, bw = b.rect.w - 96, bh = 12;
+    if (b.hpText) b.hpText.setVisible(true);
+    b.bar.clear();
+    // 屬性標籤
+    b.bar.fillStyle(Phaser.Display.Color.HexStringToColor(type.color).color, 1);
+    if (t.radius) b.bar.fillRoundedRect(tagX, b.rect.y + 16, 34, 26, 8); else b.bar.fillRect(tagX, b.rect.y + 16, 34, 26);
+    if (!b.name.getData('tag')) {
+      const tag = this.add.text(0, 0, '', textStyle(t, t.smallSize, '#ffffff')).setOrigin(0.5).setDepth(802);
+      b.name.setData('tag', tag);
+    }
+    (b.name.getData('tag') as Phaser.GameObjects.Text).setText(type.name).setPosition(tagX + 17, b.rect.y + 29);
+    // 體力條
+    b.bar.fillStyle(t.hpBack, 1).fillRect(bx, by, bw, bh);
+    const col = ratio > 0.5 ? t.hpGood : ratio > 0.2 ? t.hpMid : t.hpLow;
+    b.bar.fillStyle(col, 1).fillRect(bx, by, bw * ratio, bh);
+    b.bar.lineStyle(2, t.border, 1).strokeRect(bx, by, bw, bh);
+    if (!b.name.getData('hp')) {
+      const hp = this.add.text(b.rect.x + 22, by - 7, '體力', textStyle(t, t.smallSize - 2, t.textDim)).setDepth(802);
+      b.name.setData('hp', hp);
+    }
+    if (b.hpText) b.hpText.setText(`${Math.round(b.shownHp)} / ${mx}`);
+    if (b.exp) {
+      const lo = expForLevel(m.level), hi = expForLevel(m.level + 1);
+      const r = Math.max(0, Math.min(1, (m.exp - lo) / Math.max(1, hi - lo)));
+      b.exp.clear().fillStyle(t.hpBack, 1).fillRect(b.rect.x + 22, b.rect.y + b.rect.h - 13, b.rect.w - 44, 5);
+      b.exp.fillStyle(0x5aa0e0, 1).fillRect(b.rect.x + 22, b.rect.y + b.rect.h - 13, (b.rect.w - 44) * r, 5);
+    }
+  }
+
+  // ---------- 選單 ----------
+  private showPrompt(text: string) {
+    this.promptPanel.setVisible(true);
+    this.prompt.setVisible(true).setText(text);
+  }
+
+  private hidePrompt() {
+    this.promptPanel.setVisible(false);
+    this.prompt.setVisible(false);
+  }
+
+  private setMenu(m: Menu | null) {
+    this.menu?.destroy();
+    this.menu = m;
+  }
+
+  private commandMenu() {
+    if (needSwitch(this.st)) return this.partyMenu(true);
+    this.phase = 'command';
+    this.showPrompt(`${displayName(activeMon(this.st.player))}要做什麼？`);
+    const m = new Menu(this, this.theme, [{ label: '招式' }, { label: '道具' }, { label: '隊伍' }, { label: '逃跑' }], { x: 560, y: 470, w: 384, h: 154 });
+    m.onSelect = (i) => {
+      if (i === 0) this.moveMenu();
+      else if (i === 1) this.itemMenu();
+      else if (i === 2) this.partyMenu(false);
+      else this.act({ kind: 'run' });
+    };
+    this.setMenu(m);
+  }
+
+  private moveMenu() {
+    const d = data();
+    const me = activeMon(this.st.player);
+    this.hidePrompt();
+    const items = me.moves.map((s) => {
+      const mv = d.moves.get(s.id)!;
+      return { label: mv.name, sub: `${d.types.get(mv.type)!.name}　${s.pp}/${mv.pp} 次`, disabled: s.pp <= 0 };
+    });
+    const m = new Menu(this, this.theme, items, { x: 16, y: 470, w: 928, h: 154 });
+    m.onSelect = (i) => this.act({ kind: 'move', index: i });
+    m.onCancel = () => this.commandMenu();
+    this.setMenu(m);
+  }
+
+  private itemMenu() {
+    const d = data();
+    const bag = session.game.bag;
+    const ids = Object.keys(bag).filter((k) => bag[k] > 0 && d.items.has(k));
+    if (!ids.length) {
+      this.showPrompt('背包裡沒有可以用的東西。');
+      return;
+    }
+    this.hidePrompt();
+    const items = ids.map((id) => {
+      const it = d.items.get(id)!;
+      let sub = `剩 ${bag[id]} 個`;
+      if (it.kind === 'capture') sub += `　收服機會約 ${Math.round(captureChance(this.enemy, it.bonus) * 100)}%`;
+      return { label: it.name, sub };
+    });
+    const m = new Menu(this, this.theme, items, { x: 16, y: 470, w: 928, h: 154 });
+    m.onSelect = (i) => this.act({ kind: 'item', itemId: ids[i] });
+    m.onCancel = () => this.commandMenu();
+    this.setMenu(m);
+  }
+
+  private partyMenu(forced: boolean) {
+    const party = session.game.party;
+    this.phase = 'command';
+    this.showPrompt(forced ? '換哪一隻上場？' : '');
+    if (!forced) this.hidePrompt();
+    const items = party.map((p, i) => ({
+      label: `${displayName(p)} Lv${p.level}`,
+      sub: `體力 ${p.hp}/${maxHp(p)}${i === this.st.player.active ? '　上場中' : ''}`,
+      disabled: p.hp <= 0 || i === this.st.player.active,
+    }));
+    const m = new Menu(this, this.theme, items, forced ? { x: 480, y: 330, w: 464, h: 294 } : { x: 16, y: 470, w: 928, h: 154 }, forced ? 1 : 2);
+    m.onSelect = async (i) => {
+      if (forced) {
+        this.setMenu(null);
+        this.hidePrompt();
+        this.phase = 'anim';
+        await this.play(forcedSwitch(this.st, i));
+        this.commandMenu();
+      } else this.act({ kind: 'switch', index: i });
+    };
+    if (!forced) m.onCancel = () => this.commandMenu();
+    this.setMenu(m);
+  }
+
+  private async act(a: Action) {
+    this.setMenu(null);
+    this.hidePrompt();
+    this.phase = 'anim';
+    let ev: BattleEvent[];
+    try {
+      ev = resolveTurn(this.st, a, session.rng, session.game.bag);
+    } catch (e) {
+      await this.dialog.show([String((e as Error).message)], MSG_AUTO);
+      return this.commandMenu();
+    }
+    await this.play(ev);
+    if (this.st.result) return this.finish();
+    this.commandMenu();
+  }
+
+  // ---------- 播事件 ----------
+  private wait(ms: number) {
+    return new Promise<void>((r) => this.time.delayedCall(ms, r));
+  }
+
+  private tweenTo(cfg: Phaser.Types.Tweens.TweenBuilderConfig) {
+    return new Promise<void>((r) => this.tweens.add({ ...cfg, onComplete: () => r() }));
+  }
+
+  private async play(events: BattleEvent[]) {
+    const rm = reducedMotion();
+    for (const e of events) {
+      switch (e.t) {
+        case 'msg':
+          await this.dialog.show([e.text], MSG_AUTO);
+          break;
+        case 'move': {
+          if (rm) break;
+          const s = this.sprites[e.side];
+          const dx = e.side === 'player' ? 40 : -40;
+          await this.tweenTo({ targets: s, x: s.x + dx, y: s.y - 10, duration: 120, yoyo: true, ease: 'Quad.out' });
+          break;
+        }
+        case 'damage': {
+          const s = this.sprites[e.side];
+          if (!rm) {
+            this.tweens.add({ targets: s, alpha: 0.2, duration: 70, yoyo: true, repeat: 2 });
+            if (e.eff > 1 || e.crit) this.cameras.main.shake(180, 0.006);
+          }
+          await this.animateHp(e.side, e.hp);
+          break;
+        }
+        case 'heal':
+          await this.animateHp(e.side, e.hp);
+          break;
+        case 'faint': {
+          const s = this.sprites[e.side];
+          if (rm) s.setVisible(false);
+          else await this.tweenTo({ targets: s, y: s.y + 80, alpha: 0, duration: 450, ease: 'Quad.in' });
+          break;
+        }
+        case 'switch': {
+          const side = e.side;
+          const m = activeMon(this.st[side]);
+          const s = this.sprites[side];
+          s.setTexture(this.monTex(m, side === 'player' ? 'back' : 'front')).setAlpha(1).setVisible(true);
+          s.setFlipX(side === 'player' && m.species !== 'orange_cat');
+          s.setPosition(this.home[side].x, side === 'player' ? this.home.player.y + 40 : this.home.enemy.y);
+          this.boxes[side].shownHp = m.hp;
+          this.refreshBox(side);
+          break;
+        }
+        case 'throw':
+          await this.playThrow(e.shakes, e.success);
+          break;
+        case 'exp':
+        case 'levelup':
+          this.boxes.player.shownHp = activeMon(this.st.player).hp;
+          this.refreshBox('player');
+          break;
+        case 'stat':
+        case 'status':
+        case 'miss':
+        case 'end':
+          break;
+      }
+    }
+  }
+
+  private animateHp(side: Side, to: number) {
+    const b = this.boxes[side];
+    const from = b.shownHp;
+    if (reducedMotion() || from === to) {
+      b.shownHp = to;
+      this.refreshBox(side);
+      return Promise.resolve();
+    }
+    return new Promise<void>((r) => this.tweens.addCounter({
+      from, to, duration: Math.min(800, 200 + Math.abs(from - to) * 25),
+      onUpdate: (tw) => { b.shownHp = tw.getValue() ?? to; this.refreshBox(side); },
+      onComplete: () => { b.shownHp = to; this.refreshBox(side); r(); },
+    }));
+  }
+
+  /** 撐開紙傘：飛過去、打開、島獸躲進去、搖幾下。 */
+  private async playThrow(shakes: number, success: boolean) {
+    const px = session.set.pixelArt;
+    const rm = reducedMotion();
+    const u = this.add.image(this.home.player.x + 60, this.home.player.y - 160, px ? 'umbrella:pixel' : 'umbrella:ehon').setScale(px ? 5 : 0.9).setDepth(700);
+    const target = { x: this.home.enemy.x, y: this.home.enemy.y - 40 };
+    const en = this.sprites.enemy;
+    if (!rm) {
+      await this.tweenTo({ targets: u, x: target.x, y: target.y - 80, angle: 360, duration: 520, ease: 'Sine.out' });
+      await this.tweenTo({ targets: u, scale: u.scale * 1.5, duration: 160 });
+      await this.tweenTo({ targets: en, scale: 0, alpha: 0, y: target.y, duration: 300, ease: 'Back.in' });
+      await this.tweenTo({ targets: u, y: target.y, scale: u.scale / 1.5, duration: 200 });
+      for (let i = 0; i < shakes; i++) {
+        await this.wait(250);
+        await this.tweenTo({ targets: u, angle: { from: 0, to: 18 }, duration: 110, yoyo: true });
+        await this.tweenTo({ targets: u, angle: { from: 0, to: -18 }, duration: 110, yoyo: true });
+      }
+      await this.wait(300);
+    } else {
+      u.setPosition(target.x, target.y);
+      en.setVisible(false);
+      await this.wait(400);
+    }
+    if (success) {
+      if (!rm) await this.tweenTo({ targets: u, scale: u.scale * 1.15, duration: 150, yoyo: true });
+      return;
+    }
+    u.destroy();
+    en.setVisible(true);
+    const hi = session.set.hiDpi ? 0.5 : 1;
+    if (!rm) {
+      en.setPosition(this.home.enemy.x, this.home.enemy.y);
+      await this.tweenTo({ targets: en, scale: hi, alpha: 1, duration: 250, ease: 'Back.out' });
+    } else en.setScale(hi).setAlpha(1).setPosition(this.home.enemy.x, this.home.enemy.y);
+  }
+
+  private async finish() {
+    this.phase = 'done';
+    const g = session.game;
+    let message: string[] | undefined;
+    if (this.st.result === 'caught') {
+      const where = addCaught(g, this.enemy);
+      message = [where === 'party' ? `${displayName(this.enemy)}加入隊伍了！` : `${displayName(this.enemy)}被送到島獸之家了。`];
+    } else if (this.st.result === 'lose') {
+      for (const m of g.party) restore(m);
+      const map = session.map;
+      g.x = map.spawn.x; g.y = map.spawn.y; g.facing = map.spawn.facing;
+      message = ['你抱著受傷的島獸跑回家，好好休息了一下。', '大家都恢復精神了。'];
+    }
+    saveGame();
+    if (reducedMotion()) this.scene.start('overworld', { message });
+    else {
+      this.cameras.main.fadeOut(350, 0, 0, 0);
+      this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('overworld', { message }));
+    }
+  }
+
+  update(_t: number, dt: number) {
+    const keys = takePressed();
+    if (this.dialog.isOpen) {
+      this.dialog.handle(keys);
+      this.dialog.update(dt);
+      return;
+    }
+    if (this.phase === 'command' && this.menu) this.menu.handle(keys);
+  }
+
+  /** 自動試玩用 */
+  snapshot() {
+    const p = activeMon(this.st.player), e = activeMon(this.st.enemy);
+    return {
+      phase: this.phase, result: this.st.result, dialog: this.dialog.isOpen ? this.dialog.currentText : null,
+      menu: this.menu ? this.menu.index : null,
+      player: { species: p.species, hp: p.hp, level: p.level }, enemy: { species: e.species, hp: e.hp, level: e.level },
+    };
+  }
+}

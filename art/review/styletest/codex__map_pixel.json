@@ -1,0 +1,58 @@
+{
+ "source": "codex",
+ "file": "styletest/codex/map_pixel.png",
+ "asset": "map",
+ "style": "pixel",
+ "auto": [
+  {
+   "kind": "map",
+   "file": "styletest/codex/map_pixel.png",
+   "pass": true,
+   "reasons": [],
+   "tile_match": 0.975,
+   "edge_flips": 2,
+   "hard_flips": 7,
+   "hard": [
+    "13,2:樹->草叢",
+    "15,2:樹->草叢",
+    "19,5:房子->草叢",
+    "24,5:房子->草叢",
+    "12,11:草叢->樹",
+    "21,11:草叢->樹",
+    "21,14:草叢->樹"
+   ]
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "部分物件的像素網格密度有些微不一致",
+   "電線桿與右下灌木位置相比企劃底圖有微小偏移"
+  ],
+  "verdict": "keep",
+  "one_line": "高度還原企劃地圖配置，臺灣鄉村細節生動且點陣風格整齊成熟。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 2,
+  "game_ready": 3,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "榕樹樹冠比配置圖寬，樹根更靠近道路，兩側長椅也離樹幹太遠。",
+   "雜貨店鐵捲門約為配置圖門位的兩倍寬。",
+   "草地有漸層，屋瓦與樹冠的明暗超出指定的兩到三階，輪廓線粗細不一。"
+  ],
+  "verdict": "maybe",
+  "one_line": "稻田、機車與雜貨店很有台灣鄉間味，道路和水圳也對位準確，但榕樹區與店門仍須按格校正，整體配色也須精簡。"
+ }
+}

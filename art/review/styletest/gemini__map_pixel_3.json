@@ -1,0 +1,55 @@
+{
+ "source": "gemini",
+ "file": "styletest/gemini/map_pixel_3.png",
+ "asset": "map",
+ "style": "pixel",
+ "auto": [
+  {
+   "kind": "map",
+   "file": "styletest/gemini/map_pixel_3.png",
+   "pass": true,
+   "reasons": [],
+   "tile_match": 0.985,
+   "edge_flips": 4,
+   "hard_flips": 2,
+   "hard": [
+    "6,4:房子->泥土路",
+    "7,4:房子->泥土路"
+   ]
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "水圳小橋位置略低於原企劃案的十字交界處",
+   "電線桿電線直接橫跨畫面，可能影響角色圖層深度判斷"
+  ],
+  "verdict": "keep",
+  "one_line": "精準還原版面配置與台灣鄉村氛圍，點陣風格乾淨成熟且立即可用。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 3,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "左下稻田的縱向田埂少了銜接村道的一段，入口變成草地。",
+   "村道下緣大致對齊，上緣卻往下縮，兩棟房子前多了一條草帶。",
+   "雜貨店鐵捲門比配置圖的門位寬約三倍，中心也偏右。",
+   "榕樹下的兩張長椅都比圖示更寬、更靠近村道。",
+   "樹幹用了多層明暗，牆面也有細碎色斑，與草叢的大色塊不一致。"
+  ],
+  "verdict": "maybe",
+  "one_line": "榕樹、紅塑膠凳和水田很有台灣農村味，村道邊界與田埂入口仍需對齊配置圖才能直接使用。"
+ }
+}

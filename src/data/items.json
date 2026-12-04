@@ -1,0 +1,9 @@
+{
+ "_說明": "道具。kind：capture（收服用，bonus 是倍率）、heal（回復 amount 點體力）。",
+ "items": [
+  {"id": "paper_umbrella", "name": "小紙傘", "kind": "capture", "bonus": 1, "price": 200, "text": "撐開來，讓被風吹散的島獸躲進來。"},
+  {"id": "good_umbrella", "name": "好紙傘", "kind": "capture", "bonus": 1.5, "price": 600, "text": "傘骨比較多根，比較不怕風。"},
+  {"id": "herb_tea", "name": "青草茶", "kind": "heal", "amount": 30, "price": 150, "text": "回復 30 點體力。"},
+  {"id": "winter_melon_tea", "name": "冬瓜茶", "kind": "heal", "amount": 80, "price": 400, "text": "回復 80 點體力。"}
+ ]
+}

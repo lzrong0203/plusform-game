@@ -1,0 +1,70 @@
+// 載入所有素材（畫風實測：四套都先載入，切換時不用再等）。
+import Phaser from 'phaser';
+import { session } from '../session';
+
+export class BootScene extends Phaser.Scene {
+  constructor() {
+    super('boot');
+  }
+
+  preload() {
+    const { width, height } = this.scale;
+    const bar = this.add.graphics();
+    const label = this.add.text(width / 2, height / 2 - 40, '載入中……', { fontFamily: 'Huninn, sans-serif', fontSize: '24px', color: '#f3ecdc' }).setOrigin(0.5);
+    this.load.on('progress', (p: number) => {
+      bar.clear().fillStyle(0xf2c14e).fillRect(width / 2 - 200, height / 2, 400 * p, 12).lineStyle(2, 0xf3ecdc).strokeRect(width / 2 - 200, height / 2, 400, 12);
+    });
+    this.load.on('complete', () => label.destroy());
+    for (const s of session.sets) {
+      for (const [name, path] of Object.entries(s.files)) this.load.image(`${s.key}:${name}`, path);
+    }
+  }
+
+  create() {
+    for (const s of session.sets) {
+      if (!s.pixelArt) continue;
+      for (const name of Object.keys(s.files)) this.textures.get(`${s.key}:${name}`).setFilter(Phaser.Textures.FilterMode.NEAREST);
+    }
+    makeUmbrella(this);
+    this.scene.start('overworld');
+  }
+}
+
+/** 收服用的小紙傘：用程式畫（兩種畫風各一張），不用現成圖。 */
+function makeUmbrella(scene: Phaser.Scene) {
+  // 繪本：圓滑；像素：先畫 16×16 再放大
+  const g = scene.add.graphics();
+  const draw = (s: number, px: boolean) => {
+    g.clear();
+    const canopy = 0xd2553f, rib = 0x8a2f22, handle = 0xb98a4a;
+    g.fillStyle(canopy);
+    if (px) {
+      g.fillRect(2 * s, 4 * s, 12 * s, 2 * s);
+      g.fillRect(1 * s, 6 * s, 14 * s, 2 * s);
+      g.fillRect(4 * s, 2 * s, 8 * s, 2 * s);
+      g.fillStyle(rib);
+      for (const x of [1, 5, 10, 14]) g.fillRect(x * s, 7 * s, s, s);
+      g.fillStyle(handle);
+      g.fillRect(7.5 * s, 8 * s, s, 6 * s);
+      g.fillRect(6.5 * s, 13 * s, s, s);
+      g.fillStyle(0x3b2a1c);
+      g.fillRect(7.5 * s, 1 * s, s, s);
+    } else {
+      g.fillEllipse(8 * s, 6 * s, 15 * s, 9 * s);
+      g.fillStyle(0xfbf3e2, 0.35);
+      g.fillEllipse(6 * s, 4.5 * s, 6 * s, 3 * s);
+      g.lineStyle(0.4 * s, rib);
+      for (const x of [2, 5, 8, 11, 14]) g.lineBetween(8 * s, 1.8 * s, x * s, 9.5 * s);
+      g.fillStyle(handle);
+      g.fillRect(7.6 * s, 6 * s, 0.8 * s, 9 * s);
+      g.lineStyle(0.8 * s, handle);
+      g.beginPath(); g.arc(7 * s, 15 * s, 0.9 * s, 0, Math.PI, false); g.strokePath();
+    }
+  };
+  draw(6, false);
+  g.generateTexture('umbrella:ehon', 16 * 6, 17 * 6);
+  draw(1, true);
+  g.generateTexture('umbrella:pixel', 16, 16);
+  scene.textures.get('umbrella:pixel').setFilter(Phaser.Textures.FilterMode.NEAREST);
+  g.destroy();
+}

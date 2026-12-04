@@ -1,0 +1,81 @@
+// 介面外觀：繪本風、像素風各一套（對話框、選單、血條、字型）。畫風實測時跟著素材一起切換。
+export interface Theme {
+  font: string;
+  fontSize: number;
+  smallSize: number;
+  text: string;
+  textDim: string;
+  panel: number;
+  panelAlpha: number;
+  border: number;
+  borderWidth: number;
+  radius: number;
+  cursor: string;
+  highlight: number;
+  hpGood: number;
+  hpMid: number;
+  hpLow: number;
+  hpBack: number;
+  /** 像素風：字與框都對齊整數像素 */
+  pixel: boolean;
+}
+
+export const THEMES: Record<'ehon' | 'pixel', Theme> = {
+  ehon: {
+    font: 'Huninn',
+    fontSize: 24,
+    smallSize: 18,
+    text: '#3b2a1c',
+    textDim: '#8a7560',
+    panel: 0xfbf3e2,
+    panelAlpha: 0.97,
+    border: 0x6b4a2a,
+    borderWidth: 3,
+    radius: 16,
+    cursor: '▶',
+    highlight: 0xf4d9a6,
+    hpGood: 0x6fae4f,
+    hpMid: 0xe0a83a,
+    hpLow: 0xd0553a,
+    hpBack: 0xe7dcc4,
+    pixel: false,
+  },
+  pixel: {
+    font: 'Cubic11',
+    fontSize: 22,
+    smallSize: 22,
+    text: '#ffffff',
+    textDim: '#9aa6c4',
+    panel: 0x1f2a4a,
+    panelAlpha: 1,
+    border: 0xffffff,
+    borderWidth: 3,
+    radius: 0,
+    cursor: '▶',
+    highlight: 0x3c5a9a,
+    hpGood: 0x48c774,
+    hpMid: 0xf2c14e,
+    hpLow: 0xe0503a,
+    hpBack: 0x0e1530,
+    pixel: true,
+  },
+};
+
+export function textStyle(t: Theme, size = t.fontSize, color = t.text): Phaser.Types.GameObjects.Text.TextStyle {
+  return { fontFamily: `${t.font}, 'PingFang TC', 'Noto Sans TC', sans-serif`, fontSize: `${size}px`, color, lineSpacing: 6 };
+}
+
+export function drawPanel(g: Phaser.GameObjects.Graphics, t: Theme, x: number, y: number, w: number, h: number) {
+  g.clear();
+  g.fillStyle(t.panel, t.panelAlpha);
+  g.lineStyle(t.borderWidth, t.border, 1);
+  if (t.radius) {
+    g.fillRoundedRect(x, y, w, h, t.radius);
+    g.strokeRoundedRect(x, y, w, h, t.radius);
+  } else {
+    g.fillRect(x, y, w, h);
+    g.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3);
+    g.lineStyle(3, 0x5b6c9a, 1);
+    g.strokeRect(x + 6, y + 6, w - 12, h - 12);
+  }
+}

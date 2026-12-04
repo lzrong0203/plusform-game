@@ -1,0 +1,55 @@
+{
+ "source": "gemini",
+ "file": "styletest/gemini/map_pixel_2.png",
+ "asset": "map",
+ "style": "pixel",
+ "auto": [
+  {
+   "kind": "map",
+   "file": "styletest/gemini/map_pixel_2.png",
+   "pass": true,
+   "reasons": [],
+   "tile_match": 0.983,
+   "edge_flips": 4,
+   "hard_flips": 1,
+   "hard": [
+    "13,0:樹->草叢"
+   ]
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "電線桿連線透視略顯平直硬挺",
+   "外圍邊界樹叢圖塊重複感稍強"
+  ],
+  "verdict": "keep",
+  "one_line": "高度契合參考佈局與在地元素，復古像素風格成熟且可直接使用。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 3,
+  "style_fit": 2,
+  "game_ready": 2,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "右下草叢中央多出一塊短草地，打斷了配置圖中完整的矩形草區。",
+   "配置圖只有兩根電線桿，成圖在水渠右側多畫了一根。",
+   "雜貨店鐵捲門比指定門位寬約兩倍半，中心也偏左。",
+   "機車的兩個輪子都伸入土路。",
+   "水渠兩側畫成褐色土岸，缺少指定的混凝土渠壁。",
+   "屋瓦、樹冠和路面使用過多中間色，細部像素大小與輪廓線寬也不一致。"
+  ],
+  "verdict": "reject",
+  "one_line": "榕樹下的長椅和店前塑膠凳很有台灣村落風味，但草區與門位都未逐格對齊，無法直接套用既有地圖。"
+ }
+}

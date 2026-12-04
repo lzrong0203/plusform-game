@@ -1,0 +1,32 @@
+{
+ "source": "codex",
+ "file": "styletest/codex/battlebg_ehon.png",
+ "asset": "battlebg",
+ "style": "ehon",
+ "auto": [],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "風格溫暖細緻且完美切合台灣鄉村氛圍，前景留白適當，非常適合作為戰鬥背景。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 5,
+  "style_fit": 5,
+  "game_ready": 5,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "水田倒影、老榕樹與遠處雨雲帶出台灣農村的夏日氣息，下方平坦的草地與土路也留足了左前、右後兩個對戰站位。"
+ }
+}

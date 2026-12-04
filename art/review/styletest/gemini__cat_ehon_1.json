@@ -1,0 +1,52 @@
+{
+ "source": "gemini",
+ "file": "styletest/gemini/cat_ehon_1.png",
+ "asset": "cat",
+ "style": "ehon",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "styletest/gemini/cat_ehon_1.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2752,
+    1536
+   ],
+   "bg_dev": 0.9,
+   "fg_frac": 0.316,
+   "parts": 3
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "側視圖領結位置偏向側面頸部而非正前方",
+   "正背面坐姿的尾巴擺向在空間對應上略有偏差"
+  ],
+  "verdict": "keep",
+  "one_line": "三視圖完整且風格溫暖討喜，角色細節均符合規格，非常適合直接裁切使用。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 5,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "白底帶有淡灰紙紋，未達純白。",
+   "正面捲尾的右緣比側面尾尖更靠右，無法沿一條垂直線完整切開前兩個視圖。"
+  ],
+  "verdict": "maybe",
+  "one_line": "暖棕筆觸和水彩暈染很有繪本感，清除底紋並拉開前兩個視圖的間距，即可逐格裁切。"
+ }
+}

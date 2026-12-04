@@ -1,0 +1,54 @@
+{
+ "source": "gemini",
+ "file": "styletest/gemini/map_pixel_1.png",
+ "asset": "map",
+ "style": "pixel",
+ "auto": [
+  {
+   "kind": "map",
+   "file": "styletest/gemini/map_pixel_1.png",
+   "pass": true,
+   "reasons": [],
+   "tile_match": 0.981,
+   "edge_flips": 4,
+   "hard_flips": 1,
+   "hard": [
+    "12,5:草地->房子"
+   ]
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 3,
+  "game_ready": 4,
+  "appeal": 3,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "部分物件像素密度稍有不均",
+   "部分線條呈現微幅縮放平滑失真"
+  ],
+  "verdict": "keep",
+  "one_line": "構圖完全依照規劃圖繪製，台灣鄉村元素到位且適合直接作遊戲背景。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 3,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "雜貨店鐵捲門偏左，配置圖指定的門位仍是另一扇窄門。",
+   "榕樹下的兩張長椅比配置圖更靠近道路，離樹幹也較遠。",
+   "機車停進土路，店前的紅凳也占到路面。",
+   "右側草叢是深綠色矩形，草尖低矮，縮小後難以辨認為高草。",
+   "草地與牆面可見漸層，屋頂細紋與樹冠輪廓的像素粗細不一。"
+  ],
+  "verdict": "maybe",
+  "one_line": "榕樹、鐵皮農舍與水田讓台灣農村場景容易辨認，門位、長椅與路面道具仍需對齊配置圖才能直接使用。"
+ }
+}

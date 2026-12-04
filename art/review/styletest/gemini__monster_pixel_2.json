@@ -1,0 +1,68 @@
+{
+ "source": "gemini",
+ "file": "styletest/gemini/monster_pixel_2.png",
+ "asset": "monster",
+ "style": "pixel",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "styletest/gemini/monster_pixel_2.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2048,
+    2048
+   ],
+   "bg_dev": 1.5,
+   "fg_frac": 0.435,
+   "parts": 1
+  },
+  {
+   "kind": "pixel",
+   "file": "styletest/gemini/monster_pixel_2.png",
+   "pass": false,
+   "reasons": [
+    "只有 51% 的邊緣落在格線上（<60%，不是真的像素格，處理後會亂）"
+   ],
+   "cell": 20.5,
+   "on_grid": 0.514,
+   "grid": [
+    100,
+    100
+   ]
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "視角偏向全正面，非指定的三分之四視角",
+   "部分外輪廓帶有輕微抗鋸齒雜訊"
+  ],
+  "verdict": "keep",
+  "one_line": "造型討喜且高度契合需求，像素風格完整，去背後即可直接作為戰鬥立繪使用。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 3,
+  "game_ready": 4,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "果皮與葉片的色塊內有細微漸層，部分像素邊緣略糊。",
+   "臉稍微偏右，但身體與雙腳接近正面，四分之三視角偏弱。",
+   "角色高度占畫面約九成，上下留白偏少。",
+   "右上方短葉的頂緣凸出一小條褐色色塊。"
+  ],
+  "verdict": "maybe",
+  "one_line": "鳳梨葉冠和帶笑的臉在縮小後仍好辨認，將果皮與葉片的漸層改成兩到三階純色，就更適合作為戰鬥圖像。"
+ }
+}

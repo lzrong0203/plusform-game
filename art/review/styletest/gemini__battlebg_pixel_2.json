@@ -1,0 +1,54 @@
+{
+ "source": "gemini",
+ "file": "styletest/gemini/battlebg_pixel_2.png",
+ "asset": "battlebg",
+ "style": "pixel",
+ "auto": [
+  {
+   "kind": "pixel",
+   "file": "styletest/gemini/battlebg_pixel_2.png",
+   "pass": false,
+   "reasons": [
+    "橫向格子 23.0px、直向 11.5px 不一樣",
+    "只有 35% 的邊緣落在格線上（<60%，不是真的像素格，處理後會亂）"
+   ],
+   "cell": 17.25,
+   "on_grid": 0.355,
+   "grid": [
+    160,
+    89
+   ]
+  }
+ ],
+ "codex": {
+  "matches_brief": 5,
+  "style_fit": 3,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "前景泥地與天空都有細微漸層，削弱了有限色盤的平塗感。",
+   "近處田埂的黑邊斷續成鋸齒，縮小後容易連成一條搶眼的雜線。",
+   "遠處榕樹底部有一條筆直的深色橫線，讓樹看起來像立在平台上。"
+  ],
+  "verdict": "maybe",
+  "one_line": "水田、檳榔樹與榕樹帶出台灣農村特色，前景也留足對戰空間，修整色階與田埂邊線後即可採用。"
+ },
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "水圳延伸的透視線條略顯生硬"
+  ],
+  "verdict": "keep",
+  "one_line": "完美契合台灣鄉村元素與戰鬥背景需求，像素層次分明且留白適當。",
+  "_model": "gemini-3.8-flash"
+ }
+}

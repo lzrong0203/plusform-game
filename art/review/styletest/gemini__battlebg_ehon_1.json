@@ -1,0 +1,38 @@
+{
+ "source": "gemini",
+ "file": "styletest/gemini/battlebg_ehon_1.png",
+ "asset": "battlebg",
+ "style": "ehon",
+ "auto": [],
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 5,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "灌溉溝切入左前站位，右後站位又緊鄰水田，兩隻角色可踩的平地偏窄。",
+   "榕樹樹冠偏大、枝根清晰，看起來更像中景。"
+  ],
+  "verdict": "maybe",
+  "one_line": "暖褐筆線與水彩紙紋畫出了台灣田間午後的氣氛，拓寬前景土地方能讓兩隻角色自然站穩。"
+ },
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "左下水圳透視與地面銜接稍生硬",
+   "右側前景電線桿佔比略大"
+  ],
+  "verdict": "keep",
+  "one_line": "台灣鄉村氛圍與手繪風格掌握極佳，下方站位空間清楚且具層次。",
+  "_model": "gemini-3.8-flash"
+ }
+}

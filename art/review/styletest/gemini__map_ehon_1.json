@@ -1,0 +1,60 @@
+{
+ "source": "gemini",
+ "file": "styletest/gemini/map_ehon_1.png",
+ "asset": "map",
+ "style": "ehon",
+ "auto": [
+  {
+   "kind": "map",
+   "file": "styletest/gemini/map_ehon_1.png",
+   "pass": true,
+   "reasons": [],
+   "tile_match": 0.923,
+   "edge_flips": 10,
+   "hard_flips": 7,
+   "hard": [
+    "13,0:樹->草叢",
+    "15,0:樹->草叢",
+    "17,0:樹->草叢",
+    "13,3:樹->草叢",
+    "3,4:房子->泥土路",
+    "8,4:房子->泥土路",
+    "18,4:草地->樹"
+   ]
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "電線桿數量較原企劃多出兩根並帶有電線",
+   "水圳北側端點收邊結構略顯生硬"
+  ],
+  "verdict": "keep",
+  "one_line": "極高程度還原企劃格局，童書繪本質感細緻且台灣在地氛圍濃厚。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 3,
+  "style_fit": 5,
+  "game_ready": 2,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "榕樹樹冠比配置圖寬許多，上緣遭裁切。",
+   "配置圖只有兩根電線桿，成圖畫了四根。",
+   "左下縱向田埂在水田邊中斷，少了接到村道的土路。",
+   "雜貨店鐵捲門向左擴寬，底部仍半開。",
+   "農舍前的機車有一部分停在村道路面上。"
+  ],
+  "verdict": "reject",
+  "one_line": "暖褐色筆線與水田倒影很有繪本魅力，但田埂缺段、電線桿多出兩根，無法直接套用原定的行走格線。"
+ }
+}

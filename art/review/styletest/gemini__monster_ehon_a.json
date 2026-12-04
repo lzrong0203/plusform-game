@@ -1,0 +1,49 @@
+{
+ "source": "gemini",
+ "file": "styletest/gemini/monster_ehon_a.png",
+ "asset": "monster",
+ "style": "ehon",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "styletest/gemini/monster_ehon_a.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2048,
+    2048
+   ],
+   "bg_dev": 1.0,
+   "fg_frac": 0.231,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "完美契合繪本水彩風格與設定需求，角色討喜且去背輪廓分明。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 5,
+  "game_ready": 4,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "身體轉向偏正面，四分之三側面的角度不明顯。",
+   "白底帶有淡淡紙紋，葉尖的細碎鉛筆線需要仔細去背。"
+  ],
+  "verdict": "maybe",
+  "one_line": "蓬亂的葉冠和帶笑的紅臉讓旺來縮小後仍討喜，稍微加大身體轉角會更貼合設定。"
+ }
+}

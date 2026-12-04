@@ -1,0 +1,163 @@
+"""候選圖三道檢核（2026-12-04，Steve：「也可以用 codex 生圖，看看哪一個好，圖好不好你要有檢核機制」）。
+1. 程式自動檢查（tools/art_check.py）：去背、主體塊數、像素格子、地圖對不對得上格子。
+2. 盲審：Gemini 與 Codex 都審每一張，不告訴它是誰畫的，照 art/review/rubric.md 打分、回 JSON（art/review/schema.json）。
+   兩家都審，是為了不讓「自己畫自己評」；同一張圖兩家的分數並列。
+3. Claude 自己看：summary 只是幫忙排序，入選與理由寫進 art/review/<round>/picks.md 與 ATTRIBUTION。
+
+用法：.venv/bin/python tools/art_review.py <round>   例：styletest
+  候選圖在 ~/Projects/plusform-game-media/art/<round>/{gemini,codex}/<素材>_<畫風>[_n].png
+  素材的提示在 art/prompts/<round>/<素材>_body.txt，畫風在 _style_<畫風>.txt
+  結果：art/review/<round>/<來源>__<檔名>.json（每張一份，已審過的不重審），art/review/<round>/summary.md
+"""
+import json, os, re, subprocess, sys, tempfile, concurrent.futures as cf
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+YT = Path(os.environ.get('YT_PROJ', Path.home() / 'Projects/youtube_proj'))
+MEDIA = Path.home() / 'Projects/plusform-game-media/art'
+sys.path.insert(0, str(ROOT / 'tools'))
+import art_check  # noqa: E402
+
+KIND = {
+    'monster': ('a single creature illustration, used as the battle sprite (background will be removed)', 1),
+    'hero': ('a character turnaround sheet with exactly three views (front, side, back); the views will be cut apart and used as a paper-doll sprite', 3),
+    'cat': ('a companion-animal turnaround sheet with exactly three views (front, side, back); the views will be cut apart and used as a paper-doll sprite', 3),
+    'map': ('a full top-down game map background that must follow the attached layout plan (the SECOND attached image) tile for tile', 0),
+    'battlebg': ('a battle-screen background painting (side view) with an open, uncluttered lower area where two creatures stand', 0),
+}
+
+
+def parse(name):
+    m = re.match(r'([a-z]+)_(ehon|pixel)(?:_([a-z0-9]+))?\.png$', name)
+    return (m.group(1), m.group(2)) if m and m.group(1) in KIND else (None, None)
+
+
+def prompt_for(rnd, asset, style):
+    P = ROOT / 'art/prompts' / rnd
+    brief = (P / f'{asset}_body.txt').read_text().strip()
+    style_txt = (P / f'_style_{style}.txt').read_text().strip()
+    extra = 'The second attached image is the flat color-block layout plan; check that every element is in the same place and size.' if asset == 'map' else ''
+    r = (ROOT / 'art/review/rubric.md').read_text()
+    return r.replace('{KIND}', KIND[asset][0]).replace('{STYLE}', style_txt).replace('{BRIEF}', brief).replace('{EXTRA}', extra)
+
+
+def auto(path, asset, style, rnd):
+    import io, contextlib
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        if asset in ('monster', 'hero', 'cat'):
+            art_check.check_sprite(str(path), KIND[asset][1])
+            if style == 'pixel': art_check.check_pixel(str(path))
+        elif asset == 'map':
+            art_check.check_map(str(path), str(ROOT / 'src/data/maps/village_road.json'), str(MEDIA / rnd / 'check' / (path.stem + f'.{path.parent.name}.overlay.png')))
+        elif style == 'pixel':
+            art_check.check_pixel(str(path))
+    return [json.loads(l[10:]) for l in buf.getvalue().splitlines() if l.startswith('ART_CHECK ')]
+
+
+def gemini_review(prompt, imgs):
+    with tempfile.NamedTemporaryFile('w', suffix='.txt', delete=False) as f:
+        f.write(prompt); pf = f.name
+    r = subprocess.run([str(YT / '.venv/bin/python'), str(YT / 'motion/tools/gemini_vision.py'), '--json', '--model', 'gemini-flash-latest', '--schema', str(ROOT / 'art/review/schema.json'), '--prompt-file', pf, *map(str, imgs)],
+                       capture_output=True, text=True, timeout=900)
+    os.unlink(pf)
+    txt = r.stdout.strip()
+    try:
+        j = json.loads(txt[txt.index('{'):txt.rindex('}') + 1])
+    except Exception:
+        return {'error': (r.stderr or txt)[-600:]}
+    j['_model'] = (r.stderr.strip().split()[-1] if r.stderr.strip() else '')
+    return j
+
+
+def codex_review(prompt, imgs):
+    with tempfile.TemporaryDirectory() as d:
+        out = Path(d) / 'out.json'
+        args = ['codex', 'exec', '--sandbox', 'read-only', '--skip-git-repo-check', '--ephemeral', '-C', d,
+                '-c', 'web_search="disabled"', '--disable', 'browser_use', '--disable', 'browser_use_external', '--disable', 'in_app_browser',
+                '--disable', 'computer_use', '--disable', 'apps', '--disable', 'plugins', '--disable', 'image_generation',
+                '--output-schema', str(ROOT / 'art/review/schema.json'), '-o', str(out),
+                prompt + '\n\nDo not read files or run commands; just look at the attached image(s) and answer.']
+        for i in imgs: args += ['-i', str(i)]
+        r = subprocess.run(['nice', '-n', '10', *args], stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=1200)
+        try:
+            return json.loads(out.read_text())
+        except Exception:
+            return {'error': (r.stdout + r.stderr)[-600:]}
+
+
+KEYS = ('matches_brief', 'style_fit', 'game_ready', 'appeal')
+
+
+def score(rv):
+    if not rv or 'error' in rv or not all(isinstance(rv.get(k), (int, float)) for k in KEYS): return None
+    return round(sum(rv[k] for k in ('matches_brief', 'style_fit', 'game_ready', 'appeal')) / 4, 2)
+
+
+def main(rnd):
+    outdir = ROOT / 'art/review' / rnd; outdir.mkdir(parents=True, exist_ok=True)
+    (MEDIA / rnd / 'check').mkdir(parents=True, exist_ok=True)
+    guide = MEDIA / rnd / 'village_road_guide.png'
+    jobs = []
+    for src in ('gemini', 'codex'):
+        for p in sorted((MEDIA / rnd / src).glob('*.png')):
+            asset, style = parse(p.name)
+            if not asset: continue
+            jobs.append((src, p, asset, style))
+    results = {}
+    for src, p, asset, style in jobs:
+        f = outdir / f'{src}__{p.stem}.json'
+        results[f] = json.loads(f.read_text()) if f.exists() else {'source': src, 'file': str(p.relative_to(MEDIA)), 'asset': asset, 'style': style}
+        if 'auto' not in results[f]: results[f]['auto'] = auto(p, asset, style, rnd)
+
+    def run(which, f, rec):
+        imgs = [MEDIA / rec['file']] + ([guide] if rec['asset'] == 'map' else [])
+        pr = prompt_for(rnd, rec['asset'], rec['style'])
+        return which, f, (gemini_review if which == 'gemini' else codex_review)(pr, imgs)
+
+    todo = [(w, f, r) for f, r in results.items() for w in ('gemini', 'codex') if score(r.get(w)) is None]
+    print(f'REVIEW {len(results)} 張，要審 {len(todo)} 次', flush=True)
+    with cf.ThreadPoolExecutor(3) as gpool, cf.ThreadPoolExecutor(2) as cpool:
+        futs = [(gpool if w == 'gemini' else cpool).submit(run, w, f, r) for w, f, r in todo]
+        for fu in cf.as_completed(futs):
+            try:
+                w, f, rv = fu.result()
+            except Exception as e:
+                print('REVIEW_FAIL', e, flush=True); continue
+            results[f][w] = rv
+            f.write_text(json.dumps(results[f], ensure_ascii=False, indent=1))
+            print('REVIEWED', w, f.name, score(rv), rv.get('verdict'), (rv.get('one_line') or rv.get('error', ''))[:80], flush=True)
+    for f, r in results.items(): f.write_text(json.dumps(r, ensure_ascii=False, indent=1))
+    # summary
+    lines = [f'# {rnd} 候選圖檢核', '', '分數＝符合提示、畫風、能直接用、吸引力四項平均（1–5）。G＝Gemini 審、C＝Codex 審；審的人不知道是誰畫的。',
+             '自動檢查：✓ 過、✗ 沒過（原因附後）。字／logo、像現有作品（high）任何一家抓到就列出來。', '']
+    for asset in KIND:
+        rows = [(f, r) for f, r in results.items() if r['asset'] == asset]
+        if not rows: continue
+        lines += [f'## {asset}', '', '| 候選 | 畫的人 | 自動檢查 | G 分 | C 分 | G 判定 | C 判定 | 紅旗 | 摘要 |', '|---|---|---|---|---|---|---|---|---|']
+        def key(fr):
+            g, c = score(fr[1].get('gemini')), score(fr[1].get('codex'))
+            return -((g or 0) + (c or 0))
+        for f, r in sorted(rows, key=key):
+            au = r.get('auto', [])
+            aok = '✓' if all(a['pass'] for a in au) else '✗ ' + '；'.join(x for a in au for x in a['reasons'])[:120]
+            extra = []
+            for a in au:
+                if a['kind'] == 'pixel': extra.append(f"格線 {a['on_grid']:.0%}")
+                if a['kind'] == 'map': extra.append(f"對格 {a['tile_match']:.0%}、錯位 {a['hard_flips']}")
+            if extra: aok += '（' + '，'.join(extra) + '）'
+            flags = []
+            for w in ('gemini', 'codex'):
+                v = r.get(w) or {}
+                if v.get('has_text_or_logo'): flags.append(f'{w[0].upper()}:有字')
+                if v.get('originality_risk') in ('medium', 'high'): flags.append(f"{w[0].upper()}:像{v.get('resembles') or '現有作品'}({v['originality_risk']})")
+            g, c = r.get('gemini') or {}, r.get('codex') or {}
+            one = (g.get('one_line') or '') + (' ／ ' + c['one_line'] if c.get('one_line') else '')
+            lines.append(f"| {r['style']} {Path(r['file']).stem} | {r['source']} | {aok} | {score(g) or '—'} | {score(c) or '—'} | {g.get('verdict', '—')} | {c.get('verdict', '—')} | {'、'.join(flags) or ''} | {one.replace('|', '／')[:160]} |")
+        lines.append('')
+    (outdir / 'summary.md').write_text('\n'.join(lines), encoding='utf-8')
+    print('SUMMARY', outdir / 'summary.md')
+
+
+if __name__ == '__main__':
+    main(sys.argv[1] if len(sys.argv) > 1 else 'styletest')

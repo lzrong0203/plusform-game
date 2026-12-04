@@ -1,0 +1,21 @@
+{
+ "_說明": "島獸。base 是基礎能力（體力、攻擊、防禦、速度）；catchRate 1–255，越大越好收；baseExp 打倒牠能拿到的經驗基準；learnset 是幾級學會什麼招；evolve 是幾級變成什麼（還沒做的先不寫）。art 是各畫風的圖檔。",
+ "monsters": [
+  {
+   "id": "orange_cat", "name": "橘貓", "type": "plain",
+   "base": {"hp": 55, "atk": 52, "def": 45, "spd": 58},
+   "catchRate": 0, "baseExp": 64,
+   "learnset": [[1, "bump"], [1, "glare"], [4, "cat_punch"], [8, "groom"], [12, "gust"]],
+   "dex": "跟在主角身邊的橘貓。很胖，但打架的時候很認真。",
+   "art": {"front": "cat_front", "back": "cat_back"}
+  },
+  {
+   "id": "wanglai", "name": "旺來仔", "type": "sun",
+   "base": {"hp": 50, "atk": 50, "def": 52, "spd": 42},
+   "catchRate": 190, "baseExp": 58,
+   "learnset": [[1, "bump"], [1, "curl"], [5, "pine_headbutt"], [9, "sour_squirt"], [14, "scorch"]],
+   "dex": "住在田邊的鳳梨小獸。頭上的葉子會隨心情豎起來。聽說抱著牠會帶來好運。",
+   "art": {"front": "wanglai_front", "back": "wanglai_front"}
+  }
+ ]
+}

@@ -1,0 +1,142 @@
+{
+ "id": "village_road",
+ "name": "田邊小路（畫風實測）",
+ "width": 27,
+ "height": 18,
+ "tileSize": 48,
+ "legend": {
+  ".": {
+   "name": "草地",
+   "walk": true
+  },
+  ",": {
+   "name": "草叢",
+   "walk": true,
+   "encounter": true
+  },
+  "=": {
+   "name": "泥土路",
+   "walk": true
+  },
+  "-": {
+   "name": "田埂",
+   "walk": true
+  },
+  "B": {
+   "name": "小橋",
+   "walk": true
+  },
+  "~": {
+   "name": "水圳",
+   "walk": false
+  },
+  "p": {
+   "name": "稻田",
+   "walk": false
+  },
+  "T": {
+   "name": "樹",
+   "walk": false
+  },
+  "H": {
+   "name": "房子",
+   "walk": false
+  },
+  "D": {
+   "name": "門",
+   "walk": false
+  },
+  "S": {
+   "name": "招牌",
+   "walk": false
+  },
+  "b": {
+   "name": "長椅",
+   "walk": false
+  },
+  "o": {
+   "name": "電線桿",
+   "walk": false
+  }
+ },
+ "rows": [
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "TT.HHHHHH..TTTTT...HHHHHHTT",
+  "T..HHHHHH..TTTTT...HHHHHH.T",
+  "T..HHHHHH..TTTTT...HHHHHH.T",
+  "T..HHHHHH...bTb....HHHHHH.T",
+  "T..HHHDHHS.........HHHHDH.T",
+  "===========================",
+  "===========================",
+  "T.o.-....~~......o....T...T",
+  "Tppp-pppp~~.,,,,,........TT",
+  "Tppp-pppp~~.,,,,,.........T",
+  "Tppp-pppp~~.,,,,,..,,,,,,.T",
+  "T--------BB.,,,,,..,,,,,,.T",
+  "Tppp-pppp~~........,,,,,,.T",
+  "Tppp-pppp~~........,,,,,,.T",
+  "Tppp-pppp~~......T.,,,,,,.T",
+  "Tppp-pppp~~.T.....T......TT",
+  "TTTTTTTTT~~TTTTTTTTTTTTTTTT"
+ ],
+ "spawn": {
+  "x": 7,
+  "y": 7,
+  "facing": "down"
+ },
+ "encounters": {
+  "rate": 0.12,
+  "table": [
+   {
+    "monster": "wanglai",
+    "minLevel": 3,
+    "maxLevel": 5,
+    "weight": 1
+   }
+  ]
+ },
+ "interactions": [
+  {
+   "x": 6,
+   "y": 5,
+   "text": [
+    "柑仔店的鐵門拉下來了，上面貼著一張紙：",
+    "「颱風要來，今天提早休息。」"
+   ]
+  },
+  {
+   "x": 9,
+   "y": 5,
+   "text": [
+    "招牌被風吹得有點歪。",
+    "上面寫著：「阿嬤的柑仔店　彈珠汽水有冰」"
+   ]
+  },
+  {
+   "x": 23,
+   "y": 5,
+   "text": [
+    "鐵皮屋裡傳來電視的聲音：",
+    "「……颱風預計明天傍晚登陸……」"
+   ]
+  },
+  {
+   "x": 12,
+   "y": 4,
+   "text": [
+    "榕樹下的長椅。平常阿伯們都在這裡下棋。"
+   ]
+  },
+  {
+   "x": 14,
+   "y": 4,
+   "text": [
+    "長椅上有人留了一把蒲扇。"
+   ]
+  }
+ ],
+ "art": {
+  "ehon": "maps/village_road_ehon.png",
+  "pixel": "maps/village_road_pixel.png"
+ }
+}

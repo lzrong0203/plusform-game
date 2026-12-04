@@ -1,0 +1,51 @@
+{
+ "source": "codex",
+ "file": "styletest/codex/cat_ehon.png",
+ "asset": "cat",
+ "style": "ehon",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "styletest/codex/cat_ehon.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    1672,
+    941
+   ],
+   "bg_dev": 0.5,
+   "fg_frac": 0.423,
+   "parts": 3
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "背面坐姿尾巴盤於身前，與正面坐姿未露出尾巴之細節略有不一致"
+  ],
+  "verdict": "keep",
+  "one_line": "完美契合三視圖與溫暖繪本風格，角色造型討喜且規格完整，可直接切圖使用。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 5,
+  "game_ready": 4,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "白底帶有淡淡紙紋，並非指定的純白色塊。",
+   "側面可見深藍色領結繫帶，背面後頸卻缺少對應的繫帶。"
+  ],
+  "verdict": "maybe",
+  "one_line": "三視圖完整，抬爪的步態很討喜，將背景修成純白並補齊後頸繫帶即可分切使用。"
+ }
+}

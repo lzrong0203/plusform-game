@@ -1,0 +1,68 @@
+{
+ "source": "codex",
+ "file": "styletest/codex/cat_pixel.png",
+ "asset": "cat",
+ "style": "pixel",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "styletest/codex/cat_pixel.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    1672,
+    941
+   ],
+   "bg_dev": 0.4,
+   "fg_frac": 0.388,
+   "parts": 3
+  },
+  {
+   "kind": "pixel",
+   "file": "styletest/codex/cat_pixel.png",
+   "pass": false,
+   "reasons": [
+    "橫向格子 13.0px、直向 35.0px 不一樣",
+    "只有 21% 的邊緣落在格線上（<60%，不是真的像素格，處理後會亂）"
+   ],
+   "cell": 24.0,
+   "on_grid": 0.212,
+   "grid": [
+    70,
+    39
+   ]
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 3,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "非真正嚴格網格點陣，邊緣有AI生成的偽像素與抗鋸齒雜訊",
+   "正面坐姿的前後肢透視比例略顯僵硬"
+  ],
+  "verdict": "maybe",
+  "one_line": "三視圖完整且角色討喜，但像素未對齊網格，需手動重繪修整。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 2,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "外輪廓的階梯粗細不一，眼睛和鬍鬚仍是平滑曲線，沒有對齊同一套像素格。",
+   "橘色毛皮帶有漸層，白底也有淡灰紋理，去背時容易留下雜邊。",
+   "側面尾尖幾乎貼到正面圖，側面與背面之間的留白卻寬得多。"
+  ],
+  "verdict": "maybe",
+  "one_line": "三個姿勢清楚，笑臉和領結討喜，但仍需統一像素格、簡化色階並清理背景，才適合切成遊戲角色圖。"
+ }
+}

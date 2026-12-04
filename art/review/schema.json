@@ -1,0 +1,17 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["matches_brief", "style_fit", "game_ready", "appeal", "originality_risk", "resembles", "has_text_or_logo", "defects", "verdict", "one_line"],
+  "properties": {
+    "matches_brief": {"type": "integer", "minimum": 1, "maximum": 5},
+    "style_fit": {"type": "integer", "minimum": 1, "maximum": 5},
+    "game_ready": {"type": "integer", "minimum": 1, "maximum": 5},
+    "appeal": {"type": "integer", "minimum": 1, "maximum": 5},
+    "originality_risk": {"type": "string", "enum": ["low", "medium", "high"]},
+    "resembles": {"type": "string"},
+    "has_text_or_logo": {"type": "boolean"},
+    "defects": {"type": "array", "items": {"type": "string"}},
+    "verdict": {"type": "string", "enum": ["keep", "maybe", "reject"]},
+    "one_line": {"type": "string"}
+  }
+}

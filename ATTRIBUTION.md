@@ -1,0 +1,57 @@
+# 素材來源與授權（ATTRIBUTION）
+
+原則：所有角色、島獸、地圖、介面都自己發想、自己做。不用現成素材包，不用從商業遊戲拆出來的素材，也不用同人素材。每個素材都記下用哪個工具生成、提示詞、誰挑的。
+
+## 程式碼
+
+MIT（見 LICENSE），作者 lzrong0203（不會寫程式 plusForm），由 Claude（Anthropic）協助撰寫。
+
+## 美術
+
+圖由 AI 生成（Gemini、Codex），提示詞與設定都是我們自己寫的。每張候選圖都過三道檢核（tools/art_review.py）：
+1. 程式量：去背乾不乾淨、主體幾塊、像素格對不對齊、地圖有沒有照格子畫（tools/art_check.py）。
+2. 盲審：Gemini 和 Codex 都審每一張，不知道是誰畫的，照 art/review/rubric.md 打分，並特別檢查「像不像現有作品」「有沒有字或 logo」。
+3. Claude 看過才挑；畫風由 Steve 挑。
+
+所有候選圖（包括被淘汰的）都保留在 ~/Projects/plusform-game-media/art/（不進 git，影片素材用），審圖結果在 art/review/。
+像素風的圖都經過 tools/process_art.py 重新對齊成真的像素格（每格一色、限制調色盤）；繪本風只去背與縮放。
+
+### styletest（2026-12-04）
+
+| 遊戲裡的檔案 | 素材 | 生成工具 | 原始候選圖 | 提示詞 | 誰挑的 | 盲審分數（Gemini／Codex） |
+|---|---|---|---|---|---|---|
+| public/assets/styletest/ehon-gemini/map.png | 地圖（繪本風・Gemini 畫） | Gemini Nano Banana Pro（gemini-3-pro-image，2K） | plusform-game-media/art/styletest/gemini/map_ehon_2.png | art/prompts/styletest/map_body.txt＋_style_ehon.txt | Claude（照三道檢核挑；畫風由 Steve 挑） | 4.00／3.50 |
+| public/assets/styletest/ehon-gemini/battlebg.png | 戰鬥背景（繪本風・Gemini 畫） | Gemini Nano Banana Pro（gemini-3-pro-image，2K） | plusform-game-media/art/styletest/gemini/battlebg_ehon_2.png | art/prompts/styletest/battlebg_body.txt＋_style_ehon.txt | Claude（照三道檢核挑；畫風由 Steve 挑） | 4.00／4.00 |
+| public/assets/styletest/ehon-gemini/hero_front/side/back.png | 主角三視圖（繪本風・Gemini 畫） | Gemini Nano Banana Pro（gemini-3-pro-image，2K） | plusform-game-media/art/styletest/gemini/hero_ehon_2.png | art/prompts/styletest/hero_body.txt＋_style_ehon.txt | Claude（照三道檢核挑；畫風由 Steve 挑） | 4.25／4.00 |
+| public/assets/styletest/ehon-gemini/cat_front/side/back.png、cat_battle_back/front.png | 橘貓三視圖（繪本風・Gemini 畫） | Gemini Nano Banana Pro（gemini-3-pro-image，2K） | plusform-game-media/art/styletest/gemini/cat_ehon_1.png | art/prompts/styletest/cat_body.txt＋_style_ehon.txt | Claude（照三道檢核挑；畫風由 Steve 挑） | 4.00／4.25 |
+| public/assets/styletest/ehon-gemini/wanglai_front.png | 旺來仔（鳳梨小獸）（繪本風・Gemini 畫） | Gemini Nano Banana Pro（gemini-3-pro-image，2K） | plusform-game-media/art/styletest/gemini/monster_ehon_a.png | art/prompts/styletest/monster_body.txt＋_style_ehon.txt | Claude（照三道檢核挑；畫風由 Steve 挑） | 4.00／4.50 |
+| public/assets/styletest/ehon-codex/map.png | 地圖（繪本風・Codex 畫） | Codex（codex exec 內建生圖工具） | plusform-game-media/art/styletest/codex/map_ehon.png | art/prompts/styletest/map_body.txt＋_style_ehon.txt（Codex 實際送出的完整提示：art/prompts/styletest/codex/） | Claude（照三道檢核挑；畫風由 Steve 挑） | 4.00／4.25 |
+| public/assets/styletest/ehon-codex/battlebg.png | 戰鬥背景（繪本風・Codex 畫） | Codex（codex exec 內建生圖工具） | plusform-game-media/art/styletest/codex/battlebg_ehon.png | art/prompts/styletest/battlebg_body.txt＋_style_ehon.txt（Codex 實際送出的完整提示：art/prompts/styletest/codex/） | Claude（照三道檢核挑；畫風由 Steve 挑） | 4.00／5.00 |
+| public/assets/styletest/ehon-codex/hero_front/side/back.png | 主角三視圖（繪本風・Codex 畫） | Codex（codex exec 內建生圖工具） | plusform-game-media/art/styletest/codex/hero_ehon.png | art/prompts/styletest/hero_body.txt＋_style_ehon.txt（Codex 實際送出的完整提示：art/prompts/styletest/codex/） | Claude（照三道檢核挑；畫風由 Steve 挑） | 5.00／4.50 |
+| public/assets/styletest/ehon-codex/cat_front/side/back.png、cat_battle_back/front.png | 橘貓三視圖（繪本風・Codex 畫） | Codex（codex exec 內建生圖工具） | plusform-game-media/art/styletest/codex/cat_ehon.png | art/prompts/styletest/cat_body.txt＋_style_ehon.txt（Codex 實際送出的完整提示：art/prompts/styletest/codex/） | Claude（照三道檢核挑；畫風由 Steve 挑） | 4.00／4.50 |
+| public/assets/styletest/ehon-codex/wanglai_front.png | 旺來仔（鳳梨小獸）（繪本風・Codex 畫） | Codex（codex exec 內建生圖工具） | plusform-game-media/art/styletest/codex/monster_ehon.png | art/prompts/styletest/monster_body.txt＋_style_ehon.txt（Codex 實際送出的完整提示：art/prompts/styletest/codex/） | Claude（照三道檢核挑；畫風由 Steve 挑） | 4.00／4.50 |
+| public/assets/styletest/pixel-gemini/map.png | 地圖（像素風・Gemini 畫） | Gemini Nano Banana Pro（gemini-3-pro-image，2K） | plusform-game-media/art/styletest/gemini/map_pixel_3.png | art/prompts/styletest/map_body.txt＋_style_pixel.txt | Claude（照三道檢核挑；畫風由 Steve 挑） | 4.00／3.50 |
+| public/assets/styletest/pixel-gemini/battlebg.png | 戰鬥背景（像素風・Gemini 畫） | Gemini Nano Banana Pro（gemini-3-pro-image，2K） | plusform-game-media/art/styletest/gemini/battlebg_pixel_2.png | art/prompts/styletest/battlebg_body.txt＋_style_pixel.txt | Claude（照三道檢核挑；畫風由 Steve 挑） | 4.00／4.00 |
+| public/assets/styletest/pixel-gemini/hero_front/side/back.png | 主角三視圖（像素風・Gemini 畫） | Gemini Nano Banana Pro（gemini-3-pro-image，2K） | plusform-game-media/art/styletest/gemini/hero_pixel_2.png | art/prompts/styletest/hero_body.txt＋_style_pixel.txt | Claude（照三道檢核挑；畫風由 Steve 挑） | 4.00／3.50 |
+| public/assets/styletest/pixel-gemini/cat_front/side/back.png、cat_battle_back/front.png | 橘貓三視圖（像素風・Gemini 畫） | Gemini Nano Banana Pro（gemini-3-pro-image，2K） | plusform-game-media/art/styletest/gemini/cat_pixel_1.png | art/prompts/styletest/cat_body.txt＋_style_pixel.txt | Claude（照三道檢核挑；畫風由 Steve 挑） | 3.75／3.50 |
+| public/assets/styletest/pixel-gemini/wanglai_front.png | 旺來仔（鳳梨小獸）（像素風・Gemini 畫） | Gemini Nano Banana Pro（gemini-3-pro-image，2K） | plusform-game-media/art/styletest/gemini/monster_pixel_1.png | art/prompts/styletest/monster_body.txt＋_style_pixel.txt | Claude（照三道檢核挑；畫風由 Steve 挑） | 4.00／4.25 |
+| public/assets/styletest/pixel-codex/map.png | 地圖（像素風・Codex 畫） | Codex（codex exec 內建生圖工具） | plusform-game-media/art/styletest/codex/map_pixel.png | art/prompts/styletest/map_body.txt＋_style_pixel.txt（Codex 實際送出的完整提示：art/prompts/styletest/codex/） | Claude（照三道檢核挑；畫風由 Steve 挑） | 4.00／3.50 |
+| public/assets/styletest/pixel-codex/battlebg.png | 戰鬥背景（像素風・Codex 畫） | Codex（codex exec 內建生圖工具） | plusform-game-media/art/styletest/codex/battlebg_pixel.png | art/prompts/styletest/battlebg_body.txt＋_style_pixel.txt（Codex 實際送出的完整提示：art/prompts/styletest/codex/） | Claude（照三道檢核挑；畫風由 Steve 挑） | 4.00／4.00 |
+| public/assets/styletest/pixel-codex/hero_front/side/back.png | 主角三視圖（像素風・Codex 畫） | Codex（codex exec 內建生圖工具） | plusform-game-media/art/styletest/codex/hero_pixel.png | art/prompts/styletest/hero_body.txt＋_style_pixel.txt（Codex 實際送出的完整提示：art/prompts/styletest/codex/） | Claude（照三道檢核挑；畫風由 Steve 挑） | 3.25／3.25 |
+| public/assets/styletest/pixel-codex/cat_front/side/back.png、cat_battle_back/front.png | 橘貓三視圖（像素風・Codex 畫） | Codex（codex exec 內建生圖工具） | plusform-game-media/art/styletest/codex/cat_pixel.png | art/prompts/styletest/cat_body.txt＋_style_pixel.txt（Codex 實際送出的完整提示：art/prompts/styletest/codex/） | Claude（照三道檢核挑；畫風由 Steve 挑） | 3.50／3.25 |
+| public/assets/styletest/pixel-codex/wanglai_front.png | 旺來仔（鳳梨小獸）（像素風・Codex 畫） | Codex（codex exec 內建生圖工具） | plusform-game-media/art/styletest/codex/monster_pixel.png | art/prompts/styletest/monster_body.txt＋_style_pixel.txt（Codex 實際送出的完整提示：art/prompts/styletest/codex/） | Claude（照三道檢核挑；畫風由 Steve 挑） | 3.50／3.75 |
+
+收服用的「小紙傘」圖示是程式直接畫的（src/scenes/Boot.ts），不是生成圖。
+
+## 字型
+
+| 檔案 | 字型 | 授權 | 來源 |
+|---|---|---|---|
+| public/fonts/huninn-subset.woff2（原檔 art/fonts/jf-openhuninn-2.1.ttf） | jf open 粉圓 2.1（justfont） | SIL Open Font License 1.1（art/fonts/jf-openhuninn-LICENSE.txt） | github.com/justfont/open-huninn-font |
+| public/fonts/cubic11-subset.woff2（原檔 art/fonts/Cubic_11.ttf） | 俐方體 11 號 Cubic 11（ACh-K） | 可自由使用、複製、散布、商用（art/fonts/Cubic_11-LICENSE.txt） | github.com/ACh-K/Cubic-11 |
+
+網頁用的是只留遊戲用到的字的子集（tools/subset_fonts.py）。
+
+## 音樂與音效
+
+還沒有。之後用 Gemini Lyria 作曲、音效用程式合成，會記在這裡。

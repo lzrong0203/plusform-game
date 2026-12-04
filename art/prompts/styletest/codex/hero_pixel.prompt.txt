@@ -1,0 +1,7 @@
+Use your image generation tool. Generate exactly one image (landscape 16:9) and save it in the current directory as hero_pixel.png. Do not write or run any code, do not crop or edit the image afterwards; just generate it and save it.
+
+Character turnaround sheet for the ORIGINAL main character of a Taiwanese countryside RPG: a cheerful Taiwanese kid about 11 years old, short black bob haircut with straight bangs, wearing a bright yellow raincoat (hood down, unbuttoned) over a white T-shirt, navy blue shorts, and classic blue-and-white striped rubber slippers. Carries a small green canvas crossbody bag and holds a small closed oil-paper umbrella (traditional Taiwanese Meinong style, pale red with a bamboo handle).
+Show exactly three full-body views side by side in one row, same height, evenly spaced, not overlapping: 1) front view, 2) side view facing right, 3) back view. Relaxed neutral standing pose, arms slightly away from the body.
+Background: pure solid flat white (#FFFFFF), no ground, no cast shadow, no labels.
+
+Art style: crisp retro pixel art like a 16-bit era handheld RPG. Large clearly visible square pixels on a strict grid, limited palette of about 24 colors, flat 2-3 tone shading, clean dark 1-pixel outlines, no anti-aliasing, no gradients, no blur, no painterly texture. Original design, not based on any existing game, anime or franchise. No text, no letters, no numbers, no logos, no signature, no watermark.

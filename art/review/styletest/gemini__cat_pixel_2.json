@@ -1,0 +1,68 @@
+{
+ "source": "gemini",
+ "file": "styletest/gemini/cat_pixel_2.png",
+ "asset": "cat",
+ "style": "pixel",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "styletest/gemini/cat_pixel_2.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2752,
+    1536
+   ],
+   "bg_dev": 0.9,
+   "fg_frac": 0.384,
+   "parts": 3
+  },
+  {
+   "kind": "pixel",
+   "file": "styletest/gemini/cat_pixel_2.png",
+   "pass": false,
+   "reasons": [
+    "只有 48% 的邊緣落在格線上（<60%，不是真的像素格，處理後會亂）"
+   ],
+   "cell": 11.25,
+   "on_grid": 0.48,
+   "grid": [
+    245,
+    137
+   ]
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 3,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "背視圖頸後錯誤出現領結本體",
+   "像素網格未對齊且邊緣帶有插值平滑瑕疵"
+  ],
+  "verdict": "maybe",
+  "one_line": "造形可愛且符合三視圖動作，但背部領結結構錯誤且像素精度需手動重修。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 3,
+  "game_ready": 3,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "背面頸後也畫了完整蝴蝶結，與正面的配戴位置矛盾。",
+   "橘毛與奶油色區塊帶有細微漸層，深色外框局部厚達兩格像素。",
+   "白底帶有淡紋理，無法用單一白色色值乾淨去背。",
+   "正面尾巴與側面尾尖落在同一小段水平範圍，直接垂直切圖會切到尾巴。"
+  ],
+  "verdict": "maybe",
+  "one_line": "三個姿勢清楚討喜，修正背面領結、拉開尾巴間距並統一色塊後，就適合拆成遊戲角色圖。"
+ }
+}

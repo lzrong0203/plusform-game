@@ -1,0 +1,53 @@
+{
+ "source": "gemini",
+ "file": "styletest/gemini/hero_ehon_1.png",
+ "asset": "hero",
+ "style": "ehon",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "styletest/gemini/hero_ehon_1.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2752,
+    1536
+   ],
+   "bg_dev": 1.7,
+   "fg_frac": 0.277,
+   "parts": 3
+  }
+ ],
+ "gemini": {
+  "matches_brief": 3,
+  "style_fit": 5,
+  "game_ready": 3,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "三視圖配件位置左右相反：正面的雨傘在左手、包包在右腰，背面卻鏡像顛倒成雨傘在右手、包包在左腰",
+   "側面視圖完全遺漏了油紙傘配件",
+   "背景帶有水彩紙紋理與微米黃底色，非純平白底（#FFFFFF）"
+  ],
+  "verdict": "maybe",
+  "one_line": "繪本手繪風格與角色台灣鄉村感極佳，但正反面道具左右顛倒且側面缺傘，需修圖校正一致性。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 5,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "背景呈暖白色，帶有紙紋與斑點，增加去背難度。",
+   "正面與背面都有淡紅色紙傘，右向側面卻看不到傘，切換朝向時道具會消失。"
+  ],
+  "verdict": "maybe",
+  "one_line": "黃雨衣和藍白拖鞋讓角色親切好認，補上側面的紙傘並清乾淨底色後即可拆圖使用。"
+ }
+}

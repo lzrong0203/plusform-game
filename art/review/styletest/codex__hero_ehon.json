@@ -1,0 +1,49 @@
+{
+ "source": "codex",
+ "file": "styletest/codex/hero_ehon.png",
+ "asset": "hero",
+ "style": "ehon",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "styletest/codex/hero_ehon.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    1664,
+    936
+   ],
+   "bg_dev": 0.6,
+   "fg_frac": 0.325,
+   "parts": 3
+  }
+ ],
+ "gemini": {
+  "matches_brief": 5,
+  "style_fit": 5,
+  "game_ready": 5,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "完美契合需求的三視圖設定，水彩繪本質感溫潤，藍白拖與油紙傘等在地細節一致且純白背景極易去背。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 5,
+  "game_ready": 4,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "白底帶有極淡的紙紋，拆圖時需額外去背。",
+   "三個視角的頭髮都偏深棕色，與指定的黑髮有落差。"
+  ],
+  "verdict": "maybe",
+  "one_line": "黃雨衣、條紋拖鞋和竹柄紙傘在三個視角都清楚好認，清理底紋、壓深髮色後即可拆圖使用。"
+ }
+}

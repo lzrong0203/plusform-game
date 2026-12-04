@@ -1,0 +1,69 @@
+{
+ "source": "gemini",
+ "file": "styletest/gemini/cat_pixel_1.png",
+ "asset": "cat",
+ "style": "pixel",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "styletest/gemini/cat_pixel_1.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2752,
+    1536
+   ],
+   "bg_dev": 1.2,
+   "fg_frac": 0.379,
+   "parts": 3
+  },
+  {
+   "kind": "pixel",
+   "file": "styletest/gemini/cat_pixel_1.png",
+   "pass": false,
+   "reasons": [
+    "橫向格子 23.0px、直向 11.5px 不一樣",
+    "只有 35% 的邊緣落在格線上（<60%，不是真的像素格，處理後會亂）"
+   ],
+   "cell": 17.25,
+   "on_grid": 0.35,
+   "grid": [
+    160,
+    89
+   ]
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 3,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "背面視角未呈現頸部領結繫帶",
+   "像素邊緣帶有輕微非整數縮放的插值雜點"
+  ],
+  "verdict": "maybe",
+  "one_line": "整體造型符合三視圖規範且神態討喜，僅需手動修正背面細節與像素網格齊整度。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 3,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "白底帶有淡灰色紋理，直接按純白去背會留下雜點。",
+   "橘毛與奶油色胸毛內可見細微漸層，色塊邊緣也略有暈色。",
+   "耳緣與腳底的深色外框多處厚達兩個像素格。",
+   "正面與側面都看得到領結頸帶，背面頸後漏畫。"
+  ],
+  "verdict": "maybe",
+  "one_line": "三個視角完整，橘虎斑配深藍領結很討喜，統一像素色塊與外框、清理白底並補齊頸帶後即可切圖。"
+ }
+}

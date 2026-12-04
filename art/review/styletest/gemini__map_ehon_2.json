@@ -1,0 +1,62 @@
+{
+ "source": "gemini",
+ "file": "styletest/gemini/map_ehon_2.png",
+ "asset": "map",
+ "style": "ehon",
+ "auto": [
+  {
+   "kind": "map",
+   "file": "styletest/gemini/map_ehon_2.png",
+   "pass": true,
+   "reasons": [],
+   "tile_match": 0.933,
+   "edge_flips": 10,
+   "hard_flips": 10,
+   "hard": [
+    "12,0:樹->草叢",
+    "11,1:樹->草叢",
+    "12,1:樹->草叢",
+    "5,4:房子->草地",
+    "6,4:房子->草地",
+    "7,4:房子->泥土路",
+    "8,4:房子->泥土路",
+    "17,15:樹->草叢",
+    "21,15:草叢->樹",
+    "23,15:草叢->樹"
+   ]
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "電線走勢略微僵硬",
+   "榕樹下方木椅透視與樹根接合處稍顯扁平"
+  ],
+  "verdict": "keep",
+  "one_line": "精準還原規劃布局，溫暖手繪繪本風格契合主題，可直接應用。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 3,
+  "style_fit": 5,
+  "game_ready": 2,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "左下縱向田埂與村道之間多了一段草坪，原圖可一路走到路口的田埂在此中斷。",
+   "中央榕樹樹冠過寬，上緣超出畫面，樹根也比配置圖更靠近村道。",
+   "雜貨店鐵捲門偏左、門洞過寬，捲門只關到一半。",
+   "右側兩塊高草都超出配置圖邊界，縮窄了草叢間的通道。"
+  ],
+  "verdict": "maybe",
+  "one_line": "暖褐色筆線和映著天光的水田很有繪本味，但田埂入口與草叢邊界需對齊遊戲格線才能上線。"
+ }
+}

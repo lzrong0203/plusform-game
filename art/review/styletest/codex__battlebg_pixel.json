@@ -1,0 +1,54 @@
+{
+ "source": "codex",
+ "file": "styletest/codex/battlebg_pixel.png",
+ "asset": "battlebg",
+ "style": "pixel",
+ "auto": [
+  {
+   "kind": "pixel",
+   "file": "styletest/codex/battlebg_pixel.png",
+   "pass": false,
+   "reasons": [
+    "橫向格子 33.0px、直向 6.0px 不一樣",
+    "只有 35% 的邊緣落在格線上（<60%，不是真的像素格，處理後會亂）"
+   ],
+   "cell": 19.5,
+   "on_grid": 0.349,
+   "grid": [
+    86,
+    48
+   ]
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "部分電線像素線條稍顯生硬",
+   "水圳排水口接合透視略有瑕疵"
+  ],
+  "verdict": "keep",
+  "one_line": "精準呈現台灣農村水田風貌，戰鬥空間留白得宜且像素風格統一。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 5,
+  "style_fit": 3,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "天空與前景泥地都有漸層，天空中央還有一道筆直的水平色帶。",
+   "稻苗與水面反光的像素大小不一，縮小後容易混成亮點。"
+  ],
+  "verdict": "maybe",
+  "one_line": "榕樹、紅瓦厝與水田帶出台灣農村特色，前景也留足對戰空間，收斂色盤並統一像素網格後即可採用。"
+ }
+}

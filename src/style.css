@@ -1,0 +1,105 @@
+@font-face {
+  font-family: 'Huninn';
+  src: url('/fonts/huninn-subset.woff2') format('woff2');
+  font-display: block;
+}
+@font-face {
+  font-family: 'Cubic11';
+  src: url('/fonts/cubic11-subset.woff2') format('woff2');
+  font-display: block;
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #1f2d26;
+  --fg: #f3ecdc;
+  --accent: #f2c14e;
+  --focus: #ffe066;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Huninn', system-ui, 'PingFang TC', 'Noto Sans TC', sans-serif;
+  min-height: 100%;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 8px 12px;
+  padding-top: max(8px, env(safe-area-inset-top));
+}
+.bar h1 { font-size: 18px; margin: 0; font-weight: normal; opacity: 0.8; }
+
+.sets { display: flex; flex-wrap: wrap; gap: 6px; }
+.sets button {
+  font: inherit;
+  font-size: 15px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 2px solid #5b7364;
+  background: #2b3d33;
+  color: var(--fg);
+  cursor: pointer;
+}
+.sets button[aria-checked='true'] { background: var(--accent); color: #2a2216; border-color: var(--accent); }
+.sets button:focus-visible, .pad button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+main { display: flex; flex-direction: column; align-items: center; }
+
+#game {
+  width: min(100vw, calc((100dvh - 120px) * 1.5), 1440px);
+  aspect-ratio: 3 / 2;
+  position: relative;
+}
+#game canvas { display: block; width: 100% !important; height: 100% !important; }
+#game:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.help { font-size: 14px; opacity: 0.75; margin: 8px 12px; text-align: center; }
+
+/* 觸控方向鍵：只在觸控裝置顯示，貼齊安全區，不擋到畫面 */
+.pad { display: none; }
+@media (pointer: coarse) {
+  .help { display: none; }
+  #game { width: min(100vw, calc((100dvh - 240px) * 1.5)); }
+  .pad {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px;
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+}
+.dpad { display: grid; grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(3, 56px); }
+.dpad .up { grid-area: 1 / 2; }
+.dpad .left { grid-area: 2 / 1; }
+.dpad .right { grid-area: 2 / 3; }
+.dpad .down { grid-area: 3 / 2; }
+.pad button {
+  font-size: 22px;
+  border: 2px solid #5b7364;
+  background: #2b3d33cc;
+  color: var(--fg);
+  border-radius: 12px;
+  touch-action: none;
+}
+.pad button.pressed { background: #5b7364; }
+.ab { display: flex; gap: 16px; align-items: center; }
+.ab button { width: 68px; height: 68px; border-radius: 50%; font-size: 24px; }
+.ab .a { background: #8a4f2a; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

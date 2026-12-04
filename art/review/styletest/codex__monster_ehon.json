@@ -1,0 +1,50 @@
+{
+ "source": "codex",
+ "file": "styletest/codex/monster_ehon.png",
+ "asset": "monster",
+ "style": "ehon",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "styletest/codex/monster_ehon.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    1254,
+    1254
+   ],
+   "bg_dev": 0.6,
+   "fg_frac": 0.429,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "造形生動可愛且契合繪本水彩風格，角色特徵完整符合需求。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 5,
+  "game_ready": 4,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "角色高度約占畫面 96%，葉冠上方留白過窄。",
+   "站姿接近正面，四分之三側面的轉向感偏弱。",
+   "白底可見淡淡紙紋，去背時需留意淺色葉尖。"
+  ],
+  "verdict": "maybe",
+  "one_line": "一高一低的眉毛和蓬亂葉冠讓旺來的俏皮感一眼可辨，調整留白與視角後很適合作為戰鬥立繪。"
+ }
+}

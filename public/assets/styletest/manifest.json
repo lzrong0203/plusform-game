@@ -1,0 +1,89 @@
+{
+ "round": "styletest",
+ "sets": [
+  {
+   "key": "ehon-gemini",
+   "label": "繪本風・Gemini 畫",
+   "style": "ehon",
+   "source": "gemini",
+   "pixelArt": false,
+   "hiDpi": true,
+   "files": {
+    "map": "assets/styletest/ehon-gemini/map.png",
+    "battlebg": "assets/styletest/ehon-gemini/battlebg.png",
+    "hero_front": "assets/styletest/ehon-gemini/hero_front.png",
+    "hero_side": "assets/styletest/ehon-gemini/hero_side.png",
+    "hero_back": "assets/styletest/ehon-gemini/hero_back.png",
+    "cat_front": "assets/styletest/ehon-gemini/cat_front.png",
+    "cat_side": "assets/styletest/ehon-gemini/cat_side.png",
+    "cat_back": "assets/styletest/ehon-gemini/cat_back.png",
+    "cat_battle_back": "assets/styletest/ehon-gemini/cat_battle_back.png",
+    "cat_battle_front": "assets/styletest/ehon-gemini/cat_battle_front.png",
+    "wanglai_front": "assets/styletest/ehon-gemini/wanglai_front.png"
+   }
+  },
+  {
+   "key": "ehon-codex",
+   "label": "繪本風・Codex 畫",
+   "style": "ehon",
+   "source": "codex",
+   "pixelArt": false,
+   "hiDpi": true,
+   "files": {
+    "map": "assets/styletest/ehon-codex/map.png",
+    "battlebg": "assets/styletest/ehon-codex/battlebg.png",
+    "hero_front": "assets/styletest/ehon-codex/hero_front.png",
+    "hero_side": "assets/styletest/ehon-codex/hero_side.png",
+    "hero_back": "assets/styletest/ehon-codex/hero_back.png",
+    "cat_front": "assets/styletest/ehon-codex/cat_front.png",
+    "cat_side": "assets/styletest/ehon-codex/cat_side.png",
+    "cat_back": "assets/styletest/ehon-codex/cat_back.png",
+    "cat_battle_back": "assets/styletest/ehon-codex/cat_battle_back.png",
+    "cat_battle_front": "assets/styletest/ehon-codex/cat_battle_front.png",
+    "wanglai_front": "assets/styletest/ehon-codex/wanglai_front.png"
+   }
+  },
+  {
+   "key": "pixel-gemini",
+   "label": "像素風・Gemini 畫",
+   "style": "pixel",
+   "source": "gemini",
+   "pixelArt": true,
+   "hiDpi": false,
+   "files": {
+    "map": "assets/styletest/pixel-gemini/map.png",
+    "battlebg": "assets/styletest/pixel-gemini/battlebg.png",
+    "hero_front": "assets/styletest/pixel-gemini/hero_front.png",
+    "hero_side": "assets/styletest/pixel-gemini/hero_side.png",
+    "hero_back": "assets/styletest/pixel-gemini/hero_back.png",
+    "cat_front": "assets/styletest/pixel-gemini/cat_front.png",
+    "cat_side": "assets/styletest/pixel-gemini/cat_side.png",
+    "cat_back": "assets/styletest/pixel-gemini/cat_back.png",
+    "cat_battle_back": "assets/styletest/pixel-gemini/cat_battle_back.png",
+    "cat_battle_front": "assets/styletest/pixel-gemini/cat_battle_front.png",
+    "wanglai_front": "assets/styletest/pixel-gemini/wanglai_front.png"
+   }
+  },
+  {
+   "key": "pixel-codex",
+   "label": "像素風・Codex 畫",
+   "style": "pixel",
+   "source": "codex",
+   "pixelArt": true,
+   "hiDpi": false,
+   "files": {
+    "map": "assets/styletest/pixel-codex/map.png",
+    "battlebg": "assets/styletest/pixel-codex/battlebg.png",
+    "hero_front": "assets/styletest/pixel-codex/hero_front.png",
+    "hero_side": "assets/styletest/pixel-codex/hero_side.png",
+    "hero_back": "assets/styletest/pixel-codex/hero_back.png",
+    "cat_front": "assets/styletest/pixel-codex/cat_front.png",
+    "cat_side": "assets/styletest/pixel-codex/cat_side.png",
+    "cat_back": "assets/styletest/pixel-codex/cat_back.png",
+    "cat_battle_back": "assets/styletest/pixel-codex/cat_battle_back.png",
+    "cat_battle_front": "assets/styletest/pixel-codex/cat_battle_front.png",
+    "wanglai_front": "assets/styletest/pixel-codex/wanglai_front.png"
+   }
+  }
+ ]
+}

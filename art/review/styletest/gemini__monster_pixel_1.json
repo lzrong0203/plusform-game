@@ -1,0 +1,63 @@
+{
+ "source": "gemini",
+ "file": "styletest/gemini/monster_pixel_1.png",
+ "asset": "monster",
+ "style": "pixel",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "styletest/gemini/monster_pixel_1.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2048,
+    2048
+   ],
+   "bg_dev": 0.6,
+   "fg_frac": 0.218,
+   "parts": 1
+  },
+  {
+   "kind": "pixel",
+   "file": "styletest/gemini/monster_pixel_1.png",
+   "pass": false,
+   "reasons": [
+    "只有 52% 的邊緣落在格線上（<60%，不是真的像素格，處理後會亂）"
+   ],
+   "cell": 20.5,
+   "on_grid": 0.524,
+   "grid": [
+    100,
+    100
+   ]
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "完全符合需求且角色討喜，像素細節乾淨，去背後即可作為戰鬥素材。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "果皮和冠葉的同色區內有細微漸層，削弱了平塗像素感。",
+   "白底有淡淡斑駁，去背時需留意外框邊緣。"
+  ],
+  "verdict": "maybe",
+  "one_line": "歪翹的葉冠讓旺來有點俏皮，縮小後笑臉仍清楚，將色塊修平並清理白底即可上場。"
+ }
+}

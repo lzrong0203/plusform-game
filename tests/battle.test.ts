@@ -1,0 +1,329 @@
+import { describe, expect, it } from 'vitest';
+import { data, validate } from '../src/core/data';
+import {
+  calcDamage, captureChance, captureRoll, chooseEnemyMove, effectiveness, expReward, forcedSwitch, needSwitch,
+  resolveTurn, stageMul, startBattle, activeMon, type BattleEvent,
+} from '../src/core/battle';
+import { createMon, expForLevel, gainExp, maxHp, movesAtLevel, restore, stat, stats } from '../src/core/monster';
+import { makeRng, scriptedRng } from '../src/core/rng';
+
+const d = data();
+const flat = { atk: 0, def: 0, spd: 0, acc: 0 };
+
+describe('資料', () => {
+  it('JSON 互相對得上', () => {
+    expect(validate(d)).toEqual([]);
+  });
+  it('抓得到故意寫錯的資料', () => {
+    const bad = { ...d, moves: new Map(d.moves) };
+    bad.moves.set('oops', { id: 'oops', name: '錯', type: 'lava', power: 0, accuracy: 120, pp: 1, text: '' });
+    const errs = validate(bad);
+    expect(errs.some((e) => e.includes('lava'))).toBe(true);
+    expect(errs.some((e) => e.includes('命中率'))).toBe(true);
+    expect(errs.some((e) => e.includes('沒威力也沒效果'))).toBe(true);
+  });
+});
+
+describe('屬性相剋', () => {
+  it('雨剋晴、風剋雨、晴剋風', () => {
+    expect(effectiveness('rain', 'sun')).toBe(2);
+    expect(effectiveness('wind', 'rain')).toBe(2);
+    expect(effectiveness('sun', 'wind')).toBe(2);
+  });
+  it('反過來減半、同屬性減半、平都是 1', () => {
+    expect(effectiveness('sun', 'rain')).toBe(0.5);
+    expect(effectiveness('sun', 'sun')).toBe(0.5);
+    expect(effectiveness('plain', 'sun')).toBe(1);
+    expect(effectiveness('rain', 'plain')).toBe(1);
+  });
+});
+
+describe('能力值與經驗', () => {
+  it('公式', () => {
+    expect(stat(50, 10, 'hp')).toBe(30);
+    expect(stat(50, 10, 'atk')).toBe(15);
+    expect(stat(100, 50, 'atk')).toBe(105);
+  });
+  it('一級沒有經驗，越高級要越多', () => {
+    expect(expForLevel(1)).toBe(0);
+    for (let l = 2; l <= 50; l++) expect(expForLevel(l)).toBeGreaterThan(expForLevel(l - 1));
+  });
+  it('建立時體力全滿、招式照等級', () => {
+    const m = createMon('wanglai', 9, makeRng(1));
+    expect(m.hp).toBe(maxHp(m));
+    expect(m.moves.map((x) => x.id)).toEqual(['bump', 'curl', 'pine_headbutt', 'sour_squirt']);
+    expect(movesAtLevel('wanglai', 1).map((x) => x.id)).toEqual(['bump', 'curl']);
+  });
+  it('升級會加體力、學新招；招式滿了要玩家決定', () => {
+    const m = createMon('wanglai', 4, makeRng(1));
+    m.hp -= 3;
+    const hpBefore = m.hp, maxBefore = maxHp(m);
+    const r = gainExp(m, expForLevel(5) - m.exp);
+    expect(r).toHaveLength(1);
+    expect(r[0].learned).toEqual(['pine_headbutt']);
+    expect(m.hp - hpBefore).toBe(maxHp(m) - maxBefore);
+    gainExp(m, expForLevel(14) - m.exp);
+    expect(m.level).toBe(14);
+    expect(m.moves).toHaveLength(4);
+    // 14 級的大太陽：招式已經滿四個 → pending
+    const m2 = createMon('wanglai', 13, makeRng(2));
+    const r2 = gainExp(m2, expForLevel(14) - m2.exp);
+    expect(r2[0].pending).toEqual(['scorch']);
+  });
+  it('一次升好幾級', () => {
+    const m = createMon('orange_cat', 2, makeRng(1));
+    const r = gainExp(m, expForLevel(9) - m.exp);
+    expect(r.map((x) => x.level)).toEqual([3, 4, 5, 6, 7, 8, 9]);
+  });
+  it('restore 回滿', () => {
+    const m = createMon('orange_cat', 5, makeRng(1));
+    m.hp = 1; m.status = 'burn'; m.moves[0].pp = 0;
+    restore(m);
+    expect(m.hp).toBe(maxHp(m));
+    expect(m.status).toBeNull();
+    expect(m.moves[0].pp).toBe(d.moves.get(m.moves[0].id)!.pp);
+  });
+});
+
+describe('傷害', () => {
+  const cat = createMon('orange_cat', 10, makeRng(1));
+  const pine = createMon('wanglai', 10, makeRng(2));
+  it('同屬性加成 1.5 倍', () => {
+    const headbutt = d.moves.get('pine_headbutt')!;
+    const asPlain = { ...headbutt, type: 'plain' };
+    const a = calcDamage(pine, flat, cat, flat, headbutt, 1, false).damage;
+    const b = calcDamage(pine, flat, cat, flat, asPlain, 1, false).damage;
+    expect(a / b).toBeGreaterThan(1.4);
+    expect(a / b).toBeLessThan(1.6);
+  });
+  it('剋制 2 倍、被剋 0.5 倍', () => {
+    const splash = d.moves.get('splash')!;
+    const strong = calcDamage(cat, flat, pine, flat, splash, 1, false);
+    const neutral = calcDamage(cat, flat, cat, flat, splash, 1, false);
+    expect(strong.eff).toBe(2);
+    expect(neutral.eff).toBe(1);
+  });
+  it('會心一擊比較痛、亂數係數在 0.85–1', () => {
+    const bump = d.moves.get('bump')!;
+    const lo = calcDamage(cat, flat, pine, flat, bump, 0.85, false).damage;
+    const hi = calcDamage(cat, flat, pine, flat, bump, 1, false).damage;
+    const crit = calcDamage(cat, flat, pine, flat, bump, 1, true).damage;
+    expect(lo).toBeLessThanOrEqual(hi);
+    expect(crit).toBeGreaterThan(hi);
+  });
+  it('至少 1 點', () => {
+    const weak = createMon('orange_cat', 1, makeRng(1));
+    const tank = createMon('wanglai', 50, makeRng(1));
+    const dmg = calcDamage(weak, flat, tank, { ...flat, def: 6 }, d.moves.get('bump')!, 0.85, false).damage;
+    expect(dmg).toBeGreaterThanOrEqual(1);
+    expect(dmg).toBeLessThanOrEqual(2);
+  });
+  it('能力階段倍率', () => {
+    expect(stageMul(0)).toBe(1);
+    expect(stageMul(1)).toBe(1.5);
+    expect(stageMul(-1)).toBeCloseTo(2 / 3);
+    expect(stageMul(6)).toBe(4);
+    expect(stageMul(-6)).toBe(0.25);
+  });
+});
+
+function texts(ev: BattleEvent[]) {
+  return ev.filter((e) => e.t === 'msg').map((e) => (e as { text: string }).text);
+}
+
+describe('回合', () => {
+  it('速度快的先出手', () => {
+    const fast = createMon('orange_cat', 10, makeRng(1));
+    const slow = createMon('wanglai', 10, makeRng(2));
+    expect(stats(fast).spd).toBeGreaterThan(stats(slow).spd);
+    const st = startBattle([fast], [slow], true);
+    const ev = resolveTurn(st, { kind: 'move', index: 0 }, makeRng(5), {});
+    const moves = ev.filter((e) => e.t === 'move') as { side: string }[];
+    expect(moves[0].side).toBe('player');
+  });
+  it('打倒野生島獸會拿經驗、戰鬥結束', () => {
+    const cat = createMon('orange_cat', 20, makeRng(1));
+    const pine = createMon('wanglai', 2, makeRng(2));
+    const st = startBattle([cat], [pine], true);
+    let ev: BattleEvent[] = [];
+    const rng = makeRng(3);
+    const punch = cat.moves.findIndex((m) => m.id === 'cat_punch');
+    for (let i = 0; i < 10 && !st.result; i++) ev = ev.concat(resolveTurn(st, { kind: 'move', index: punch }, rng, {}));
+    expect(st.result).toBe('win');
+    const exp = ev.find((e) => e.t === 'exp') as { amount: number };
+    expect(exp.amount).toBe(expReward(pine));
+    expect(ev[ev.length - 1]).toEqual({ t: 'end', result: 'win' });
+  });
+  it('我方全倒就輸', () => {
+    const cat = createMon('orange_cat', 2, makeRng(1));
+    const pine = createMon('wanglai', 30, makeRng(2));
+    const st = startBattle([cat], [pine], true);
+    const rng = makeRng(4);
+    for (let i = 0; i < 20 && !st.result; i++) resolveTurn(st, { kind: 'move', index: 1 }, rng, {});
+    expect(st.result).toBe('lose');
+  });
+  it('倒下後還有別隻就要換人，換完繼續打', () => {
+    const a = createMon('orange_cat', 2, makeRng(1));
+    const b = createMon('orange_cat', 30, makeRng(9));
+    const pine = createMon('wanglai', 25, makeRng(2));
+    const st = startBattle([a, b], [pine], true);
+    const rng = makeRng(4);
+    for (let i = 0; i < 20 && !needSwitch(st) && !st.result; i++) resolveTurn(st, { kind: 'move', index: 1 }, rng, {});
+    expect(needSwitch(st)).toBe(true);
+    expect(() => resolveTurn(st, { kind: 'move', index: 0 }, rng, {})).toThrow();
+    forcedSwitch(st, 1);
+    expect(activeMon(st.player)).toBe(b);
+    expect(st.participants).toContain(b.uid);
+    resolveTurn(st, { kind: 'move', index: 0 }, rng, {});
+  });
+  it('沒打中', () => {
+    const cat = createMon('orange_cat', 10, makeRng(1));
+    const pine = createMon('wanglai', 10, makeRng(2));
+    const st = startBattle([cat], [pine], true);
+    // 第一個亂數給敵方 AI（0.99 → 不亂出，選最好的），玩家命中判定 0.999 → 沒中（貓貓拳 95%）
+    cat.moves = [{ id: 'cat_punch', pp: 10 }];
+    const ev = resolveTurn(st, { kind: 'move', index: 0 }, scriptedRng([0.99, 0.999, 0.999, 0.5, 0.5, 0.5]), {});
+    expect(texts(ev)).toContain('但是沒有打中！');
+  });
+  it('招式次數會扣、用完不能用', () => {
+    const cat = createMon('orange_cat', 10, makeRng(1));
+    const pine = createMon('wanglai', 10, makeRng(2));
+    const st = startBattle([cat], [pine], true);
+    const before = cat.moves[1].pp;
+    resolveTurn(st, { kind: 'move', index: 1 }, makeRng(1), {});
+    expect(cat.moves[1].pp).toBe(before - 1);
+    cat.moves[1].pp = 0;
+    expect(() => resolveTurn(st, { kind: 'move', index: 1 }, makeRng(1), {})).toThrow('用完');
+  });
+  it('瞪你喔會讓對方攻擊下降', () => {
+    const cat = createMon('orange_cat', 10, makeRng(1));
+    const pine = createMon('wanglai', 10, makeRng(2));
+    const st = startBattle([cat], [pine], true);
+    const ev = resolveTurn(st, { kind: 'move', index: 1 }, makeRng(7), {});
+    expect(cat.moves[1].id).toBe('glare');
+    expect(st.enemy.stages.atk).toBe(-1);
+    expect(texts(ev)).toContain('旺來仔的攻擊下降了！');
+  });
+  it('曬傷每回合扣血', () => {
+    const cat = createMon('orange_cat', 10, makeRng(1));
+    const pine = createMon('wanglai', 10, makeRng(2));
+    pine.status = 'burn';
+    const st = startBattle([cat], [pine], true);
+    cat.moves = [{ id: 'curl', pp: 10 }];
+    const ev = resolveTurn(st, { kind: 'move', index: 0 }, makeRng(2), {});
+    expect(texts(ev)).toContain('旺來仔曬傷了，好痛！');
+  });
+  it('濕透速度減半', () => {
+    const cat = createMon('orange_cat', 10, makeRng(1));
+    const pine = createMon('wanglai', 10, makeRng(2));
+    const st = startBattle([cat], [pine], true);
+    const before = stats(cat).spd;
+    cat.status = 'soaked';
+    const ev = resolveTurn(st, { kind: 'move', index: 1 }, makeRng(5), {});
+    const first = ev.find((e) => e.t === 'move') as { side: string };
+    expect(before).toBeGreaterThan(stats(pine).spd);
+    expect(stats(pine).spd).toBeGreaterThan(before / 2);
+    expect(first.side).toBe('enemy');
+  });
+});
+
+describe('收服', () => {
+  it('體力越少越好收、好紙傘比較好收', () => {
+    const pine = createMon('wanglai', 5, makeRng(2));
+    const full = captureChance(pine, 1);
+    pine.hp = 1;
+    const low = captureChance(pine, 1);
+    const better = captureChance(pine, 1.5);
+    expect(low).toBeGreaterThan(full);
+    expect(better).toBeGreaterThanOrEqual(low);
+  });
+  it('橘貓收不到（捕獲率 0）', () => {
+    const cat = createMon('orange_cat', 5, makeRng(2));
+    expect(captureChance(cat, 1.5)).toBe(0);
+    expect(captureRoll(cat, 1.5, makeRng(1)).success).toBe(false);
+  });
+  it('統計上成功率接近公式', () => {
+    const pine = createMon('wanglai', 5, makeRng(2));
+    const p = captureChance(pine, 1);
+    const rng = makeRng(42);
+    let ok = 0;
+    for (let i = 0; i < 4000; i++) if (captureRoll(pine, 1, rng).success) ok++;
+    expect(Math.abs(ok / 4000 - p)).toBeLessThan(0.03);
+  });
+  it('用紙傘會扣背包、收到就結束', () => {
+    const cat = createMon('orange_cat', 5, makeRng(1));
+    const pine = createMon('wanglai', 3, makeRng(2));
+    pine.hp = 1;
+    const st = startBattle([cat], [pine], true);
+    const bag = { good_umbrella: 1 };
+    const ev = resolveTurn(st, { kind: 'item', itemId: 'good_umbrella' }, scriptedRng([0]), bag);
+    expect(bag.good_umbrella).toBe(0);
+    expect(st.result).toBe('caught');
+    expect(ev.find((e) => e.t === 'throw')).toMatchObject({ shakes: 3, success: true });
+  });
+  it('沒有道具不能用', () => {
+    const st = startBattle([createMon('orange_cat', 5)], [createMon('wanglai', 3)], true);
+    expect(() => resolveTurn(st, { kind: 'item', itemId: 'paper_umbrella' }, makeRng(1), {})).toThrow();
+  });
+  it('對戰不能收服、不能逃', () => {
+    const st = startBattle([createMon('orange_cat', 5)], [createMon('wanglai', 3)], false);
+    const ev = resolveTurn(st, { kind: 'item', itemId: 'paper_umbrella' }, makeRng(1), { paper_umbrella: 1 });
+    expect(texts(ev)).toContain('別人的島獸不能收服！');
+    expect(texts(resolveTurn(st, { kind: 'run' }, makeRng(1), {}))).toContain('這是對戰，不能逃跑！');
+  });
+});
+
+describe('逃跑與敵方 AI', () => {
+  it('比對方快很多一定逃得掉', () => {
+    const st = startBattle([createMon('orange_cat', 40)], [createMon('wanglai', 2)], true);
+    resolveTurn(st, { kind: 'run' }, makeRng(1), {});
+    expect(st.result).toBe('run');
+  });
+  it('逃不掉時對方會出手', () => {
+    const st = startBattle([createMon('orange_cat', 2)], [createMon('wanglai', 40)], true);
+    const ev = resolveTurn(st, { kind: 'run' }, scriptedRng([0.99, 0.99, 0.5, 0.5, 0.5]), {});
+    expect(texts(ev)).toContain('逃不掉！');
+    expect(ev.some((e) => e.t === 'move' && e.side === 'enemy')).toBe(true);
+  });
+  it('敵方大多選最痛的招', () => {
+    const st = startBattle([createMon('orange_cat', 10)], [createMon('wanglai', 10)], true);
+    // 0.99 → 不亂出
+    const i = chooseEnemyMove(st, scriptedRng([0.99]));
+    expect(activeMon(st.enemy).moves[i].id).toBe('pine_headbutt');
+  });
+  it('招式全部用完就沒招', () => {
+    const st = startBattle([createMon('orange_cat', 10)], [createMon('wanglai', 10)], true);
+    for (const s of activeMon(st.enemy).moves) s.pp = 0;
+    expect(chooseEnemyMove(st, makeRng(1))).toBe(-1);
+    const ev = resolveTurn(st, { kind: 'move', index: 0 }, makeRng(1), {});
+    expect(texts(ev).some((t) => t.includes('沒有招式可以用了'))).toBe(true);
+  });
+});
+
+describe('隨機打很多場也不會壞', () => {
+  it('1000 場隨機戰鬥：體力不超過上限也不變負、戰鬥一定會結束', () => {
+    const rng = makeRng(2026);
+    for (let n = 0; n < 1000; n++) {
+      const p = [createMon('orange_cat', rng.int(1, 30), rng), createMon('wanglai', rng.int(1, 30), rng)];
+      const e = [createMon('wanglai', rng.int(1, 30), rng)];
+      const st = startBattle(p, e, rng.chance(0.7));
+      const bag = { paper_umbrella: 3, herb_tea: 3 };
+      for (let t = 0; t < 200 && !st.result; t++) {
+        if (needSwitch(st)) { forcedSwitch(st, st.player.party.findIndex((m) => m.hp > 0)); continue; }
+        const me = activeMon(st.player);
+        const usable = me.moves.map((s, i) => ({ s, i })).filter((x) => x.s.pp > 0);
+        const r = rng.next();
+        const action = r < 0.05 && st.wild ? { kind: 'run' as const }
+          : r < 0.1 && bag.paper_umbrella > 0 ? { kind: 'item' as const, itemId: 'paper_umbrella' }
+          : usable.length ? { kind: 'move' as const, index: rng.pick(usable).i } : { kind: 'run' as const };
+        if (action.kind === 'run' && !st.wild) { for (const s of me.moves) s.pp = 5; continue; }
+        resolveTurn(st, action, rng, bag);
+        for (const m of [...st.player.party, ...st.enemy.party]) {
+          expect(m.hp).toBeGreaterThanOrEqual(0);
+          expect(m.hp).toBeLessThanOrEqual(maxHp(m));
+        }
+      }
+      expect(st.result).not.toBeNull();
+    }
+  });
+});

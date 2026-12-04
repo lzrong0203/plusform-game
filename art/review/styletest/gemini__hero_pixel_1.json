@@ -1,0 +1,68 @@
+{
+ "source": "gemini",
+ "file": "styletest/gemini/hero_pixel_1.png",
+ "asset": "hero",
+ "style": "pixel",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "styletest/gemini/hero_pixel_1.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2752,
+    1536
+   ],
+   "bg_dev": 1.0,
+   "fg_frac": 0.35,
+   "parts": 3
+  },
+  {
+   "kind": "pixel",
+   "file": "styletest/gemini/hero_pixel_1.png",
+   "pass": false,
+   "reasons": [
+    "只有 40% 的邊緣落在格線上（<60%，不是真的像素格，處理後會亂）"
+   ],
+   "cell": 11.5,
+   "on_grid": 0.4,
+   "grid": [
+    239,
+    134
+   ]
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "正背面視角的斜背包與背帶方向出現鏡像矛盾",
+   "側面視角的雨傘持握手勢與前後視角略有出入"
+  ],
+  "verdict": "maybe",
+  "one_line": "像素美術風格與在地氛圍表現良好，僅需修正背面背包的左右向位錯誤。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 3,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "中央側視圖朝左，與指定的朝右方向相反。",
+   "雨衣與膚色帶有柔和漸層，偏離指定的二至三階平塗。",
+   "白底帶有細微灰紋，無法用單一白色色值乾淨去背。",
+   "側視圖的收傘遮住大半小腿，縮小後腳部輪廓不易辨認。"
+  ],
+  "verdict": "maybe",
+  "one_line": "黃雨衣配藍白拖鞋讓主角討喜又好認，修正側面朝向、收斂色階並清理白底後即可拆圖使用。"
+ }
+}

@@ -1,0 +1,58 @@
+{
+ "source": "gemini",
+ "file": "styletest/gemini/map_ehon_3.png",
+ "asset": "map",
+ "style": "ehon",
+ "auto": [
+  {
+   "kind": "map",
+   "file": "styletest/gemini/map_ehon_3.png",
+   "pass": true,
+   "reasons": [],
+   "tile_match": 0.875,
+   "edge_flips": 13,
+   "hard_flips": 8,
+   "hard": [
+    "15,0:樹->草叢",
+    "17,0:樹->草叢",
+    "14,3:樹->草叢",
+    "5,4:房子->田埂",
+    "7,4:房子->泥土路",
+    "8,4:房子->泥土路",
+    "4,10:田埂->房子",
+    "12,12:草叢->樹"
+   ]
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "精確重現佈局規劃且風格溫暖討喜，具備極佳的遊戲背景實用性。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 3,
+  "style_fit": 5,
+  "game_ready": 2,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "左下方的縱向田埂變窄，北端在田邊中斷，沒有接上土路。",
+   "土路中央多了一根電線桿，底圖只有左右兩根。",
+   "榕樹樹冠過寬，上緣超出畫面，與邊界樹叢連成一片。",
+   "雜貨店鐵捲門偏在指定門位左側，門位本身仍半開。",
+   "機車兩輪都停在土路上，占用了路面。"
+  ],
+  "verdict": "reject",
+  "one_line": "紅瓦、塑膠矮凳和紙紋水彩很有台灣鄉間氣息，但田埂斷開、多出的電線桿占位，無法直接套用既有地圖格線。"
+ }
+}

@@ -1,0 +1,68 @@
+{
+ "source": "gemini",
+ "file": "styletest/gemini/hero_pixel_2.png",
+ "asset": "hero",
+ "style": "pixel",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "styletest/gemini/hero_pixel_2.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2752,
+    1536
+   ],
+   "bg_dev": 1.1,
+   "fg_frac": 0.292,
+   "parts": 3
+  },
+  {
+   "kind": "pixel",
+   "file": "styletest/gemini/hero_pixel_2.png",
+   "pass": false,
+   "reasons": [
+    "只有 44% 的邊緣落在格線上（<60%，不是真的像素格，處理後會亂）"
+   ],
+   "cell": 11.5,
+   "on_grid": 0.437,
+   "grid": [
+    239,
+    134
+   ]
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "側視圖雨傘角度傾斜且傘柄形狀與正背面不一致",
+   "側視圖頭部比例略大於正背面"
+  ],
+  "verdict": "keep",
+  "one_line": "點陣風格精確且符合台灣本土特色設定，僅需微調側視圖細節即可使用。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 3,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "正面用左手持傘，背面換成右手，切換朝向時傘會跳位。",
+   "側面的傘柄呈鉤狀，美濃油紙傘的直竹柄特徵不明顯。",
+   "黃雨衣與黑髮帶有細微漸層，削弱了像素色塊的俐落感。",
+   "白底帶有淡灰紋理，直接移除純白色會留下雜點。"
+  ],
+  "verdict": "maybe",
+  "one_line": "黃雨衣與藍白拖鞋讓角色一眼好認，統一持傘手、整理色階與白底後，就適合拆成三向角色圖。"
+ }
+}

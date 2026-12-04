@@ -1,0 +1,57 @@
+{
+ "_說明": "畫風實測四套素材各用哪張候選圖（檔名對應 ~/Projects/plusform-game-media/art/styletest/<source>/）。選的人與理由寫在 art/review/styletest/picks.md。",
+ "sets": [
+  {
+   "key": "ehon-gemini",
+   "label": "繪本風・Gemini 畫",
+   "style": "ehon",
+   "source": "gemini",
+   "picks": {
+    "map": "map_ehon_2.png",
+    "battlebg": "battlebg_ehon_2.png",
+    "hero": "hero_ehon_2.png",
+    "cat": "cat_ehon_1.png",
+    "monster": "monster_ehon_a.png"
+   }
+  },
+  {
+   "key": "ehon-codex",
+   "label": "繪本風・Codex 畫",
+   "style": "ehon",
+   "source": "codex",
+   "picks": {
+    "map": "map_ehon.png",
+    "battlebg": "battlebg_ehon.png",
+    "hero": "hero_ehon.png",
+    "cat": "cat_ehon.png",
+    "monster": "monster_ehon.png"
+   }
+  },
+  {
+   "key": "pixel-gemini",
+   "label": "像素風・Gemini 畫",
+   "style": "pixel",
+   "source": "gemini",
+   "picks": {
+    "map": "map_pixel_3.png",
+    "battlebg": "battlebg_pixel_2.png",
+    "hero": "hero_pixel_2.png",
+    "cat": "cat_pixel_1.png",
+    "monster": "monster_pixel_1.png"
+   }
+  },
+  {
+   "key": "pixel-codex",
+   "label": "像素風・Codex 畫",
+   "style": "pixel",
+   "source": "codex",
+   "picks": {
+    "map": "map_pixel.png",
+    "battlebg": "battlebg_pixel.png",
+    "hero": "hero_pixel.png",
+    "cat": "cat_pixel.png",
+    "monster": "monster_pixel.png"
+   }
+  }
+ ]
+}

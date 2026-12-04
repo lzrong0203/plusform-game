@@ -1,0 +1,14 @@
+{
+ "_說明": "屬性相剋。chart[攻][守] = 倍率，沒寫的是 1。雨剋晴（雲遮住太陽）、風剋雨（風把雨雲吹散）、晴剋風（太平洋高壓把颱風推走）；同屬性互打減半。平沒有相剋。",
+ "types": [
+  {"id": "sun", "name": "晴", "color": "#e8962e"},
+  {"id": "rain", "name": "雨", "color": "#3b86c9"},
+  {"id": "wind", "name": "風", "color": "#4fae8f"},
+  {"id": "plain", "name": "平", "color": "#a8957a"}
+ ],
+ "chart": {
+  "sun": {"wind": 2, "rain": 0.5, "sun": 0.5},
+  "rain": {"sun": 2, "wind": 0.5, "rain": 0.5},
+  "wind": {"rain": 2, "sun": 0.5, "wind": 0.5}
+ }
+}

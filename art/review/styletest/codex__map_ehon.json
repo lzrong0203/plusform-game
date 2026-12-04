@@ -1,0 +1,55 @@
+{
+ "source": "codex",
+ "file": "styletest/codex/map_ehon.png",
+ "asset": "map",
+ "style": "ehon",
+ "auto": [
+  {
+   "kind": "map",
+   "file": "styletest/codex/map_ehon.png",
+   "pass": true,
+   "reasons": [],
+   "tile_match": 0.956,
+   "edge_flips": 4,
+   "hard_flips": 6,
+   "hard": [
+    "12,0:樹->草地",
+    "13,0:樹->草地",
+    "14,0:樹->草地",
+    "21,4:房子->泥土路",
+    "2,5:草地->樹",
+    "17,6:泥土路->房子"
+   ]
+  }
+ ],
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 5,
+  "game_ready": 3,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "榕樹樹冠過寬，頂端與上緣樹叢連成一片。",
+   "雜貨店鐵捲門比配置圖的門位寬，中心略偏左。",
+   "兩根電線桿都過高，桿頂伸入路面太深。",
+   "稻田間的縱向田埂偏窄，右側兩塊高草的上緣都超出預定範圍。"
+  ],
+  "verdict": "maybe",
+  "one_line": "暖色筆觸與水田倒影很有臺灣鄉間的繪本味，田埂和高草邊界仍需對齊格線才能直接上圖。"
+ },
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "精準遵循色塊配置圖，繪本水彩質感溫暖且細節生動，可直接導入遊戲使用。",
+  "_model": "gemini-3.8-flash"
+ }
+}

@@ -1,0 +1,58 @@
+{
+ "source": "gemini",
+ "file": "styletest/gemini/monster_ehon_b.png",
+ "asset": "monster",
+ "style": "ehon",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "styletest/gemini/monster_ehon_b.png",
+   "pass": false,
+   "reasons": [
+    "主體有 5 塊，預期 1 塊（多了可能是多畫了東西或字）"
+   ],
+   "size": [
+    2048,
+    2048
+   ],
+   "bg_dev": 3.5,
+   "fg_frac": 0.415,
+   "parts": 5
+  }
+ ],
+ "gemini": {
+  "matches_brief": 3,
+  "style_fit": 4,
+  "game_ready": 2,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": true,
+  "defects": [
+   "畫面含多組輔助草圖與表情，非單一角色立繪",
+   "含有英文標註文字及指示線",
+   "背景非純白且留有紙張底紋與地面陰影"
+  ],
+  "verdict": "maybe",
+  "one_line": "角色造型甜美且繪本風格到位，但屬於概念設定頁面，需重新裁切與修整背景方能使用。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 2,
+  "style_fit": 5,
+  "game_ready": 1,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": true,
+  "defects": [
+   "主角接近正面，四分之三視角不明顯。",
+   "周圍多了背面圖、兩張表情特寫和水果小景。",
+   "英文手寫標註、箭頭與圈線散布畫面，部分圈線壓在果皮和葉臂上。",
+   "背景是米白色紋理紙，腳下有投影，不符純白底要求。",
+   "背面圖的身體下方多了一撮像尾巴的葉片。"
+  ],
+  "verdict": "reject",
+  "one_line": "蓬亂葉冠和暖褐色鉛筆線很有繪本味，但多視圖排版與壓在角色上的註記，讓這張圖無法直接當作戰鬥立繪。"
+ }
+}

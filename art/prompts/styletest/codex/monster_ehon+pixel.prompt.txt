@@ -1,0 +1,11 @@
+Use your image generation tool. Generate two separate images and save them in the current directory as PNG files. Do not write or run any code; just generate the images and save them.
+
+Image 1, save as monster_ehon.png (square):
+Character design sheet for an ORIGINAL creature in a Taiwanese countryside monster-collecting RPG. The creature is called "Wang-lai" (a pun on the Taiwanese word for pineapple, meaning "good fortune comes").
+It is a small round pineapple critter about the size of a house cat: its whole body is a plump golden-yellow pineapple with a soft diamond cross-hatch rind pattern and little brown dots, a spiky crown of green pineapple leaves on top that looks like a messy hairdo, two short stubby feet, two tiny leaf-shaped arms, big round dark eyes with white highlights, a small open happy mouth, rosy cheeks. Cheerful and a bit cheeky, sunny personality. Standing pose, three-quarter front view, full body, centered, filling about 70% of the frame.
+Background: pure solid flat white (#FFFFFF), nothing else in the image, no ground, no cast shadow, no frame.
+It must not resemble any existing franchise creature: no ears, no tail, no ball shapes, no lightning or electric motifs.
+Art style: warm hand-painted children's picture-book illustration. Gouache and watercolor on textured paper, visible paper grain and soft brush strokes, gentle colored-pencil linework in dark warm brown (not black), soft afternoon light, slightly muted sun-faded palette (rice-paddy greens, straw yellow, sky blue, brick red, tin-roof grey). Cozy, gentle and a little humorous. Original design, not based on any existing game, anime or franchise. No text, no letters, no numbers, no logos, no signature, no watermark.
+
+Image 2, save as monster_pixel.png (square): the same creature design, same pose, as pixel art.
+Art style: crisp retro pixel art like a 16-bit era handheld RPG. Large clearly visible square pixels on a strict grid, limited palette of about 24 colors, flat 2-3 tone shading, clean dark 1-pixel outlines, no anti-aliasing, no gradients, no blur, no painterly texture. Original design, not based on any existing game, anime or franchise. No text, no letters, no numbers, no logos, no signature, no watermark.
