@@ -51,6 +51,14 @@ async function boot() {
     game.canvas.addEventListener('pointerdown', () => game.canvas.focus());
   });
 
+  // 玩到一半打開「減少動態」：一直重複的動畫（地上的紙飄、野生島獸發抖、紙下的光）馬上停，不用等換場景（12/04 Codex review）
+  window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (e) => {
+    if (!e.matches) return;
+    for (const sc of game.scene.getScenes(true)) {
+      for (const t of sc.tweens.getTweens()) if (t.isInfinite) t.stop();
+    }
+  });
+
   buildSetPicker(game);
   exposeTestHooks(game);
 }
@@ -225,7 +233,8 @@ function exposeTestHooks(game: Phaser.Game) {
     flag: (k: string, v = true) => { session.game.flags[k] = v; },
     set: () => session.set.key,
     // 對話框在畫布上的位置（遊戲座標），自動試玩檢查有沒有被觸控按鈕蓋住
-    say: (lines: string[]) => (active() as unknown as { testSay?: (l: string[]) => void })?.testSay?.(lines),
+    say: (lines: string[]) => (active() as unknown as { testSay?: (l: string[]) => boolean })?.testSay?.(lines) ?? false,
+    cutscene: (id: string) => (active() as unknown as { testCutscene?: (id: string) => boolean })?.testCutscene?.(id) ?? false,
     dialogRect: () => {
       const sc = active() as unknown as { dialogRect?: () => { x: number; y: number; w: number; h: number } };
       return { ...(sc?.dialogRect?.() ?? { x: 0, y: 0, w: 0, h: 0 }), canvasW: game.scale.width / RES };

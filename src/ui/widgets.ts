@@ -264,6 +264,9 @@ export class Menu {
   }
 
   /** 游標移到第 i 個 */
+  /** 自動試玩用：每一項的字和能不能選 */
+  get entries() { return this.items.map((x) => ({ label: x.label, sub: x.sub ?? '', disabled: !!x.disabled })); }
+
   setIndex(i: number) {
     this.index = Math.max(0, Math.min(this.items.length - 1, i));
     this.refresh();

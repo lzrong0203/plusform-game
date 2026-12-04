@@ -12,6 +12,7 @@ type Snap = {
   pickups?: string[];
   page?: string | null;
   cutscene?: string | null;
+  menuItems?: { label: string; sub: string; disabled: boolean }[] | null;
 };
 type Game = { map: string; x: number; y: number; money: number; flags: Record<string, boolean>; bag: Record<string, number>; party: { species: string; hp: number; level: number }[]; lastHeal?: { map: string; x: number; y: number } };
 
@@ -224,6 +225,8 @@ test('村子：標題、開場、阿嬤補血、柑仔店、草叢收服、存�
         const bag = (await game(page)).bag;
         const idx = Object.keys(bag).filter((k) => bag[k] > 0).indexOf('paper_umbrella');
         await tap(page, 'right'); await tap(page, 'confirm'); await page.waitForTimeout(80);
+        // 游標不一定在第一項（提示過撐傘會放在傘上），先回到左上角
+        for (let k = 0; k < 4; k++) { await tap(page, 'up'); await tap(page, 'left'); }
         // 道具選單是兩欄：往下一列是 +2、往右是 +1
         for (let k = 0; k < Math.floor(idx / 2); k++) await tap(page, 'down');
         if (idx % 2) await tap(page, 'right');
@@ -303,8 +306,11 @@ test('竹林小路：走出村子、阿明看到你就來挑戰、打贏才讓�
 });
 
 test('廟埕：廟公補血、石獅仔頭目戰、第三張作業、結尾', async ({ page }) => {
+  test.setTimeout(120000); // v0.3 結尾前多了三張作業並排
   await newGame(page, 8);
   await pf(page, 'boost', 16);
+  // 前兩張作業當作已經撿了（結尾前要三張並排）
+  await pf(page, 'flag', 'page1'); await pf(page, 'flag', 'page2');
   await warp(page, 'temple_square', 1, 3);
   // 廟公
   await goTo(page, 12, 7);
@@ -331,8 +337,14 @@ test('廟埕：廟公補血、石獅仔頭目戰、第三張作業、結尾', as
   await page.goto('/?skiptitle=1');
   await waitScene(page, 'overworld');
   await waitDialog(page, '跳回右邊的石座');
-  for (let i = 0; i < 60 && !((await snap(page)).dialog ?? '').includes('到這裡'); i++) { await tap(page, 'confirm'); await page.waitForTimeout(110); }
+  // 第三張作業之後：三張作業並排（v0.3），漩渦一張一張浮出來，再講一句
+  let sawRow = false;
+  for (let i = 0; i < 80 && !((await snap(page)).dialog ?? '').includes('到這裡'); i++) {
+    if ((await snap(page)).cutscene === 'pages') sawRow = true;
+    await tap(page, 'confirm'); await page.waitForTimeout(110);
+  }
   await waitDialog(page, '到這裡');
+  expect(sawRow, '結尾前三張作業並排').toBe(true);
   await clearDialog(page);
   const g = await game(page);
   expect(g.flags.beat_lion && g.flags.demoEnd).toBe(true);
@@ -413,6 +425,34 @@ test('打輸了：回到上次休息的地方，體力恢復', async ({ page }) 
   const g = await game(page);
   expect([g.map, g.x, g.y]).toEqual(['village_road', 23, 6]);
   expect(g.party.every((m) => m.hp > 1)).toBe(true);
+});
+
+// 12/04 v0.2.1 錄影：體力滿的時候也能喝青草茶（「恢復了 0 點體力」），白白浪費一回合和一瓶
+test('戰鬥道具：體力滿的時候青草茶反灰，游標直接在小紙傘上', async ({ page }) => {
+  await newGame(page, 11);
+  await goTo(page, 12, 8);
+  await pf(page, 'forceEncounter');
+  await stepIntoGrass(page);
+  await waitScene(page, 'battle');
+  expect(await battleTurn(page)).toBe('command');
+  await tap(page, 'right'); await tap(page, 'confirm'); // 道具
+  await expect.poll(async () => (await snap(page)).menuItems?.length ?? 0).toBeGreaterThan(1);
+  const s = await snap(page);
+  const tea = s.menuItems!.findIndex((x) => x.label === '青草茶');
+  const umb = s.menuItems!.findIndex((x) => x.label === '小紙傘');
+  expect(s.menuItems![tea].disabled, '青草茶反灰').toBe(true);
+  expect(s.menuItems![tea].sub).toContain('體力是滿的');
+  expect(s.menu, '游標在小紙傘').toBe(umb);
+  // 硬要選青草茶：沒反應，還在選單裡
+  for (let k = 0; k < 4; k++) { await tap(page, 'up'); await tap(page, 'left'); }
+  for (let k = 0; k < Math.floor(tea / 2); k++) await tap(page, 'down');
+  if (tea % 2) await tap(page, 'right');
+  await tap(page, 'confirm');
+  await page.waitForTimeout(300);
+  const after = await snap(page);
+  expect(after.phase).toBe('command');
+  expect(after.dialog ?? '').not.toContain('恢復了');
+  expect((await game(page)).bag.herb_tea, '青草茶沒有少').toBeGreaterThan(0);
 });
 
 // 12/04：剛進地圖大圖上傳到顯示卡會卡一下，過場的時鐘直接用 scene.time.now 相減，卡住的那幾秒就「演完了」；
@@ -631,13 +671,14 @@ test.describe('小手機橫放（667×375）', () => {
     await waitIntro(page);
     await clearDialog(page);
     const longest = [
-      '廟公：「聽說海邊和山上也有守護小獸被吹走……颱風來之前，還有很多地方要跑喔。」',
+      '廟公：「說不定就是早上那陣怪風。海邊和山上也有小獸被吹走，這些帶著路上用。」',
       '廟公：「這個漩渦……老一輩的人說，大風颱來之前，會先掉一陣『風颱仔』下來。」',
-      '作業上的漩渦，到底是誰畫的？颱風還沒到，海邊和山上的島獸還在等你。下一版見！',
+      '謝謝你試玩！颱風還沒到，海邊和山上的島獸還在等你。下一版見！',
       '這個瀏覽器不讓網頁存資料（可能是無痕模式，或儲存空間滿了）。可以繼續玩，但關掉網頁進度就不見了。',
     ];
     for (const line of longest) {
-      await pf(page, 'say', [line]);
+      // say 只在地圖空著的時候才接（劇情中插話會卡住劇情），接到為止
+      await expect.poll(() => pf(page, 'say', [line])).toBe(true);
       await waitDialog(page, line.slice(0, 4));
       await tap(page, 'confirm'); // 先顯示完整句子
       await page.waitForTimeout(200);

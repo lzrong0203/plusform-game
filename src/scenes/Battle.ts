@@ -303,15 +303,24 @@ export class BattleScene extends Phaser.Scene {
       return;
     }
     this.hidePrompt();
+    const me = activeMon(this.st.player);
+    const full = me.hp >= maxHp(me);
+    const wild = this.st.wild;
     const items = ids.map((id) => {
       const it = d.items.get(id)!;
       let sub = `剩 ${bag[id]} 個`;
-      const wild = this.st.wild;
       if (it.kind === 'capture') sub += wild ? `　收服機會約 ${Math.round(captureChance(activeMon(this.st.enemy), it.bonus) * 100)}%` : '　這場不能用';
-      return { label: it.name, sub, disabled: it.kind === 'capture' && !wild };
+      // 體力滿的時候補品反灰：12/04 v0.2.1 錄影裡喝了一瓶「恢復了 0 點體力」，白白浪費一回合和一瓶
+      if (it.kind === 'heal' && full) sub += '　體力是滿的';
+      return { label: it.name, sub, disabled: (it.kind === 'capture' && !wild) || (it.kind === 'heal' && full) };
     });
     this.reopenMenu = () => this.itemMenu();
     const m = new Menu(this, this.theme, items, this.wideRect());
+    // 游標放在最可能要用的：提示過「現在撐傘」就放在傘上，不然放在第一個能用的
+    const kinds = ids.map((id) => d.items.get(id)!.kind);
+    const capture = this.st.calmHinted ? items.findIndex((x, i) => kinds[i] === 'capture' && !x.disabled) : -1;
+    const first = items.findIndex((x) => !x.disabled);
+    m.setIndex(capture >= 0 ? capture : Math.max(0, first));
     m.onSelect = (i) => this.act({ kind: 'item', itemId: ids[i] });
     m.onCancel = () => this.commandMenu();
     this.setMenu(m);
@@ -431,10 +440,14 @@ export class BattleScene extends Phaser.Scene {
           this.refreshBox(side);
           break;
         }
-        case 'throw':
+        case 'throw': {
+          const was = this.tremble !== null;
           this.stopTremble();
           await this.playThrow(e.shakes, e.success);
+          // 沒收成、牠也還沒冷靜下來：繼續發抖（12/04 Codex review：丟一次傘就永遠不抖了）
+          if (!e.success && was && !this.st.calmHinted) this.startTremble();
           break;
+        }
         case 'charge': {
           // 頭目蓄力：原地抖幾下，讓玩家注意到下一句預告
           if (rm) break;
@@ -636,6 +649,7 @@ export class BattleScene extends Phaser.Scene {
     return {
       phase: this.phase, result: this.st.result, dialog: this.dialog.isOpen ? this.dialog.currentText : null,
       menu: this.menu ? this.menu.index : null,
+      menuItems: this.menu ? this.menu.entries : null,
       itemColor: this.phase === 'command' ? this.menu?.colorOf(1) ?? null : null,
       charging: this.st.enemy.charging !== null,
       player: { species: p.species, hp: p.hp, level: p.level }, enemy: { species: e.species, hp: e.hp, level: e.level },

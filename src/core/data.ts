@@ -56,6 +56,10 @@ export interface TrainerDef {
 }
 
 /** 腳本步驟（見 src/data/scripts.json 的說明） */
+/** 程式演的過場：wind 開場怪風；pages 三張作業並排（第三張之後） */
+export const CUTSCENES = ['wind', 'pages'] as const;
+export type Cutscene = (typeof CUTSCENES)[number];
+
 export type ScriptStep =
   | { say: string[] }
   | { heal: true }
@@ -70,7 +74,7 @@ export type ScriptStep =
   /** 撿到一張作業：設旗標（page 就是旗標名），把那張圖攤開給玩家看，同時說 say 這幾句 */
   | { page: string; say: string[] }
   /** 用程式演的小過場（沒有字）：wind 是開場的怪風把作業吹走 */
-  | { cutscene: 'wind' }
+  | { cutscene: Cutscene }
   | { ending: true };
 
 export interface GameData {
@@ -148,7 +152,7 @@ export function validate(d: GameData): string[] {
       if ('if' in st) { ref(st.then); ref(st.else); }
       if ('emote' in st && !['surprise', 'question', 'sweat', 'heart'].includes(st.icon)) errs.push(`腳本 ${id} 的符號不存在：${st.icon}`);
       if ('page' in st && !d.pages.has(st.page)) errs.push(`腳本 ${id} 的作業不存在：${st.page}`);
-      if ('cutscene' in st && st.cutscene !== 'wind') errs.push(`腳本 ${id} 的過場不存在：${st.cutscene}`);
+      if ('cutscene' in st && !CUTSCENES.includes(st.cutscene)) errs.push(`腳本 ${id} 的過場不存在：${st.cutscene}`);
     }
   }
   for (const p of d.pages.values()) if (!(p.swirl >= 1 && p.swirl <= 4)) errs.push(`作業 ${p.id} 的 swirl 要在 1–4`);

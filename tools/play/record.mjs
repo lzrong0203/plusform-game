@@ -1,6 +1,7 @@
 // 里程碑錄影：自動玩一輪（v0.2：標題 → 開場怪風 → 阿嬤 → 撿第一張作業 → 柑仔店 → 草叢收服 → 竹林粉筆字、被阿明攔、撿第二張作業 → 廟埕粉筆字 → 石獅仔、第三張作業 → 結尾 → 選單看作業），
 // 用一般人看得懂的速度（對話停留讀得完、走路按住方向鍵連續走）。
-// 用法：node tools/play/record.mjs <網址，例 http://localhost:5189/> <輸出資料夾> [寬 高]
+// 用法：node tools/play/record.mjs <網址，例 http://localhost:5189/> <輸出資料夾> [寬 高] [phone]
+//   加 phone：照手機橫拿錄（例 844 390 phone），有觸控鍵、手機版面的字，給 AI 試玩員評手機清晰度用（v0.2 盲測：電腦版面縮小會誤判字太小）
 // 輸出 <輸出資料夾>/raw.webm（Playwright 錄的畫面，沒有聲音）與 log.json（每一段開始的秒數，剪片用；bgm 是每首配樂開始的秒數）。
 // 接著跑 tools/play/finish_recording.py 合上配樂、轉成 16:9 與直式 mp4。
 // 為了讓影片不要太長，打阿明和石獅仔之前用測試掛鉤把隊伍等級拉高（boost），log 裡會記下來。
@@ -8,10 +9,14 @@ import { chromium } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const [url = 'http://localhost:5189/', out = 'rec', W = '1280', H = '720'] = process.argv.slice(2);
+const [url = 'http://localhost:5189/', out = 'rec', W = '1280', H = '720', mode = ''] = process.argv.slice(2);
+const phone = mode === 'phone';
 fs.mkdirSync(out, { recursive: true });
 const browser = await chromium.launch();
-const ctx = await browser.newContext({ viewport: { width: +W, height: +H }, recordVideo: { dir: out, size: { width: +W, height: +H } } });
+const ctx = await browser.newContext({
+  viewport: { width: +W, height: +H }, recordVideo: { dir: out, size: { width: +W, height: +H } },
+  ...(phone ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {}),
+});
 const p = await ctx.newPage();
 const errors = [];
 p.on('pageerror', (e) => errors.push(e.message));
@@ -108,9 +113,12 @@ async function itemIndex(id) {
   const bag = (await pf('game')).bag;
   return Object.keys(bag).filter((k) => bag[k] > 0).indexOf(id);
 }
+/** 道具選單是兩欄：往下一列是 +2、往右是 +1（12/04：只按「下」會一直選到左欄的青草茶）。游標可能不在第一項，先回到左上角 */
 async function useItem(i) {
   await tap('right'); await wait(250); await tap('confirm'); await wait(600);
-  for (let k = 0; k < i; k++) { await tap('down'); await wait(200); }
+  for (let k = 0; k < 4; k++) { await tap('up'); await tap('left'); }
+  for (let k = 0; k < Math.floor(i / 2); k++) { await tap('down'); await wait(200); }
+  if (i % 2) { await tap('right'); await wait(200); }
   await wait(300); await tap('confirm');
 }
 async function fight(plan) {
@@ -124,7 +132,8 @@ async function fight(plan) {
   }
 }
 
-await p.goto(`${url}?new=1&seed=20261204&record=1`);
+// 電腦版：record=1 只留遊戲畫面；手機版：留觸控鍵，nostart 跳過「開始玩」（錄影不能切全螢幕）
+await p.goto(`${url}?new=1&seed=20261204&${phone ? 'nostart=1' : 'record=1'}`);
 await scene('title');
 mark('標題畫面');
 await wait(3500);

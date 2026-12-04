@@ -52,7 +52,17 @@ export function showEmote(scene: Phaser.Scene, theme: Theme, at: { x: number; y:
   place();
   scene.events.on(Phaser.Scenes.Events.UPDATE, place);
   return new Promise((done) => {
-    const end = () => { scene.events.off(Phaser.Scenes.Events.UPDATE, place); c.destroy(); done(); };
+    // 正常演完和換場景（遇敵、換地圖）都走這裡，只清一次（12/04 Codex review：換場景後還在更新已刪掉的符號、Promise 不會結束）
+    let ended = false;
+    const end = () => {
+      if (ended) return;
+      ended = true;
+      scene.events.off(Phaser.Scenes.Events.UPDATE, place);
+      scene.events.off(Phaser.Scenes.Events.SHUTDOWN, end);
+      if (c.active) c.destroy();
+      done();
+    };
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, end);
     if (reducedMotion()) { scene.time.delayedCall(ms, end); return; }
     c.setScale(0.3).setAlpha(0);
     scene.tweens.add({ targets: c, scale: 1, alpha: 1, duration: 170, ease: 'Back.out' });

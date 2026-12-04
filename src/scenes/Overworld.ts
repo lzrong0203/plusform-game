@@ -14,7 +14,7 @@ import { bottomBand, DialogBox } from '../ui/widgets';
 import { DIM_BG, OUTLINE, RES, mapZoom, splitCameras, viewSize } from '../ui/view';
 import { dimmedKey, outlinedKey } from '../ui/look';
 import { makeBubble, setActionLabel, showBubble } from '../ui/hints';
-import { makePaper, openPage } from '../ui/page';
+import { kidLine, makePaper, openPage, openPagesRow } from '../ui/page';
 import { playWind } from '../ui/wind';
 import { announce } from '../ui/announce';
 import { VERSION } from '../version';
@@ -207,10 +207,14 @@ export class OverworldScene extends Phaser.Scene {
     img.setCrop(0, 0, W, H - cut);
     GRASS_BANDS.forEach((b, i) => {
       const top = H - cut + Math.round(cut * b.from), bottom = H - cut + Math.round(cut * b.to);
-      w.feet[i].setTexture(img.texture.key, img.frame.name).setFlipX(img.flipX).setOrigin(img.originX, img.originY)
+      const f = w.feet[i];
+      if (f.texture.key !== img.texture.key || f.frame.name !== img.frame.name) f.setTexture(img.texture.key, img.frame.name);
+      f.setFlipX(img.flipX).setOrigin(img.originX, img.originY)
         .setPosition(img.x, img.y).setScale(img.scaleX, img.scaleY).setRotation(img.rotation)
-        .setDepth(img.depth).setAlpha(b.alpha).setVisible(true)
+        .setAlpha(b.alpha).setVisible(true)
         .setCrop(0, top, W, bottom - top);
+      // Phaser 每次 setDepth 都會排一次整個畫面，深度一樣就不設（12/04 Codex review）
+      if (f.depth !== img.depth) f.setDepth(img.depth);
     });
   }
 
@@ -339,6 +343,8 @@ export class OverworldScene extends Phaser.Scene {
     if (i >= 0) { this.pickups[i].sprite.destroy(); this.pickups.splice(i, 1); }
     const close = openPage(this, session.theme, pg);
     this.pageOpen = id;
+    // 紙上的字只畫在畫面上：先唸題目和小孩寫的那句（12/04 Codex review）
+    announce(`我的家鄉（${pg.n}）${pg.title}。紙上寫著：${kidLine(pg.id)}`);
     await this.dialog.show(lines);
     close();
     this.pageOpen = null;
@@ -366,6 +372,20 @@ export class OverworldScene extends Phaser.Scene {
     });
     this.cutsceneOn = null;
     if (first && !reducedMotion()) await this.lookAt(first.sprite.x, first.sprite.y);
+  }
+
+  /** 三張作業並排看（第三張之後）：漩渦一張一張浮出來，只講一句，讓玩家自己看出它一直跟著 */
+  private async comparePages() {
+    const pages = [...data().pages.values()].filter((p) => session.game.flags[p.id]);
+    if (pages.length < 2) return;
+    this.cutsceneOn = 'pages';
+    announce(`把撿回來的${pages.length}張作業排在一起：每一張的右上角都有同一個漩渦，一張比一張大，後來還多了兩隻眼睛。`);
+    const row = openPagesRow(this, session.theme, pages);
+    await row.ready;
+    const n = ['', '一', '兩', '三', '四', '五'][pages.length] ?? String(pages.length);
+    await this.dialog.show([`把撿回來的${n}張作業排在一起。`, '「……那個漩渦，是不是一直跟著我們？」']);
+    row.close();
+    this.cutsceneOn = null;
   }
 
   /** 鏡頭移過去看一下（看得到、不會被對話框蓋住就不移），再回到主角身上 */
@@ -549,7 +569,7 @@ export class OverworldScene extends Phaser.Scene {
       healed: () => { g.lastHeal = { map: g.map, x: g.x, y: g.y, facing: g.facing }; },
       emote: (who, icon) => this.emote(who, icon as Emote),
       page: (id, lines) => this.showPage(id, lines),
-      cutscene: (id) => (id === 'wind' ? this.windCutscene() : Promise.resolve()),
+      cutscene: (id) => (id === 'wind' ? this.windCutscene() : id === 'pages' ? this.comparePages() : Promise.resolve()),
       ending: () => this.ending(),
     };
   }
@@ -643,7 +663,7 @@ export class OverworldScene extends Phaser.Scene {
   private async ending() {
     session.game.flags.demoEnd = true;
     saveGame();
-    await this.dialog.show([`── ${VERSION} 到這裡 ──`, '謝謝你試玩！', '作業上的漩渦，到底是誰畫的？颱風還沒到，海邊和山上的島獸還在等你。下一版見！', '（可以繼續在這三個地方逛、收服島獸。）']);
+    await this.dialog.show([`── ${VERSION} 到這裡 ──`, '謝謝你試玩！颱風還沒到，海邊和山上的島獸還在等你。下一版見！', '（可以繼續在這三個地方逛、收服島獸。）']);
   }
 
   // ---------- 選單 ----------
@@ -794,8 +814,20 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   /** 自動試玩用：直接顯示幾句對話（檢查長句排不排得下） */
+  /** 自動測試用：地圖空著的時候才說話（劇情進行中插話會把原本的劇情卡住，12/04 Codex review） */
   testSay(lines: string[]) {
-    void this.dialog.show(lines);
+    if (this.busy || this.dialog.isOpen || this.menus.open) return false;
+    this.busy = true;
+    void this.dialog.show(lines).then(() => { this.busy = false; });
+    return true;
+  }
+
+  /** 自動測試、截圖用：直接演一段過場（地圖空著的時候） */
+  testCutscene(id: string) {
+    if (this.busy || this.dialog.isOpen || this.menus.open) return false;
+    this.busy = true;
+    void (this.host().cutscene?.(id) ?? Promise.resolve()).then(() => { this.busy = false; });
+    return true;
   }
 
   /** 能不能重開場景換畫風：沒有對話、選單、腳本，也沒在走路 */

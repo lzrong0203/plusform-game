@@ -203,6 +203,8 @@ function useMove(st: BattleState, side: Side, index: number, rng: Rng, ev: Battl
       ev.push({ t: 'msg', text: `${name}頭暈到搞錯方向，撞到自己了！` });
       const dmg = Math.max(1, Math.floor(maxHp(m, d) / 10));
       applyDamage(st, side, dmg, ev, 1, false, d);
+      // 蓄力被打斷：下次要衝撞前重新預告，不會沒預告就撞過來（12/04 Codex review）
+      f.charging = null;
       return;
     }
   }

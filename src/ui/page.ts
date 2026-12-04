@@ -9,6 +9,7 @@ import { RES, viewSize } from './view';
 import { BAND, uiOffset } from './widgets';
 
 /** 每張作業下面那行小孩寫的字（主角暑假前畫的，跟颱風無關） */
+export const kidLine = (id: string) => KID_LINE[id] ?? '';
 const KID_LINE: Record<string, string> = {
   page1: '阿嬤家前面是稻田，阿橘最喜歡睡在門口。',
   page2: '竹林裡的小橋，走起來會搖。',
@@ -34,13 +35,54 @@ export function paperTexture(scene: Phaser.Scene) {
   return key;
 }
 
-/** 地上一張還沒撿的作業：放在格子中間，輕輕飄（減少動態時不動） */
+/** 紙下面的光暈：中間亮、往外淡掉 */
+function glowTexture(scene: Phaser.Scene) {
+  const key = 'paper_glow';
+  if (scene.textures.exists(key)) return key;
+  const r = 26 * RES;
+  const g = scene.make.graphics({}, false);
+  for (let i = 12; i >= 1; i--) g.fillStyle(0xfff6d2, 0.1).fillCircle(r, r, (r * i) / 12);
+  g.generateTexture(key, r * 2, r * 2);
+  g.destroy();
+  return key;
+}
+
+/** 一閃一閃的小星星（四個尖角） */
+function sparkleTexture(scene: Phaser.Scene) {
+  const key = 'paper_sparkle';
+  if (scene.textures.exists(key)) return key;
+  const r = 7 * RES, k = RES;
+  const g = scene.make.graphics({}, false);
+  g.fillStyle(0xffffff, 1);
+  g.fillTriangle(r, 0, r - 1.6 * k, r, r + 1.6 * k, r).fillTriangle(r, 2 * r, r - 1.6 * k, r, r + 1.6 * k, r);
+  g.fillTriangle(0, r, r, r - 1.6 * k, r, r + 1.6 * k).fillTriangle(2 * r, r, r, r - 1.6 * k, r, r + 1.6 * k);
+  g.generateTexture(key, r * 2, r * 2);
+  g.destroy();
+  return key;
+}
+
+/**
+ * 地上一張還沒撿的作業：放在格子中間，輕輕飄；下面有一圈光、偶爾閃一下（盲測 v0.2.1：紙太小、沒提示，容易錯過）。
+ * 減少動態時不飄、不閃，光暈還在。光暈和星星跟著紙顯示／消失。
+ */
 export function makePaper(scene: Phaser.Scene, x: number, y: number) {
   const s = scene.add.image(x, y, paperTexture(scene)).setScale(1 / RES).setDepth(0.6).setAngle(-12);
+  const glow = scene.add.image(x, y + 4, glowTexture(scene)).setScale(1 / RES).setDepth(0.55).setAlpha(1);
+  const spark = scene.add.image(x + 9, y - 12, sparkleTexture(scene)).setScale(0).setDepth(0.62);
   if (!reducedMotion()) {
     scene.tweens.add({ targets: s, angle: 10, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     scene.tweens.add({ targets: s, y: y - 3, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    scene.tweens.add({ targets: glow, scale: 1.25 / RES, alpha: 0.6, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    scene.tweens.add({ targets: spark, scale: 1.3 / RES, angle: 45, duration: 300, yoyo: true, repeat: -1, repeatDelay: 1300, ease: 'Sine.out' });
   }
+  const sync = () => { glow.setVisible(s.visible); spark.setVisible(s.visible); };
+  scene.events.on(Phaser.Scenes.Events.UPDATE, sync);
+  s.once(Phaser.GameObjects.Events.DESTROY, () => {
+    scene.events.off(Phaser.Scenes.Events.UPDATE, sync);
+    // 一直重複的 tween 要一起停，不然撿走以後還在更新已刪掉的紙（12/04 Codex review）
+    scene.tweens.killTweensOf([s, glow, spark]);
+    glow.destroy(); spark.destroy();
+  });
   return s;
 }
 
@@ -120,6 +162,13 @@ export function openPage(scene: Phaser.Scene, _theme: Theme, p: PageDef) {
   drawSwirl(sw, p.swirl);
   card.add(sw);
 
+  // 攤開的時候畫面大小變了（手機網址列收起、轉向、全螢幕）：暗幕和紙跟著重排（12/04 Codex review）
+  const relayout = () => {
+    const v = viewSize(scene), off = uiOffset(scene);
+    dim.setSize(v.width, v.height);
+    c.setPosition(off.x, off.y);
+  };
+  scene.scale.on(Phaser.Scale.Events.RESIZE, relayout);
   if (!reducedMotion()) {
     c.setAlpha(0); dim.setAlpha(0);
     card.setScale(0.9);
@@ -129,5 +178,77 @@ export function openPage(scene: Phaser.Scene, _theme: Theme, p: PageDef) {
     sw.setAlpha(0);
     scene.tweens.add({ targets: sw, alpha: 1, delay: 450, duration: 700 });
   }
-  return () => { c.destroy(); dim.destroy(); };
+  return () => { scene.scale.off(Phaser.Scale.Events.RESIZE, relayout); c.destroy(); dim.destroy(); };
+}
+
+/**
+ * 三張作業並排（第三張之後；盲測 v0.2.1 Codex：「讓玩家並排看三張作業的右上角，把發現那雙眼睛的機會留給玩家」）。
+ * 先攤開，角落的漩渦一張一張浮出來、跳一下，接著圖變淡、只剩漩渦清楚，不用字說破。
+ * ready 在漩渦都浮出來之後 resolve；close 關掉。
+ */
+export function openPagesRow(scene: Phaser.Scene, _theme: Theme, pages: PageDef[]) {
+  const o = uiOffset(scene);
+  const { width: W, height: H } = viewSize(scene);
+  const rm = reducedMotion();
+  const dim = scene.add.rectangle(0, 0, W, H, 0x000000, 0.6).setOrigin(0).setDepth(900).setScrollFactor(0);
+  const c = scene.add.container(o.x, o.y).setDepth(1095).setScrollFactor(0);
+  const n = pages.length, gap = 18, top = 16, bottom = BAND.y - 14;
+  const cardW = Math.floor((960 - gap * (n + 1)) / n);
+  const head = 30, pad = 10;
+  // 單張作業頁的圖有多高（漩渦照比例縮）
+  const singlePicH = (BAND.y - 24) - 34 - 42 - 12;
+  const pics: Phaser.GameObjects.Image[] = [];
+  const swirls: Phaser.GameObjects.Graphics[] = [];
+  const nums = ['一', '二', '三', '四', '五', '六', '七', '八'];
+  const tilt = [-1.6, 0.8, -0.6, 1.2];
+  pages.forEach((p, i) => {
+    const tex = session.tex(p.image);
+    const src = scene.textures.get(tex).getSourceImage() as { width: number; height: number };
+    let picW = cardW - pad * 2, picH = Math.round(picW * src.height / src.width);
+    const maxPicH = bottom - top - head - pad * 2;
+    if (picH > maxPicH) { picH = maxPicH; picW = Math.round(picH * src.width / src.height); }
+    const cardH = head + picH + pad * 2;
+    const card = scene.add.container(gap + cardW / 2 + i * (cardW + gap), top + cardH / 2).setAngle(rm ? 0 : tilt[i % tilt.length]);
+    c.add(card);
+    const g = scene.add.graphics();
+    g.fillStyle(0x000000, 0.3).fillRect(-cardW / 2 + 4, -cardH / 2 + 6, cardW, cardH);
+    g.fillStyle(0xfbf7ec, 1).fillRect(-cardW / 2, -cardH / 2, cardW, cardH);
+    g.lineStyle(1, 0xd8cfb8, 1).strokeRect(-cardW / 2, -cardH / 2, cardW, cardH);
+    card.add(g);
+    card.add(scene.add.text(-cardW / 2 + pad + 2, -cardH / 2 + 6, `（${nums[p.n - 1] ?? p.n}）${p.title}`,
+      { fontFamily: 'Huninn, sans-serif', color: '#3d4a66', fontSize: '18px', resolution: RES * 1.5 }));
+    const picY = -cardH / 2 + head;
+    const pic = scene.add.image(0, picY, tex).setOrigin(0.5, 0).setDisplaySize(picW, picH);
+    card.add(pic);
+    pics.push(pic);
+    const sw = scene.add.graphics().setPosition(-picW / 2 + picW * p.swirlAt[0], picY + picH * p.swirlAt[1]);
+    // 三張並排的紙比較小，漩渦照比例縮會只剩幾個像素：三張都放大 1.4 倍（一張比一張大的差別不變）
+    drawSwirl(sw, p.swirl, (picH / singlePicH) * 1.4);
+    card.add(sw);
+    swirls.push(sw);
+  });
+
+  let ready: Promise<void>;
+  if (rm) {
+    pics.forEach((x) => x.setAlpha(0.45));
+    ready = Promise.resolve();
+  } else {
+    c.setAlpha(0); dim.setAlpha(0);
+    scene.tweens.add({ targets: [c, dim], alpha: 1, duration: 220 });
+    swirls.forEach((sw, i) => {
+      sw.setAlpha(0);
+      scene.tweens.add({ targets: sw, alpha: 1, delay: 500 + i * 650, duration: 380 });
+      scene.tweens.add({ targets: sw, scale: 1.35, delay: 500 + i * 650 + 380, duration: 180, yoyo: true, ease: 'Sine.out' });
+    });
+    const t = 500 + n * 650 + 300;
+    scene.tweens.add({ targets: pics, alpha: 0.45, delay: t, duration: 600 });
+    ready = new Promise((r) => scene.time.delayedCall(t + 700, r));
+  }
+  const relayout = () => {
+    const v = viewSize(scene), off = uiOffset(scene);
+    dim.setSize(v.width, v.height);
+    c.setPosition(off.x, off.y);
+  };
+  scene.scale.on(Phaser.Scale.Events.RESIZE, relayout);
+  return { ready, close: () => { scene.scale.off(Phaser.Scale.Events.RESIZE, relayout); c.destroy(); dim.destroy(); } };
 }

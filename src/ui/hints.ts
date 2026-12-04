@@ -5,6 +5,7 @@
 import Phaser from 'phaser';
 import type { Theme } from '../theme';
 import { reducedMotion } from '../input';
+import { announce } from './announce';
 
 /** 泡泡大小（設計單位）：34×22，下面一個小尾巴指著人 */
 const BW = 34, BH = 22, TAIL = 6;
@@ -34,7 +35,11 @@ export function showBubble(scene: Phaser.Scene, g: Phaser.GameObjects.Graphics, 
 }
 
 /** 手機 A 鍵旁的字。null 就藏起來。電腦沒有觸控鍵，這個元素也不會顯示。 */
+let lastLabel: string | null = null;
 export function setActionLabel(text: string | null) {
+  // 觸控鍵整塊是 aria-hidden，螢幕閱讀器看不到 A 鍵旁的字：換了才唸一次，走動時不重複（12/04 Codex review）
+  if (text && text !== lastLabel) announce(`可以按確認：${text}`);
+  lastLabel = text;
   const el = document.getElementById('actLabel');
   if (!el) return;
   if (text) { el.textContent = text; el.hidden = false; }

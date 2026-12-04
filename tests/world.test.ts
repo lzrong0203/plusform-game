@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { data } from '../src/core/data';
-import { newGame } from '../src/core/game';
+import { load, newGame, save } from '../src/core/game';
 import { exitAt, npcPlace, trainerSees, type MapDef } from '../src/core/map';
 import { maxHp } from '../src/core/monster';
 import { makeRng } from '../src/core/rng';
@@ -125,6 +125,30 @@ describe('腳本', () => {
     await runScript('lion_after', host);
     expect(g.flags.page3).toBe(true);
     expect(log.join()).toContain('風颱仔');
+  });
+  it('第三張作業之後三張並排看，再到結尾；贈禮只說一句', () => {
+    const steps = data().scripts.lion_after;
+    const i = steps.findIndex((s) => 'cutscene' in s && s.cutscene === 'pages');
+    const page3 = steps.findIndex((s) => 'page' in s && s.page === 'page3');
+    const end = steps.findIndex((s) => 'ending' in s);
+    expect(page3).toBeGreaterThanOrEqual(0);
+    expect(i).toBeGreaterThan(page3);
+    expect(end).toBe(i + 1);
+    for (const s of steps) if ('give' in s) expect(s.quiet, `${s.give} 不另外說「得到了」`).toBe(true);
+  });
+  it('v0.1 已經打完石獅仔的舊存檔：讀檔時補上第三張作業，不重發道具（12/04 Codex review）', () => {
+    const mem = new Map<string, string>();
+    const store = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v) } as unknown as Storage;
+    const g = newGame(MAPS[START_MAP], makeRng(1));
+    g.flags.beat_lion = true; g.flags.demoEnd = true;
+    const umbrellas = g.bag.good_umbrella ?? 0;
+    save(g, store);
+    const back = load(store)!;
+    expect(back.flags.page3).toBe(true);
+    expect(back.bag.good_umbrella ?? 0).toBe(umbrellas);
+    // 還沒打過石獅仔的不會多拿
+    const g2 = newGame(MAPS[START_MAP], makeRng(2)); save(g2, store);
+    expect(load(store)!.flags.page3).toBeFalsy();
   });
   it('阿嬤的話跟著進度變', async () => {
     const a = fakeHost(); await runScript('grandma', a.host);

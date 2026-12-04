@@ -412,6 +412,30 @@ describe('頭目的蓄力大招', () => {
     expect(smart - naive).toBeGreaterThanOrEqual(0.1);
   });
 
+  it('頭暈撞到自己會打斷蓄力：下次衝撞前一定再預告一次（12/04 Codex review）', () => {
+    let interrupted = 0;
+    for (let seed = 1; seed <= 80; seed++) {
+      const rng = makeRng(seed);
+      const lion = createMon('stone_lion', 9, rng);
+      const kite = createMon('kite', 9, rng);
+      const st = startBattle([kite], [lion], false, { name: '石獅仔', guardian: true });
+      const gust = kite.moves.findIndex((m) => m.id === 'gust');
+      expect(gust).toBeGreaterThanOrEqual(0);
+      let prev = '';
+      for (let t = 0; t < 20 && !st.result; t++) {
+        kite.hp = maxHp(kite); // 只看石獅仔怎麼出招，風吹仔不要倒
+        const charging = st.enemy.charging !== null;
+        const ev = resolveTurn(st, { kind: 'move', index: gust }, rng, {});
+        const selfHit = ev.some((e) => e.t === 'msg' && e.text.includes('撞到自己') && e.text.startsWith('石獅仔'));
+        if (selfHit && charging) interrupted++;
+        const rush = ev.some((e) => e.t === 'move' && e.side === 'enemy' && e.moveId === 'stone_rush');
+        if (rush) expect(prev, `種子 ${seed} 第 ${t + 1} 回合：衝撞前一回合要有預告`).toBe('charge');
+        prev = ev.some((e) => e.t === 'charge') ? 'charge' : selfHit ? 'self' : 'other';
+      }
+    }
+    expect(interrupted, '有測到「蓄力中撞到自己」的情況').toBeGreaterThan(0);
+  });
+
   it('蓄力大招只給頭目，玩家的島獸學不到', () => {
     const bad = { ...d, species: new Map(d.species) };
     bad.species.set('wanglai', { ...d.species.get('wanglai')!, learnset: [[1, 'stone_rush']] });

@@ -1,0 +1,14 @@
+You are a playtester and an experienced mobile game designer. Attached is a 5-minute recording of an automated playthrough of an early build (v0.2.1) of a small browser RPG: explore a Taiwanese countryside village before a typhoon, befriend/collect island creatures with a paper umbrella, turn-based battles, one rival kid, one boss (a stone temple lion), a short ending. Planned full game length: about one hour. Most players will play on a PHONE held sideways (the game canvas fills the screen; translucent touch controls are drawn on top but are not visible in this recording). The recording is 1280x720; imagine it shrunk to a 6-inch phone. The automated player levels up its party with a test shortcut before the rival and the boss, so those fights are shorter than a real player's.
+
+Be honest and specific; this feedback decides what we change next. Do not be polite for its own sake.
+
+Answer in Traditional Chinese (Taiwan usage), JSON only, following the schema:
+- first_impression: 2–3 sentences.
+- clarity_on_phone (1–5) + clarity_notes: on a phone-sized screen, can you instantly tell where the player character is, what is walkable vs. blocked, what is tall grass (where creatures hide), who/what you can talk to, and is the text readable? Name concrete moments with timestamps.
+- art_cohesion (1–5) + art_notes: is the hand-painted look consistent and appealing, or busy/muddy? Are colors too similar so things blend together?
+- story_understanding: in your own words, 2–3 sentences: what is this story about so far, and is there anything mysterious you noticed? (Describe only what you actually saw; if nothing seemed mysterious, say so.)
+- story_hook (1–5) + story_notes: after this much, do you understand the goal, do you care, what is missing (stakes, mystery, characters, emotion, humor)?
+- fun_and_pacing (1–5) + pacing_notes.
+- would_continue: would a typical player keep playing after this? why / why not.
+- top_problems: up to 6 most important problems, most important first, each with a timestamp if possible.
+- suggestions: up to 6 concrete changes, most impactful first.
