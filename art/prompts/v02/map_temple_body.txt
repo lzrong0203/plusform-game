@@ -1,0 +1,9 @@
+Repaint the attached game map. The FIRST attached image is the current map of a small Taiwanese village temple square, seen from a high three-quarter overhead angle. Keep its layout EXACTLY: the same temple, the two stone pedestals (a small stone lion on the left one, the right one empty), the stone-step path on the left, the four wooden benches, the trees, the grass and the edges of the paved square must stay in the same positions, sizes and shapes, with the same framing. Nothing moved, nothing added in the open areas. This is a game background on a fixed tile grid, so positions matter more than anything else.
+
+What to change: the colors and the light, so that small warm-colored characters (a girl in a bright yellow raincoat, an orange tabby cat, a beige stone lion) stand out clearly when they walk on it.
+- The paved temple square and the stone-step path: old cool blue-grey slate stone slabs, clearly DARKER and cooler than now (a mid-dark value, roughly 40-50 percent brightness), low saturation. No warm beige or sandy color on the walkable stone.
+- Keep the paving calm and simple: soft subtle slab joints and gentle stone texture, no fallen leaves, no bright sun spots, no dappled light patches, no small bright specks on the paving.
+- Light: overcast daylight the afternoon before a typhoon. Soft, diffuse, slightly cool light; no hard sunlight, no strong cast shadows; heavy clouds are implied but the sky is not visible.
+- Trees and bushes: deep, slightly cool greens, painted as larger simple masses with less tiny leaf detail. The temple keeps its orange-red roof and red walls, a bit muted.
+- The walkable short grass: a muted, slightly cool green, darker than the characters.
+No people, no animals other than the stone lion statue, no text, no signs.

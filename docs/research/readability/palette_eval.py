@@ -1,6 +1,7 @@
 # 色系評估：問題出在原圖（地圖、人物的顏色本來就太近），還是後製（描邊、調淡）補得回來？
 # 直接量原圖，不用截圖：每張地圖「可以走的地面」跟主角、島獸的明度差、色相差，地面上的光斑多不多。
 # 用法：.venv/bin/python docs/research/readability/palette_eval.py  → 輸出 palette_eval.json
+#       .venv/bin/python docs/research/readability/palette_eval.py --check <地圖 json> <候選圖>  → 檢查一張候選地圖（重畫規則，palette_eval.md）
 import json
 from pathlib import Path
 
@@ -59,10 +60,11 @@ def sprite_stats(name):
     return {'L': float(np.median(lab[:, 0])), 'L_edge': float(np.median(lab_e[:, 0])), 'hue': hue(lab), 'chroma': chroma(lab)}
 
 
-def map_stats(mapfile):
+def map_stats(mapfile, image=None):
     d = json.load(open(MAPS / mapfile))
     T = d['tileSize']
-    img = np.asarray(Image.open(ASSET / f"{d['art']['map']}.webp").convert('RGB'))
+    src = Image.open(image) if image else Image.open(ASSET / f"{d['art']['map']}.webp")
+    img = np.asarray(src.convert('RGB').resize((d['width'] * T, d['height'] * T), Image.LANCZOS))
     lab = to_lab(img)
     L = lab[..., 0]
     # 每一格依 legend 分類；只取每格中間 70%，避開格線附近的過渡
@@ -125,5 +127,36 @@ def main():
         print(f"  {p['map']:14s} {p['ground']:6s} {p['tiles']:4d} 格  ΔL {p['dL_body']:6.1f}  外圈 ΔL {p['dL_edge']:6.1f}  對比 {p['contrast_edge']:4.2f}  色相差 {p['dHue']:5.1f}  地面光斑 {p['ground_speckle']:.2f}")
 
 
+MIN_DL, MIN_DAB = 20, 25
+
+
+def ab(stat):
+    h = np.radians(stat['hue'])
+    return np.array([np.cos(h), np.sin(h)]) * stat['chroma']
+
+
+def check(mapfile, image):
+    """重畫規則：主角站在每一種可走地面（高草叢除外，那裡本來就要暗）上，明度差 ≥ 20、顏色差 ≥ 25。
+    顏色差是 Lab 的 a、b 兩軸的距離。不用色相角度：地面接近灰色時，色相沒有意義，一點雜訊就會亂跳。"""
+    hero = sprite_stats('hero_front')
+    _, st = map_stats(mapfile, image)
+    ok = True
+    for gname, g in st.items():
+        if not g['walk'] or g['encounter']:
+            continue
+        dl = hero['L_edge'] - g['L']
+        dh = abs((hero['hue'] - g['hue'] + 180) % 360 - 180)
+        dab = float(np.linalg.norm(ab(hero) - ab(g)))
+        good = abs(dl) >= MIN_DL and dab >= MIN_DAB
+        ok &= good
+        print(f"  {'OK  ' if good else 'FAIL'} {gname:6s} {g['tiles']:4d} 格  地面 L {g['L']:5.1f}  明度差 {dl:6.1f}  顏色差 {dab:5.1f}（色相差 {dh:5.1f}）  對比 {contrast(hero['L_edge'], g['L']):4.2f}  光斑 {g['speckle']:.2f}")
+    print('PALETTE_OK' if ok else 'PALETTE_FAIL')
+    return ok
+
+
 if __name__ == '__main__':
+    import sys
+    if '--check' in sys.argv:
+        i = sys.argv.index('--check')
+        sys.exit(0 if check(sys.argv[i + 1], sys.argv[i + 2]) else 1)
     main()
