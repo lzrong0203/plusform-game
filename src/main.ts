@@ -49,7 +49,7 @@ async function boot() {
   // 畫布可以拿到焦點（鍵盤操作時看得到外框）
   game.events.once(Phaser.Core.Events.READY, () => {
     game.canvas.setAttribute('tabindex', '0');
-    game.canvas.setAttribute('aria-label', '遊戲畫面：方向鍵走路，Z 確認，X 取消');
+    game.canvas.setAttribute('aria-label', '遊戲畫面：方向鍵走路，Z 確認，X 取消；在地圖上按 X 或 Esc 打開選單');
     game.canvas.addEventListener('pointerdown', () => game.canvas.focus());
   });
 
