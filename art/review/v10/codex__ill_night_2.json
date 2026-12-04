@@ -1,0 +1,36 @@
+{
+ "source": "codex",
+ "file": "v10/ill/codex/ill_night_2.png",
+ "asset": "ill",
+ "style": "ill",
+ "body": "ill_night",
+ "auto": [],
+ "gemini": {
+  "matches_brief": 5,
+  "style_fit": 5,
+  "game_ready": 5,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "完美契合需求與參考圖風格，光影溫馨感人且構圖精準預留對話框空間，可直接進遊戲使用。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 5,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "女孩少了標題圖中束住側髮的紅緞帶。",
+   "離燭火較遠的雨衣和收音機仍有明亮橘光，室內的深藍暗部偏少。"
+  ],
+  "verdict": "maybe",
+  "one_line": "窗外的斜雨襯出祖孫共餐的安穩，底部加上對話框後，兩人的笑臉、燭火和熟睡的橘貓都仍清楚可見。"
+ }
+}

@@ -84,5 +84,26 @@
    "picked_by": "Claude（盲審＋放進遊戲裡看）",
    "why": "盲審 Codex 4.25／Gemini 5（Gemini 四張都給 5，分不出來）。Codex 審的重點是「跟第四張像不像同一個小孩畫的」：Gemini 兩張線條太整齊（3.25，reject），Codex 第一張人物比例太平均（3.75）。這張跟第四張最像：一樣有開白花的樹、女孩畫得比阿嬤大（小孩把重要的畫大）。右上角屋頂上面是空的藍天，放得下漩渦；紅傘在遠方的海上。"
   }
+ },
+ "ill": {
+  "_說明": "插畫卡（src/ui/card.ts）。三家檢核分數在 art/review/v10/summary.md（ill 那節）。",
+  "ill_sendoff": {
+   "source": "ill/codex",
+   "file": "ill_sendoff_1.png",
+   "picked_by": "Claude（盲審＋放進遊戲裡看）",
+   "why": "四張盲審分數幾乎一樣（Gemini 3.75–4.0／Codex 4.25）。這張人物最大：手機上看得清楚兩個小孩一起拉線、阿橘扒著欄杆，紅傘在亮亮的颱風眼裡。Gemini 兩張看得到燈塔和海，但人物太小。"
+  },
+  "ill_night": {
+   "source": "ill/codex",
+   "file": "ill_night_1.png",
+   "picked_by": "Claude（盲審＋放進遊戲裡看）",
+   "why": "盲審 5.0／4.25。Codex 第 2 張分數高一點（5.0／4.5），但牆上掛著一把紅紙傘：傘已經送上天了，劇情對不上。Gemini 兩張：一張女孩穿著雨衣、牆上又掛一件（重複），一張有白框。"
+  },
+  "ill_morning": {
+   "source": "ill/codex",
+   "file": "ill_morning_1.png",
+   "picked_by": "Claude（盲審＋放進遊戲裡看）",
+   "why": "盲審 5.0／4.5（跟 Codex 第 2 張同分）。女孩和阿嬤牽著手互看，正好配「阿嬤牽起你的手」那句；雨後的水窪倒影、斷枝、天上的風吹仔都有。也當片尾背景。"
+  }
  }
 }

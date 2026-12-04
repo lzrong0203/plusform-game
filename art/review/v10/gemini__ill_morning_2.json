@@ -1,0 +1,43 @@
+{
+ "source": "gemini",
+ "file": "v10/ill/gemini/ill_morning_2.png",
+ "asset": "ill",
+ "style": "ill",
+ "body": "ill_morning",
+ "auto": [],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "角色呈橫向一字排開，缺乏景深與空間層次",
+   "若底部覆蓋四分之一對話框，右側低矮精靈（蓮霧、花生）與倒影將被嚴重遮擋",
+   "風箏線的牽引端點交代不清"
+  ],
+  "verdict": "maybe",
+  "one_line": "完美還原颱風後天晴的清新童趣與所有指定角色，唯橫向平面排隊構圖易使右下角小精靈被對話框遮蔽。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 3,
+  "style_fit": 3,
+  "game_ready": 2,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": true,
+  "defects": [
+   "女孩與阿嬤近乎正面朝向觀者，看不出從側後方望著兩人走向村裡的視角。",
+   "橘貓和男孩都朝左，與女孩面向相反，讀不出貓在前方領路、男孩從後方追上的動線。",
+   "底部對話框會遮住橘貓大半身體，以及鳳梨、蓮霧和花生精靈的臉。",
+   "雲層與稻田的明暗比標題圖平淡，女孩也少了參考圖中的紅髮帶。",
+   "阿嬤右後方的白色建物上有兩行細小字樣。"
+  ],
+  "verdict": "reject",
+  "one_line": "榕樹下的積水倒影和散落枝葉帶出颱風後的清晨，但人物行進方向不清，對話框也會遮住結伴同行的小精靈。"
+ }
+}

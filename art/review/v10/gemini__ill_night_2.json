@@ -1,0 +1,41 @@
+{
+ "source": "gemini",
+ "file": "v10/ill/gemini/ill_night_2.png",
+ "asset": "ill",
+ "style": "ill",
+ "body": "ill_night",
+ "auto": [],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 2,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "畫面左側同時出現兩套黃色雨衣與綠色側背包（一件掛於牆上，另一件堆在地上）",
+   "外圍帶有手繪深色內框與白色留白邊框，未滿版出血"
+  ],
+  "verdict": "maybe",
+  "one_line": "颱風夜燭光氛圍極為溫馨動人，但左側複製了一套雨衣包包，且畫面帶有白邊外框需修整後方能使用。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 3,
+  "game_ready": 2,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "四周有白色紙邊和深褐色框線，畫面未滿版。",
+   "貓臉位於底部四分之一，會被對話框遮住。",
+   "牆上與左下地板各有一套黃雨衣和綠色背包，主角的裝備重複出現。",
+   "女孩少了標題圖中的紅色髮結，人物輪廓線也較粗，衣物的筆觸層次較少。"
+  ],
+  "verdict": "maybe",
+  "one_line": "燭光下的祖孫與窗外風雨讓人感到安心，但上線前需去除外框、調高睡貓的位置，並修正重複的雨具。"
+ }
+}

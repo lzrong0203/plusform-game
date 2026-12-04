@@ -29,6 +29,7 @@ KIND = {
     'npcs': ('a character sheet with four different villagers standing side by side, each in full-body front view; each will be cut out and used as a small map sprite', 4),
     'npc': ('a single villager in full-body front view on a white background; it will be cut out and used as a small map sprite', 1),
     'back': ('a single character in full-body BACK view on a white background; it will be cut out and placed in a cutscene beside the main character seen from behind. The SECOND attached image is the same character from the front (identity reference: it must clearly be the same person); the THIRD is the main character from behind (match its style, scale and back-view framing)', 1),
+    'ill': ("a full-screen story-card illustration (16:9) shown at an emotional moment of the story; a dialogue box will cover the bottom quarter. The SECOND attached image is the game's title illustration: it must look like the same artist painted both, and the characters (girl in a yellow raincoat, orange tabby cat, grandma, the boy) must match. It must NOT contain any dark band, bar or frame", 0),
     'diary': ("one page of a child's summer-homework picture diary (the drawing area will be cropped and shown in the game). The SECOND attached image is an earlier page of the same diary: it must look like the same child drew both. It must look genuinely drawn by a child, not by an adult imitating a child", 0),
     'prop': ('a single puzzle object on a white background; it will be cut out and laid on top of the top-down map at the spot shown in the SECOND attached image (that image is the map, for style, angle and scale only)', 1),
 }
@@ -44,6 +45,8 @@ def parse(name, rnd='styletest'):
     # v10：人物背面（ming_back）。參考圖：ref/<人>_ref.png（正面）、ref/hero_back_ref.png
     if not m and re.match(r'[a-z]+_back(?:_\d+)?\.png$', name): return 'back', 'sprite', re.sub(r'_\d+$', '', name[:-4])
     # v10：第五張作業（diary/ 底下）。畫風 _style_kid5.txt，參考圖 ref/diary_mountain_ref.png（第四張）
+    # v10：插畫卡（ill/ 底下）。畫風 _style_ill.txt，參考圖 ref/title_ref.png
+    if not m and re.match(r'ill_[a-z]+(?:_\d+)?\.png$', name): return 'ill', 'ill', re.sub(r'_\d+$', '', name[:-4])
     if not m and re.match(r'diary_[a-z]+(?:_\d+)?\.png$', name): return 'diary', 'kid5', re.sub(r'_\d+$', '', name[:-4])
     if not m: return (None, None, None)
     # v06 起：擋路的物件（prop_*）畫風另寫在 _style_prop.txt；Gemini 一次兩張的檔名尾巴 _1、_2 不算提示檔名
@@ -129,7 +132,7 @@ def main(rnd):
         if rnd == 'styletest': return MEDIA / rnd / 'village_road_guide.png'
         return MEDIA / rnd / (map_json(rec['body'], rnd).stem + '_guide.png')
     jobs = []
-    for src in ('gemini', 'codex', 'diary/gemini', 'diary/codex'):
+    for src in ('gemini', 'codex', 'diary/gemini', 'diary/codex', 'ill/gemini', 'ill/codex'):
         for p in sorted((MEDIA / rnd / src).glob('*.png')) if (MEDIA / rnd / src).exists() else []:
             asset, style, body = parse(p.name, rnd)
             if not asset: continue
@@ -144,6 +147,8 @@ def main(rnd):
         imgs = [MEDIA / rec['file']] + ([guide(rec)] if rec['asset'] == 'map' else [])
         if rec['asset'] == 'prop':  # 放的位置那一塊地圖：prop_spring_dry → ref/ref_spring_spot.png
             imgs.append(MEDIA / rnd / 'ref' / f"ref_{rec['body'].split('_')[1]}_spot.png")
+        if rec['asset'] == 'ill':
+            imgs.append(MEDIA / rnd / 'ref' / 'title_ref.png')
         if rec['asset'] == 'diary':
             imgs.append(MEDIA / rnd / 'ref' / 'diary_mountain_ref.png')
         if rec['asset'] == 'back':

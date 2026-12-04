@@ -243,6 +243,18 @@ v0.5 盲測 Codex 說程式畫的色塊「太像圖示」，跟水彩地圖落�
 
 沒選上：v10/diary/codex/diary_last_1.png（5.0／3.75，人物比例太平均）、v10/diary/gemini/diary_last_1.png、diary_last_2.png（都是 5.0／3.25，線條太整齊，跟前幾張不像同一個小孩畫的）。
 
+### v10 插畫卡（2026-12-05）
+
+送它回去的最後、颱風夜、隔天早上停格的全畫面插畫（src/ui/card.ts；隔天早上那張也當片尾背景）。挑選理由在 art/picks/v10.json 的 ill，處理：tools/process_v10.py（裁成 16:9、縮到 1920×1080）。參考圖：標題插畫（畫風）、主角、阿明、阿嬤、橘貓、紙傘。
+
+| 遊戲裡的檔案（public/assets/game/） | 素材 | 生成工具 | 原始候選圖（plusform-game-media/art/） | 提示詞 | 誰挑的 | 盲審分數（Gemini／Codex） |
+|---|---|---|---|---|---|---|
+| ill_sendoff | 送它回去：兩個小孩在陽台拉線，紅傘飛進颱風眼 | Codex（codex exec 內建生圖工具） | v10/ill/codex/ill_sendoff_1.png | art/prompts/v10/ill_sendoff_body.txt＋_style_ill.txt | Claude（盲審＋放進遊戲裡看） | 4.0／4.25 |
+| ill_night | 颱風夜：停電、蠟燭、阿嬤看著主角吃鹹粥 | Codex（codex exec 內建生圖工具） | v10/ill/codex/ill_night_1.png | art/prompts/v10/ill_night_body.txt＋_style_ill.txt | Claude（盲審＋放進遊戲裡看） | 5.0／4.25 |
+| ill_morning | 隔天早上：牽著阿嬤去鎮上，島獸跟在後面 | Codex（codex exec 內建生圖工具） | v10/ill/codex/ill_morning_1.png | art/prompts/v10/ill_morning_body.txt＋_style_ill.txt | Claude（盲審＋放進遊戲裡看） | 5.0／4.5 |
+
+沒選上：v10/ill/codex/ill_night_2.png（5.0／4.5，牆上掛著紅紙傘，可是傘已經送上天了）、ill_sendoff_2、ill_morning_2（分數同級，人物比較小或站位比較散）；Gemini 六張（v10/ill/gemini/，3.25–4.75）；Gemini 第一批六張（v10/ill/gemini/round1/，畫面下面畫了一條黑帶，沒送審）。
+
 ## 字型
 
 | 檔案 | 字型 | 授權 | 來源 |

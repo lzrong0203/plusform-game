@@ -80,6 +80,11 @@ def main():
         if key.startswith('_'): continue
         cover(Image.open(MEDIA / 'v10' / c['source'] / c['file']).convert('RGB'), 1920, 1280).resize((1920, 1280), Image.LANCZOS).save(OUT / f'{key}.png', optimize=True)
         print('BG', key)
+    for key, c in cfg.get('ill', {}).items():
+        if key.startswith('_'): continue
+        # 插畫卡：16:9，縮到 1920×1080（手機橫放會再裁一點，src/ui/card.ts 鋪滿置中）
+        cover(Image.open(MEDIA / 'v10' / c['source'] / c['file']).convert('RGB'), 1920, 1080).resize((1920, 1080), Image.LANCZOS).save(OUT / f'{key}.png', optimize=True)
+        print('ILL', key)
     subprocess.run([sys.executable, str(ROOT / 'tools/build_manifest.py')], check=True)
 
 

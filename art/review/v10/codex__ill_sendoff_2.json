@@ -1,0 +1,40 @@
+{
+ "source": "codex",
+ "file": "v10/ill/codex/ill_sendoff_2.png",
+ "asset": "ill",
+ "style": "ill",
+ "body": "ill_sendoff",
+ "auto": [],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "線條受強風拉扯卻略顯僵直筆直",
+   "底層四分之一預計放置對話框處會遮擋角色腿部與欄杆細節"
+  ],
+  "verdict": "keep",
+  "one_line": "完美契合需求描述與參考風格，情感渲染與畫面張力十分到位。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "傘線只在男孩右手外側清楚可見，兩人雙手共握同一條線的動作難以辨認。",
+   "女孩頭髮上少了標題圖可見的紅色髮帶。",
+   "欄杆與濕地面的反光偏銳利，和標題圖較柔和的筆觸有落差。"
+  ],
+  "verdict": "maybe",
+  "one_line": "紅傘飛入暖亮風眼的構圖很有送別感，補清兩人手間的傘線就能讓合力送傘的動作一眼可讀。"
+ }
+}

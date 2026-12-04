@@ -1,0 +1,38 @@
+{
+ "source": "gemini",
+ "file": "v10/ill/gemini/ill_morning_1.png",
+ "asset": "ill",
+ "style": "ill",
+ "body": "ill_morning",
+ "auto": [],
+ "gemini": {
+  "matches_brief": 5,
+  "style_fit": 5,
+  "game_ready": 4,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "完美契合需求與標題畫面風格，所有角色與小精靈齊全，颱風過後的清新溫暖氛圍十分動人。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 3,
+  "style_fit": 3,
+  "game_ready": 2,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "女孩與阿嬤近乎正面入鏡，缺少從側後方看兩人走向村裡的視角。",
+   "對話框會遮住橘貓與蓮霧精靈的臉，也會蓋住大半水窪倒影。",
+   "女孩在標題圖綁著紅色蝴蝶結，這張換成了紅髮夾。",
+   "人物和樹葉的輪廓較硬，田野與屋舍的明暗層次比標題圖少。"
+  ],
+  "verdict": "maybe",
+  "one_line": "牽手同行的神情很暖，但要讓玩家看見橘貓領路，得把牠移到對話框上方，並調整女孩與阿嬤的行進角度。"
+ }
+}
