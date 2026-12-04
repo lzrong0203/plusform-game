@@ -1,0 +1,75 @@
+{
+ "source": "gemini",
+ "file": "v10/gemini/map_lighthouse_2.png",
+ "asset": "map",
+ "style": "ehon",
+ "body": "map_lighthouse",
+ "auto": [
+  {
+   "kind": "map",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v10/gemini/map_lighthouse_2.png",
+   "pass": false,
+   "reasons": [
+    "23 格錯位（可走／不可走看反、旁邊也沒有那類東西）：(4,1) 該是燈的機器卻像地板、(5,1) 該是燈的機器卻像地板、(7,1) 該是燈的機器卻像地板、(13,1) 該是燈的機器卻像地板、(15,1) 該是燈的機器卻像地板、(16,1) 該是燈的機器卻像地板"
+   ],
+   "tile_match": 0.891,
+   "edge_flips": 19,
+   "hard_flips": 23,
+   "hard": [
+    "4,1:燈的機器->地板",
+    "5,1:燈的機器->地板",
+    "7,1:燈的機器->地板",
+    "13,1:燈的機器->地板",
+    "15,1:燈的機器->地板",
+    "16,1:燈的機器->地板",
+    "4,2:燈的機器->地板",
+    "10,2:地板->塔外",
+    "20,8:塔外->地板",
+    "16,11:地板->燈的機器",
+    "10,15:地板->燈的機器",
+    "11,15:地板->塔外",
+    "1,17:塔外->地板",
+    "13,18:地板->燈的機器",
+    "7,20:地板->燈的機器",
+    "8,20:地板->燈的機器",
+    "8,21:地板->燈的機器",
+    "14,21:樓梯->燈的機器",
+    "20,21:塔外->地板",
+    "5,22:木箱->地板"
+   ]
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "二樓與頂樓階梯開口處的透視交接略顯不自然",
+   "部分物件陰影方向與室內燈光略有衝突"
+  ],
+  "verdict": "keep",
+  "one_line": "高度依循規劃圖佈局，水彩繪本風格成熟且氛圍營造良好。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 3,
+  "style_fit": 4,
+  "game_ready": 2,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "瞭望室的紅褐色椅位被畫成空木箱，披毯木椅另放在右下角，佔到走道。",
+   "守塔人房的油燈桌貼著左牆，比配置圖偏左約兩格。",
+   "底層左側的木箱堆超出預定範圍，向右侵入走道。",
+   "頂層與底層的門洞都比配置圖的一格寬，底層入口尤其明顯。"
+  ],
+  "verdict": "reject",
+  "one_line": "窗外的冷雨襯出油燈的暖意，但若直接套用配置圖的碰撞格，角色會走進木箱和椅子。"
+ }
+}

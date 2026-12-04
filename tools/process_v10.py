@@ -2,6 +2,7 @@
 風颱仔（wisp）：整隻是一團風，照一般去背，被風帶圍住的白色中心會變成一塊不透明白底，放在暗的天空前像一朵雲。
 改成「越白越透明」：白紙的地方透明、淡藍的風帶半透明、眼睛和葉子不透明；被圍住的中心留一層薄霧（haze），看得出是一團。
 三個表情（害怕、睜大眼、放心）用同一個範圍裁，疊起來位置剛好。
+地圖：縮到 size（一格 96 像素）。戰鬥背景：裁成 3:2、存 1920×1280。
 用法：.venv/bin/python tools/process_v10.py"""
 import json, subprocess, sys
 from pathlib import Path
@@ -10,7 +11,7 @@ from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
-from process_art import MEDIA, remove_bg  # noqa: E402
+from process_art import MEDIA, cover, remove_bg  # noqa: E402
 
 OUT = ROOT / 'public/assets/game'
 
@@ -57,6 +58,14 @@ def main():
             h = c['height'] * 2; w = round(im.width * h / im.height)
             im.resize((w, h), Image.LANCZOS).save(OUT / f'{k}.png', optimize=True)
             print('WISP', k, srcs[k]['source'], w, h)
+    for key, c in cfg.get('maps', {}).items():
+        if key.startswith('_'): continue
+        Image.open(MEDIA / 'v10' / c['source'] / c['file']).convert('RGB').resize(tuple(c['size']), Image.LANCZOS).save(OUT / f'{key}.png', optimize=True)
+        print('MAP', key, c['size'])
+    for key, c in cfg.get('battlebg', {}).items():
+        if key.startswith('_'): continue
+        cover(Image.open(MEDIA / 'v10' / c['source'] / c['file']).convert('RGB'), 1920, 1280).resize((1920, 1280), Image.LANCZOS).save(OUT / f'{key}.png', optimize=True)
+        print('BG', key)
     subprocess.run([sys.executable, str(ROOT / 'tools/build_manifest.py')], check=True)
 
 

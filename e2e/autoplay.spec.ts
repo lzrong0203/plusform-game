@@ -644,18 +644,20 @@ test('燈塔裡：小風帶路、阿明追上來、陣風往回推、陽台上�
   expect((await snap(page)).cutscenes).toContain('tower_gust');
   // 站在走道上：預告以後被推回去，不扣血
   const hp0 = (await game(page)).party.map((m: { hp: number }) => m.hp);
-  await goTo(page, 10, 4);
+  // 走道前面那格（還吹不到）再往上走進走道：走的途中就可能被吹，不檢查走到哪
+  await goTo(page, 10, 7);
+  await walk(page, 'up', 3);
   await expect.poll(async () => (await tower()).pushes, { timeout: 12000 }).toBeGreaterThan(0);
   // 風到的時候剛好還在走最後一步：遊戲等這步走完才推，所以等位置變了再看
-  await expect.poll(async () => (await snap(page)).y, { message: '被往下推' }).toBeGreaterThan(4);
+  await expect.poll(async () => (await snap(page)).y, { message: '被往下推' }).toBeGreaterThanOrEqual(7);
   await waitFree(page);
   expect((await game(page)).party.map((m: { hp: number }) => m.hp), '陣風不傷人').toEqual(hp0);
   // 等這陣過去、衝到門口（貼著門那格吹不到）
   await expect.poll(async () => (await tower()).warning, { timeout: 8000 }).toBe(true);
   await expect.poll(async () => (await tower()).warning, { timeout: 4000 }).toBe(false);
-  await goTo(page, 10, 1);
+  await goTo(page, 10, 2);
   await page.waitForTimeout(4500);
-  expect((await snap(page)).y, '門口吹不到').toBe(1);
+  expect((await snap(page)).y, '門口吹不到').toBe(2);
   await tap(page, 'up');
   await expect.poll(async () => (await snap(page)).act).toBe('推開陽台的門');
   await tap(page, 'confirm');

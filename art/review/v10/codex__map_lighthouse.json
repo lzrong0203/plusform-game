@@ -1,0 +1,59 @@
+{
+ "source": "codex",
+ "file": "v10/codex/map_lighthouse.png",
+ "asset": "map",
+ "style": "ehon",
+ "body": "map_lighthouse",
+ "auto": [
+  {
+   "kind": "map",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v10/codex/map_lighthouse.png",
+   "pass": true,
+   "reasons": [],
+   "tile_match": 0.916,
+   "edge_flips": 11,
+   "hard_flips": 6,
+   "hard": [
+    "3,2:塔牆->地板",
+    "9,11:地板->塔牆",
+    "5,12:地板->塔牆",
+    "14,20:樓梯->木箱",
+    "4,21:木箱->樓梯",
+    "5,22:木箱->樓梯"
+   ]
+  }
+ ],
+ "gemini": {
+  "matches_brief": 3,
+  "style_fit": 2,
+  "game_ready": 4,
+  "appeal": 3,
+  "originality_risk": "low",
+  "resembles": "常見TRPG戰鬥地圖素材風格",
+  "has_text_or_logo": false,
+  "defects": [
+   "美術風格偏向寫實數位渲染，缺乏指定的水彩繪本與色鉛筆手繪質感",
+   "底層木箱與油桶配置未完全依照平面圖的九宮格排列"
+  ],
+  "verdict": "maybe",
+  "one_line": "佈局與結構高度還原規劃圖，但風格偏向寫實桌遊地圖，未達童書水彩要求。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 3,
+  "style_fit": 2,
+  "game_ready": 2,
+  "appeal": 3,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "兩側外牆比配置圖更靠外，室內地板變寬，海面變窄。",
+   "左側樓梯與油燈桌都偏左，無法對齊原定格位。",
+   "瞭望室兩排機械比配置圖更深，多占了前方的走道。",
+   "木板與石牆的紋理偏寫實，整體灰褐，缺少水粉繪本的柔和筆觸。"
+  ],
+  "verdict": "reject",
+  "one_line": "三層空間用途清楚，但牆線與樓梯錯位，無法直接套用碰撞格，畫風也偏離繪本設定。"
+ }
+}

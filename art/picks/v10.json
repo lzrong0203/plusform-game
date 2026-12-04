@@ -28,5 +28,27 @@
    },
    "base": "fengtai_front"
   }
+ },
+ "maps": {
+  "_說明": "地圖存 2 倍（一格 96 像素）。lighthouse 是 21×31 格 → 2016×2976。",
+  "map_lighthouse": {
+   "source": "gemini",
+   "file": "map_lighthouse_2.png",
+   "size": [
+    2016,
+    2976
+   ],
+   "picked_by": "Claude（參考 Gemini、Codex 盲評與程式檢查）",
+   "why": "三張都照配置圖畫。Codex 那張格子對得最準（程式檢查 92%），但兩位評審都說畫風像寫實的桌遊地圖、不像繪本（Gemini 3.0、Codex 2.5），地板是暖棕色，黃雨衣站上去不夠跳。Gemini 第二張是灰藍的舊木板地、白牆、窗外暗海，跟其他地圖同一套畫法（Gemini 評審 4.0 keep；Codex 評審 3.25，嫌碰撞格對不上）。對不上的地方是牆畫得比配置圖厚、家具位置小移，所以把格子改成跟著圖走（tools/maps/lighthouse.py）：左右內牆面各佔一格、門洞裡往內開的門、桌子貼著左牆、椅子在紅木箱下面。Gemini 第一張地板是暖棕色，放棄。"
+  }
+ },
+ "battlebg": {
+  "_說明": "戰鬥背景：裁成 3:2，存 1920×1280。",
+  "battlebg_lighthouse_top": {
+   "source": "codex",
+   "file": "battlebg_lighthouse_top.png",
+   "picked_by": "Claude（Gemini 評審 4.0 keep、Codex 評審 4.75 keep）",
+   "why": "三張都放進風颱仔的戰鬥、用手機橫放的尺寸截圖比：手機比 3:2 寬，背景上面會被裁掉一截。Gemini 第一張的大漩渦在畫面最上面，手機上幾乎看不到；Gemini 第二張左上是燈室和光束，壓在資訊框後面，而且漩渦最亮的中心剛好在風颱仔背後，牠的眼睛看不見。Codex 這張漩渦在右邊、手機上看得到，風颱仔站在大漩渦前面（小風和牠出來的那團颱風），眼睛清楚；陽台地面平、空，兩隻島獸的位置都乾淨。"
+  }
  }
 }

@@ -200,6 +200,17 @@ v0.5 盲測 Codex 說程式畫的色塊「太像圖示」，跟水彩地圖落�
 
 沒選上：gemini/mon_fengtai_1.png（3.0／3.75，中心像實心的球）、gemini/mon_fengtai_2.png（3.25／3.75，畫成龍捲風漏斗）。表情沒選上：gemini/mon_fengtai_wide_1、_2（4.0／4.5，眼睛加了白框，像卡通大眼珠）、gemini/mon_fengtai_calm_1（3.75／4.5，整團轉了一個角度）、gemini/mon_fengtai_calm_2（3.75／3.75，自己加了嘴巴）。
 
+### v10 燈塔裡、燈塔頂（2026-12-05，Codex、Gemini 各畫）
+
+燈塔裡是三層樓疊在一張圖上的剖面地圖，配置圖是 tools/map_guide.py 畫的（plusform-game-media/art/v10/ref/lighthouse_guide.png），風格參考圖是漁港的地圖。燈塔頂的戰鬥背景參考漁港的戰鬥背景。全部候選圖在 plusform-game-media/art/v10/，三道檢核在 art/review/v10/summary.md，挑選理由在 art/picks/v10.json。處理：tools/process_v10.py。
+
+| 遊戲裡的檔案（public/assets/game/） | 素材 | 生成工具 | 原始候選圖（plusform-game-media/art/v10/） | 提示詞 | 誰挑的 | 盲審分數（Gemini／Codex） |
+|---|---|---|---|---|---|---|
+| map_lighthouse | 燈塔裡地圖（21×31 格，三層樓） | Gemini（Nano Banana Pro，4K），參考圖是配置圖和漁港地圖 | gemini/map_lighthouse_2.png | art/prompts/v10/map_lighthouse_body.txt＋_style_map_tower.txt | Claude（盲審＋程式檢查＋貼格子看；格子改成跟著圖走） | 4.0／3.25 |
+| battlebg_lighthouse_top | 燈塔頂陽台的戰鬥背景（大漩渦） | Codex（codex exec 內建生圖工具），參考圖是漁港的戰鬥背景 | codex/battlebg_lighthouse_top.png | art/prompts/v10/battlebg_lighthouse_top_body.txt＋art/prompts/v05/_style_ehon.txt | Claude（三張都放進戰鬥用手機尺寸截圖比） | 4.0／4.75 |
+
+沒選上：codex/map_lighthouse.png（3.0／2.5，格子對得最準，但畫風像寫實的桌遊地圖，地板暖棕色）、gemini/map_lighthouse_1.png（4.0／3.25，地板暖棕色）、gemini/battlebg_lighthouse_top_1.png（手機上漩渦被裁掉；Codex 評審 3.25）、gemini/battlebg_lighthouse_top_2.png（3.5，左上燈室和光束壓在資訊框後面，風颱仔背後太亮看不到眼睛）。
+
 ## 字型
 
 | 檔案 | 字型 | 授權 | 來源 |
