@@ -77,6 +77,12 @@ MIT（見 LICENSE），作者 lzrong0203（不會寫程式 plusForm），由 Cla
 
 沒選上的候選圖（各 3 張）都留在 plusform-game-media/art/v02/，盲評紀錄在 docs/research/palette_review/。
 
+同一天晚上地圖改存 2 倍（2592×1728）。竹林、廟埕的 Gemini 原圖本來就是 4K，直接用。村子的 Codex 原圖只有 1536 寬，改用 Gemini 照原樣重畫的 4K 版：
+
+| 遊戲裡的檔案 | 生成工具 | 原始候選圖 | 提示詞 | 誰挑的 | 調色 |
+|---|---|---|---|---|---|
+| map_village（2 倍） | Gemini（gemini-3-pro-image，4K），參考圖是上表調好色的 Codex 村子地圖 | gemini/map_village_2x_2.png | art/prompts/v02/map_village_2x_body.txt＋_style_ehon.txt（完整提示：gemini/map_village_2x.json） | Claude：兩張跟原本的平均差都只有 9（滿分 255），格子對位和色系檢查都過；2x 1 把水泥小橋畫成木橋，不用 | 整張壓暗 0.08 EV，亮度跟原本一樣 |
+
 ### v02 戰鬥背景重畫（2026-12-04）
 
 三張戰鬥背景配合陰天地圖重畫：拿 v0.1 的戰鬥背景當構圖參考、新地圖當顏色參考，地面冷灰、比島獸暗。存 2 倍（1920×1280）。處理寫在 art/picks/v02.json 的 battlebg、tools/process_v02.py。

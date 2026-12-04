@@ -2,30 +2,44 @@
  "_說明": "v0.2 地圖重畫（色系問題，docs/research/palette_eval.md）：用哪張候選圖（~/Projects/plusform-game-media/art/v02/）、要不要調色。挑選依據：自動檢查（palette_eval.py --check、art_check.py map）、放進遊戲的手機截圖、Gemini 與 Codex 盲評（docs/research/palette_review/）。",
  "maps": {
   "map_village": {
-   "file": "codex/map_village_1.png",
+   "file": "gemini/map_village_2x_2.png",
    "why": "顏色和對位檢查全過；盲評合計 49，Gemini 第 1、Codex 第 2",
    "grade": [
     {
      "tiles": [
-      "草地",
-      "草叢",
-      "泥土路",
-      "田埂",
-      "小橋",
-      "水圳",
-      "稻田",
-      "樹",
-      "房子",
-      "門",
-      "招牌",
-      "長椅",
-      "電線桿"
+      "*"
      ],
-     "sat": 0.85,
-     "ev": -0.12,
-     "why": "第二輪 Gemini：村子比另外兩張亮、暖、飽和；整張降飽和、壓暗（地面變暗也讓人物更跳出來）"
+     "ev": -0.08,
+     "why": "Gemini 重畫後整體亮一點（灰階平均 94.3，原本 92.0），壓回去，三張地圖的明暗才跟之前調好的一樣。"
     }
-   ]
+   ],
+   "v02_1x": {
+    "file": "codex/map_village_1.png",
+    "grade": [
+     {
+      "tiles": [
+       "草地",
+       "草叢",
+       "泥土路",
+       "田埂",
+       "小橋",
+       "水圳",
+       "稻田",
+       "樹",
+       "房子",
+       "門",
+       "招牌",
+       "長椅",
+       "電線桿"
+      ],
+      "sat": 0.85,
+      "ev": -0.12,
+      "why": "第二輪 Gemini：村子比另外兩張亮、暖、飽和；整張降飽和、壓暗（地面變暗也讓人物更跳出來）"
+     }
+    ],
+    "why": "12/04 傍晚的版本（1 倍地圖用）。Codex 原圖只有 1536 寬，做 2 倍要重畫，所以改用下面的 Gemini 4K 重畫版。"
+   },
+   "why_2x": "地圖改存 2 倍（2592×1728）。拿調好色的 Codex 村子當參考圖，請 Gemini 照原樣用 4K 重畫、只加細節：兩張跟原本的平均差都只有 9（滿分 255），格子對位、色系檢查都過。Gemini 2x 1 把水圳上的水泥小橋畫成木橋，用 2x 2。Claude 挑。"
   },
   "map_bamboo": {
    "file": "gemini/map_bamboo_1.png",

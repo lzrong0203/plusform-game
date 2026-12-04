@@ -1,7 +1,7 @@
 """v0.2 地圖重畫的處理（挑哪張、調不調色寫在 art/picks/v02.json）。
-- 地圖縮成 1296×864（27×18 格、一格 48），存 PNG 到 public/assets/game/，最後跑 build_manifest.py 轉 WebP
+- 地圖存 2 倍：2592×1728（27×18 格、遊戲裡一格 48，圖上一格 96），存 PNG 到 public/assets/game/，最後跑 build_manifest.py 轉 WebP
 - 戰鬥背景存 1920×1280（設計尺寸 960×640 的 2 倍）
-- grade（調色）：一串調整，每組只套在列出的那幾種格子上（邊緣羽化 4 像素）。
+- grade（調色）：一串調整，每組只套在列出的那幾種格子上（邊緣羽化 4 像素；tiles 寫 "*" 是整張）。
   每組可以有 lift_ev（暗部提亮）、ev（整體曝光）、sat（飽和度倍率）、b_shift（往黃 + 或藍 −），why 寫為什麼調
 用法：.venv/bin/python tools/process_v02.py
 """
@@ -21,6 +21,9 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from process_art import cover, remove_bg, split_views, trim  # noqa: E402
 
 
+MAP_SCALE = 2
+
+
 def lab_to_rgb(lab):
     L, a, b = lab[..., 0], lab[..., 1], lab[..., 2]
     fy = (L + 16) / 116; fx = fy + a / 500; fz = fy - b / 200
@@ -33,13 +36,14 @@ def lab_to_rgb(lab):
 
 
 def tile_mask(mapdef, names, shape):
-    T = mapdef['tileSize']
+    k = shape[1] // (mapdef['width'] * mapdef['tileSize'])  # 地圖存 2 倍時，一格是 2T 像素、羽化也加倍
+    T = mapdef['tileSize'] * k
     m = np.zeros(shape, float)
     for y, row in enumerate(mapdef['rows']):
         for x, c in enumerate(row):
-            if mapdef['legend'][c]['name'] in names:
+            if '*' in names or mapdef['legend'][c]['name'] in names:
                 m[y * T:(y + 1) * T, x * T:(x + 1) * T] = 1
-    return ndi.gaussian_filter(m, 4)[..., None]
+    return ndi.gaussian_filter(m, 4 * k)[..., None]
 
 
 def adjust(img, op):
@@ -79,7 +83,8 @@ def main():
     cfg = json.loads((ROOT / 'art/picks/v02.json').read_text())
     maps = {json.loads(p.read_text())['art']['map']: json.loads(p.read_text()) for p in (ROOT / 'src/data/maps').glob('*.json')}
     for key, c in cfg['maps'].items():
-        img = np.asarray(Image.open(MEDIA / c['file']).convert('RGB').resize((1296, 864), Image.LANCZOS))
+        # 存 2 倍（2592×1728，一格 96 像素）：人物本來就是 2 倍，地圖 1 倍在手機上會比人物糊
+        img = np.asarray(Image.open(MEDIA / c['file']).convert('RGB').resize((1296 * MAP_SCALE, 864 * MAP_SCALE), Image.LANCZOS))
         if 'grade' in c:
             img = grade(img, maps[key], c['grade'])
         Image.fromarray(img).save(OUT / f'{key}.png', optimize=True)

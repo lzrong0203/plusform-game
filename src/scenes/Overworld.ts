@@ -92,13 +92,14 @@ export class OverworldScene extends Phaser.Scene {
     // ?look=d：背景調淡（人物不動）。畫風實測的像素風不調。
     const mapKey = DIM_BG && !session.set.pixelArt ? dimmedKey(this, session.tex(m.art.map)) : session.tex(m.art.map);
     this.mapTex = mapKey;
-    this.add.image(0, 0, mapKey).setOrigin(0).setDepth(0);
-    // 畫面比地圖寬（手機橫放）時，四邊補上鏡像的地圖：邊緣是樹林和路，接起來很自然，不會留黑邊
+    // 地圖圖檔可能是 2 倍（v0.2 起正式版是 2592×1728）：一律縮成地圖格子的大小，遊戲座標不變
     const mw = m.width * T, mh = m.height * T;
-    this.add.image(0, 0, mapKey).setOrigin(1, 0).setFlipX(true).setDepth(0);
-    this.add.image(mw, 0, mapKey).setOrigin(0, 0).setFlipX(true).setDepth(0);
-    this.add.image(0, 0, mapKey).setOrigin(0, 1).setFlipY(true).setDepth(0);
-    this.add.image(0, mh, mapKey).setOrigin(0, 0).setFlipY(true).setDepth(0);
+    this.add.image(0, 0, mapKey).setOrigin(0).setDepth(0).setDisplaySize(mw, mh);
+    // 畫面比地圖寬（手機橫放）時，四邊補上鏡像的地圖：邊緣是樹林和路，接起來很自然，不會留黑邊
+    this.add.image(0, 0, mapKey).setOrigin(1, 0).setFlipX(true).setDepth(0).setDisplaySize(mw, mh);
+    this.add.image(mw, 0, mapKey).setOrigin(0, 0).setFlipX(true).setDepth(0).setDisplaySize(mw, mh);
+    this.add.image(0, 0, mapKey).setOrigin(0, 1).setFlipY(true).setDepth(0).setDisplaySize(mw, mh);
+    this.add.image(0, mh, mapKey).setOrigin(0, 0).setFlipY(true).setDepth(0).setDisplaySize(mw, mh);
     if (session.debugGrid) this.drawGrid();
     // 雲影用自己的亂數（照地圖和進度固定），不動到遊戲的亂數：遇敵、戰鬥照樣重現得了
     let seed = [...m.id].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) >>> 0;
