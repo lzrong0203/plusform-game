@@ -1,10 +1,10 @@
 // 修之前／修之後對照：手機橫放（844×390、3 倍）在固定位置各拍一張，前後版本用同一支腳本、同樣的位置。
-// 用法：node tools/play/compare_shots.mjs <網址> <輸出資料夾>
+// 用法：node tools/play/compare_shots.mjs <網址> <輸出資料夾> [網址參數，例如 &look=c]
 // 位置跟 for_video/ep1/05_看不清楚的特寫 一樣（seed=3、開場對話翻完後傳送）。
 import { chromium } from '@playwright/test';
 import fs from 'node:fs';
 
-const [url = 'http://localhost:5189/', out = 'compare'] = process.argv.slice(2);
+const [url = 'http://localhost:5189/', out = 'compare', extra = ''] = process.argv.slice(2);
 fs.mkdirSync(out, { recursive: true });
 const b = await chromium.launch();
 const errors = [];
@@ -17,7 +17,7 @@ async function page() {
   const ctx = await b.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
   const p = await ctx.newPage();
   p.on('pageerror', (e) => errors.push(e.message));
-  await p.goto(`${url}?new=1&skiptitle=1&seed=3`);
+  await p.goto(`${url}?new=1&skiptitle=1&seed=3${extra}`);
   await p.locator('#start button').click().catch(() => {});
   await until(p, async () => (await pf(p, 'scene')) === 'overworld' && (await snap(p))?.dialog);
   return { ctx, p };
@@ -59,5 +59,5 @@ for (const s of shots) {
   await ctx.close();
 }
 await b.close();
-fs.writeFileSync(`${out}/info.json`, JSON.stringify({ url, viewport: '844x390@3', seed: 3, shots, errors, at: new Date().toISOString() }, null, 1));
+fs.writeFileSync(`${out}/info.json`, JSON.stringify({ url, extra, viewport: '844x390@3', seed: 3, shots, errors, at: new Date().toISOString() }, null, 1));
 console.log('COMPARE_OK', out, errors.length ? errors : '');

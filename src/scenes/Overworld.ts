@@ -11,7 +11,8 @@ import { heldDir, reducedMotion, takePressed } from '../input';
 import { MAPS, saveGame, session } from '../session';
 import { InfoPanel, MenuStack, partyItem, partyItems } from '../ui/menus';
 import { bottomBand, DialogBox } from '../ui/widgets';
-import { mapZoom, RES, splitCameras, viewSize } from '../ui/view';
+import { DIM_BG, OUTLINE, RES, mapZoom, splitCameras, viewSize } from '../ui/view';
+import { dimmedKey, outlinedKey } from '../ui/look';
 
 const STEP_MS = 170;
 
@@ -53,6 +54,7 @@ export class OverworldScene extends Phaser.Scene {
   private panels: InfoPanel[] = [];
   private busy = false;
   private stepsSinceSave = 0;
+  private mapTex = '';
 
   constructor() {
     super('overworld');
@@ -65,7 +67,9 @@ export class OverworldScene extends Phaser.Scene {
     this.busy = false;
     this.npcs = [];
     this.panels = [];
-    const mapKey = session.tex(m.art.map);
+    // ?look=d：背景調淡（人物不動）。畫風實測的像素風不調。
+    const mapKey = DIM_BG && !session.set.pixelArt ? dimmedKey(this, session.tex(m.art.map)) : session.tex(m.art.map);
+    this.mapTex = mapKey;
     this.add.image(0, 0, mapKey).setOrigin(0).setDepth(0);
     // 畫面比地圖寬（手機橫放）時，四邊補上鏡像的地圖：邊緣是樹林和路，接起來很自然，不會留黑邊
     const mw = m.width * T, mh = m.height * T;
@@ -134,7 +138,7 @@ export class OverworldScene extends Phaser.Scene {
   // ---------- 人物 ----------
   private makeWalker(prefix: 'hero' | 'cat', tx: number, ty: number, facing: Dir): Walker {
     const T = session.map.tileSize;
-    const shadow = this.add.ellipse(0, 0, prefix === 'hero' ? 34 : 30, 10, 0x000000, 0.18);
+    const shadow = this.makeShadow(0, 0, prefix === 'hero' ? 34 : 30);
     const sprite = this.add.image(0, 0, session.tex(`${prefix}_front`)).setOrigin(0.5, 1);
     const w: Walker = { sprite, shadow, tx, ty, facing, moving: false, phase: 0, prefix, baseY: 0 };
     this.place(w, tx * T + T / 2, ty * T + T - 4);
@@ -151,6 +155,24 @@ export class OverworldScene extends Phaser.Scene {
     return h && tx === h.tx && (ty === h.ty - 1 || ty === h.ty) ? 14 : 0;
   }
 
+  /**
+   * 換人物的圖。有描邊（?look=c、d）就換成描邊版：邊寬 2 個設計單位，換算成原圖像素是 2 ÷ 縮放。
+   * 描邊版四邊各多 r 像素，原點往下挪 r，腳還是踩在同一個位置。
+   */
+  private setArt(img: Phaser.GameObjects.Image, key: string, scale: number) {
+    if (!OUTLINE || session.set.pixelArt) { img.setTexture(key).setScale(scale); return; }
+    const r = Math.max(1, Math.round(2 / scale));
+    img.setTexture(outlinedKey(this, key, r)).setScale(scale);
+    img.setOrigin(0.5, 1 - r / img.height);
+  }
+
+  /** 腳下的影子。有描邊時加大、加深（34×10、18% → 42×14、38%），人物比較像站在地上。 */
+  private makeShadow(x: number, y: number, w: number) {
+    return OUTLINE && !session.set.pixelArt
+      ? this.add.ellipse(x, y, w + 8, 14, 0x1e140a, 0.38)
+      : this.add.ellipse(x, y, w, 10, 0x000000, 0.18);
+  }
+
   private makeNpc(def: NpcDef): Npc {
     const T = session.map.tileSize;
     const g = session.game;
@@ -161,9 +183,9 @@ export class OverworldScene extends Phaser.Scene {
     const key = this.textures.exists(want) ? want : session.tex('hero_front');
     const sprite = this.add.image(at.x * T + T / 2, at.y * T + T - 4, key).setOrigin(0.5, 1);
     // 村民的圖存成 2 倍，縮一半；用別的圖（例如島獸）當村民時照 height 縮
-    sprite.setScale(def.height ? def.height / sprite.height : session.set.hiDpi ? 0.5 : 1);
+    this.setArt(sprite, key, def.height ? def.height / sprite.height : session.set.hiDpi ? 0.5 : 1);
     if (key !== want) sprite.setTint(0xa0a0ff); // 圖還沒做好：先用藍色的主角代替
-    const shadow = this.add.ellipse(sprite.x, sprite.y - 2, 34, 10, 0x000000, 0.18);
+    const shadow = this.makeShadow(sprite.x, sprite.y - 2, 34);
     sprite.setDepth(sprite.y);
     shadow.setDepth(sprite.y - 1);
     return { def, sprite, shadow, x: at.x, y: at.y, facing: at.facing };
@@ -183,8 +205,7 @@ export class OverworldScene extends Phaser.Scene {
 
   private applyFacing(w: Walker) {
     const view = w.facing === 'up' ? 'back' : w.facing === 'down' ? 'front' : 'side';
-    w.sprite.setTexture(session.tex(`${w.prefix}_${view}`));
-    w.sprite.setScale(session.set.hiDpi ? 0.5 : 1);
+    this.setArt(w.sprite, session.tex(`${w.prefix}_${view}`), session.set.hiDpi ? 0.5 : 1);
     // 側面圖畫的是朝右，往左走就翻過來
     w.sprite.setFlipX(w.facing === 'left');
   }
@@ -570,7 +591,7 @@ export class OverworldScene extends Phaser.Scene {
   snapshot() {
     return {
       map: session.game.map, x: this.hero.tx, y: this.hero.ty, facing: this.hero.facing, moving: this.hero.moving,
-      cat: { x: this.cat.tx, y: this.cat.ty }, dialog: this.dialog.isOpen ? this.dialog.currentText : null, busy: this.busy,
+      cat: { x: this.cat.tx, y: this.cat.ty }, heroTex: this.hero.sprite.texture.key, mapTex: this.mapTex, dialog: this.dialog.isOpen ? this.dialog.currentText : null, busy: this.busy,
       menu: this.menus.open ? this.menus.top!.index : null, money: session.game.money,
       npcs: this.npcs.map((n) => ({ id: n.def.id, x: n.x, y: n.y })),
     };

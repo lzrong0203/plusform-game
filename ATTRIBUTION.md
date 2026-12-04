@@ -63,6 +63,10 @@ MIT（見 LICENSE），作者 lzrong0203（不會寫程式 plusForm），由 Cla
 | title.png | 標題插畫 | Codex（codex exec 內建生圖工具），風格參考圖是畫風實測選中的 Codex 主角與地圖 | plusform-game-media/art/v01/codex/title.png | art/prompts/v01/title_body.txt＋_style_ehon.txt（Codex 實際送出的完整提示：art/prompts/v01/codex/） | Claude（照三道檢核挑；畫風由 Steve 挑） | 4.00／4.75 |
 | map_village.png、battlebg_field.png、hero_*.png、cat_*.png、wanglai_front.png | 村子地圖、田野戰鬥背景、主角、橘貓、旺來仔 | 同 styletest 的「繪本風・Codex 畫」那套（直接沿用） | 見上一節 | 見上一節 | Steve 選畫風 | 見上一節 |
 
+### 程式處理（不是新的生成圖）
+
+- 人物描邊、背景調淡（2026-12-04，畫法實測 ?look=c、?look=d）：遊戲執行時由 src/ui/look.ts 從上面的原圖算出來，不另外存檔。描邊是原圖剪影塗深棕 #2b1d12、往外擴 2 個設計單位、不透明度 90%；調淡是飽和度 ×0.75、亮度 ×0.92。參數依據 docs/research/mobile_readability.md 第三節第 3、5 項。由 Claude 實作；要不要採用，等 Steve 用手機比較後決定。
+
 ## 字型
 
 | 檔案 | 字型 | 授權 | 來源 |

@@ -1,0 +1,468 @@
+{
+ "sprites": {
+  "hero_front": {
+   "L": 76.72108667066739,
+   "L_edge": 74.68937785876294,
+   "hue": 73.7550892014172,
+   "chroma": 39.848004596318354
+  },
+  "hero_back": {
+   "L": 77.93266986237467,
+   "L_edge": 77.69918240794118,
+   "hue": 78.88007317746897,
+   "chroma": 54.31707245989205
+  },
+  "cat_front": {
+   "L": 74.98790366120741,
+   "L_edge": 68.84481604896057,
+   "hue": 68.5970017178228,
+   "chroma": 50.56401541000956
+  },
+  "npc_grandma": {
+   "L": 67.21901331727014,
+   "L_edge": 65.91263446006646,
+   "hue": 60.39002829243807,
+   "chroma": 31.30804869763692
+  },
+  "npc_keeper": {
+   "L": 62.809726140873494,
+   "L_edge": 56.19386844518917,
+   "hue": 60.838223254151345,
+   "chroma": 19.738026481373428
+  },
+  "npc_ming": {
+   "L": 72.98131364817874,
+   "L_edge": 73.53840663468178,
+   "hue": 69.33939595998848,
+   "chroma": 31.59135662114158
+  },
+  "npc_uncle": {
+   "L": 76.32817613731615,
+   "L_edge": 75.31248397854075,
+   "hue": 75.38665673173365,
+   "chroma": 33.36563906555583
+  },
+  "stone_lion_front": {
+   "L": 67.92205229506774,
+   "L_edge": 63.578602795329616,
+   "hue": 66.97470202736638,
+   "chroma": 27.071509122614653
+  },
+  "wanglai_front": {
+   "L": 70.16386189192323,
+   "L_edge": 66.13957515568168,
+   "hue": 77.95360112735636,
+   "chroma": 64.06195029208583
+  }
+ },
+ "maps": {
+  "village_road": {
+   "樹": {
+    "walk": false,
+    "encounter": false,
+    "tiles": 104,
+    "L": 39.50552307051012,
+    "L_spread": 50.406618256252166,
+    "hue": 117.98676188285683,
+    "chroma": 35.02571913049564,
+    "speckle": 0.34854099893162394
+   },
+   "草地": {
+    "walk": true,
+    "encounter": false,
+    "tiles": 128,
+    "L": 76.72918728187801,
+    "L_spread": 32.65142473309797,
+    "hue": 105.95644449879858,
+    "chroma": 55.96417728192817,
+    "speckle": 0.10831705729166667
+   },
+   "房子": {
+    "walk": false,
+    "encounter": false,
+    "tiles": 58,
+    "L": 57.046819264969486,
+    "L_spread": 52.70313871933597,
+    "hue": 69.73482406135837,
+    "chroma": 19.89164706737766,
+    "speckle": 0.3636179956896552
+   },
+   "長椅": {
+    "walk": false,
+    "encounter": false,
+    "tiles": 2,
+    "L": 33.98760309124544,
+    "L_spread": 34.30768821329909,
+    "hue": 74.84039684997431,
+    "chroma": 20.05160613539795,
+    "speckle": 0.3493923611111111
+   },
+   "門": {
+    "walk": false,
+    "encounter": false,
+    "tiles": 2,
+    "L": 50.60356029018845,
+    "L_spread": 35.04607508502361,
+    "hue": 56.55800281035823,
+    "chroma": 10.38548479092119,
+    "speckle": 0.4138454861111111
+   },
+   "招牌": {
+    "walk": false,
+    "encounter": false,
+    "tiles": 1,
+    "L": 76.05040174065444,
+    "L_spread": 31.14948769042759,
+    "hue": 79.92668634541263,
+    "chroma": 60.5867805796263,
+    "speckle": 0.3038194444444444
+   },
+   "泥土路": {
+    "walk": true,
+    "encounter": false,
+    "tiles": 54,
+    "L": 78.77063438438034,
+    "L_spread": 23.202293862647366,
+    "hue": 71.32843444764353,
+    "chroma": 36.739749030091694,
+    "speckle": 0.07203253600823045
+   },
+   "電線桿": {
+    "walk": false,
+    "encounter": false,
+    "tiles": 2,
+    "L": 62.81894532458388,
+    "L_spread": 42.019389942169276,
+    "hue": 104.65096112726236,
+    "chroma": 44.13023255700223,
+    "speckle": 0.3081597222222222
+   },
+   "田埂": {
+    "walk": true,
+    "encounter": false,
+    "tiles": 16,
+    "L": 69.75124646727775,
+    "L_spread": 25.78367702922796,
+    "hue": 74.47796976737389,
+    "chroma": 43.47747341944334,
+    "speckle": 0.2182345920138889
+   },
+   "水圳": {
+    "walk": false,
+    "encounter": false,
+    "tiles": 18,
+    "L": 48.76500265886443,
+    "L_spread": 33.49295685271432,
+    "hue": 217.81134449902459,
+    "chroma": 18.32910563912396,
+    "speckle": 0.20375192901234568
+   },
+   "稻田": {
+    "walk": false,
+    "encounter": false,
+    "tiles": 49,
+    "L": 73.16201228856912,
+    "L_spread": 22.99867391818494,
+    "hue": 178.30975964337665,
+    "chroma": 14.224011718658755,
+    "speckle": 0.17071464002267572
+   },
+   "草叢": {
+    "walk": true,
+    "encounter": true,
+    "tiles": 50,
+    "L": 47.82572316380661,
+    "L_spread": 28.344903687745223,
+    "hue": 118.10482702382305,
+    "chroma": 41.552120261999896,
+    "speckle": 0.20063368055555555
+   },
+   "小橋": {
+    "walk": true,
+    "encounter": false,
+    "tiles": 2,
+    "L": 77.18369783069069,
+    "L_spread": 37.422112217340626,
+    "hue": 71.05994698421615,
+    "chroma": 19.64356202726026,
+    "speckle": 0.322265625
+   }
+  },
+  "temple_square": {
+   "樹": {
+    "walk": false,
+    "encounter": false,
+    "tiles": 227,
+    "L": 36.596057530219035,
+    "L_spread": 46.45805357007502,
+    "hue": 119.4583991199018,
+    "chroma": 31.97028763045605,
+    "speckle": 0.2536213595203133
+   },
+   "廟": {
+    "walk": false,
+    "encounter": false,
+    "tiles": 49,
+    "L": 48.21156675957222,
+    "L_spread": 42.441021034932746,
+    "hue": 53.04839271961026,
+    "chroma": 48.3094259452052,
+    "speckle": 0.32328869047619047
+   },
+   "草地": {
+    "walk": true,
+    "encounter": false,
+    "tiles": 37,
+    "L": 67.78588999443434,
+    "L_spread": 44.659057163127805,
+    "hue": 102.8513977401365,
+    "chroma": 52.55057694485922,
+    "speckle": 0.1371293168168168
+   },
+   "石階路": {
+    "walk": true,
+    "encounter": false,
+    "tiles": 12,
+    "L": 72.66486593603014,
+    "L_spread": 21.259612656635653,
+    "hue": 71.67793410997803,
+    "chroma": 34.687064722134515,
+    "speckle": 0.08666087962962964
+   },
+   "廟門": {
+    "walk": false,
+    "encounter": false,
+    "tiles": 1,
+    "L": 44.625134823214076,
+    "L_spread": 34.60636555366867,
+    "hue": 60.77473439467377,
+    "chroma": 38.639742985504625,
+    "speckle": 0.2651909722222222
+   },
+   "廟埕石板": {
+    "walk": true,
+    "encounter": false,
+    "tiles": 150,
+    "L": 76.69272151550605,
+    "L_spread": 24.130373876886836,
+    "hue": 71.64427187225283,
+    "chroma": 32.85449143666059,
+    "speckle": 0.08491608796296296
+   },
+   "石獅座": {
+    "walk": false,
+    "encounter": false,
+    "tiles": 2,
+    "L": 62.842256718617286,
+    "L_spread": 40.83387324779088,
+    "hue": 69.89773298343884,
+    "chroma": 21.863267643278142,
+    "speckle": 0.2912326388888889
+   },
+   "長椅": {
+    "walk": false,
+    "encounter": false,
+    "tiles": 8,
+    "L": 71.33127048851615,
+    "L_spread": 43.09303280264569,
+    "hue": 70.62358193650905,
+    "chroma": 34.73652609998189,
+    "speckle": 0.2235785590277778
+   }
+  },
+  "bamboo_path": {
+   "竹林": {
+    "walk": false,
+    "encounter": false,
+    "tiles": 220,
+    "L": 43.51223278209587,
+    "L_spread": 45.854600093358876,
+    "hue": 114.11082067350492,
+    "chroma": 39.385458730940805,
+    "speckle": 0.3503689236111111
+   },
+   "溪": {
+    "walk": false,
+    "encounter": false,
+    "tiles": 34,
+    "L": 55.04564386828865,
+    "L_spread": 29.607778671516783,
+    "hue": 186.48847668726313,
+    "chroma": 18.414987046677478,
+    "speckle": 0.20557598039215685
+   },
+   "草地": {
+    "walk": true,
+    "encounter": false,
+    "tiles": 123,
+    "L": 70.68047991811792,
+    "L_spread": 33.27638232052985,
+    "hue": 104.63583517468267,
+    "chroma": 54.5233616746979,
+    "speckle": 0.14365613708220415
+   },
+   "泥土路": {
+    "walk": true,
+    "encounter": false,
+    "tiles": 43,
+    "L": 73.23426554302864,
+    "L_spread": 25.763329897154676,
+    "hue": 75.3773180110094,
+    "chroma": 41.88456498386202,
+    "speckle": 0.09426477713178294
+   },
+   "竹橋": {
+    "walk": true,
+    "encounter": false,
+    "tiles": 2,
+    "L": 67.28198394143455,
+    "L_spread": 44.19533013535725,
+    "hue": 77.58738472313662,
+    "chroma": 52.361516069906656,
+    "speckle": 0.4845920138888889
+   },
+   "草叢": {
+    "walk": true,
+    "encounter": true,
+    "tiles": 58,
+    "L": 46.008180559008615,
+    "L_spread": 34.30159390879844,
+    "hue": 116.28479830364763,
+    "chroma": 42.69336980459638,
+    "speckle": 0.22267869971264367
+   },
+   "石頭": {
+    "walk": false,
+    "encounter": false,
+    "tiles": 6,
+    "L": 74.07919546329948,
+    "L_spread": 32.54376940313271,
+    "hue": 103.0484206697536,
+    "chroma": 55.98784160028225,
+    "speckle": 0.11277488425925926
+   }
+  }
+ },
+ "hero_on_ground": [
+  {
+   "map": "village_road",
+   "ground": "草地",
+   "tiles": 128,
+   "dL_body": -0.0,
+   "dL_edge": -2.0,
+   "contrast_edge": 1.06,
+   "dHue": 32.2,
+   "ground_speckle": 0.108
+  },
+  {
+   "map": "village_road",
+   "ground": "泥土路",
+   "tiles": 54,
+   "dL_body": -2.0,
+   "dL_edge": -4.1,
+   "contrast_edge": 1.13,
+   "dHue": 2.4,
+   "ground_speckle": 0.072
+  },
+  {
+   "map": "village_road",
+   "ground": "田埂",
+   "tiles": 16,
+   "dL_body": 7.0,
+   "dL_edge": 4.9,
+   "contrast_edge": 1.16,
+   "dHue": 0.7,
+   "ground_speckle": 0.218
+  },
+  {
+   "map": "village_road",
+   "ground": "草叢",
+   "tiles": 50,
+   "dL_body": 28.9,
+   "dL_edge": 26.9,
+   "contrast_edge": 2.44,
+   "dHue": 44.3,
+   "ground_speckle": 0.201
+  },
+  {
+   "map": "village_road",
+   "ground": "小橋",
+   "tiles": 2,
+   "dL_body": -0.5,
+   "dL_edge": -2.5,
+   "contrast_edge": 1.08,
+   "dHue": 2.7,
+   "ground_speckle": 0.322
+  },
+  {
+   "map": "temple_square",
+   "ground": "草地",
+   "tiles": 37,
+   "dL_body": 8.9,
+   "dL_edge": 6.9,
+   "contrast_edge": 1.24,
+   "dHue": 29.1,
+   "ground_speckle": 0.137
+  },
+  {
+   "map": "temple_square",
+   "ground": "石階路",
+   "tiles": 12,
+   "dL_body": 4.1,
+   "dL_edge": 2.0,
+   "contrast_edge": 1.06,
+   "dHue": 2.1,
+   "ground_speckle": 0.087
+  },
+  {
+   "map": "temple_square",
+   "ground": "廟埕石板",
+   "tiles": 150,
+   "dL_body": 0.0,
+   "dL_edge": -2.0,
+   "contrast_edge": 1.06,
+   "dHue": 2.1,
+   "ground_speckle": 0.085
+  },
+  {
+   "map": "bamboo_path",
+   "ground": "草地",
+   "tiles": 123,
+   "dL_body": 6.0,
+   "dL_edge": 4.0,
+   "contrast_edge": 1.13,
+   "dHue": 30.9,
+   "ground_speckle": 0.144
+  },
+  {
+   "map": "bamboo_path",
+   "ground": "泥土路",
+   "tiles": 43,
+   "dL_body": 3.5,
+   "dL_edge": 1.5,
+   "contrast_edge": 1.04,
+   "dHue": 1.6,
+   "ground_speckle": 0.094
+  },
+  {
+   "map": "bamboo_path",
+   "ground": "竹橋",
+   "tiles": 2,
+   "dL_body": 9.4,
+   "dL_edge": 7.4,
+   "contrast_edge": 1.26,
+   "dHue": 3.8,
+   "ground_speckle": 0.485
+  },
+  {
+   "map": "bamboo_path",
+   "ground": "草叢",
+   "tiles": 58,
+   "dL_body": 30.7,
+   "dL_edge": 28.7,
+   "contrast_edge": 2.6,
+   "dHue": 42.5,
+   "ground_speckle": 0.223
+  }
+ ]
+}

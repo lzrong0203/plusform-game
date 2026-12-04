@@ -583,3 +583,23 @@ for (const [w, h, dpr] of [[1440, 900, 2], [1280, 720, 2], [1920, 1080, 1]] as c
     });
   });
 }
+
+// 研究第五節：四種畫法用網址 ?look= 切換，讓 Steve 在手機上比
+test.describe('畫法切換（手機橫放）', () => {
+  test.use({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
+  for (const look of ['a', 'b', 'c', 'd']) {
+    test(`?look=${look} 進得了地圖、換對圖`, async ({ page }) => {
+      await page.goto(`/?new=1&seed=5&skiptitle=1&nostart=1&look=${look}`);
+      await waitScene(page, 'overworld');
+      await waitDialog(page, '颱風');
+      await clearDialog(page);
+      const s = await pf<{ heroTex: string; mapTex: string }>(page, 'snapshot');
+      expect(s.heroTex.includes('@ol'), '描邊版的主角').toBe(look === 'c' || look === 'd');
+      expect(s.mapTex.endsWith('@dim'), '調淡的地圖').toBe(look === 'd');
+      const w = await page.evaluate(() => (document.querySelector('#game canvas') as HTMLCanvasElement).width);
+      // a 是 v0.1 的 1 倍畫布（844×390 的畫面約 1385 寬）；其他照像素密度放大 2 倍
+      if (look === 'a') expect(w).toBeLessThan(1500); else expect(w).toBeGreaterThan(2500);
+      await walk(page, 'left', 2);
+    });
+  }
+});

@@ -7,12 +7,27 @@ import Phaser from 'phaser';
 const q = new URLSearchParams(location.search);
 
 /**
+ * 畫法，網址 ?look= 切換，讓 Steve 在同一支手機上比較（研究第五節）：
+ * - a：v0.1 的樣子（1 倍畫布、地圖不拉近、介面字不放大）
+ * - b：拉近＋畫清楚＋介面字放大（預設）
+ * - c：b 再幫人物描一圈深色邊、影子加深
+ * - d：c 再把背景調淡、調暗一點
+ */
+export const LOOK: 'a' | 'b' | 'c' | 'd' = (() => {
+  const v = q.get('look');
+  return v === 'a' || v === 'c' || v === 'd' ? v : 'b';
+})();
+export const OUTLINE = LOOK === 'c' || LOOK === 'd';
+export const DIM_BG = LOOK === 'd';
+
+/**
  * 畫布倍率：裝置像素比，最多 2。3 倍的手機用 2 倍畫，畫布已經跟螢幕像素差不多大；用 3 倍像素量多一倍，不划算。
  * 網址 ?res=1 可以回到舊的畫法（前後對照、測試用）。
  */
 export const RES = (() => {
   const v = Number(q.get('res'));
   if (v >= 1 && v <= 3) return v;
+  if (LOOK === 'a') return 1;
   return Math.min(2, Math.max(1, window.devicePixelRatio || 1));
 })();
 
@@ -23,6 +38,7 @@ export const RES = (() => {
 export const COMPACT = (() => {
   const v = q.get('compact');
   if (v === '1' || v === '0') return v === '1';
+  if (LOOK === 'a') return false;
   return Math.min(screen.width, screen.height) < 500;
 })();
 
@@ -64,6 +80,7 @@ export function splitCameras(scene: Phaser.Scene) {
 export function mapZoom(scene: Phaser.Scene, tile: number) {
   const v = Number(q.get('zoom'));
   if (v >= 1 && v <= 2) return v;
+  if (LOOK === 'a') return 1;
   const cssH = scene.game.canvas.getBoundingClientRect().height;
   const { height } = viewSize(scene);
   if (!cssH || !height) return 1;
