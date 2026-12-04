@@ -565,3 +565,21 @@ test.describe('手機拿直的（390×844）', () => {
     await expect(page.locator('#rotate')).toContainText('轉成橫的');
   });
 });
+
+// 12/04：Retina 螢幕上畫布 2 倍大，把網頁上的遊戲框撐高，排成直的（Steve 用電腦打開「只有手機版面」）
+for (const [w, h, dpr] of [[1440, 900, 2], [1280, 720, 2], [1920, 1080, 1]] as const) {
+  test.describe(`電腦螢幕（${w}×${h}、${dpr} 倍）`, () => {
+    test.use({ viewport: { width: w, height: h }, deviceScaleFactor: dpr });
+    test('遊戲畫面是橫的 3:2，整個在視窗裡', async ({ page }) => {
+      await page.goto('/?new=1&seed=1');
+      await waitScene(page, 'title');
+      await page.waitForTimeout(500);
+      const r = (await page.locator('#game canvas').boundingBox())!;
+      expect(r.width / r.height, '寬高比 3:2').toBeCloseTo(1.5, 1);
+      expect(r.y + r.height, '下緣在視窗裡').toBeLessThanOrEqual(h);
+      expect(r.x + r.width, '右緣在視窗裡').toBeLessThanOrEqual(w);
+      const px = await page.evaluate(() => { const c = document.querySelector('#game canvas') as HTMLCanvasElement; return [c.width, c.height]; });
+      expect(px[0] / px[1], '畫布像素也是 3:2').toBeCloseTo(1.5, 1);
+    });
+  });
+}

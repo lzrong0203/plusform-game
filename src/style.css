@@ -67,6 +67,9 @@ main { display: flex; flex-direction: column; align-items: center; }
   width: min(100vw, calc((100dvh - 120px) * 1.5), 1440px);
   aspect-ratio: 3 / 2;
   position: relative;
+  /* 不讓畫布把框撐高：Retina 螢幕上畫布一開始是 1920×1280，比框大；框被撐高後 Phaser 會照撐高的框排成直的 */
+  min-height: 0;
+  overflow: hidden;
 }
 #game canvas { display: block; }
 #game:has(canvas:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
