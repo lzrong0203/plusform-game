@@ -3,7 +3,7 @@ import { load, newGame, save, type GameState } from './core/game';
 import type { MapDef } from './core/map';
 import { makeRng, type Rng } from './core/rng';
 import { MAPS, START_MAP } from './core/world';
-import { THEMES, type Theme } from './theme';
+import { fitTheme, THEMES, type Theme } from './theme';
 
 /** 一套素材。正式版是 key 'game'（繪本風・Codex 畫，12/04 Steve 選的）；畫風實測的其他三套用 ?styletest=1 才載入。 */
 export interface ArtSet {
@@ -34,7 +34,7 @@ export const session = {
   forceEncounter: false,
   debugGrid: params.get('debug') === '1',
   get theme(): Theme {
-    return THEMES[this.set.style];
+    return fitTheme(THEMES[this.set.style]);
   },
   get map(): MapDef {
     return MAPS[this.game.map];

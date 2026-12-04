@@ -533,6 +533,27 @@ test.describe('小手機橫放（667×375）', () => {
     expect(box.x * k, '對話框左邊在方向鍵右邊').toBeGreaterThan(d.x + d.width);
     expect((box.x + box.w) * k, '對話框右邊在 B 鍵左邊').toBeLessThan(b.x);
   });
+
+  test('最長的幾句對話放大字以後還排得進對話框', async ({ page }) => {
+    await page.goto('/?new=1&seed=13&nostart=1&skiptitle=1');
+    await waitScene(page, 'overworld');
+    await waitDialog(page, '颱風');
+    await clearDialog(page);
+    const longest = [
+      '廟公：「聽說海邊和山上也有守護小獸被吹走……颱風來之前，還有很多地方要跑喔。」',
+      '這個瀏覽器不讓網頁存資料（可能是無痕模式，或儲存空間滿了）。可以繼續玩，但關掉網頁進度就不見了。',
+    ];
+    for (const line of longest) {
+      await pf(page, 'say', [line]);
+      await waitDialog(page, line.slice(0, 4));
+      await tap(page, 'confirm'); // 先顯示完整句子
+      await page.waitForTimeout(200);
+      const r = await page.evaluate(() => (window as any).__pf.dialogRect());
+      expect(r.text.y + r.text.h, `「${line.slice(0, 8)}…」沒有超出對話框下緣`).toBeLessThanOrEqual(r.y + r.h - 8);
+      expect(r.text.x + r.text.w, `「${line.slice(0, 8)}…」沒有超出對話框右緣`).toBeLessThanOrEqual(r.x + r.w);
+      await clearDialog(page);
+    }
+  });
 });
 
 test.describe('手機拿直的（390×844）', () => {

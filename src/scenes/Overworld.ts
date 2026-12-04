@@ -82,6 +82,8 @@ export class OverworldScene extends Phaser.Scene {
     const cx = g.x - back.dx, cy = g.y - back.dy;
     const catOk = m.legend[m.rows[cy]?.[cx]]?.walk && !this.occupied(cx, cy);
     this.cat = this.makeWalker('cat', catOk ? cx : g.x, catOk ? cy : g.y, g.facing);
+    const nudge = this.catNudge(this.cat.tx, this.cat.ty);
+    if (nudge) this.place(this.cat, this.cat.sprite.x + nudge, this.cat.sprite.y);
 
     splitCameras(this);
     this.cameras.main.startFollow(this.hero.sprite, true, 0.2, 0.2, 0, 30);
@@ -140,6 +142,15 @@ export class OverworldScene extends Phaser.Scene {
     return w;
   }
 
+  /**
+   * 阿橘在主角正後方（主角往下走時在上面一格，或疊在同一格）會整隻被主角擋住，只露出兩隻耳朵，
+   * 看起來像主角帽子上的耳朵。這時往右偏一點，露出半個身體（docs/research/mobile_readability.md 第三節第 6 項）。
+   */
+  private catNudge(tx: number, ty: number) {
+    const h = this.hero;
+    return h && tx === h.tx && (ty === h.ty - 1 || ty === h.ty) ? 14 : 0;
+  }
+
   private makeNpc(def: NpcDef): Npc {
     const T = session.map.tileSize;
     const g = session.game;
@@ -184,7 +195,7 @@ export class OverworldScene extends Phaser.Scene {
     this.applyFacing(w);
     w.moving = true;
     const from = { x: w.sprite.x, y: w.sprite.y };
-    const to = { x: tx * T + T / 2, y: ty * T + T - 4 };
+    const to = { x: tx * T + T / 2 + (w.prefix === 'cat' ? this.catNudge(tx, ty) : 0), y: ty * T + T - 4 };
     w.tx = tx; w.ty = ty;
     this.tweens.addCounter({
       from: 0, to: 1, duration: STEP_MS,
@@ -543,7 +554,12 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   dialogRect() {
-    return this.dialog.screenRect;
+    return { ...this.dialog.screenRect, text: this.dialog.textRect };
+  }
+
+  /** 自動試玩用：直接顯示幾句對話（檢查長句排不排得下） */
+  testSay(lines: string[]) {
+    void this.dialog.show(lines);
   }
 
   /** 能不能重開場景換畫風：沒有對話、選單、腳本，也沒在走路 */

@@ -1,4 +1,4 @@
-import { RES } from './ui/view';
+import { COMPACT, RES } from './ui/view';
 
 // 介面外觀：繪本風、像素風各一套（對話框、選單、血條、字型）。畫風實測時跟著素材一起切換。
 export interface Theme {
@@ -62,6 +62,15 @@ export const THEMES: Record<'ehon' | 'pixel', Theme> = {
     pixel: true,
   },
 };
+
+/**
+ * 手機版字級：正文 24→28（手機上約 17 點，iOS 預設字級）、小字 18→22，副標顏色加深到對比 4.5:1 以上。
+ * 量測與依據：docs/research/mobile_readability.md 第三節第 1 項。像素風只在畫風實測用，不調。
+ */
+export function fitTheme(t: Theme): Theme {
+  if (!COMPACT || t.pixel) return t;
+  return { ...t, fontSize: 28, smallSize: 22, textDim: '#6e5a45' };
+}
 
 export function textStyle(t: Theme, size = t.fontSize, color = t.text): Phaser.Types.GameObjects.Text.TextStyle {
   // resolution：字照畫布倍率畫，不然鏡頭放大後字會糊（src/ui/view.ts）

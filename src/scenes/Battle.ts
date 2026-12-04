@@ -14,8 +14,8 @@ import type { OverworldData } from './Overworld';
 import { reducedMotion, takePressed } from '../input';
 import { saveGame, session } from '../session';
 import { drawPanel, textStyle, type Theme } from '../theme';
-import { bottomBand, DESIGN_H, DESIGN_W, DialogBox, Menu, uiOffset } from '../ui/widgets';
-import { flatCamera, viewSize } from '../ui/view';
+import { BAND, bottomBand, DESIGN_H, DESIGN_W, DialogBox, Menu, uiOffset } from '../ui/widgets';
+import { COMPACT, flatCamera, viewSize } from '../ui/view';
 
 const MSG_AUTO = 1100;
 
@@ -88,10 +88,10 @@ export class BattleScene extends Phaser.Scene {
     if (activeMon(this.st.player).species !== 'orange_cat') this.sprites.player.setFlipX(true);
 
     this.boxes.enemy = this.makeBox('enemy', { x: 40, y: 36, w: 380, h: 96 });
-    this.boxes.player = this.makeBox('player', { x: bottomBand(this).right - 384, y: 366, w: 384, h: 96 });
+    this.boxes.player = this.makeBox('player', { x: bottomBand(this).right - 384, y: BAND.y - 104, w: 384, h: 96 });
     this.dialog = new DialogBox(this, t);
     this.promptPanel = this.add.graphics().setDepth(900);
-    this.prompt = this.add.text(44, 494, '', textStyle(t)).setDepth(901);
+    this.prompt = this.add.text(44, BAND.y + 24, '', textStyle(t)).setDepth(901);
     this.promptPanel.setVisible(false); this.prompt.setVisible(false);
     this.layout();
     this.scale.on('resize', this.layout, this);
@@ -128,8 +128,8 @@ export class BattleScene extends Phaser.Scene {
     // 下方介面列：觸控時避開兩邊的按鈕；玩家資訊框靠右對齊選單
     const b = bottomBand(this);
     this.promptPanel.clear();
-    drawPanel(this.promptPanel, this.theme, b.left, 470, b.right - b.left, 154);
-    this.prompt.setPosition(b.left + 28, 494);
+    drawPanel(this.promptPanel, this.theme, b.left, BAND.y, b.right - b.left, BAND.h);
+    this.prompt.setPosition(b.left + 28, BAND.y + 24);
     this.promptW = Math.max(160, b.right - b.left - 384 - 56);
     this.fitPrompt();
     const pb = this.boxes.player;
@@ -186,7 +186,7 @@ export class BattleScene extends Phaser.Scene {
     const tagX = b.rect.x + 22 + b.name.width + 12;
     const mx = maxHp(m);
     const ratio = Math.max(0, Math.min(1, b.shownHp / mx));
-    const bx = b.rect.x + 70, by = b.rect.y + 56, bw = b.rect.w - 96, bh = 12;
+    const bx = b.rect.x + 70, by = b.rect.y + 56, bw = b.rect.w - 96, bh = COMPACT ? 16 : 12;
     if (b.hpText) b.hpText.setVisible(true);
     b.bar.clear();
     // 屬性標籤
@@ -241,7 +241,7 @@ export class BattleScene extends Phaser.Scene {
   /** 下方整條的選單（招式、道具、隊伍） */
   private wideRect() {
     const b = bottomBand(this);
-    return { x: b.left, y: 470, w: b.right - b.left, h: 154 };
+    return { x: b.left, y: BAND.y, w: b.right - b.left, h: BAND.h };
   }
 
   private setMenu(m: Menu | null) {
@@ -255,7 +255,7 @@ export class BattleScene extends Phaser.Scene {
     this.showPrompt(`${displayName(activeMon(this.st.player))}要做什麼？`);
     const b = bottomBand(this);
     this.reopenMenu = () => this.commandMenu();
-    const m = new Menu(this, this.theme, [{ label: '招式' }, { label: '道具' }, { label: '隊伍' }, { label: '逃跑' }], { x: b.right - 384, y: 470, w: 384, h: 154 });
+    const m = new Menu(this, this.theme, [{ label: '招式' }, { label: '道具' }, { label: '隊伍' }, { label: '逃跑' }], { x: b.right - 384, y: BAND.y, w: 384, h: BAND.h });
     m.onSelect = (i) => {
       if (i === 0) this.moveMenu();
       else if (i === 1) this.itemMenu();

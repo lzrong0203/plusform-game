@@ -16,6 +16,16 @@ export const RES = (() => {
   return Math.min(2, Math.max(1, window.devicePixelRatio || 1));
 })();
 
+/**
+ * 手機（螢幕短邊不到 500 點）：介面字放大一級、選單每一列至少 76（手機上約 46 點，過 Apple 建議的 44 點）。
+ * 照螢幕大小決定，轉螢幕不會變。網址 ?compact=1／0 可以強制開關。
+ */
+export const COMPACT = (() => {
+  const v = q.get('compact');
+  if (v === '1' || v === '0') return v === '1';
+  return Math.min(screen.width, screen.height) < 500;
+})();
+
 /** 畫面大小（設計座標單位）。排版一律用這個，不要直接讀 scale.width：那是畫布像素，是這個的 RES 倍。 */
 export function viewSize(scene: Phaser.Scene) {
   return { width: scene.scale.width / RES, height: scene.scale.height / RES };

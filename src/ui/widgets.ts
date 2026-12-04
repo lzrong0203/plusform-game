@@ -5,11 +5,16 @@ import { isTouch } from '../input';
 import type { Key } from '../input';
 import { reducedMotion } from '../input';
 import { drawPanel, textStyle, type Theme } from '../theme';
-import { viewSize } from './view';
+import { COMPACT, viewSize } from './view';
 
 /** 介面設計尺寸。手機橫放時畫布會比這個寬（Phaser EXPAND），介面放在正中間這塊。 */
 export const DESIGN_W = 960;
 export const DESIGN_H = 640;
+
+/** 畫面下方那一條（對話框、戰鬥提示、指令選單）的位置和高度。手機上加高，字和按鈕才放得下。 */
+export const BAND = COMPACT ? { y: 448, h: 176 } : { y: 470, h: 154 };
+/** 選單每一列最矮多高（手機上約 46 點） */
+const MIN_ROW = COMPACT ? 76 : 0;
 
 /** 設計區塊左上角在畫面上的位置（畫布比設計尺寸寬或高時置中）。 */
 export function uiOffset(scene: Phaser.Scene) {
@@ -60,7 +65,7 @@ export class DialogBox {
 
   /** 不給 rect 就放在畫面下方，觸控時避開兩邊的按鈕 */
   constructor(private scene: Phaser.Scene, private theme: Theme, private fixedRect?: { x: number; y: number; w: number; h: number }) {
-    this.rect = fixedRect ?? { x: 16, y: 470, w: 928, h: 154 };
+    this.rect = fixedRect ?? { x: 16, y: BAND.y, w: 928, h: BAND.h };
     this.g = scene.add.graphics();
     this.txt = scene.add.text(0, 0, '', { ...textStyle(theme), wordWrap: { width: 100, useAdvancedWrap: true } });
     this.more = scene.add.text(0, 0, '▼', textStyle(theme, theme.smallSize));
@@ -79,7 +84,7 @@ export class DialogBox {
   relayout() {
     const o = uiOffset(this.scene);
     this.container.setPosition(o.x, o.y);
-    if (!this.fixedRect) { const b = bottomBand(this.scene); this.rect = { x: b.left, y: 470, w: b.right - b.left, h: 154 }; }
+    if (!this.fixedRect) { const b = bottomBand(this.scene); this.rect = { x: b.left, y: BAND.y, w: b.right - b.left, h: BAND.h }; }
     const r = this.rect;
     this.g.clear();
     drawPanel(this.g, this.theme, r.x, r.y, r.w, r.h);
@@ -98,6 +103,12 @@ export class DialogBox {
   /** 在畫布上的位置（遊戲座標） */
   get screenRect() {
     return { x: this.container.x + this.rect.x, y: this.container.y + this.rect.y, w: this.rect.w, h: this.rect.h };
+  }
+
+  /** 字的範圍（遊戲座標），自動試玩檢查字有沒有超出框 */
+  get textRect() {
+    const b = this.txt.getBounds();
+    return { x: b.x, y: b.y, w: b.width, h: b.height };
   }
 
   get currentText() {
@@ -185,6 +196,13 @@ export class Menu {
 
   constructor(scene: Phaser.Scene, private theme: Theme, private items: MenuItem[], private rect: { x: number; y: number; w: number; h: number },
     private cols = 2) {
+    // 手機上每一列至少 MIN_ROW 高：框不夠高就加高，超出畫面下緣就往上移
+    const rows0 = Math.ceil(items.length / cols);
+    if ((rect.h - 24) / rows0 < MIN_ROW) {
+      const h = rows0 * MIN_ROW + 24;
+      rect = { ...rect, h, y: Math.max(16, Math.min(rect.y, DESIGN_H - 16 - h)) };
+      this.rect = rect;
+    }
     this.g = scene.add.graphics();
     drawPanel(this.g, theme, rect.x, rect.y, rect.w, rect.h);
     this.hl = scene.add.graphics();
