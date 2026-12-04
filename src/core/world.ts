@@ -31,6 +31,11 @@ export function validateWorld(d: GameData, maps: Record<string, MapDef> = MAPS):
       if (n.trainer && !d.trainers.has(n.trainer)) errs.push(`${m.id}：${n.id} 的訓練師不存在：${n.trainer}`);
     }
     for (const it of m.interactions ?? []) if (it.script && !d.scripts[it.script]) errs.push(`${m.id}：(${it.x},${it.y}) 的腳本不存在：${it.script}`);
+    for (const p of m.pickups ?? []) {
+      if (!d.scripts[p.script]) errs.push(`${m.id}：撿東西 ${p.id} 的腳本不存在：${p.script}`);
+      // 撿起來要設 id 那個旗標，不然地上那張紙撿了還在
+      else if (!d.scripts[p.script].some((st) => ('page' in st && st.page === p.id) || ('flag' in st && st.flag === p.id))) errs.push(`${m.id}：撿東西 ${p.id} 的腳本沒有設旗標 ${p.id}`);
+    }
     for (const e of m.encounters?.table ?? []) if (!d.species.has(e.monster)) errs.push(`${m.id}：遇敵表的島獸不存在：${e.monster}`);
     // 村民不能把路整個擋死：每個村民站的位置（兩種旗標狀態都算），出生點都要走得到所有出口
     const after = new Set((m.npcs ?? []).map((n) => { const p = n.moved ?? n; return `${p.x},${p.y}`; }));

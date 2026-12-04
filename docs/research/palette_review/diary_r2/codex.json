@@ -1,0 +1,142 @@
+{
+  "scores": [
+    {
+      "code": "A",
+      "kid": 3,
+      "scene": 4,
+      "phone": 4,
+      "clean": 4,
+      "swirl": false,
+      "text": false,
+      "photo": false,
+      "comment": "天空塗得有深有淺，很像孩子來回補色，女孩和阿橘的黑色輪廓則相當工整。門口的阿嬤看得出在揮手，前景的秧苗縮小後比較像草地。"
+    },
+    {
+      "code": "B",
+      "kid": 5,
+      "scene": 4,
+      "phone": 5,
+      "clean": 5,
+      "swirl": false,
+      "text": false,
+      "photo": false,
+      "comment": "女孩伸手碰阿橘的耳朵，蠟筆沿著雨衣和貓肚塗出一塊塊紙白，很有孩子畫自己和寵物的感覺。縮小後紅屋瓦、稻田和領結仍好認，門口阿嬤揮手的動作就比較難看清。"
+    },
+    {
+      "code": "C",
+      "kid": 4,
+      "scene": 5,
+      "phone": 4,
+      "clean": 3,
+      "swirl": false,
+      "text": false,
+      "photo": false,
+      "comment": "一排排秧苗之間露出水面，稻田最好認，阿嬤在深色門洞裡揮手也很清楚。女孩的表情和辮子畫得頗熟練，整頁紙底明顯泛黃。"
+    },
+    {
+      "code": "D",
+      "kid": 3,
+      "scene": 4,
+      "phone": 4,
+      "clean": 4,
+      "swirl": false,
+      "text": false,
+      "photo": false,
+      "comment": "彎曲的田間小路把視線帶到門口揮手的阿嬤，女孩和阿橘也各有清楚的輪廓。人物描邊很穩，兩側的短綠筆畫縮小後較難認成稻苗。"
+    },
+    {
+      "code": "E",
+      "kid": 5,
+      "scene": 4,
+      "phone": 5,
+      "clean": 5,
+      "swirl": false,
+      "text": false,
+      "photo": false,
+      "comment": "竹節有長有短，胖阿橘底下接了幾根細腳，像孩子自己想出來的畫法。橋上男孩的條紋衣和抱胸姿勢都好認，右上灰天留得最寬，只是竹葉的風勢較弱。"
+    },
+    {
+      "code": "F",
+      "kid": 2,
+      "scene": 4,
+      "phone": 4,
+      "clean": 2,
+      "swirl": false,
+      "text": false,
+      "photo": true,
+      "comment": "溪流、圓石和斜跨溪面的竹橋都清楚，兩側竹葉和橋身透視畫得很熟練。左側從頁頂延伸下來的書縫陰影，讓整張有攤開本子翻拍的感覺。"
+    },
+    {
+      "code": "G",
+      "kid": 4,
+      "scene": 4,
+      "phone": 4,
+      "clean": 5,
+      "swirl": false,
+      "text": false,
+      "photo": false,
+      "comment": "幾片斜飛的竹葉就讓人感到有風，女孩抬腳朝橋上男孩走過去，也像日記裡記下的一件事。阿橘身形偏瘦，看不見領結，縮小後這隻貓的辨識度較弱。"
+    },
+    {
+      "code": "H",
+      "kid": 2,
+      "scene": 4,
+      "phone": 4,
+      "clean": 5,
+      "swirl": false,
+      "text": false,
+      "photo": false,
+      "comment": "男孩抱胸、竹橋和阿橘的紅領結都清楚，但規整的竹節和橋欄透視很像大人畫的插圖。白色小路縮小後最搶眼，兩排竹子之間可放漩渦的灰天較窄。"
+    },
+    {
+      "code": "I",
+      "kid": 5,
+      "scene": 4,
+      "phone": 5,
+      "clean": 5,
+      "swirl": false,
+      "text": false,
+      "photo": false,
+      "comment": "阿橘的肚子畫得比廟門還寬，和女孩張開雙手的姿勢一樣醒目。石獅嘴裡有紅球，廟公手上有掃把，左上黑雲帶出變天的感覺，右上仍留有淺灰天空。"
+    },
+    {
+      "code": "J",
+      "kid": 2,
+      "scene": 3,
+      "phone": 5,
+      "clean": 2,
+      "swirl": false,
+      "text": false,
+      "photo": true,
+      "comment": "女孩、胖貓和含球石獅的輪廓分明，縮小仍很好認，整齊的描邊和對稱五官則較像繪本插圖。右上大圓弧會搶走漩渦的位置，紙面下半部也有一層灰黃陰影。"
+    },
+    {
+      "code": "K",
+      "kid": 4,
+      "scene": 4,
+      "phone": 3,
+      "clean": 5,
+      "swirl": false,
+      "text": false,
+      "photo": false,
+      "comment": "樹梢、飛葉和廟公掃到腳邊的落葉把風交代得最生動。縮小後先看到廟頂，女孩和阿橘都偏小，貓也少了領結。"
+    },
+    {
+      "code": "L",
+      "kid": 3,
+      "scene": 2,
+      "phone": 4,
+      "clean": 4,
+      "swirl": false,
+      "text": false,
+      "photo": false,
+      "comment": "黃雨衣和紅領結在白底上很醒目，但石獅把紅球壓在爪下，廟身只見屋頂和柱子，較像亭子。右上角的大圓弧也會和遊戲加上的漩渦搶位置。"
+    }
+  ],
+  "best": {
+    "village": "B",
+    "bamboo": "E",
+    "temple": "I"
+  },
+  "why": "B、E、I 最像同一個孩子畫的暑假作業。三張裡，女孩都有黑瀏海、兩個大雨衣口袋和紫雨靴，阿橘則從幾道粗虎斑、胖肚子和紅領結就認得出來。連塗色的習慣都接得上：黃雨衣和橘貓身上總會漏出幾道紙白。三張右上方也都有一塊完整的淺灰天空，可以把漩渦放在不碰屋頂或竹梢的位置。這組最大的缺點是前後景的大小差距：裁到手機上時，女孩和阿橘一眼就認得，B 的阿嬤有沒有揮手、I 的石獅嘴裡含著什麼，就得仔細看。"
+}

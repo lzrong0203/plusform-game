@@ -1,0 +1,142 @@
+{
+  "scores": [
+    {
+      "code": "A",
+      "kid": 3,
+      "scene": 4,
+      "phone": 4,
+      "clean": 3,
+      "swirl": false,
+      "text": false,
+      "photo": false,
+      "comment": "線條偏成熟，略帶大人插畫感。"
+    },
+    {
+      "code": "B",
+      "kid": 4,
+      "scene": 3,
+      "phone": 4,
+      "clean": 4,
+      "swirl": false,
+      "text": false,
+      "photo": false,
+      "comment": "蠟筆筆觸童趣，但多畫了雨滴。"
+    },
+    {
+      "code": "C",
+      "kid": 2,
+      "scene": 4,
+      "phone": 4,
+      "clean": 2,
+      "swirl": false,
+      "text": false,
+      "photo": false,
+      "comment": "畫風太像精緻繪本，紙張有泛黃感。"
+    },
+    {
+      "code": "D",
+      "kid": 4,
+      "scene": 3,
+      "phone": 4,
+      "clean": 2,
+      "swirl": false,
+      "text": false,
+      "photo": true,
+      "comment": "笨拙感佳，但可見書頁邊緣陰影。"
+    },
+    {
+      "code": "E",
+      "kid": 4,
+      "scene": 4,
+      "phone": 4,
+      "clean": 4,
+      "swirl": false,
+      "text": false,
+      "photo": false,
+      "comment": "構圖適中，天空留白充足。"
+    },
+    {
+      "code": "F",
+      "kid": 2,
+      "scene": 4,
+      "phone": 4,
+      "clean": 2,
+      "swirl": false,
+      "text": false,
+      "photo": true,
+      "comment": "像大人簡筆畫，左側有書縫陰影。"
+    },
+    {
+      "code": "G",
+      "kid": 2,
+      "scene": 4,
+      "phone": 3,
+      "clean": 4,
+      "swirl": false,
+      "text": false,
+      "photo": false,
+      "comment": "精緻插畫風，過於成熟。"
+    },
+    {
+      "code": "H",
+      "kid": 2,
+      "scene": 4,
+      "phone": 4,
+      "clean": 3,
+      "swirl": false,
+      "text": false,
+      "photo": true,
+      "comment": "繪本感太重，邊緣有明顯陰影。"
+    },
+    {
+      "code": "I",
+      "kid": 4,
+      "scene": 4,
+      "phone": 4,
+      "clean": 4,
+      "swirl": false,
+      "text": false,
+      "photo": false,
+      "comment": "童趣蠟筆感佳，留白適合特效。"
+    },
+    {
+      "code": "J",
+      "kid": 3,
+      "scene": 2,
+      "phone": 4,
+      "clean": 2,
+      "swirl": false,
+      "text": false,
+      "photo": true,
+      "comment": "右上有巨大圓形，會干擾漩渦特效。"
+    },
+    {
+      "code": "K",
+      "kid": 2,
+      "scene": 3,
+      "phone": 3,
+      "clean": 4,
+      "swirl": false,
+      "text": false,
+      "photo": false,
+      "comment": "透視與光影太成熟，不似兒童畫。"
+    },
+    {
+      "code": "L",
+      "kid": 2,
+      "scene": 2,
+      "phone": 4,
+      "clean": 2,
+      "swirl": false,
+      "text": false,
+      "photo": true,
+      "comment": "獅子畫成熊，且天空有圓形干擾。"
+    }
+  ],
+  "best": {
+    "village": "B",
+    "bamboo": "E",
+    "temple": "I"
+  },
+  "why": "這三張筆觸、主角與貓的畫法高度一致，最像同一個小孩畫的蠟筆塗鴉，且畫面乾淨。最大缺點是村莊(B)畫了下雨，與陰天設定微幅不符。"
+}

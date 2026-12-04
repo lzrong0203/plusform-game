@@ -103,6 +103,22 @@ MIT（見 LICENSE），作者 lzrong0203（不會寫程式 plusForm），由 Cla
 
 沒選上的候選圖都留在 plusform-game-media/art/v02/props/。
 
+### v02 作業頁（2026-12-04，故事 A：被風吹走的暑假作業）
+
+主角暑假畫的圖畫日記「我的家鄉」，要像真的 8 歲小孩用蠟筆畫的。裁出繪畫區（不含下面的橫線），存 680 高。處理寫在 art/picks/v02.json 的 pages、tools/process_v02.py。角落的漩渦、標題、下面那行字都是遊戲裡用程式畫的（src/ui/page.ts），不在圖裡。
+
+| 遊戲裡的檔案（public/assets/game/） | 生成工具 | 原始候選圖（plusform-game-media/art/v02/diary/） | 提示詞 | 誰挑的 |
+|---|---|---|---|---|
+| diary_village | Codex（codex exec 內建生圖工具） | codex/diary_village_r2.png | art/prompts/v02/diary_village2_body.txt＋_style_kid2.txt（完整提示：同資料夾 .prompt.txt） | Claude（Gemini、Codex 第二輪盲評都挑這張） |
+| diary_bamboo | 同上 | codex/diary_bamboo_r2.png | 同上，diary_bamboo2_body.txt | 同上 |
+| diary_temple | 同上 | codex/diary_temple_r2.png | 同上，diary_temple2_body.txt | 同上 |
+
+畫了兩輪、盲評兩次：
+- 第一輪（_style_kid.txt）：Gemini 6 張都有拍照感（桌面、書邊、相片角貼）或自己畫了漩渦風線，兩位評審都排除；Codex 那組被 Gemini 評審說「太像大人畫的繪本」。紀錄：docs/research/palette_review/diary/。
+- 第二輪（_style_kid2.txt：圓頭點點眼、貓畫得比房子大、不畫風線和太陽、乾淨掃描）：連同第一輪的選擇一起盲評，兩位評審三個場景都挑 Codex 第二輪。紀錄：docs/research/palette_review/diary_r2/。
+
+兩輪沒選上的候選圖（共 21 張）都留在 plusform-game-media/art/v02/diary/。
+
 ### 程式處理（不是新的生成圖）
 
 - 人物描邊、背景調淡（2026-12-04，畫法實測 ?look=c、?look=d）：遊戲執行時由 src/ui/look.ts 從上面的原圖算出來，不另外存檔。描邊是原圖剪影塗深棕 #2b1d12、往外擴 2 個設計單位、不透明度 90%；調淡是飽和度 ×0.75、亮度 ×0.92。參數依據 docs/research/mobile_readability.md 第三節第 3、5 項。由 Claude 實作；要不要採用，等 Steve 用手機比較後決定。

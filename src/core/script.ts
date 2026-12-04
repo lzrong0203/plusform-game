@@ -13,6 +13,10 @@ export interface ScriptHost {
   healed?(): void;
   /** 頭上冒符號（沒有畫面時可以不做） */
   emote?(who: string, icon: string): Promise<void>;
+  /** 攤開一張作業給玩家看，同時說這幾句（沒有畫面時只說話） */
+  page?(id: string, lines: string[]): Promise<void>;
+  /** 程式演的小過場（沒有畫面時跳過） */
+  cutscene?(id: string): Promise<void>;
   ending(): Promise<void>;
 }
 
@@ -23,7 +27,11 @@ export async function runScript(id: string, host: ScriptHost, d: GameData = data
   for (let guard = 0; guard < 50; guard++) {
     let jump: string | undefined;
     for (const st of steps) {
-      if ('say' in st) await host.say(st.say);
+      // page 也有 say，要先判斷
+      if ('page' in st) {
+        host.game.flags[st.page] = true;
+        if (host.page) await host.page(st.page, st.say); else await host.say(st.say);
+      } else if ('say' in st) await host.say(st.say);
       else if ('heal' in st) { for (const m of host.game.party) restore(m); host.healed?.(); }
       else if ('shop' in st) await host.shop(st.shop);
       else if ('battle' in st) { host.battle(st.battle, st.win); return 'battle'; }
@@ -35,6 +43,7 @@ export async function runScript(id: string, host: ScriptHost, d: GameData = data
       else if ('flag' in st) host.game.flags[st.flag] = true;
       else if ('if' in st) { jump = host.game.flags[st.if] ? st.then : st.else; break; }
       else if ('emote' in st) await host.emote?.(st.emote, st.icon);
+      else if ('cutscene' in st) await host.cutscene?.(st.cutscene);
       else if ('ending' in st) await host.ending();
     }
     if (!jump) return 'done';

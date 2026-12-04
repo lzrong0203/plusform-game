@@ -174,5 +174,13 @@
    "script": "uncle"
   }
  ],
- "bgm": "bgm_village"
+ "bgm": "bgm_village",
+ "pickups": [
+  {
+   "id": "page1",
+   "x": 18,
+   "y": 9,
+   "script": "page1_get"
+  }
+ ]
 }

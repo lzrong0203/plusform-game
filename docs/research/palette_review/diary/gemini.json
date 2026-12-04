@@ -1,0 +1,142 @@
+{
+  "scores": [
+    {
+      "code": "A",
+      "kid": 4,
+      "scene": 4,
+      "phone": 4,
+      "clean": 2,
+      "swirl": true,
+      "text": false,
+      "photo": true,
+      "comment": "畫風拙趣，但有實體拍攝痕跡與螺旋狀衣物。"
+    },
+    {
+      "code": "B",
+      "kid": 3,
+      "scene": 3,
+      "phone": 4,
+      "clean": 2,
+      "swirl": false,
+      "text": false,
+      "photo": false,
+      "comment": "畫出太陽不符陰天設定，且帶有泛黃仿舊感。"
+    },
+    {
+      "code": "C",
+      "kid": 2,
+      "scene": 4,
+      "phone": 4,
+      "clean": 4,
+      "swirl": false,
+      "text": false,
+      "photo": false,
+      "comment": "過於像成熟繪本，缺乏童趣。"
+    },
+    {
+      "code": "D",
+      "kid": 2,
+      "scene": 4,
+      "phone": 4,
+      "clean": 4,
+      "swirl": false,
+      "text": false,
+      "photo": false,
+      "comment": "風格成熟精緻，不像小孩作業。"
+    },
+    {
+      "code": "E",
+      "kid": 2,
+      "scene": 4,
+      "phone": 3,
+      "clean": 4,
+      "swirl": false,
+      "text": false,
+      "photo": false,
+      "comment": "細節較多，畫風過於專業。"
+    },
+    {
+      "code": "F",
+      "kid": 3,
+      "scene": 3,
+      "phone": 4,
+      "clean": 2,
+      "swirl": true,
+      "text": false,
+      "photo": true,
+      "comment": "天空出現螺旋風線，且是翻拍圖。"
+    },
+    {
+      "code": "G",
+      "kid": 3,
+      "scene": 4,
+      "phone": 4,
+      "clean": 2,
+      "swirl": false,
+      "text": false,
+      "photo": true,
+      "comment": "四角有相片角貼，不符乾淨作業紙要求。"
+    },
+    {
+      "code": "H",
+      "kid": 2,
+      "scene": 4,
+      "phone": 4,
+      "clean": 4,
+      "swirl": false,
+      "text": false,
+      "photo": false,
+      "comment": "人物與場景刻畫太專業，缺乏笨拙感。"
+    },
+    {
+      "code": "I",
+      "kid": 2,
+      "scene": 4,
+      "phone": 4,
+      "clean": 4,
+      "swirl": false,
+      "text": false,
+      "photo": false,
+      "comment": "畫面過於精美，不像小朋友作品。"
+    },
+    {
+      "code": "J",
+      "kid": 4,
+      "scene": 4,
+      "phone": 4,
+      "clean": 2,
+      "swirl": true,
+      "text": false,
+      "photo": true,
+      "comment": "有螺旋風線與相片角貼，無法使用。"
+    },
+    {
+      "code": "K",
+      "kid": 2,
+      "scene": 4,
+      "phone": 4,
+      "clean": 4,
+      "swirl": false,
+      "text": false,
+      "photo": false,
+      "comment": "風格一致但過度精美，失去拙趣。"
+    },
+    {
+      "code": "L",
+      "kid": 3,
+      "scene": 4,
+      "phone": 4,
+      "clean": 2,
+      "swirl": true,
+      "text": false,
+      "photo": true,
+      "comment": "帶有相片角貼且畫了轉圈的風。"
+    }
+  ],
+  "best": {
+    "village": "D",
+    "bamboo": "H",
+    "temple": "K"
+  },
+  "why": "這組符合平整掃描且無螺旋的硬性規定，右上角也適合程式疊圖。最大缺點是畫風太像專業繪本，缺乏童趣，會削弱阿嬤台詞的合理性。"
+}

@@ -65,15 +65,19 @@ function fakeHost() {
     battle(id, win) { this.battles.push([id, win]); },
     healed() { this.healedAt += 1; },
     emote: async (who, icon) => { log.push(`emote:${who}:${icon}`); },
+    page: async (id, lines) => { log.push(`page:${id}`, ...lines); },
+    cutscene: async (id) => { log.push(`cutscene:${id}`); },
     ending: async () => { host.ended = true; },
   };
   return { g, log, host };
 }
 
 describe('腳本', () => {
-  it('開場：阿嬤給紙傘、設旗標', async () => {
-    const { g, host } = fakeHost();
+  it('開場：先演怪風吹走作業，再由阿嬤給紙傘、設旗標', async () => {
+    const { g, host, log } = fakeHost();
     expect(await runScript('intro', host)).toBe('done');
+    expect(log[0]).toBe('cutscene:wind');
+    expect(log[1]).toContain('作業');
     expect(g.bag.paper_umbrella).toBeGreaterThan(0);
     expect(g.flags.introSeen).toBe(true);
   });
@@ -96,6 +100,31 @@ describe('腳本', () => {
     const { host } = fakeHost();
     delete (host as Partial<ScriptHost>).emote;
     expect(await runScript('grandma', host)).toBe('done');
+  });
+  it('撿作業：設旗標、攤開那一張；沒有畫面的 host 只說話', async () => {
+    const a = fakeHost();
+    await runScript('page1_get', a.host);
+    expect(a.g.flags.page1).toBe(true);
+    expect(a.log[0]).toBe('page:page1');
+    const b = fakeHost();
+    delete (b.host as Partial<ScriptHost>).page;
+    delete (b.host as Partial<ScriptHost>).cutscene;
+    await runScript('page2_get', b.host);
+    await runScript('intro', b.host);
+    expect(b.g.flags.page2).toBe(true);
+    expect(b.log[0]).toContain('第二張');
+  });
+  it('漩渦一張比一張清楚，作業號碼照順序', () => {
+    const pages = [...data().pages.values()];
+    expect(pages.map((p) => p.n)).toEqual(pages.map((_, i) => i + 1));
+    for (let i = 1; i < pages.length; i++) expect(pages[i].swirl).toBeGreaterThanOrEqual(pages[i - 1].swirl);
+  });
+  it('第三張作業在石獅仔打完之後拿到，廟公講風颱仔', async () => {
+    const { g, host, log } = fakeHost();
+    g.flags.beat_lion = true;
+    await runScript('lion_after', host);
+    expect(g.flags.page3).toBe(true);
+    expect(log.join()).toContain('風颱仔');
   });
   it('阿嬤的話跟著進度變', async () => {
     const a = fakeHost(); await runScript('grandma', a.host);

@@ -1,0 +1,142 @@
+{
+  "scores": [
+    {
+      "code": "A",
+      "kid": 4,
+      "scene": 3,
+      "phone": 3,
+      "clean": 1,
+      "swirl": false,
+      "text": false,
+      "photo": true,
+      "comment": "屋瓦一格格歪出去、草地塗出框，很像小孩的作業；胖阿橘的紅領結也醒目。女孩偏小，田裡看不出秧苗，曬衣繩下的彩線像捲帶，整頁看得到書溝和桌面。"
+    },
+    {
+      "code": "B",
+      "kid": 2,
+      "scene": 3,
+      "phone": 3,
+      "clean": 3,
+      "swirl": false,
+      "text": false,
+      "photo": true,
+      "comment": "阿嬤揮手、竹竿曬衣和阿橘的藍領結都交代得清楚，但縮小後，房子和彎路比女孩搶眼。線條很工整，彩色角貼讓畫面像相簿，右上角還有太陽。"
+    },
+    {
+      "code": "C",
+      "kid": 5,
+      "scene": 5,
+      "phone": 5,
+      "clean": 5,
+      "swirl": false,
+      "text": false,
+      "photo": false,
+      "comment": "女孩把自己和阿橘畫得特別大，縮小還看得到兩張笑臉和紅領結。屋瓦塗歪、秧苗一撮撮露出水面，門口揮手的阿嬤也認得出來。"
+    },
+    {
+      "code": "D",
+      "kid": 4,
+      "scene": 5,
+      "phone": 5,
+      "clean": 5,
+      "swirl": false,
+      "text": false,
+      "photo": false,
+      "comment": "女孩和繫紅領結的阿橘一起跨步，輪廓分得開，後面的水田、阿嬤和曬衣也都好認。秧苗排得很齊，人物和房子的線條比 C 更規整。"
+    },
+    {
+      "code": "E",
+      "kid": 5,
+      "scene": 4,
+      "phone": 4,
+      "clean": 5,
+      "swirl": false,
+      "text": false,
+      "photo": false,
+      "comment": "歪斜的竹節和胖阿橘都有孩子下筆的味道，幾片飛葉就讓人看出起風了。男孩抱胸清楚，但腳下的竹橋縮小後只剩一道窄線，阿橘也少了領結。"
+    },
+    {
+      "code": "F",
+      "kid": 2,
+      "scene": 3,
+      "phone": 4,
+      "clean": 2,
+      "swirl": true,
+      "text": false,
+      "photo": true,
+      "comment": "橋板、抱胸的男孩和一人一貓都好認，但竹葉和人物的收線很工整，左頁書溝與底部陰影也很明顯。左上竹葉旁已經有兩道往內捲的風線，會搶先揭露線索。"
+    },
+    {
+      "code": "G",
+      "kid": 2,
+      "scene": 4,
+      "phone": 3,
+      "clean": 2,
+      "swirl": false,
+      "text": false,
+      "photo": true,
+      "comment": "竹林一路縮向遠方，小溪和橋很好認，女孩、阿橘和男孩的表情卻被密竹搶走。頁面彎曲，右上藍色角貼也占了漩渦的位置。"
+    },
+    {
+      "code": "H",
+      "kid": 5,
+      "scene": 4,
+      "phone": 5,
+      "clean": 5,
+      "swirl": false,
+      "text": false,
+      "photo": false,
+      "comment": "黃雨衣女孩和阿橘在左前方，抱胸男孩站在右後方的竹橋上，縮小仍一眼看懂誰遇見了誰。飛葉帶出風向，阿橘頸前少了領結。"
+    },
+    {
+      "code": "I",
+      "kid": 5,
+      "scene": 4,
+      "phone": 4,
+      "clean": 5,
+      "swirl": false,
+      "text": false,
+      "photo": false,
+      "comment": "紅柱、翹屋頂和拿掃把的老廟公都好認，斜短線與飛葉畫出了風，右上角也留了一小片淺色天空。獅嘴裡的球和獅身都是灰色，縮小後很容易看漏，阿橘也少了領結。"
+    },
+    {
+      "code": "J",
+      "kid": 3,
+      "scene": 2,
+      "phone": 4,
+      "clean": 1,
+      "swirl": true,
+      "text": false,
+      "photo": true,
+      "comment": "胖橘貓和紅柱小廟縮小仍醒目，但紅球在石獅爪下，拿掃把的人也更像阿嬤。廟頂上方的虛線風已經捲成圈，紙邊還有摺痕、污漬和角貼。"
+    },
+    {
+      "code": "K",
+      "kid": 5,
+      "scene": 4,
+      "phone": 5,
+      "clean": 5,
+      "swirl": false,
+      "text": false,
+      "photo": false,
+      "comment": "石獅嘴裡的紅球縮小仍看得見，老廟公的掃把正掃向落葉，兩個細節就把廟埕畫活了。右上灰雲壓近角落，阿橘也少了領結。"
+    },
+    {
+      "code": "L",
+      "kid": 3,
+      "scene": 2,
+      "phone": 3,
+      "clean": 1,
+      "swirl": true,
+      "text": false,
+      "photo": true,
+      "comment": "人物像小孩畫的火柴人，但女孩和貓偏小，拿掃把的人看不出年紀，石獅的球也在爪邊。上方有好幾道藍色螺旋風，整頁看得到書脊和木桌。"
+    }
+  ],
+  "best": {
+    "village": "C",
+    "bamboo": "H",
+    "temple": "K"
+  },
+  "why": "我選 C、H、K。C 和 H 的女孩都有黑瀏海、黃色連帽雨衣和紫雨靴；翻到 K，她張開雙手笑的樣子又呼應 C。三張都用深淺不均的蠟筆反覆塗色，屋瓦、竹節和廟柱各有一點歪，很像同一個孩子在畫自己記得的家鄉。裁掉寫字區後，三張都還能先找到女孩和阿橘，再看見揮手的阿嬤、橋上的男孩或石獅嘴裡的紅球。最大的缺點是阿橘的紅領結只在 C 清楚可見，H、K 都少了這個辨認牠的記號；K 的雨靴也換成藍色。三張都沒有旋風線，但 C、K 的灰雲靠近右上角，程式加上的淡漩渦要避開最深的雲塊才看得清。"
+}

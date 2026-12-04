@@ -131,5 +131,80 @@
    },
    "why": "盲評兩家意見分開：Gemini 選這張（20 分，Codex 給 22），Codex 選 Codex 2（Gemini 說太黑太陰森，只給 14）。合計這張最高（42）。Gemini 1 自己多畫了兩隻石獅，違反「背景不放生物」，不用。Claude 挑。"
   }
+ },
+ "pages": {
+  "_說明": "作業頁（故事 A）：crop 是繪畫區（印好的框裡面，不含下面的橫線），裁完縮到 height 像素高（遊戲裡約 336 設計單位，2 倍）。",
+  "diary_village": {
+   "file": "diary/codex/diary_village_r2.png",
+   "crop": [
+    30,
+    30,
+    1055,
+    1067
+   ],
+   "height": 680,
+   "picked_by": "Claude（Gemini、Codex 第二輪盲評都挑這張）",
+   "why": "第二輪盲評（docs/research/palette_review/diary_r2/）：第一輪被 Gemini 評審說「太像大人畫的繪本」，改提示詞（_style_kid2.txt：真的 8 歲小孩、圓頭點點眼、貓畫得比房子大、不畫風線和太陽、乾淨掃描）重畫一輪，連同第一輪的選擇一起盲評。Gemini、Codex 兩位評審三個場景都挑 Codex 第二輪這組（總分 Codex 評審 19／20、Gemini 評審 15–16／20，都高過第一輪的選擇）：女孩黑瀏海、紫雨靴，阿橘胖肚子、紅領結，三張像同一個小孩畫的。缺點：村子這張畫了雨（Gemini 評審）；阿嬤揮手、石獅嘴裡的球縮小後要細看（Codex 評審）。",
+   "v1": {
+    "file": "diary/codex/diary_village_1.png",
+    "crop": [
+     27,
+     22,
+     1061,
+     1107
+    ],
+    "height": 680,
+    "picked_by": "Claude（參考 Gemini、Codex 盲評）",
+    "why": "盲評（docs/research/palette_review/diary/）：Gemini 的 6 張都有拍照感（桌面、書邊、相片角貼）或畫了漩渦風線，兩位評審都排除；竹林、廟埕兩位評審都挑這張。村子 Gemini 挑 D、Codex 挑 C，Claude 選 C：女孩和阿橘畫得大、紅領結清楚，跟竹林、廟埕像同一個小孩畫的。缺點（Gemini 評審）：太像大人畫的繪本，不夠像小孩；第二輪「更像小孩」在生成，贏了再換。"
+   }
+  },
+  "diary_bamboo": {
+   "file": "diary/codex/diary_bamboo_r2.png",
+   "crop": [
+    20,
+    19,
+    1064,
+    1106
+   ],
+   "height": 680,
+   "picked_by": "Claude（Gemini、Codex 第二輪盲評都挑這張）",
+   "why": "第二輪盲評（docs/research/palette_review/diary_r2/）：第一輪被 Gemini 評審說「太像大人畫的繪本」，改提示詞（_style_kid2.txt：真的 8 歲小孩、圓頭點點眼、貓畫得比房子大、不畫風線和太陽、乾淨掃描）重畫一輪，連同第一輪的選擇一起盲評。Gemini、Codex 兩位評審三個場景都挑 Codex 第二輪這組（總分 Codex 評審 19／20、Gemini 評審 15–16／20，都高過第一輪的選擇）：女孩黑瀏海、紫雨靴，阿橘胖肚子、紅領結，三張像同一個小孩畫的。缺點：村子這張畫了雨（Gemini 評審）；阿嬤揮手、石獅嘴裡的球縮小後要細看（Codex 評審）。",
+   "v1": {
+    "file": "diary/codex/diary_bamboo_1.png",
+    "crop": [
+     19,
+     19,
+     1067,
+     1113
+    ],
+    "height": 680,
+    "picked_by": "Claude（Gemini、Codex 盲評都挑這張）",
+    "why": "盲評（docs/research/palette_review/diary/）：Gemini 的 6 張都有拍照感（桌面、書邊、相片角貼）或畫了漩渦風線，兩位評審都排除；竹林、廟埕兩位評審都挑這張。村子 Gemini 挑 D、Codex 挑 C，Claude 選 C：女孩和阿橘畫得大、紅領結清楚，跟竹林、廟埕像同一個小孩畫的。缺點（Gemini 評審）：太像大人畫的繪本，不夠像小孩；第二輪「更像小孩」在生成，贏了再換。"
+   }
+  },
+  "diary_temple": {
+   "file": "diary/codex/diary_temple_r2.png",
+   "crop": [
+    25,
+    28,
+    1060,
+    1143
+   ],
+   "height": 680,
+   "picked_by": "Claude（Gemini、Codex 第二輪盲評都挑這張）",
+   "why": "第二輪盲評（docs/research/palette_review/diary_r2/）：第一輪被 Gemini 評審說「太像大人畫的繪本」，改提示詞（_style_kid2.txt：真的 8 歲小孩、圓頭點點眼、貓畫得比房子大、不畫風線和太陽、乾淨掃描）重畫一輪，連同第一輪的選擇一起盲評。Gemini、Codex 兩位評審三個場景都挑 Codex 第二輪這組（總分 Codex 評審 19／20、Gemini 評審 15–16／20，都高過第一輪的選擇）：女孩黑瀏海、紫雨靴，阿橘胖肚子、紅領結，三張像同一個小孩畫的。缺點：村子這張畫了雨（Gemini 評審）；阿嬤揮手、石獅嘴裡的球縮小後要細看（Codex 評審）。",
+   "v1": {
+    "file": "diary/codex/diary_temple_1.png",
+    "crop": [
+     23,
+     21,
+     1062,
+     1033
+    ],
+    "height": 680,
+    "picked_by": "Claude（Gemini、Codex 盲評都挑這張）",
+    "why": "盲評（docs/research/palette_review/diary/）：Gemini 的 6 張都有拍照感（桌面、書邊、相片角貼）或畫了漩渦風線，兩位評審都排除；竹林、廟埕兩位評審都挑這張。村子 Gemini 挑 D、Codex 挑 C，Claude 選 C：女孩和阿橘畫得大、紅領結清楚，跟竹林、廟埕像同一個小孩畫的。缺點（Gemini 評審）：太像大人畫的繪本，不夠像小孩；第二輪「更像小孩」在生成，贏了再換。"
+   }
+  }
  }
 }

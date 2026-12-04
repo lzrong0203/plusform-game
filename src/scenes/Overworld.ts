@@ -4,7 +4,7 @@ import Phaser from 'phaser';
 import { music } from '../audio';
 import { data } from '../core/data';
 import { markSeen, rollEncounter } from '../core/game';
-import { actionVerb, DIRS, exitAt, findPath, interactionAt, isEncounterTile, npcPlace, stepsApart, step, trainerSees, type Dir, type NpcDef } from '../core/map';
+import { actionVerb, DIRS, exitAt, findPath, interactionAt, isEncounterTile, npcPlace, stepsApart, step, trainerSees, type Dir, type NpcDef, type Pickup } from '../core/map';
 import { displayName, maxHp } from '../core/monster';
 import { runScript, type ScriptHost } from '../core/script';
 import { heldDir, reducedMotion, takePressed } from '../input';
@@ -14,6 +14,9 @@ import { bottomBand, DialogBox } from '../ui/widgets';
 import { DIM_BG, OUTLINE, RES, mapZoom, splitCameras, viewSize } from '../ui/view';
 import { dimmedKey, outlinedKey } from '../ui/look';
 import { makeBubble, setActionLabel, showBubble } from '../ui/hints';
+import { makePaper, openPage } from '../ui/page';
+import { playWind } from '../ui/wind';
+import { announce } from '../ui/announce';
 import { CloudShadows } from '../ui/clouds';
 import { showEmote, type Emote } from '../ui/emote';
 import { weatherFor } from '../core/weather';
@@ -77,6 +80,10 @@ export class OverworldScene extends Phaser.Scene {
   private clouds!: CloudShadows;
   /** 演過的符號（自動試玩用，最多留 10 個） */
   private emoteLog: string[] = [];
+  /** 地上還沒撿的作業 */
+  private pickups: { def: Pickup; sprite: Phaser.GameObjects.Image }[] = [];
+  /** 現在攤開的作業（自動試玩用） */
+  private pageOpen: string | null = null;
 
   constructor() {
     super('overworld');
@@ -100,6 +107,9 @@ export class OverworldScene extends Phaser.Scene {
     this.add.image(mw, 0, mapKey).setOrigin(0, 0).setFlipX(true).setDepth(0).setDisplaySize(mw, mh);
     this.add.image(0, 0, mapKey).setOrigin(0, 1).setFlipY(true).setDepth(0).setDisplaySize(mw, mh);
     this.add.image(0, mh, mapKey).setOrigin(0, 0).setFlipY(true).setDepth(0).setDisplaySize(mw, mh);
+    for (const d of m.decals ?? []) this.drawChalk(d.x * T + T / 2, d.y * T + T / 2, d.text, d.angle ?? 0, d.doodle);
+    this.pickups = (m.pickups ?? []).filter((p) => !g.flags[p.id])
+      .map((p) => ({ def: p, sprite: makePaper(this, p.x * T + T / 2, p.y * T + T / 2 + 6) }));
     if (session.debugGrid) this.drawGrid();
     // 雲影用自己的亂數（照地圖和進度固定），不動到遊戲的亂數：遇敵、戰鬥照樣重現得了
     let seed = [...m.id].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) >>> 0;
@@ -314,6 +324,67 @@ export class OverworldScene extends Phaser.Scene {
     if (dir) this.tryStep(dir);
   }
 
+  private pickupAt(x: number, y: number) {
+    return this.pickups.find((p) => p.def.x === x && p.def.y === y && !session.game.flags[p.def.id]);
+  }
+
+  /** 攤開一張作業、說幾句話，看完收起來；地上那張紙（如果在這張地圖）拿走 */
+  private async showPage(id: string, lines: string[]) {
+    const pg = data().pages.get(id);
+    if (!pg) { await this.dialog.show(lines); return; }
+    const i = this.pickups.findIndex((p) => p.def.id === id);
+    if (i >= 0) { this.pickups[i].sprite.destroy(); this.pickups.splice(i, 1); }
+    const close = openPage(this, session.theme, pg);
+    this.pageOpen = id;
+    await this.dialog.show(lines);
+    close();
+    this.pageOpen = null;
+  }
+
+  /** 開場：怪風把作業吹走（src/ui/wind.ts）。作業堆在主角面前那格，第一張落到地上那張紙的位置 */
+  private async windCutscene() {
+    const T = session.map.tileSize;
+    const d = DIRS[this.hero.facing];
+    const pile = { x: (this.hero.tx + d.dx) * T + T / 2, y: (this.hero.ty + d.dy) * T + T / 2 - 6 };
+    const first = this.pickups.find((p) => p.def.id === 'page1');
+    first?.sprite.setVisible(false);
+    // 過場沒有字：螢幕閱讀器先唸一句發生什麼事
+    announce('一陣會轉圈的怪風從田那邊捲過來，把你攤在門口的暑假作業吹上天。大部分飛走了，一張落在左下方的草叢旁邊。');
+    await playWind(this, {
+      pile, T, fromX: Math.max(T, pile.x - 8 * T),
+      landing: first ? { x: first.sprite.x, y: first.sprite.y, show: () => first.sprite.setVisible(true) } : undefined,
+      onNear: () => { void this.emote('cat', 'surprise', 800); },
+      onLift: () => { void this.emote('hero', 'surprise', 800); },
+    });
+    if (first && !reducedMotion()) await this.lookAt(first.sprite.x, first.sprite.y);
+  }
+
+  /** 鏡頭移過去看一下（看得到、不會被對話框蓋住就不移），再回到主角身上 */
+  private async lookAt(x: number, y: number) {
+    const cam = this.cameras.main, v = cam.worldView;
+    if (x > v.x + 24 && x < v.right - 24 && y > v.y + 24 && y < v.y + v.height * 0.6) return;
+    const wait = (ms: number) => new Promise<void>((r) => this.time.delayedCall(ms, r));
+    cam.stopFollow();
+    cam.pan(x, y + v.height * 0.1, 700, 'Sine.easeInOut');
+    await wait(1300);
+    cam.pan(this.hero.sprite.x, this.hero.sprite.y - 30, 600, 'Sine.easeInOut');
+    await wait(620);
+    cam.startFollow(this.hero.sprite, true, 0.2, 0.2, 0, 30);
+  }
+
+  private async pagesScreen() {
+    const g = session.game;
+    const pages = [...data().pages.values()];
+    let last = 0;
+    for (;;) {
+      const items = pages.map((p) => g.flags[p.id] ? { label: `（${p.n}）${p.title}` } : { label: `（${p.n}）還沒撿到`, disabled: true });
+      const i = await this.menus.ask(items, this.listRect(items.length), 1, last);
+      if (i === null) return;
+      last = i;
+      if (g.flags[pages[i].id]) await this.showPage(pages[i].id, [pages[i].note]);
+    }
+  }
+
   /** 村民現在能不能說話：有腳本，或是還沒打過的訓練師（跟 interact 的判斷一樣） */
   private talkable(n: Npc) {
     const tr = n.def.trainer ? data().trainers.get(n.def.trainer) : undefined;
@@ -337,7 +408,7 @@ export class OverworldScene extends Phaser.Scene {
       const d = DIRS[this.hero.facing];
       const x = hx + d.dx, y = hy + d.dy;
       const npc = this.npcs.find((n) => n.x === x && n.y === y);
-      verb = actionVerb(session.map, npc?.def, !!npc && this.talkable(npc), x, y);
+      verb = this.pickupAt(x, y) ? '撿起來' : actionVerb(session.map, npc?.def, !!npc && this.talkable(npc), x, y);
     }
     if (verb !== this.actLabel) { this.actLabel = verb; setActionLabel(verb); }
   }
@@ -352,6 +423,8 @@ export class OverworldScene extends Phaser.Scene {
       if (tr && !session.game.flags[tr.flag]) { void this.challenge(npc); return true; }
       if (npc.def.script) { void this.run(npc.def.script); return true; }
     }
+    const pk = this.pickupAt(x, y);
+    if (pk) { void this.run(pk.def.script); return true; }
     const it = interactionAt(session.map, x, y);
     if (it?.script) { void this.run(it.script); return true; }
     if (it?.text) { void this.sayThenFree(it.text); return true; }
@@ -404,6 +477,8 @@ export class OverworldScene extends Phaser.Scene {
     this.settleNpcs(x, y);
     if (this.busy) return;
     const m = session.map;
+    const pk = this.pickupAt(x, y);
+    if (pk) { void this.run(pk.def.script); return; }
     for (const n of this.npcs) {
       const tr = n.def.trainer ? data().trainers.get(n.def.trainer) : undefined;
       if (!tr || session.game.flags[tr.flag]) continue;
@@ -464,11 +539,32 @@ export class OverworldScene extends Phaser.Scene {
       battle: (id, win) => { void this.trainerBattle(id, win); },
       healed: () => { g.lastHeal = { map: g.map, x: g.x, y: g.y, facing: g.facing }; },
       emote: (who, icon) => this.emote(who, icon as Emote),
+      page: (id, lines) => this.showPage(id, lines),
+      cutscene: (id) => (id === 'wind' ? this.windCutscene() : Promise.resolve()),
       ending: () => this.ending(),
     };
   }
 
   /** 訓練師：（看到你的話先冒驚嘆號、走過來）說開場白，然後開打 */
+  /** 地上的粉筆字（阿明到此一遊）：白色、半透明，看得出是寫在地上的；旁邊可以畫一個比 YA 的小人 */
+  private drawChalk(cx: number, cy: number, text: string, angle: number, doodle?: 'yeah') {
+    const c = this.add.container(cx, cy).setDepth(0.5).setAngle(angle);
+    const t = this.add.text(0, 0, text, {
+      fontFamily: 'Huninn, sans-serif', fontSize: '19px', color: '#f3efe2', resolution: RES * 2,
+    }).setOrigin(0.5).setAlpha(0.82);
+    c.add(t);
+    if (doodle === 'yeah') {
+      // 小人：圓頭、身體、兩隻腳、一隻手比 V
+      const g = this.add.graphics().lineStyle(2, 0xf3efe2, 0.8);
+      const x = t.width / 2 + 16, y = -2;
+      g.strokeCircle(x, y - 9, 4.5);
+      g.lineBetween(x, y - 4.5, x, y + 6).lineBetween(x, y + 6, x - 4, y + 13).lineBetween(x, y + 6, x + 4, y + 13);
+      g.lineBetween(x, y - 1, x - 6, y + 3).lineBetween(x, y - 1, x + 5, y - 7).lineBetween(x + 5, y - 7, x + 4, y - 12).lineBetween(x + 5, y - 7, x + 8, y - 11);
+      c.add(g);
+    }
+    return c;
+  }
+
   /** 頭上冒符號。who：cat、hero 或村民的 id */
   emote(who: string, icon: Emote, ms = 900) {
     const s = who === 'cat' ? this.cat.sprite : who === 'hero' ? this.hero.sprite : this.npcs.find((n) => n.def.id === who)?.sprite;
@@ -551,15 +647,20 @@ export class OverworldScene extends Phaser.Scene {
     let last = 0;
     for (;;) {
       const b = bottomBand(this);
-      const i = await this.menus.ask([{ label: '隊伍' }, { label: '背包' }, { label: '存檔' }, { label: music.muted ? '音樂：關' : '音樂：開' }, { label: '關閉' }],
-        { x: b.right - 260, y: 84, w: 260, h: 330 }, 1, last);
+      const got = [...data().pages.values()].filter((p) => g.flags[p.id]).length;
+      const i = await this.menus.ask([{ label: '隊伍' }, { label: '背包' }, { label: `作業　${got}/${data().pages.size}` }, { label: '存檔' }, { label: music.muted ? '音樂：關' : '音樂：開' }, { label: '關閉' }],
+        { x: b.right - 260, y: 84, w: 260, h: 390 }, 1, last);
       if (i !== null) last = i;
       if (i === 0) await this.partyScreen();
       else if (i === 1) await this.bagScreen();
       else if (i === 2) {
+        if (got) await this.pagesScreen();
+        else await this.dialog.show(['還沒撿到任何一張作業。被風吹走的作業散在島上，找找看。']);
+      }
+      else if (i === 3) {
         await this.dialog.show(saveGame() ? ['存好了。'] : ['存不起來……', '這個瀏覽器不讓網頁存資料（可能是無痕模式，或儲存空間滿了）。可以繼續玩，但關掉網頁進度就不見了。']);
       }
-      else if (i === 3) music.setMuted(this, !music.muted);
+      else if (i === 4) music.setMuted(this, !music.muted);
       else break;
       panel.set(info());
     }
@@ -701,6 +802,7 @@ export class OverworldScene extends Phaser.Scene {
       npcs: this.npcs.map((n) => ({ id: n.def.id, x: n.x, y: n.y, bubble: n.bubble.visible })),
       spots: this.spotBubbles.filter((b) => b.g.visible).map((b) => `${b.x},${b.y}`),
       grass: { hero: this.hero.grass, cat: this.cat.grass }, act: this.actLabel, weather: this.clouds.weather.stage, emotes: this.emoteLog,
+      pickups: this.pickups.map((p) => `${p.def.id}@${p.def.x},${p.def.y}`), page: this.pageOpen,
     };
   }
 }

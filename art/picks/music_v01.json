@@ -55,14 +55,15 @@
   },
   "bgm_battle": {
    "tempo": 147.7,
-   "seconds": 87.57,
-   "bars": 54,
-   "score": 1.236,
-   "chroma": 0.558,
-   "gain_db": -6.05,
-   "seam_jump": 0.171,
-   "start_s": 1.672,
-   "end_s": 89.246
+   "seconds": 71.35,
+   "bars": 44,
+   "score": 1.97,
+   "chroma": 0.97,
+   "gain_db": -6.45,
+   "seam_jump": 0.245,
+   "start_s": 19.516,
+   "end_s": 90.871,
+   "skipped_s": 17.84
   },
   "bgm_boss": {
    "tempo": 129.2,

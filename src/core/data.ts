@@ -5,6 +5,7 @@ import monstersJson from '../data/monsters.json';
 import itemsJson from '../data/items.json';
 import trainersJson from '../data/trainers.json';
 import scriptsJson from '../data/scripts.json';
+import pagesJson from '../data/pages.json';
 
 export type StatKey = 'hp' | 'atk' | 'def' | 'spd';
 export type StageKey = 'atk' | 'def' | 'spd' | 'acc';
@@ -66,6 +67,10 @@ export type ScriptStep =
   | { if: string; then?: string; else?: string }
   /** 頭上冒符號：who 是 cat、hero 或村民的 id；icon 見 src/ui/emote.ts */
   | { emote: string; icon: 'surprise' | 'question' | 'sweat' | 'heart' }
+  /** 撿到一張作業：設旗標（page 就是旗標名），把那張圖攤開給玩家看，同時說 say 這幾句 */
+  | { page: string; say: string[] }
+  /** 用程式演的小過場（沒有字）：wind 是開場的怪風把作業吹走 */
+  | { cutscene: 'wind' }
   | { ending: true };
 
 export interface GameData {
@@ -76,6 +81,19 @@ export interface GameData {
   items: Map<string, ItemDef>;
   trainers: Map<string, TrainerDef>;
   scripts: Record<string, ScriptStep[]>;
+  pages: Map<string, PageDef>;
+}
+
+/** 撿回來的作業（src/data/pages.json） */
+export interface PageDef {
+  id: string;
+  n: number;
+  title: string;
+  image: string;
+  swirl: 1 | 2 | 3 | 4;
+  note: string;
+  /** 漩渦中心在圖上的位置（0–1） */
+  swirlAt: [number, number];
 }
 
 function byId<T extends { id: string }>(list: T[], what: string): Map<string, T> {
@@ -129,8 +147,11 @@ export function validate(d: GameData): string[] {
       if ('battle' in st) { if (!d.trainers.has(st.battle)) errs.push(`腳本 ${id} 的訓練師不存在：${st.battle}`); ref(st.win); }
       if ('if' in st) { ref(st.then); ref(st.else); }
       if ('emote' in st && !['surprise', 'question', 'sweat', 'heart'].includes(st.icon)) errs.push(`腳本 ${id} 的符號不存在：${st.icon}`);
+      if ('page' in st && !d.pages.has(st.page)) errs.push(`腳本 ${id} 的作業不存在：${st.page}`);
+      if ('cutscene' in st && st.cutscene !== 'wind') errs.push(`腳本 ${id} 的過場不存在：${st.cutscene}`);
     }
   }
+  for (const p of d.pages.values()) if (!(p.swirl >= 1 && p.swirl <= 4)) errs.push(`作業 ${p.id} 的 swirl 要在 1–4`);
   return errs;
 }
 
@@ -143,6 +164,7 @@ export function loadData(): GameData {
     items: byId(itemsJson.items as ItemDef[], '道具'),
     trainers: byId(trainersJson.trainers as TrainerDef[], '訓練師'),
     scripts: Object.fromEntries(Object.entries(scriptsJson.scripts).filter(([k]) => !k.startsWith('_'))) as Record<string, ScriptStep[]>,
+    pages: byId(pagesJson.pages as PageDef[], '作業'),
   };
   const errs = validate(d);
   if (errs.length) throw new Error('遊戲資料有錯：\n' + errs.join('\n'));

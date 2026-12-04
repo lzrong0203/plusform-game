@@ -1,6 +1,8 @@
 """配樂處理：把挑好的 Lyria 長曲（約 3 分鐘）剪成一段能無縫循環的背景音樂，轉成 .opus（Chrome、Android、Firefox）與 .m4a（iPhone）。
 做法：
-1. 找節拍；開頭取第 1 秒之後的第一拍（跳過前奏的空白）。
+1. 找節拍；開頭取第 1 秒之後的第一拍（跳過前奏的空白）。循環裡有「空洞」（連續 3 個 50 ms 窗比整段平均小 24 dB 以上，
+   聽起來像音樂斷掉），就在前 40 秒裡一小節一小節試開頭，挑沒有空洞、接縫分數最高的
+   （12/04：戰鬥曲開頭幾秒有休止，每次循環回來都斷一下；長片短片製作中心量到的）。
 2. 結尾從「跟開頭隔整數小節、長度 55–95 秒」的拍點裡挑：接下來 4 小節的和聲（chroma）、音色（MFCC）、音量最像開頭 4 小節的那一點。
 3. 結尾之後的一拍跟開頭等功率交叉淡化，播完接回開頭聽不出接縫（接回去的第一個樣本就是原曲結尾的下一個樣本）。
 4. 整段用固定倍率調到差不多的音量（不用動態壓縮，循環接點才不會忽大忽小）。
@@ -31,13 +33,53 @@ def cos(a, b):
     return float(np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b) + 1e-9))
 
 
+HOLE_DB, HOLE_RUN = -24.0, 3   # 比整段平均小 24 dB、連續 3 個 50 ms 窗以上算空洞
+
+
+def holes(mono, sr, a, b):
+    """mono[a:b] 裡的空洞：回傳 [(開始秒數（從 a 算）, 長度秒數)]"""
+    n = int(sr * 0.05); seg = mono[a:b]; k = len(seg) // n
+    db = 10 * np.log10((seg[:k * n].reshape(k, n) ** 2).mean(1) + 1e-12)
+    ref = 10 * np.log10((seg ** 2).mean() + 1e-12)
+    low = db < ref + HOLE_DB
+    out, i = [], 0
+    while i < k:
+        if low[i]:
+            j = i
+            while j < k and low[j]: j += 1
+            if j - i >= HOLE_RUN: out.append((round(i * 0.05, 2), round((j - i) * 0.05, 2)))
+            i = j
+        else:
+            i += 1
+    return out
+
+
 def find_loop(y, sr, min_s=55, max_s=95):
     mono = librosa.to_mono(y)
     tempo, beats = librosa.beat.beat_track(y=mono, sr=sr, units='samples')
     tempo = float(np.atleast_1d(tempo)[0])
     beat = 60 / tempo * sr
     chroma, mfcc, rms, hop = feats(mono, sr)
-    ia = int(np.searchsorted(beats, sr * 1.0))
+    ia0 = int(np.searchsorted(beats, sr * 1.0))
+    # 開頭取第 1 秒後的第一拍；這樣的循環有空洞，就在前 40 秒裡一小節一小節試，挑沒有空洞、接縫分數最高的
+    best = loop_from(mono, sr, beats, ia0, beat, chroma, mfcc, rms, hop, min_s, max_s)
+    if not best or holes(mono, sr, best['a'], best['b']):
+        cands = []
+        for ia in range(ia0 + 4, len(beats), 4):
+            if beats[ia] > sr * 41: break
+            c = loop_from(mono, sr, beats, ia, beat, chroma, mfcc, rms, hop, min_s, max_s)
+            if c and not holes(mono, sr, c['a'], c['b']):
+                c['skipped_s'] = round((beats[ia] - beats[ia0]) / sr, 2)
+                cands.append(c)
+        best = max(cands, key=lambda c: c['score']) if cands else None
+    if not best:
+        raise SystemExit('找不到沒有空洞的循環點')
+    best['tempo'] = round(tempo, 1)
+    best['xfade'] = int(beat)  # 交叉淡化一拍
+    return best
+
+
+def loop_from(mono, sr, beats, ia, beat, chroma, mfcc, rms, hop, min_s, max_s):
     a = int(beats[ia])
     win = int(16 * beat)  # 4 小節
 
@@ -61,10 +103,6 @@ def find_loop(y, sr, min_s=55, max_s=95):
         score = s_chroma + 0.5 * s_mfcc + 0.5 * s_rms
         if not best or score > best['score']:
             best = {'a': a, 'b': b, 'score': round(float(score), 3), 'chroma': round(float(s_chroma), 3), 'seconds': round(L, 2), 'bars': (ib - ia) // 4}
-    if not best:
-        raise SystemExit('找不到循環點（曲子太短？）')
-    best['tempo'] = round(tempo, 1)
-    best['xfade'] = int(beat)  # 交叉淡化一拍
     return best
 
 
@@ -88,12 +126,13 @@ def seam_jump(loop):
     return round(float(seam / (np.percentile(d, 99.9) + 1e-9)), 3)
 
 
-def main(rnd):
+def main(rnd, only=None):
     pf = ROOT / 'art/picks' / f'music_{rnd}.json'
     cfg = json.loads(pf.read_text())
     OUT.mkdir(parents=True, exist_ok=True)
-    loops = {}
+    loops = dict(cfg.get('_loops', {}))
     for key, f in cfg['picks'].items():
+        if only and key not in only: continue
         y, _ = librosa.load(MEDIA / rnd / f, sr=SR, mono=False)
         if y.ndim == 1: y = np.stack([y, y])
         lp = find_loop(y, SR)
@@ -109,6 +148,7 @@ def main(rnd):
             k = 6 * SR
             sf.write(prev / f'{key}_seam.wav', np.concatenate([loop[:, -k:], loop[:, :k]], axis=1).T, SR)
         loops[key] = {kk: lp[kk] for kk in ('tempo', 'seconds', 'bars', 'score', 'chroma', 'gain_db', 'seam_jump')} | {'start_s': round(lp['a'] / SR, 3), 'end_s': round(lp['b'] / SR, 3)}
+        if lp.get('skipped_s'): loops[key]['skipped_s'] = lp['skipped_s']  # 為了避開空洞，開頭往後挪了幾秒
         print('LOOP', key, json.dumps(loops[key], ensure_ascii=False), flush=True)
     cfg['_loops'] = loops
     pf.write_text(json.dumps(cfg, ensure_ascii=False, indent=1) + '\n')
@@ -116,4 +156,5 @@ def main(rnd):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1] if len(sys.argv) > 1 else 'v01')
+    # 用法：process_music.py v01 [只處理的 key ...]，例：process_music.py v01 bgm_battle
+    main(sys.argv[1] if len(sys.argv) > 1 else 'v01', set(sys.argv[2:]) or None)

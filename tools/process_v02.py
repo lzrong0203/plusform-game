@@ -1,6 +1,7 @@
 """v0.2 地圖重畫的處理（挑哪張、調不調色寫在 art/picks/v02.json）。
 - 地圖存 2 倍：2592×1728（27×18 格、遊戲裡一格 48，圖上一格 96），存 PNG 到 public/assets/game/，最後跑 build_manifest.py 轉 WebP
 - 戰鬥背景存 1920×1280（設計尺寸 960×640 的 2 倍）
+- 作業頁：裁出繪畫區，縮到 680 高（遊戲裡約 336 高，2 倍）
 - grade（調色）：一串調整，每組只套在列出的那幾種格子上（邊緣羽化 4 像素；tiles 寫 "*" 是整張）。
   每組可以有 lift_ev（暗部提亮）、ev（整體曝光）、sat（飽和度倍率）、b_shift（往黃 + 或藍 −），why 寫為什麼調
 用法：.venv/bin/python tools/process_v02.py
@@ -103,6 +104,14 @@ def main():
         for name, v in zip(c['views'], views):
             v.resize((round(v.width * f), round(v.height * f)), Image.LANCZOS).save(OUT / f'{name}.png', optimize=True)
             print('PROP', name, round(v.width * f), round(v.height * f))
+    # 作業頁：裁出繪畫區（印好的框裡面），縮到 height 高
+    for key, c in cfg.get('pages', {}).items():
+        if key.startswith('_'):
+            continue
+        im = Image.open(MEDIA / c['file']).convert('RGB').crop(tuple(c['crop']))
+        im = im.resize((round(im.width * c['height'] / im.height), c['height']), Image.LANCZOS)
+        im.save(OUT / f'{key}.png', optimize=True)
+        print('PAGE', key, im.size)
     subprocess.run([sys.executable, str(ROOT / 'tools/build_manifest.py')], check=True)
 
 

@@ -40,6 +40,28 @@ export interface MapDef {
   npcs?: NpcDef[];
   bgm?: string;
   art: { map: string; battlebg: string };
+  /** 畫在地上的東西（程式畫，不是地圖原圖的一部分），例：阿明的粉筆字。x、y 是中心所在的格子 */
+  decals?: Decal[];
+  /** 地上撿得起來的東西（被風吹走的作業）：旗標 id 還沒設就畫在地上，走上去或對著按 A 就跑 script */
+  pickups?: Pickup[];
+}
+
+export interface Pickup {
+  id: string;
+  x: number;
+  y: number;
+  script: string;
+}
+
+export interface Decal {
+  x: number;
+  y: number;
+  /** 粉筆字 */
+  text: string;
+  /** 旋轉角度（度），手寫的歪一點 */
+  angle?: number;
+  /** 旁邊的小塗鴉：yeah 是比 YA 的小人 */
+  doodle?: 'yeah';
 }
 
 /** 旗標決定村民現在站哪裡 */
@@ -88,6 +110,13 @@ export function validateMap(m: MapDef): string[] {
   for (const it of m.interactions ?? []) {
     if (!inBounds(m, it.x, it.y)) errs.push(`${m.id}：互動點 (${it.x},${it.y}) 在地圖外`);
     if (!it.text && !it.script) errs.push(`${m.id}：互動點 (${it.x},${it.y}) 沒有話也沒有腳本`);
+  }
+  for (const p of m.pickups ?? []) {
+    if (!isWalkable(m, p.x, p.y)) errs.push(`${m.id}：撿東西的地方 (${p.x},${p.y}) 不能走`);
+  }
+  for (const d of m.decals ?? []) {
+    if (!inBounds(m, d.x, d.y)) errs.push(`${m.id}：地上的字 (${d.x},${d.y}) 在地圖外`);
+    if (!interactionAt(m, d.x, d.y)) errs.push(`${m.id}：地上的字 (${d.x},${d.y}) 要有互動點（按 A 看得到寫什麼）`);
   }
   for (const e of m.exits ?? []) {
     const len = e.side === 'left' || e.side === 'right' ? m.height : m.width;

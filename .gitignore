@@ -11,6 +11,8 @@ dist/
 *.wav
 *.flac
 *.m4a
+# 遊戲本身要用的配樂（iPhone 放不了 opus 時用 m4a）要進 git，網站上才有；原始錄音、候選曲還是放媒體資料夾
+!public/assets/game/audio/*.m4a
 .venv/
 test-results/
 playwright-report/

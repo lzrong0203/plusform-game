@@ -1,0 +1,14 @@
+{
+ "type": "object",
+ "properties": {
+  "scores": {"type": "array", "items": {"type": "object", "properties": {
+    "code": {"type": "string"}, "kid": {"type": "integer"}, "scene": {"type": "integer"}, "phone": {"type": "integer"}, "clean": {"type": "integer"},
+    "swirl": {"type": "boolean"}, "text": {"type": "boolean"}, "photo": {"type": "boolean"}, "comment": {"type": "string"}},
+   "required": ["code", "kid", "scene", "phone", "clean", "swirl", "text", "photo", "comment"], "additionalProperties": false}},
+  "best": {"type": "object", "properties": {"village": {"type": "string"}, "bamboo": {"type": "string"}, "temple": {"type": "string"}},
+   "required": ["village", "bamboo", "temple"], "additionalProperties": false},
+  "why": {"type": "string"}
+ },
+ "required": ["scores", "best", "why"],
+ "additionalProperties": false
+}
