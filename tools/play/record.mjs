@@ -1,0 +1,164 @@
+// 里程碑錄影：自動玩一輪 v0.1（標題 → 開場 → 阿嬤 → 柑仔店 → 草叢收服 → 竹林被阿明攔 → 廟埕 → 石獅仔 → 結尾），
+// 用一般人看得懂的速度（對話停留讀得完、走路按住方向鍵連續走）。
+// 用法：node tools/play/record.mjs <網址，例 http://localhost:5189/> <輸出資料夾> [寬 高]
+// 輸出 <輸出資料夾>/raw.webm（Playwright 錄的畫面，沒有聲音）與 log.json（每一段開始的秒數，剪片用）。
+// 為了讓影片不要太長，打阿明和石獅仔之前用測試掛鉤把隊伍等級拉高（boost），log 裡會記下來。
+import { chromium } from '@playwright/test';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const [url = 'http://localhost:5189/', out = 'rec', W = '1280', H = '720'] = process.argv.slice(2);
+fs.mkdirSync(out, { recursive: true });
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: +W, height: +H }, recordVideo: { dir: out, size: { width: +W, height: +H } } });
+const p = await ctx.newPage();
+const errors = [];
+p.on('pageerror', (e) => errors.push(e.message));
+p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+const t0 = Date.now();
+const log = [];
+const mark = (what) => { log.push({ t: +((Date.now() - t0) / 1000).toFixed(1), what }); console.log(log.at(-1).t, what); };
+
+const pf = (f, ...a) => p.evaluate(([f, a]) => window.__pf?.[f]?.(...a), [f, a]);
+const snap = () => pf('snapshot');
+const wait = (ms) => p.waitForTimeout(ms);
+async function until(fn, ms = 20000) { const end = Date.now() + ms; while (Date.now() < end) { if (await fn()) return true; await wait(40); } throw new Error('等太久：' + fn); }
+async function tap(k, hold = 60) { await pf('press', k); await wait(hold); await pf('release', k); await wait(60); }
+
+/** 對話：等字打完、停一下讓人讀，再按確認 */
+async function read(pause = 1100) {
+  for (let i = 0; i < 40; i++) {
+    const s = await snap();
+    if (!s?.dialog) return;
+    await wait(pause + Math.min(1600, s.dialog.length * 35));
+    await tap('confirm');
+    await wait(150);
+  }
+}
+
+const D = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+/** 按住方向鍵連續走 n 格 */
+async function hold(dir, n) {
+  const s0 = await snap();
+  const tx = s0.x + D[dir][0] * n, ty = s0.y + D[dir][1] * n;
+  await pf('press', dir);
+  try { await until(async () => { const s = await snap(); return (s.x === tx && s.y === ty) || s.busy || s.dialog; }, 15000); } finally { await pf('release', dir); }
+  await until(async () => !(await snap()).moving);
+}
+async function goTo(x, y) {
+  const route = await pf('pathTo', x, y);
+  if (!route) throw new Error(`走不到 (${x},${y})`);
+  for (let i = 0; i < route.length;) {
+    let j = i; while (j < route.length && route[j] === route[i]) j++;
+    await hold(route[i], j - i);
+    i = j;
+  }
+}
+async function face(dir) { await tap(dir); await until(async () => !(await snap()).moving); }
+async function scene(name, ms = 20000) { await until(async () => (await pf('scene')) === name, ms); }
+
+async function battleTurn() {
+  await until(async () => {
+    if ((await pf('scene')) !== 'battle') return true;
+    const s = await snap();
+    return ['command', 'learn', 'done'].includes(s?.phase);
+  }, 40000);
+  return (await pf('scene')) === 'battle' ? (await snap()).phase : 'left';
+}
+/** 選招式：第 i 招（0 開始，兩欄） */
+async function useMove(i) {
+  await tap('confirm'); await wait(500);
+  if (i % 2) await tap('right');
+  if (i >= 2) await tap('down');
+  await wait(350); await tap('confirm');
+}
+async function useItem(i) {
+  await tap('right'); await wait(250); await tap('confirm'); await wait(600);
+  for (let k = 0; k < i; k++) { await tap('down'); await wait(200); }
+  await wait(300); await tap('confirm');
+}
+async function fight(plan) {
+  for (let turn = 0; turn < 40; turn++) {
+    const ph = await battleTurn();
+    if (ph === 'left') return;
+    if (ph === 'learn') { await wait(800); await tap('cancel'); continue; }
+    if (ph === 'done') { await read(900); continue; }
+    await wait(700);
+    await plan(turn);
+  }
+}
+
+await p.goto(`${url}?new=1&seed=20261204&record=1`);
+await scene('title');
+mark('標題畫面');
+await wait(3500);
+await tap('confirm');
+await scene('overworld');
+mark('開場：阿嬤');
+await until(async () => (await snap()).dialog);
+await read(1400);
+
+mark('跟阿嬤說話（補體力）');
+await wait(600); await face('right'); await wait(300); await tap('confirm'); await read();
+
+mark('柑仔店');
+await goTo(6, 6); await face('up'); await wait(300); await tap('confirm'); await read();
+await until(async () => (await snap()).menu !== null);
+await wait(1200); await tap('confirm'); await read(); // 買一把小紙傘
+await wait(600); await tap('cancel'); await read();
+
+mark('草叢：遇到野生島獸、撐紙傘');
+await goTo(12, 8);
+await pf('forceEncounter');
+await hold('down', 1);
+await scene('battle');
+await fight(async (turn) => (turn === 0 ? useMove(2) : useItem(1))); // 先貓拳削血，再撐小紙傘（背包第 2 項）
+await scene('overworld');
+await read();
+
+mark('走出村子，到竹林小路');
+await goTo(26, 7);
+await hold('right', 1);
+await until(async () => (await snap()).map === 'bamboo_path' && !(await snap()).busy, 8000);
+await wait(1500);
+await pf('boost', 12);
+log.push({ t: +((Date.now() - t0) / 1000).toFixed(1), what: '（測試捷徑：隊伍等級拉到 12）' });
+
+mark('阿明看到你了');
+await goTo(12, 4);
+await hold('up', 1);
+await until(async () => (await snap()).dialog);
+await read();
+await scene('battle');
+mark('對戰阿明');
+await fight(async () => useMove(2));
+await scene('overworld');
+await read();
+
+mark('過橋到廟埕');
+await goTo(26, 3);
+await hold('right', 1);
+await until(async () => (await snap()).map === 'temple_square' && !(await snap()).busy, 8000);
+await wait(1500);
+
+mark('廟公');
+await goTo(12, 7); await face('up'); await wait(300); await tap('confirm'); await read();
+await pf('boost', 16);
+log.push({ t: +((Date.now() - t0) / 1000).toFixed(1), what: '（測試捷徑：隊伍等級拉到 16）' });
+
+mark('石獅仔頭目戰');
+await goTo(13, 8); await face('down'); await wait(300); await tap('confirm'); await read();
+await scene('battle');
+await fight(async () => useMove(2));
+await scene('overworld');
+mark('結尾');
+await read(1500);
+await wait(2500);
+mark('結束');
+
+const video = p.video();
+await ctx.close();
+await browser.close();
+fs.renameSync(await video.path(), path.join(out, 'raw.webm'));
+fs.writeFileSync(path.join(out, 'log.json'), JSON.stringify({ url, size: [+W, +H], errors, log }, null, 1));
+console.log('RECORD_OK', path.join(out, 'raw.webm'), 'errors', errors.length);

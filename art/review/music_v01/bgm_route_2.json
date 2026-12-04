@@ -1,0 +1,30 @@
+{
+ "file": "music/v01/bgm_route_2.wav",
+ "track": "bgm_route",
+ "measure": {
+  "key_wander": 0.233,
+  "out_scale": 0.303,
+  "key_clarity": 0.775,
+  "key": "Dm",
+  "CE": 7.904,
+  "CU": 8.271,
+  "PC": 5.548,
+  "PQ": 8.388,
+  "line": "MUSIC_WEIRD_OK game：調性飄 0.23、不在調上 0.30、PQ 8.39（Dm）"
+ },
+ "gemini": {
+  "fits_brief": 5,
+  "mood_match": 5,
+  "loopable_steady": 4,
+  "sound_quality": 5,
+  "appeal": 5,
+  "has_vocals": false,
+  "sounds_like": "集合啦！動物森友會",
+  "issues": [
+   "2:45–2:53 結尾有自然淡出與收尾，非直接循環端點，進引擎需重新切分循環點"
+  ],
+  "verdict": "keep",
+  "one_line": "笛音與撥弦配器完全符合需求，氣氛悠閒清新且留白適度，只需裁除尾端淡出即可作為完美的竹林探索音樂。",
+  "_model": "gemini-3.8-flash"
+ }
+}

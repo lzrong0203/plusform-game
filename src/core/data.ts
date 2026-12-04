@@ -16,7 +16,8 @@ export type MoveEffect =
   | { kind: 'stat'; target: 'self' | 'foe'; stat: StageKey; delta: number; chance?: number }
   | { kind: 'status'; target: 'foe'; status: StatusId; chance?: number }
   | { kind: 'dizzy'; target: 'foe'; chance?: number }
-  | { kind: 'heal'; target: 'self'; fraction: number };
+  | { kind: 'heal'; target: 'self'; fraction: number }
+  | { kind: 'recoil'; target: 'self'; fraction: number };
 
 export interface MoveDef {
   id: string; name: string; type: string; power: number; accuracy: number; pp: number;

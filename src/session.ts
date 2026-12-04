@@ -26,7 +26,8 @@ export const session = {
   rng: makeRng(seedParam ? Number(seedParam) : Date.now() & 0x7fffffff) as Rng,
   sets: [] as ArtSet[],
   set: null as unknown as ArtSet,
-  audio: {} as Record<string, string>,
+  /** 曲名 → [opus, m4a]（Phaser 挑瀏覽器能放的那個） */
+  audio: {} as Record<string, string[]>,
   /** 自動試玩可以關掉遇敵（?encounters=0） */
   encounters: params.get('encounters') !== '0',
   /** 自動試玩可以讓下一步必定遇敵 */
@@ -57,6 +58,8 @@ export function startSession(fresh = params.get('new') === '1') {
   if (!MAPS[session.game.map]) session.game = newGame(MAPS[START_MAP], session.rng);
 }
 
-export function saveGame() {
-  if (storage) save(session.game, storage);
+/** 存檔。瀏覽器不讓網頁存資料（部分無痕模式、空間滿了）時回傳 false，不丟例外，遊戲照常進行。 */
+export function saveGame(): boolean {
+  if (!storage) return false;
+  try { save(session.game, storage); return true; } catch { return false; }
 }

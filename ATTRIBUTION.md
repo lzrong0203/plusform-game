@@ -60,6 +60,7 @@ MIT（見 LICENSE），作者 lzrong0203（不會寫程式 plusForm），由 Cla
 | peanut_front.png | 島獸 | Codex（codex exec 內建生圖工具），風格參考圖是畫風實測選中的 Codex 主角與地圖 | plusform-game-media/art/v01/codex/mon_peanut.png | art/prompts/v01/mon_peanut_body.txt＋_style_ehon.txt（Codex 實際送出的完整提示：art/prompts/v01/codex/） | Claude（照三道檢核挑；畫風由 Steve 挑） | 4.00／4.25 |
 | stone_lion_front.png | 島獸 | Codex（codex exec 內建生圖工具），風格參考圖是畫風實測選中的 Codex 主角與地圖 | plusform-game-media/art/v01/codex/mon_stone_lion.png | art/prompts/v01/mon_stone_lion_body.txt＋_style_ehon.txt（Codex 實際送出的完整提示：art/prompts/v01/codex/） | Claude（照三道檢核挑；畫風由 Steve 挑） | 4.00／4.50 |
 | npc_grandma.png、npc_uncle.png、npc_ming.png、npc_keeper.png | 村民四人（一張切開） | Codex（codex exec 內建生圖工具），風格參考圖是畫風實測選中的 Codex 主角與地圖 | plusform-game-media/art/v01/codex/npcs.png | art/prompts/v01/npcs_body.txt＋_style_ehon.txt（Codex 實際送出的完整提示：art/prompts/v01/codex/） | Claude（照三道檢核挑；畫風由 Steve 挑） | 4.00／4.25 |
+| title.png | 標題插畫 | Codex（codex exec 內建生圖工具），風格參考圖是畫風實測選中的 Codex 主角與地圖 | plusform-game-media/art/v01/codex/title.png | art/prompts/v01/title_body.txt＋_style_ehon.txt（Codex 實際送出的完整提示：art/prompts/v01/codex/） | Claude（照三道檢核挑；畫風由 Steve 挑） | 4.00／4.75 |
 | map_village.png、battlebg_field.png、hero_*.png、cat_*.png、wanglai_front.png | 村子地圖、田野戰鬥背景、主角、橘貓、旺來仔 | 同 styletest 的「繪本風・Codex 畫」那套（直接沿用） | 見上一節 | 見上一節 | Steve 選畫風 | 見上一節 |
 
 ## 字型
@@ -73,4 +74,17 @@ MIT（見 LICENSE），作者 lzrong0203（不會寫程式 plusForm），由 Cla
 
 ## 音樂與音效
 
-還沒有。之後用 Gemini Lyria 作曲、音效用程式合成，會記在這裡。
+### v01 配樂（2026-12-04）
+
+全部用 Google Lyria 生成的純樂器曲，沒有用現成音樂或取樣包。每首生 2–4 首候選，照 art/review/music_v01/picks.md 的檢核挑一首，再用 tools/process_music.py 從原曲剪一段能無縫循環的（找節拍、隔整數小節、和聲最像的兩點，交叉淡化一拍），轉成 Opus（Chrome、Android、Firefox）與 M4A（iPhone）。被淘汰的候選原檔都留在 plusform-game-media/music/v01/。
+
+| 檔案 | 用在哪 | 工具 | 原檔（plusform-game-media/） | 提示 | 誰挑的 | 循環 |
+|---|---|---|---|---|---|---|
+| public/assets/game/audio/bgm_title.opus、.m4a | 標題畫面 | Google Lyria（lyria-3.5，經 youtube_proj/motion/tools/lyria_gen.py） | music/v01/bgm_title_2.wav | art/music/v01/bgm_title.txt＋_common.txt | Claude（照檢核挑，Steve 試玩時確認） | 原曲 1.486–91.487 秒，32 小節，90.0 秒 |
+| public/assets/game/audio/bgm_village.opus、.m4a | 溪埔村 | Google Lyria（lyria-3.5，經 youtube_proj/motion/tools/lyria_gen.py） | music/v01/bgm_village_2.wav | art/music/v01/bgm_village.txt＋_common.txt | Claude（照檢核挑，Steve 試玩時確認） | 原曲 1.242–56.633 秒，24 小節，55.39 秒 |
+| public/assets/game/audio/bgm_route.opus、.m4a | 竹林小路 | Google Lyria（lyria-3.5，經 youtube_proj/motion/tools/lyria_gen.py） | music/v01/bgm_route_2.wav | art/music/v01/bgm_route.txt＋_common.txt | Claude（照檢核挑，Steve 試玩時確認） | 原曲 1.138–88.41 秒，40 小節，87.27 秒 |
+| public/assets/game/audio/bgm_temple.opus、.m4a | 廟埕 | Google Lyria（lyria-3.5，經 youtube_proj/motion/tools/lyria_gen.py） | music/v01/bgm_temple_2.wav | art/music/v01/bgm_temple.txt＋_common.txt | Claude（照檢核挑，Steve 試玩時確認） | 原曲 1.207–76.997 秒，48 小節，75.79 秒 |
+| public/assets/game/audio/bgm_battle.opus、.m4a | 一般戰鬥（野生島獸、阿明） | Google Lyria（lyria-3.5，經 youtube_proj/motion/tools/lyria_gen.py） | music/v01/bgm_battle_4.wav | art/music/v01/bgm_battle.txt＋_common.txt | Claude（照檢核挑，Steve 試玩時確認） | 原曲 1.672–89.246 秒，54 小節，87.57 秒 |
+| public/assets/game/audio/bgm_boss.opus、.m4a | 頭目戰（石獅仔） | Google Lyria（lyria-3.5，經 youtube_proj/motion/tools/lyria_gen.py） | music/v01/bgm_boss_1.wav | art/music/v01/bgm_boss.txt＋_common.txt | Claude（照檢核挑，Steve 試玩時確認） | 原曲 1.44–60.511 秒，32 小節，59.07 秒 |
+
+音效：還沒有，之後用程式合成，會記在這裡。

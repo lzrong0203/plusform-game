@@ -16,12 +16,12 @@
     "quiet": true
    },
    {
+    "flag": "introSeen"
+   },
+   {
     "say": [
      "阿嬤：「累了就回來，阿嬤幫你們補一補。」"
     ]
-   },
-   {
-    "flag": "introSeen"
    }
   ],
   "grandma": [

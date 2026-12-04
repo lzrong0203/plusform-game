@@ -3,6 +3,7 @@ import Phaser from 'phaser';
 import {
   activeMon, captureChance, forcedSwitch, needSwitch, resolveTurn, startBattle,
   type Action, type BattleEvent, type BattleState, type Side,
+  outOfMoves, STRUGGLE,
 } from '../core/battle';
 import { data } from '../core/data';
 import { music } from '../audio';
@@ -44,6 +45,8 @@ export class BattleScene extends Phaser.Scene {
   private bg!: Phaser.GameObjects.Image;
   /** 目前選單是哪一個（轉螢幕時照原樣重開一次，位置才會對） */
   private reopenMenu: (() => void) | null = null;
+  /** 資訊框顯示的是隊伍裡第幾隻：戰鬥核心會先算完整個回合，畫面要等播到「換人」才換名字和血條 */
+  private shown: Record<Side, number> = { player: 0, enemy: 0 };
 
   constructor() {
     super('battle');
@@ -61,6 +64,7 @@ export class BattleScene extends Phaser.Scene {
     this.enemy = this.enemies[0];
     this.menu = null;
     this.reopenMenu = null;
+    this.shown = { player: 0, enemy: 0 };
     this.phase = 'intro';
   }
 
@@ -128,7 +132,12 @@ export class BattleScene extends Phaser.Scene {
     this.fitPrompt();
     const pb = this.boxes.player;
     if (pb) { pb.rect.x = b.right - pb.rect.w; this.placeBox('player'); }
-    if (this.menu && this.reopenMenu) this.reopenMenu();
+    if (this.menu && this.reopenMenu) {
+      // 轉手機、切全螢幕：用新尺寸重開同一個選單，游標留在原本的位置
+      const idx = this.menu.index;
+      this.reopenMenu();
+      this.menu?.setIndex(idx);
+    }
   }
 
   private monTex(m: Mon, view: 'front' | 'back') {
@@ -142,11 +151,12 @@ export class BattleScene extends Phaser.Scene {
     const name = this.add.text(0, 0, '', textStyle(t)).setDepth(801);
     const bar = this.add.graphics().setDepth(801);
     const box: InfoBox = { g, name, bar, shownHp: 0, rect };
+    this.shown[side] = this.st[side].active;
     if (side === 'player') {
       box.hpText = this.add.text(0, 0, '', textStyle(t, t.smallSize)).setOrigin(1, 0).setDepth(801);
       box.exp = this.add.graphics().setDepth(801);
     }
-    const m = activeMon(this.st[side]);
+    const m = this.st[side].party[this.shown[side]];
     box.shownHp = m.hp;
     this.boxes[side] = box;
     this.placeBox(side);
@@ -166,7 +176,7 @@ export class BattleScene extends Phaser.Scene {
     const t = this.theme;
     const b = this.boxes[side];
     if (!b) return;
-    const m = activeMon(this.st[side]);
+    const m = this.st[side].party[this.shown[side]];
     const d = data();
     const sp = d.species.get(m.species)!;
     const type = d.types.get(sp.type)!;
@@ -257,13 +267,16 @@ export class BattleScene extends Phaser.Scene {
     const d = data();
     const me = activeMon(this.st.player);
     this.hidePrompt();
-    const items = me.moves.map((s) => {
-      const mv = d.moves.get(s.id)!;
-      return { label: mv.name, sub: `${d.types.get(mv.type)!.name}　${s.pp}/${mv.pp} 次`, disabled: s.pp <= 0 };
-    });
+    const out = outOfMoves(me);
+    const items = out
+      ? [{ label: d.moves.get(STRUGGLE)!.name, sub: '招式都用完了　自己也會受傷' }]
+      : me.moves.map((s) => {
+        const mv = d.moves.get(s.id)!;
+        return { label: mv.name, sub: `${d.types.get(mv.type)!.name}　${s.pp}/${mv.pp} 次`, disabled: s.pp <= 0 };
+      });
     this.reopenMenu = () => this.moveMenu();
     const m = new Menu(this, this.theme, items, this.wideRect());
-    m.onSelect = (i) => this.act({ kind: 'move', index: i });
+    m.onSelect = (i) => this.act({ kind: 'move', index: out ? -1 : i });
     m.onCancel = () => this.commandMenu();
     this.setMenu(m);
   }
@@ -375,7 +388,8 @@ export class BattleScene extends Phaser.Scene {
         }
         case 'switch': {
           const side = e.side;
-          const m = activeMon(this.st[side]);
+          this.shown[side] = e.index;
+          const m = this.st[side].party[e.index];
           const s = this.sprites[side];
           s.setTexture(this.monTex(m, side === 'player' ? 'back' : 'front')).setAlpha(1).setVisible(true);
           s.setFlipX(side === 'player' && m.species !== 'orange_cat');
@@ -414,12 +428,17 @@ export class BattleScene extends Phaser.Scene {
     await this.dialog.show([`${displayName(m)}想學${name}，可是已經會四招了。`, '要忘掉哪一招？'], 0);
     const pick = await new Promise<number | null>((resolve) => {
       const items = [...m.moves.map((s) => ({ label: d.moves.get(s.id)!.name, sub: `${d.types.get(d.moves.get(s.id)!.type)!.name}　威力 ${d.moves.get(s.id)!.power || '—'}` })), { label: `不學${name}` }];
-      const menu = new Menu(this, this.theme, items, this.wideRect(), 2);
-      this.setMenu(menu);
-      this.phase = 'learn';
-      menu.onSelect = (i) => resolve(i < m.moves.length ? i : null);
-      menu.onCancel = () => resolve(null);
+      const build = () => {
+        const menu = new Menu(this, this.theme, items, this.wideRect(), 2);
+        this.setMenu(menu);
+        this.phase = 'learn';
+        menu.onSelect = (i) => resolve(i < m.moves.length ? i : null);
+        menu.onCancel = () => resolve(null);
+      };
+      this.reopenMenu = build; // 選到一半轉手機：重開的還是這個選單，答案照樣傳回來
+      build();
     });
+    this.reopenMenu = null;
     this.setMenu(null);
     this.phase = 'anim';
     if (pick === null) { await this.dialog.show([`${displayName(m)}沒有學${name}。`], MSG_AUTO); return; }
@@ -491,8 +510,8 @@ export class BattleScene extends Phaser.Scene {
       g.flags[tr.flag] = true;
       const lines = [...tr.lose];
       if (tr.money) { g.money += tr.money; lines.push(`得到了 ${tr.money} 元！`); }
+      if (this.after) g.pending = this.after; // 跟勝利旗標一起存
       await this.dialog.show(lines, 0);
-      out.afterScript = this.after;
     } else if (this.st.result === 'lose') {
       for (const m of g.party) restore(m);
       const home = g.lastHeal ?? { map: START_MAP, ...MAPS[START_MAP].spawn };

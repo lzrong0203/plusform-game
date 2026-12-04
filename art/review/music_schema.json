@@ -1,0 +1,16 @@
+{
+ "type": "object",
+ "properties": {
+  "fits_brief": {"type": "integer", "minimum": 1, "maximum": 5},
+  "mood_match": {"type": "integer", "minimum": 1, "maximum": 5},
+  "loopable_steady": {"type": "integer", "minimum": 1, "maximum": 5},
+  "sound_quality": {"type": "integer", "minimum": 1, "maximum": 5},
+  "appeal": {"type": "integer", "minimum": 1, "maximum": 5},
+  "has_vocals": {"type": "boolean"},
+  "sounds_like": {"type": "string"},
+  "issues": {"type": "array", "items": {"type": "string"}},
+  "verdict": {"type": "string", "enum": ["keep", "maybe", "reject"]},
+  "one_line": {"type": "string"}
+ },
+ "required": ["fits_brief", "mood_match", "loopable_steady", "sound_quality", "appeal", "has_vocals", "sounds_like", "issues", "verdict", "one_line"]
+}

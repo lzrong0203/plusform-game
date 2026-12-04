@@ -1,0 +1,31 @@
+{
+ "file": "music/v01/bgm_boss_2.wav",
+ "track": "bgm_boss",
+ "measure": {
+  "key_wander": 0.167,
+  "out_scale": 0.33,
+  "key_clarity": 0.667,
+  "key": "D",
+  "CE": 7.674,
+  "CU": 7.831,
+  "PC": 6.172,
+  "PQ": 7.765,
+  "line": "MUSIC_WEIRD_OK game：調性飄 0.17、不在調上 0.33、PQ 7.76（D）"
+ },
+ "gemini": {
+  "fits_brief": 5,
+  "mood_match": 5,
+  "loopable_steady": 4,
+  "sound_quality": 4,
+  "appeal": 5,
+  "has_vocals": false,
+  "sounds_like": "仙劍奇俠傳戰鬥曲",
+  "issues": [
+   "0:00–0:06 開頭有短暫純打擊鋪陳，遊戲循環銜接時能量稍有落差",
+   "2:58 結尾直接截斷，缺少自然殘響"
+  ],
+  "verdict": "keep",
+  "one_line": "完美重現台灣廟會陣頭的打擊與嗩吶神韻，氣勢磅礴且極度契合石獅甦醒的Boss戰情境。",
+  "_model": "gemini-3.8-flash"
+ }
+}

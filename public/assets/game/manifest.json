@@ -21,8 +21,34 @@
   "npc_uncle": "assets/game/npc_uncle.webp",
   "peanut_front": "assets/game/peanut_front.webp",
   "stone_lion_front": "assets/game/stone_lion_front.webp",
+  "title": "assets/game/title.webp",
   "wanglai_front": "assets/game/wanglai_front.webp",
   "wax_apple_front": "assets/game/wax_apple_front.webp"
  },
- "audio": {}
+ "audio": {
+  "bgm_battle": [
+   "assets/game/audio/bgm_battle.opus",
+   "assets/game/audio/bgm_battle.m4a"
+  ],
+  "bgm_boss": [
+   "assets/game/audio/bgm_boss.opus",
+   "assets/game/audio/bgm_boss.m4a"
+  ],
+  "bgm_route": [
+   "assets/game/audio/bgm_route.opus",
+   "assets/game/audio/bgm_route.m4a"
+  ],
+  "bgm_temple": [
+   "assets/game/audio/bgm_temple.opus",
+   "assets/game/audio/bgm_temple.m4a"
+  ],
+  "bgm_title": [
+   "assets/game/audio/bgm_title.opus",
+   "assets/game/audio/bgm_title.m4a"
+  ],
+  "bgm_village": [
+   "assets/game/audio/bgm_village.opus",
+   "assets/game/audio/bgm_village.m4a"
+  ]
+ }
 }

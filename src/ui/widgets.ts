@@ -1,5 +1,6 @@
 // 對話框與選單：兩種畫風共用，外觀照 Theme。鍵盤、觸控、滑鼠都能操作。
 import Phaser from 'phaser';
+import { announce } from './announce';
 import type { Key } from '../input';
 import { reducedMotion } from '../input';
 import { drawPanel, textStyle, type Theme } from '../theme';
@@ -111,6 +112,7 @@ export class DialogBox {
       return;
     }
     this.full = line;
+    announce(line);
     this.shown = reducedMotion() ? line.length : 0;
     this.acc = 0;
     this.waited = 0;
@@ -158,6 +160,7 @@ export class Menu {
   onSelect: (i: number) => void = () => {};
   onCancel: (() => void) | null = null;
   onMove: (i: number) => void = () => {};
+  private spoken = -1;
 
   constructor(scene: Phaser.Scene, private theme: Theme, private items: MenuItem[], private rect: { x: number; y: number; w: number; h: number },
     private cols = 2) {
@@ -224,6 +227,13 @@ export class Menu {
     this.hl.fillStyle(this.theme.highlight, this.theme.pixel ? 1 : 0.8);
     if (this.theme.radius) this.hl.fillRoundedRect(cx + 2, cy + 4, this.cellW - 8, this.cellH - 8, 10);
     else this.hl.fillRect(cx + 2, cy + 4, this.cellW - 8, this.cellH - 8);
+    if (i !== this.spoken) {
+      const it = this.items[i];
+      const what = `${it.label}${it.sub ? `，${it.sub}` : ''}${it.disabled ? '，不能選' : ''}`;
+      // 選單剛打開：先唸有哪些選項
+      announce(this.spoken < 0 ? `選單：${this.items.map((x) => x.label).join('、')}。目前選${what}` : what);
+      this.spoken = i;
+    }
     this.onMove(i);
   }
 

@@ -25,9 +25,10 @@ KIND = {
     'cat': ('a companion-animal turnaround sheet with exactly three views (front, side, back); the views will be cut apart and used as a paper-doll sprite', 3),
     'map': ('a full top-down game map background that must follow the attached layout plan (the SECOND attached image) tile for tile', 0),
     'battlebg': ('a battle-screen background painting (side view) with an open, uncluttered lower area where two creatures stand', 0),
+    'title': ('a title-screen illustration for the game; the upper-middle sky must stay calm and fairly plain because the game logo will be placed there', 0),
     'npcs': ('a character sheet with four different villagers standing side by side, each in full-body front view; each will be cut out and used as a small map sprite', 4),
 }
-PREFIX = {'map': 'map', 'battlebg': 'battlebg', 'mon': 'monster', 'npcs': 'npcs'}
+PREFIX = {'map': 'map', 'battlebg': 'battlebg', 'mon': 'monster', 'npcs': 'npcs', 'title': 'title'}
 
 
 def parse(name, rnd='styletest'):
@@ -35,7 +36,7 @@ def parse(name, rnd='styletest'):
     if rnd == 'styletest':
         m = re.match(r'([a-z]+)_(ehon|pixel)(?:_([a-z0-9]+))?\.png$', name)
         return (m.group(1), m.group(2), m.group(1)) if m and m.group(1) in KIND else (None, None, None)
-    m = re.match(r'(map|battlebg|mon|npcs)(?:_([a-z_]+?))?(?:_v\d+)?\.png$', name)
+    m = re.match(r'(map|battlebg|mon|npcs|title)(?:_([a-z_]+?))?(?:_v\d+)?\.png$', name)
     if not m: return (None, None, None)
     return PREFIX[m.group(1)], 'ehon', name[:-4].split('_v')[0]
 

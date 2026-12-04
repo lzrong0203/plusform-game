@@ -1,0 +1,7 @@
+{"type": "object", "properties": {
+ "melody_copied": {"type": "boolean"},
+ "piece": {"type": "string"},
+ "timestamps": {"type": "string"},
+ "confidence": {"type": "string", "enum": ["low", "medium", "high"]},
+ "explanation": {"type": "string"}},
+ "required": ["melody_copied", "piece", "timestamps", "confidence", "explanation"]}

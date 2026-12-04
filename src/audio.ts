@@ -1,31 +1,65 @@
 // 背景音樂：每張地圖、戰鬥各一首，換場景時接著放或換曲。可以在選單關掉（記在瀏覽器）。
+// 一首約 1 MB，用到才下載（標題那首在 Boot 先載）。每首有 Opus 與 M4A 兩種，Phaser 挑瀏覽器能放的：
+// Chrome／Android 用 Opus、iPhone 用 M4A，兩種循環接點都不會有 MP3 那種空白。
 // 手機瀏覽器要使用者先點一下才能出聲，Phaser 會在第一次點擊時自動解鎖。
 import Phaser from 'phaser';
+import { session } from './session';
 
 const KEY = 'plusform-muted';
 let current: Phaser.Sound.BaseSound | null = null;
 let currentKey = '';
+let volumeNow = 0.45;
+
+function start(scene: Phaser.Scene, key: string) {
+  current?.stop();
+  current?.destroy();
+  current = scene.game.sound.add(key, { loop: true, volume: volumeNow });
+  if (!music.muted) current.play();
+}
+
+/** 還沒下載的曲子：用這個場景的載入器下載，好了以後如果還是要放這首就開始放 */
+function download(scene: Phaser.Scene, key: string, then?: () => void) {
+  if (scene.cache.audio.exists(key)) { then?.(); return; }
+  const urls = session.audio[key];
+  if (!urls) return; // 這首還沒做：安靜
+  scene.load.audio(key, urls);
+  scene.load.once(`filecomplete-audio-${key}`, () => then?.());
+  if (!scene.load.isLoading()) scene.load.start();
+}
+
+// 靜音記在記憶體；瀏覽器肯讓網頁存資料的話也記下來，下次打開還原
+let mutedNow = (() => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } })();
 
 export const music = {
   get muted() {
-    try { return localStorage.getItem(KEY) === '1'; } catch { return false; }
+    return mutedNow;
   },
   setMuted(scene: Phaser.Scene, v: boolean) {
-    try { localStorage.setItem(KEY, v ? '1' : '0'); } catch { /* 無痕模式 */ }
+    mutedNow = v;
+    try { localStorage.setItem(KEY, v ? '1' : '0'); } catch { /* 無痕模式：只記在這次 */ }
     if (v) current?.pause();
     else if (current) { if (current.isPaused) current.resume(); else if (!current.isPlaying) current.play(); }
-    else if (currentKey) { const k = currentKey; currentKey = ''; this.play(scene, k); }
+    else if (currentKey) { const k = currentKey; currentKey = ''; this.play(scene, k, volumeNow); }
   },
   /** 換曲（同一首就繼續放，不重頭） */
   play(scene: Phaser.Scene, key: string | undefined, volume = 0.45) {
-    if (!key || key === currentKey) return;
+    if (!key) return;
+    if (key === currentKey) {
+      // 同一首：在放就繼續放；還在下載（前一個場景關掉時下載可能被中斷）就用這個場景再要一次
+      if (!current) download(scene, key, () => { if (currentKey === key && !current) start(scene, key); });
+      return;
+    }
     current?.stop();
     current?.destroy();
     current = null;
     currentKey = key;
-    if (!scene.cache.audio.exists(key)) return; // 還沒做好的曲子先安靜
-    current = scene.sound.add(key, { loop: true, volume });
-    if (!this.muted) current.play();
+    volumeNow = volume;
+    if (scene.cache.audio.exists(key)) start(scene, key);
+    else download(scene, key, () => { if (currentKey === key && !current) start(scene, key); });
+  },
+  /** 先在背景下載下一首可能會用到的曲子 */
+  prefetch(scene: Phaser.Scene, ...keys: string[]) {
+    for (const k of keys) download(scene, k);
   },
   get playing() {
     return currentKey;

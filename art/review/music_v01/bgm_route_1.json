@@ -1,0 +1,32 @@
+{
+ "file": "music/v01/bgm_route_1.wav",
+ "track": "bgm_route",
+ "measure": {
+  "key_wander": 0.1,
+  "out_scale": 0.3,
+  "key_clarity": 0.877,
+  "key": "D",
+  "CE": 7.908,
+  "CU": 8.145,
+  "PC": 5.641,
+  "PQ": 8.291,
+  "line": "MUSIC_WEIRD_OK game：調性飄 0.10、不在調上 0.30、PQ 8.29（D）"
+ },
+ "gemini": {
+  "fits_brief": 4,
+  "mood_match": 5,
+  "loopable_steady": 4,
+  "sound_quality": 4,
+  "appeal": 4,
+  "has_vocals": true,
+  "sounds_like": "原神 沉玉谷探索配樂",
+  "issues": [
+   "0:38–0:41 出現人聲取樣歡呼聲（違反無人聲要求）",
+   "1:47–1:50 再次出現人聲取樣呼聲",
+   "2:56–3:00 結尾自然淡出，未做到首尾無縫循環接合"
+  ],
+  "verdict": "maybe",
+  "one_line": "曲風極為契合台灣鄉村探索氛圍，但中段穿插的人聲取樣違背無人聲需求，需重新混音移除。",
+  "_model": "gemini-3.8-flash"
+ }
+}

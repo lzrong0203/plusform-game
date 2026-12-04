@@ -2,6 +2,7 @@
 - 地圖：縮成 1296×864（27×18 格、一格 48）
 - 戰鬥背景：裁成 3:2、縮成 960×640
 - 島獸：去背、裁到貼邊、存成畫面高度的 2 倍（畫面縮一半顯示，Retina 才清楚）
+- 標題插畫：裁成 3:2、存 1440×960
 - 村民：一張四個人，去背後照空白縫切開，四個人用同一個倍率（保留高矮），最高的人存成地圖上高度的 2 倍
 輸出到 public/assets/game/，最後重建 manifest。
 用法：.venv/bin/python tools/process_v01.py
@@ -31,6 +32,9 @@ def main():
         w = round(im.width * h * 2 / im.height)
         im.resize((w, h * 2), Image.LANCZOS).save(OUT / f'{key}.png', optimize=True)
         print('MON', key, w, h * 2)
+    if 'title' in cfg:  # 標題插畫：存 1.5 倍（1440×960），手機橫放時會裁上下
+        cover(Image.open(src / cfg['title']).convert('RGB'), 1440, 960).resize((1440, 960), Image.LANCZOS).save(OUT / 'title.png', optimize=True)
+        print('TITLE')
     sheet = cfg['npcs']
     views = split_views(remove_bg(Image.open(src / sheet['file']).convert('RGB')), n=len(sheet['names']))
     # 同一個倍率：最高的人在地圖上是 height px，其他人照原圖比例（小孩比較矮）

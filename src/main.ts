@@ -10,7 +10,7 @@ import { saveGame, session, startSession, type ArtSet } from './session';
 const params = new URLSearchParams(location.search);
 
 async function boot() {
-  const gm = await (await fetch('./assets/game/manifest.json')).json() as { images: Record<string, string>; audio: Record<string, string> };
+  const gm = await (await fetch('./assets/game/manifest.json')).json() as { images: Record<string, string>; audio: Record<string, string[]> };
   const main: ArtSet = { key: 'game', label: '繪本風・Codex 畫（正式版）', style: 'ehon', source: 'codex', pixelArt: false, hiDpi: true, files: gm.images };
   session.sets = [main];
   session.audio = gm.audio;
@@ -59,11 +59,14 @@ async function boot() {
 function setupShell() {
   const root = document.documentElement;
   const touch = isTouch();
+  const recording = new URLSearchParams(location.search).has('record');
   const fsOk = !!document.fullscreenEnabled;
   const standalone = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
   const syncMode = () => {
     root.classList.toggle('touch', touch);
-    root.classList.toggle('immersive', touch || !!document.fullscreenElement);
+    // ?record=1：錄遊玩影片用，畫面撐滿、不顯示按鈕
+    root.classList.toggle('immersive', touch || recording || !!document.fullscreenElement);
+    root.classList.toggle('recording', recording);
     fsBtn.textContent = document.fullscreenElement ? '離開全螢幕' : '全螢幕';
   };
 
@@ -144,12 +147,18 @@ function buildSetPicker(game: Phaser.Game) {
     const url = new URL(location.href);
     url.searchParams.set('set', s.key);
     history.replaceState(null, '', url);
-    // 重新開目前的場景，素材和介面一起換
+    applyStyle();
+  };
+  // 重新開目前的場景，素材和介面一起換。戰鬥中、對話或腳本跑到一半時重開會出事（訓練師戰變野生戰、
+  // 開場的傘重領、商店腳本跑到新場景），所以等回到能自由走動的時候才換（Codex 審查 12/04 第 6、7、9 點）。
+  let restyleTimer = 0;
+  const applyStyle = () => {
+    window.clearTimeout(restyleTimer);
+    const isOn = (k: string) => !!game.scene.getScene(k)?.scene.isActive();
+    const ow = game.scene.getScene('overworld') as OverworldScene;
+    if (isOn('battle') || (isOn('overworld') && !ow.canRestyle())) { restyleTimer = window.setTimeout(applyStyle, 250); return; }
     saveGame();
-    for (const key of ['title', 'overworld', 'battle']) {
-      const sc = game.scene.getScene(key);
-      if (sc && sc.scene.isActive()) sc.scene.restart(key === 'battle' ? { enemy: (sc as BattleScene)['enemy'] } : {});
-    }
+    for (const key of ['title', 'overworld']) if (isOn(key)) game.scene.getScene(key)!.scene.restart();
   };
   for (const s of session.sets) {
     const b = document.createElement('button');

@@ -1,0 +1,79 @@
+{
+ "_說明": "v0.1 配樂用哪首 Lyria 候選（~/Projects/plusform-game-media/music/v01/）。檢核結果在 art/review/music_v01/，挑選理由在 art/review/music_v01/picks.md。_loops 是 tools/process_music.py 找到的循環接點（自動寫入）。",
+ "picks": {
+  "bgm_title": "bgm_title_2.wav",
+  "bgm_village": "bgm_village_2.wav",
+  "bgm_route": "bgm_route_2.wav",
+  "bgm_temple": "bgm_temple_2.wav",
+  "bgm_battle": "bgm_battle_4.wav",
+  "bgm_boss": "bgm_boss_1.wav"
+ },
+ "_loops": {
+  "bgm_title": {
+   "tempo": 84.7,
+   "seconds": 90.0,
+   "bars": 32,
+   "score": 1.693,
+   "chroma": 0.705,
+   "gain_db": -5.82,
+   "seam_jump": 0.325,
+   "start_s": 1.486,
+   "end_s": 91.487
+  },
+  "bgm_village": {
+   "tempo": 103.4,
+   "seconds": 55.39,
+   "bars": 24,
+   "score": 1.443,
+   "chroma": 0.688,
+   "gain_db": -5.17,
+   "seam_jump": 0.09,
+   "start_s": 1.242,
+   "end_s": 56.633
+  },
+  "bgm_route": {
+   "tempo": 110.0,
+   "seconds": 87.27,
+   "bars": 40,
+   "score": 1.981,
+   "chroma": 0.982,
+   "gain_db": -6.14,
+   "seam_jump": 0.054,
+   "start_s": 1.138,
+   "end_s": 88.41
+  },
+  "bgm_temple": {
+   "tempo": 152.0,
+   "seconds": 75.79,
+   "bars": 48,
+   "score": 1.668,
+   "chroma": 0.816,
+   "gain_db": -6.56,
+   "seam_jump": 0.15,
+   "start_s": 1.207,
+   "end_s": 76.997
+  },
+  "bgm_battle": {
+   "tempo": 147.7,
+   "seconds": 87.57,
+   "bars": 54,
+   "score": 1.236,
+   "chroma": 0.558,
+   "gain_db": -6.05,
+   "seam_jump": 0.171,
+   "start_s": 1.672,
+   "end_s": 89.246
+  },
+  "bgm_boss": {
+   "tempo": 129.2,
+   "seconds": 59.07,
+   "bars": 32,
+   "score": 1.964,
+   "chroma": 0.971,
+   "gain_db": -6.12,
+   "seam_jump": 0.215,
+   "start_s": 1.44,
+   "end_s": 60.511
+  }
+ }
+}

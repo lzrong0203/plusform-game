@@ -1,0 +1,302 @@
+{
+ "bgm_title": {
+  "實際接點": {
+   "phase": 0.008,
+   "onset_corr": 0.776,
+   "onset_best": 0.811,
+   "aligned": true,
+   "chroma": 0.678,
+   "seam_jump": 0.325,
+   "through": 0.01,
+   "ok": true
+  },
+  "對照：差半拍": {
+   "phase": 0.008,
+   "onset_corr": 0.729,
+   "onset_best": 0.833,
+   "aligned": true,
+   "chroma": 0.716,
+   "through": 0.007,
+   "ok": true
+  },
+  "對照：差 1/4 拍": {
+   "phase": 0.254,
+   "onset_corr": -0.047,
+   "onset_best": 0.829,
+   "aligned": false,
+   "chroma": 0.682,
+   "through": 0.072,
+   "ok": false
+  },
+  "對照：早兩拍接": {
+   "phase": 0.0,
+   "onset_corr": 0.8,
+   "onset_best": 0.8,
+   "aligned": true,
+   "chroma": 0.682,
+   "through": 0.007,
+   "ok": true
+  },
+  "對照：硬切": {
+   "phase": 0.0,
+   "onset_corr": 0.843,
+   "onset_best": 0.843,
+   "aligned": true,
+   "chroma": 0.734,
+   "seam_jump": 3.147,
+   "through": 0.023,
+   "ok": false
+  },
+  "_第一個量法分不出差半拍": false
+ },
+ "bgm_village": {
+  "實際接點": {
+   "phase": 0.01,
+   "onset_corr": 0.672,
+   "onset_best": 0.745,
+   "aligned": true,
+   "chroma": 0.68,
+   "seam_jump": 0.09,
+   "through": 0.028,
+   "ok": true
+  },
+  "對照：差半拍": {
+   "phase": 0.5,
+   "onset_corr": 0.525,
+   "onset_best": 0.662,
+   "aligned": false,
+   "chroma": 0.635,
+   "through": 0.472,
+   "ok": false
+  },
+  "對照：差 1/4 拍": {
+   "phase": 0.26,
+   "onset_corr": 0.024,
+   "onset_best": 0.742,
+   "aligned": false,
+   "chroma": 0.659,
+   "through": 0.369,
+   "ok": false
+  },
+  "對照：早兩拍接": {
+   "phase": 0.0,
+   "onset_corr": 0.74,
+   "onset_best": 0.74,
+   "aligned": true,
+   "chroma": 0.575,
+   "through": 0.063,
+   "ok": true
+  },
+  "對照：硬切": {
+   "phase": 0.27,
+   "onset_corr": -0.016,
+   "onset_best": 0.726,
+   "aligned": false,
+   "chroma": 0.588,
+   "seam_jump": 0.248,
+   "through": 0.202,
+   "ok": false
+  },
+  "_第一個量法分不出差半拍": false
+ },
+ "bgm_route": {
+  "實際接點": {
+   "phase": 0.0,
+   "onset_corr": 0.943,
+   "onset_best": 0.943,
+   "aligned": true,
+   "chroma": 0.967,
+   "seam_jump": 0.054,
+   "through": 0.03,
+   "ok": true
+  },
+  "對照：差半拍": {
+   "phase": 0.5,
+   "onset_corr": 0.717,
+   "onset_best": 0.922,
+   "aligned": false,
+   "chroma": 0.565,
+   "through": 0.056,
+   "ok": false
+  },
+  "對照：差 1/4 拍": {
+   "phase": 0.245,
+   "onset_corr": -0.069,
+   "onset_best": 0.915,
+   "aligned": false,
+   "chroma": 0.672,
+   "through": 0.225,
+   "ok": false
+  },
+  "對照：早兩拍接": {
+   "phase": 0.5,
+   "onset_corr": 0.711,
+   "onset_best": 0.743,
+   "aligned": true,
+   "chroma": 0.591,
+   "through": 0.009,
+   "ok": false
+  },
+  "對照：硬切": {
+   "phase": 0.266,
+   "onset_corr": -0.081,
+   "onset_best": 0.684,
+   "aligned": false,
+   "chroma": 0.56,
+   "seam_jump": 2.361,
+   "through": 0.247,
+   "ok": false
+  },
+  "_第一個量法分不出差半拍": false
+ },
+ "bgm_temple": {
+  "實際接點": {
+   "phase": 0.015,
+   "onset_corr": 0.881,
+   "onset_best": 0.882,
+   "aligned": true,
+   "chroma": 0.82,
+   "seam_jump": 0.15,
+   "through": 0.041,
+   "ok": true
+  },
+  "對照：差半拍": {
+   "phase": 0.5,
+   "onset_corr": -0.002,
+   "onset_best": 0.881,
+   "aligned": false,
+   "chroma": 0.733,
+   "through": 0.488,
+   "ok": false
+  },
+  "對照：差 1/4 拍": {
+   "phase": 0.265,
+   "onset_corr": -0.061,
+   "onset_best": 0.882,
+   "aligned": false,
+   "chroma": 0.751,
+   "through": 0.253,
+   "ok": false
+  },
+  "對照：早兩拍接": {
+   "phase": 0.0,
+   "onset_corr": 0.541,
+   "onset_best": 0.541,
+   "aligned": true,
+   "chroma": 0.654,
+   "through": 0.015,
+   "ok": true
+  },
+  "對照：硬切": {
+   "phase": 0.456,
+   "onset_corr": -0.033,
+   "onset_best": 0.59,
+   "aligned": false,
+   "chroma": 0.685,
+   "seam_jump": 3.088,
+   "through": 0.483,
+   "ok": false
+  },
+  "_第一個量法分不出差半拍": false
+ },
+ "bgm_battle": {
+  "實際接點": {
+   "phase": 0.0,
+   "onset_corr": 0.451,
+   "onset_best": 0.451,
+   "aligned": true,
+   "chroma": 0.609,
+   "seam_jump": 0.171,
+   "through": 0.017,
+   "ok": true
+  },
+  "對照：差半拍": {
+   "phase": 0.5,
+   "onset_corr": 0.268,
+   "onset_best": 0.456,
+   "aligned": false,
+   "chroma": 0.582,
+   "through": 0.274,
+   "ok": false
+  },
+  "對照：差 1/4 拍": {
+   "phase": 0.243,
+   "onset_corr": -0.078,
+   "onset_best": 0.442,
+   "aligned": false,
+   "chroma": 0.565,
+   "through": 0.274,
+   "ok": false
+  },
+  "對照：早兩拍接": {
+   "phase": 0.014,
+   "onset_corr": 0.48,
+   "onset_best": 0.519,
+   "aligned": true,
+   "chroma": 0.531,
+   "through": 0.017,
+   "ok": true
+  },
+  "對照：硬切": {
+   "phase": 0.329,
+   "onset_corr": -0.109,
+   "onset_best": 0.545,
+   "aligned": false,
+   "chroma": 0.452,
+   "seam_jump": 0.985,
+   "through": 0.154,
+   "ok": false
+  },
+  "_第一個量法分不出差半拍": false
+ },
+ "bgm_boss": {
+  "實際接點": {
+   "phase": 0.013,
+   "onset_corr": 0.803,
+   "onset_best": 0.974,
+   "aligned": false,
+   "chroma": 0.968,
+   "seam_jump": 0.215,
+   "through": 0.048,
+   "ok": true
+  },
+  "對照：差半拍": {
+   "phase": 0.487,
+   "onset_corr": 0.433,
+   "onset_best": 0.975,
+   "aligned": false,
+   "chroma": 0.771,
+   "through": 0.079,
+   "ok": false
+  },
+  "對照：差 1/4 拍": {
+   "phase": 0.237,
+   "onset_corr": -0.075,
+   "onset_best": 0.979,
+   "aligned": false,
+   "chroma": 0.842,
+   "through": 0.227,
+   "ok": false
+  },
+  "對照：早兩拍接": {
+   "phase": 0.025,
+   "onset_corr": 0.316,
+   "onset_best": 0.47,
+   "aligned": false,
+   "chroma": 0.721,
+   "through": 0.048,
+   "ok": true
+  },
+  "對照：硬切": {
+   "phase": 0.175,
+   "onset_corr": -0.074,
+   "onset_best": 0.504,
+   "aligned": false,
+   "chroma": 0.719,
+   "seam_jump": 1.558,
+   "through": 0.198,
+   "ok": false
+  },
+  "_第一個量法分不出差半拍": false
+ }
+}

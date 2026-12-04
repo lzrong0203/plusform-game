@@ -1,0 +1,30 @@
+{
+ "file": "music/v01/bgm_battle_4.wav",
+ "track": "bgm_battle",
+ "measure": {
+  "key_wander": 0.25,
+  "out_scale": 0.339,
+  "key_clarity": 0.719,
+  "key": "A#m",
+  "CE": 7.771,
+  "CU": 8.243,
+  "PC": 6.129,
+  "PQ": 8.323,
+  "line": "MUSIC_WEIRD_OK game：調性飄 0.25、不在調上 0.34、PQ 8.32（A#m）"
+ },
+ "gemini": {
+  "fits_brief": 5,
+  "mood_match": 5,
+  "loopable_steady": 3,
+  "sound_quality": 4,
+  "appeal": 4,
+  "has_vocals": false,
+  "sounds_like": "天穗之咲稻姬（Sakuna: Of Rice and Ruin）戰鬥配樂",
+  "issues": [
+   "2:50–2:59 結尾有明顯的曲終定音與泛音衰減，非無縫銜接設計，需手動裁切才能循環"
+  ],
+  "verdict": "keep",
+  "one_line": "笛子與月琴彈撥極具台灣鄉村躍動感，風格高度契合且耐聽，僅需修剪收尾即可無縫循環。",
+  "_model": "gemini-3.8-flash"
+ }
+}

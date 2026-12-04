@@ -18,7 +18,8 @@ export class BootScene extends Phaser.Scene {
     for (const s of session.sets) {
       for (const [name, path] of Object.entries(s.files)) this.load.image(s.key === 'game' ? name : `${s.key}:${name}`, path);
     }
-    for (const [name, path] of Object.entries(session.audio)) this.load.audio(name, path);
+    // 音樂用到才下載（src/audio.ts）；標題那首先載，一進來就有聲音
+    if (session.audio.bgm_title) this.load.audio('bgm_title', session.audio.bgm_title);
     this.load.on('loaderror', (f: { key: string }) => console.warn('素材載入失敗', f.key));
   }
 

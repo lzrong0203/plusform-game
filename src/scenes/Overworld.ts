@@ -39,7 +39,6 @@ export interface OverworldData {
   /** 一進來先說的話（例如收服、打輸） */
   message?: string[];
   /** 打贏訓練師之後接著跑的腳本 */
-  afterScript?: string;
   /** 從別張地圖走過來（顯示地名） */
   arrive?: boolean;
 }
@@ -96,9 +95,10 @@ export class OverworldScene extends Phaser.Scene {
     });
     if (!reducedMotion()) this.cameras.main.fadeIn(250, 0, 0, 0);
     music.play(this, m.bgm);
+    music.prefetch(this, 'bgm_battle');
 
     if (d.arrive) this.banner(m.name);
-    if (d.afterScript) void this.run(d.afterScript, d.message);
+    if (g.pending) void this.run(g.pending, d.message);
     else if (d.message) void this.sayThenFree(d.message);
     else if (!g.flags.introSeen) void this.run('intro');
   }
@@ -136,7 +136,10 @@ export class OverworldScene extends Phaser.Scene {
 
   private makeNpc(def: NpcDef): Npc {
     const T = session.map.tileSize;
-    const at = npcPlace(def, session.game.flags);
+    const g = session.game;
+    let at = npcPlace(def, g.flags);
+    // 要換的位置剛好站著主角（例：從阿明背後挑戰）：先留在原地，主角走開後再換過去（settleNpcs）
+    if (at.x === g.x && at.y === g.y) at = def;
     const want = session.tex(def.sprite);
     const key = this.textures.exists(want) ? want : session.tex('hero_front');
     const sprite = this.add.image(at.x * T + T / 2, at.y * T + T - 4, key).setOrigin(0.5, 1);
@@ -252,8 +255,26 @@ export class OverworldScene extends Phaser.Scene {
     if (++this.stepsSinceSave >= 8) { this.stepsSinceSave = 0; saveGame(); }
   }
 
+  /** 村民該換位置（旗標改了）但剛才被主角擋住的，主角走開後換過去 */
+  private settleNpcs(hx: number, hy: number) {
+    const T = session.map.tileSize;
+    for (const n of this.npcs) {
+      const at = npcPlace(n.def, session.game.flags);
+      if ((at.x === n.x && at.y === n.y) || (at.x === hx && at.y === hy)) continue;
+      n.x = at.x; n.y = at.y; n.facing = at.facing;
+      const x = at.x * T + T / 2, y = at.y * T + T - 4;
+      if (reducedMotion()) { n.sprite.setPosition(x, y); n.shadow.setPosition(x, y - 2); }
+      else {
+        this.tweens.add({ targets: n.sprite, x, y, duration: STEP_MS * 1.5 });
+        this.tweens.add({ targets: n.shadow, x, y: y - 2, duration: STEP_MS * 1.5 });
+      }
+      n.sprite.setDepth(y); n.shadow.setDepth(y - 1);
+    }
+  }
+
   /** 走完一格：先看有沒有訓練師看到你，再看草叢遇敵 */
   private afterStep(x: number, y: number) {
+    this.settleNpcs(x, y);
     if (this.busy) return;
     const m = session.map;
     for (const n of this.npcs) {
@@ -291,7 +312,11 @@ export class OverworldScene extends Phaser.Scene {
     this.busy = true;
     if (pre) await this.dialog.show(pre);
     const r = await runScript(id, this.host());
-    if (r === 'done') { this.busy = false; saveGame(); }
+    if (r === 'done') {
+      if (session.game.pending === id) delete session.game.pending;
+      this.busy = false;
+      saveGame();
+    }
   }
 
   private host(): ScriptHost {
@@ -389,7 +414,9 @@ export class OverworldScene extends Phaser.Scene {
       if (i !== null) last = i;
       if (i === 0) await this.partyScreen();
       else if (i === 1) await this.bagScreen();
-      else if (i === 2) { saveGame(); await this.dialog.show(['存好了。']); }
+      else if (i === 2) {
+        await this.dialog.show(saveGame() ? ['存好了。'] : ['存不起來……', '這個瀏覽器不讓網頁存資料（可能是無痕模式，或儲存空間滿了）。可以繼續玩，但關掉網頁進度就不見了。']);
+      }
       else if (i === 3) music.setMuted(this, !music.muted);
       else break;
       panel.set(info());
@@ -511,6 +538,11 @@ export class OverworldScene extends Phaser.Scene {
 
   dialogRect() {
     return this.dialog.screenRect;
+  }
+
+  /** 能不能重開場景換畫風：沒有對話、選單、腳本，也沒在走路 */
+  canRestyle() {
+    return !this.busy && !this.menus.open && !this.dialog.isOpen && !this.hero.moving;
   }
 
   snapshot() {

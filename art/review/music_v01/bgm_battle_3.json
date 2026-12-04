@@ -1,0 +1,32 @@
+{
+ "file": "music/v01/bgm_battle_3.wav",
+ "track": "bgm_battle",
+ "measure": {
+  "key_wander": 0.1,
+  "out_scale": 0.32,
+  "key_clarity": 0.728,
+  "key": "Bm",
+  "CE": 7.786,
+  "CU": 8.286,
+  "PC": 6.035,
+  "PQ": 8.282,
+  "line": "MUSIC_WEIRD_OK game：調性飄 0.10、不在調上 0.32、PQ 8.28（Bm）"
+ },
+ "gemini": {
+  "fits_brief": 4,
+  "mood_match": 4,
+  "loopable_steady": 3,
+  "sound_quality": 4,
+  "appeal": 4,
+  "has_vocals": true,
+  "sounds_like": "",
+  "issues": [
+   "0:00–0:05 帶有音樂盒慢速前奏，未從第一秒保持一致戰鬥能量",
+   "2:55 出現人聲抽氣/嘆息雜音",
+   "2:56–3:00 結尾有收尾停頓與殘響，無法直接無縫循環"
+  ],
+  "verdict": "maybe",
+  "one_line": "笛子與撥弦旋律非常契合溫馨戰鬥氛圍，但頭尾未做循環處理且結尾有人聲雜音，需後製修整。",
+  "_model": "gemini-3.8-flash"
+ }
+}

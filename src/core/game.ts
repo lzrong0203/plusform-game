@@ -25,6 +25,8 @@ export interface GameState {
   caught: string[];
   /** 最後休息的地方：打輸了回到這裡 */
   lastHeal?: { map: string; x: number; y: number; facing: Dir };
+  /** 打贏訓練師後要接的腳本（例：發獎、結局）。跟勝利旗標一起存檔，跑完才清掉，中途重新整理也不會漏掉。 */
+  pending?: string;
 }
 
 export function newGame(startMap: MapDef, rng: Rng = makeRng(Date.now())): GameState {

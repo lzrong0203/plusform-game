@@ -1,0 +1,28 @@
+{
+ "file": "music/v01/bgm_title_2.wav",
+ "track": "bgm_title",
+ "measure": {
+  "key_wander": 0.067,
+  "out_scale": 0.283,
+  "key_clarity": 0.826,
+  "key": "F",
+  "CE": 7.889,
+  "CU": 8.176,
+  "PC": 5.183,
+  "PQ": 8.307,
+  "line": "MUSIC_WEIRD_OK game：調性飄 0.07、不在調上 0.28、PQ 8.31（F）"
+ },
+ "gemini": {
+  "fits_brief": 5,
+  "mood_match": 5,
+  "loopable_steady": 5,
+  "sound_quality": 5,
+  "appeal": 5,
+  "has_vocals": false,
+  "sounds_like": "",
+  "issues": [],
+  "verdict": "keep",
+  "one_line": "完美契合台灣鄉村夏日的懷舊溫暖意境，二胡與吉他的對話極具沉浸感且非常耐聽。",
+  "_model": "gemini-3.8-flash"
+ }
+}

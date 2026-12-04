@@ -1,0 +1,30 @@
+{
+ "file": "music/v01/bgm_boss_1.wav",
+ "track": "bgm_boss",
+ "measure": {
+  "key_wander": 0.283,
+  "out_scale": 0.342,
+  "key_clarity": 0.633,
+  "key": "Fm",
+  "CE": 7.798,
+  "CU": 8.027,
+  "PC": 6.494,
+  "PQ": 8.029,
+  "line": "MUSIC_WEIRD_OK game：調性飄 0.28、不在調上 0.34、PQ 8.03（Fm）"
+ },
+ "gemini": {
+  "fits_brief": 5,
+  "mood_match": 5,
+  "loopable_steady": 4,
+  "sound_quality": 5,
+  "appeal": 5,
+  "has_vocals": false,
+  "sounds_like": "廖添丁 - 絕代神偷的傳奇",
+  "issues": [
+   "2:53–2:58 結尾有小段收尾定音與殘響，需修剪後才能無縫循環"
+  ],
+  "verdict": "keep",
+  "one_line": "嗩吶與廟會陣頭打擊樂表現極為道地且氣勢十足，完美符合石獅甦醒的頭目戰需求。",
+  "_model": "gemini-3.8-flash"
+ }
+}

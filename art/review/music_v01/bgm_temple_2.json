@@ -1,0 +1,30 @@
+{
+ "file": "music/v01/bgm_temple_2.wav",
+ "track": "bgm_temple",
+ "measure": {
+  "key_wander": 0.217,
+  "out_scale": 0.32,
+  "key_clarity": 0.702,
+  "key": "F#",
+  "CE": 7.809,
+  "CU": 8.057,
+  "PC": 5.55,
+  "PQ": 8.125,
+  "line": "MUSIC_WEIRD_OK game：調性飄 0.22、不在調上 0.32、PQ 8.12（F#）"
+ },
+ "gemini": {
+  "fits_brief": 5,
+  "mood_match": 5,
+  "loopable_steady": 4,
+  "sound_quality": 5,
+  "appeal": 4,
+  "has_vocals": false,
+  "sounds_like": "仙劍奇俠傳系列村莊廟宇配樂",
+  "issues": [
+   "2:56–3:00 結尾有自然淡出殘響，需手動微調裁切以實現無縫循環"
+  ],
+  "verdict": "keep",
+  "one_line": "樂器編制與悠遠留白極度切合廟宇中庭意境，能量穩定且兼顧對話空間。",
+  "_model": "gemini-3.8-flash"
+ }
+}

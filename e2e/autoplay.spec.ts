@@ -284,6 +284,10 @@ test('廟埕：廟公補血、石獅仔頭目戰、v0.1 結尾', async ({ page }
   await fightToEnd(page);
   await waitScene(page, 'overworld');
   await waitDialog(page, '跳回右邊的石座');
+  // 獎勵還沒拿完就重新整理：重開後照樣接著發獎、演結局，也不會多拿（Codex 審查 12/04 第 1 點）
+  await page.goto('/?skiptitle=1');
+  await waitScene(page, 'overworld');
+  await waitDialog(page, '跳回右邊的石座');
   for (let i = 0; i < 30 && !((await snap(page)).dialog ?? '').includes('v0.1'); i++) { await tap(page, 'confirm'); await page.waitForTimeout(110); }
   await waitDialog(page, 'v0.1');
   await clearDialog(page);
@@ -300,6 +304,43 @@ test('廟埕：廟公補血、石獅仔頭目戰、v0.1 結尾', async ({ page }
   await expect.poll(async () => (await snap(page)).dialog ?? '').not.toBe('');
   await clearDialog(page);
   expect(await pf(page, 'scene')).toBe('overworld');
+});
+
+test('從阿明背後挑戰：打完不會跟主角站在同一格，主角走開他才讓路', async ({ page }) => {
+  await newGame(page, 9);
+  await pf(page, 'boost', 14);
+  await warp(page, 'bamboo_path', 14, 2);
+  await walk(page, 'right');
+  await walk(page, 'right');
+  expect([(await snap(page)).x, (await snap(page)).y]).toEqual([16, 2]);
+  await walk(page, 'down'); // 阿明站在下面：只會轉身
+  await tap(page, 'confirm');
+  await waitDialog(page, '阿明');
+  await clearDialog(page);
+  await waitScene(page, 'battle');
+  await fightToEnd(page);
+  await waitScene(page, 'overworld');
+  await waitDialog(page, '下次一定贏你');
+  await clearDialog(page);
+  let s = await snap(page);
+  expect([s.x, s.y]).toEqual([16, 2]);
+  expect(s.npcs!.find((n) => n.id === 'ming'), '主角站在他要去的位置：先留在原地').toMatchObject({ x: 16, y: 3 });
+  await waitFree(page);
+  await walk(page, 'left');
+  await expect.poll(async () => (await snap(page)).npcs!.find((n) => n.id === 'ming')).toMatchObject({ x: 16, y: 2 });
+  s = await snap(page);
+  expect([s.x, s.y]).toEqual([15, 2]);
+});
+
+test('螢幕閱讀器：標題選單與對話會唸出來', async ({ page }) => {
+  await page.goto('/?new=1&seed=3');
+  await waitScene(page, 'title');
+  const status = page.locator('[role="status"].sr-only');
+  await expect(status).toContainText('選單');
+  await expect(status).toContainText('開始');
+  await tap(page, 'confirm');
+  await waitScene(page, 'overworld');
+  await expect(status).toContainText('阿嬤');
 });
 
 test('打輸了：回到上次休息的地方，體力恢復', async ({ page }) => {

@@ -137,7 +137,7 @@ function changeStage(st: BattleState, side: Side, stat: StageKey, delta: number,
 function applyEffect(st: BattleState, user: Side, move: MoveDef, rng: Rng, ev: BattleEvent[], d: GameData) {
   const e = move.effect;
   if (!e) return;
-  if (e.kind !== 'heal' && e.chance !== undefined && !rng.chance(e.chance / 100)) return;
+  if ('chance' in e && e.chance !== undefined && !rng.chance(e.chance / 100)) return;
   const target = e.target === 'self' ? user : other(user);
   const tm = activeMon(st[target]);
   if (e.kind !== 'heal' && e.target === 'foe' && tm.hp <= 0) return;
@@ -160,6 +160,12 @@ function applyEffect(st: BattleState, user: Side, move: MoveDef, rng: Rng, ev: B
       ev.push({ t: 'status', side: target, status: 'dizzy' });
       ev.push({ t: 'msg', text: `${displayName(tm, d)}被吹得頭暈眼花！` });
       break;
+    case 'recoil': {
+      const dmg = Math.max(1, Math.floor(maxHp(tm, d) * e.fraction));
+      ev.push({ t: 'msg', text: `${displayName(tm, d)}也受到了反作用力！` });
+      applyDamage(st, target, dmg, ev, 1, false, d);
+      break;
+    }
     case 'heal': {
       const mx = maxHp(tm, d);
       const amt = Math.min(mx - tm.hp, Math.ceil(mx * e.fraction));
@@ -175,8 +181,8 @@ function applyEffect(st: BattleState, user: Side, move: MoveDef, rng: Rng, ev: B
 function useMove(st: BattleState, side: Side, index: number, rng: Rng, ev: BattleEvent[], d: GameData) {
   const f = st[side];
   const m = activeMon(f);
-  const slot = m.moves[index];
-  const move = d.moves.get(slot.id)!;
+  const slot = index >= 0 ? m.moves[index] : null; // -1：招式都用完了，硬拚
+  const move = d.moves.get(slot ? slot.id : STRUGGLE)!;
   const name = displayName(m, d);
   if (f.dizzy > 0) {
     f.dizzy -= 1;
@@ -189,7 +195,7 @@ function useMove(st: BattleState, side: Side, index: number, rng: Rng, ev: Battl
       return;
     }
   }
-  slot.pp = Math.max(0, slot.pp - 1);
+  if (slot) slot.pp = Math.max(0, slot.pp - 1);
   ev.push({ t: 'move', side, moveId: move.id });
   ev.push({ t: 'msg', text: `${name}使出了${move.name}！` });
   const foe = other(side);
@@ -210,6 +216,10 @@ function useMove(st: BattleState, side: Side, index: number, rng: Rng, ev: Battl
   }
   applyEffect(st, side, move, rng, ev, d);
 }
+
+/** 招式次數都用完時用的招（資料在 moves.json） */
+export const STRUGGLE = 'struggle';
+export const outOfMoves = (m: Mon) => m.moves.every((s) => s.pp <= 0);
 
 /** 野生／對手怎麼選招：大多選預期傷害最高的，偶爾亂出。招式次數用完的不選。 */
 export function chooseEnemyMove(st: BattleState, rng: Rng, d: GameData = data()): number {
@@ -385,9 +395,13 @@ export function resolveTurn(st: BattleState, action: Action, rng: Rng, bag: Reco
       ev.push({ t: 'msg', text: `${displayName(m, d)}喝了${item.name}，恢復了 ${amt} 點體力。` });
     }
   } else {
-    const slot = activeMon(st.player).moves[action.index];
-    if (!slot) throw new Error('沒有這一招');
-    if (slot.pp <= 0) throw new Error('這招已經用完了');
+    if (action.index === -1) {
+      if (!outOfMoves(activeMon(st.player))) throw new Error('還有招式可以用');
+    } else {
+      const slot = activeMon(st.player).moves[action.index];
+      if (!slot) throw new Error('沒有這一招');
+      if (slot.pp <= 0) throw new Error('這招已經用完了');
+    }
     playerActsWithMove = true;
   }
 
@@ -406,10 +420,6 @@ export function resolveTurn(st: BattleState, action: Action, rng: Rng, bag: Reco
     if (st.result) break;
     if (st[side].active !== startActive[side] && side === 'enemy') continue;
     if (activeMon(st[side]).hp <= 0) continue;
-    if (side === 'enemy' && enemyIdx < 0) {
-      ev.push({ t: 'msg', text: `${displayName(activeMon(st.enemy), d)}沒有招式可以用了，只能乾瞪眼。` });
-      continue;
-    }
     if (side === 'player' && action.kind === 'move') useMove(st, 'player', action.index, rng, ev, d);
     else if (side === 'enemy') useMove(st, 'enemy', enemyIdx, rng, ev, d);
     checkFaints(st, ev, d);

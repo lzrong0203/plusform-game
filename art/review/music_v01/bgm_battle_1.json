@@ -1,0 +1,33 @@
+{
+ "file": "music/v01/bgm_battle_1.wav",
+ "track": "bgm_battle",
+ "measure": {
+  "key_wander": 0.3,
+  "out_scale": 0.343,
+  "key_clarity": 0.669,
+  "key": "Gm",
+  "CE": 7.933,
+  "CU": 8.32,
+  "PC": 5.549,
+  "PQ": 8.445,
+  "line": "MUSIC_WEIRD_OK game：調性飄 0.30、不在調上 0.34、PQ 8.45（Gm）"
+ },
+ "gemini": {
+  "fits_brief": 2,
+  "mood_match": 2,
+  "loopable_steady": 2,
+  "sound_quality": 3,
+  "appeal": 2,
+  "has_vocals": false,
+  "sounds_like": "",
+  "issues": [
+   "0:00–0:06 開頭僅有單調擊鼓，缺乏立即進入戰鬥的推進力",
+   "整體節奏過於悠閒鬆散，缺少要求的強勁爵士鼓與跳躍貝斯，完全不像戰鬥曲",
+   "月琴與貝斯存在感極低，笛子音色偏向MIDI合成感",
+   "2:48–3:00 樂器陸續退場並自然收尾，無法無縫循環"
+  ],
+  "verdict": "reject",
+  "one_line": "曲風過於平緩悠閒如同散步音樂，毫無戰鬥推進力，且頭尾未做循環處理。",
+  "_model": "gemini-3.8-flash"
+ }
+}

@@ -229,3 +229,12 @@ html.touch .pad {
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* 錄遊玩影片（?record=1）：只留遊戲畫面 */
+html.recording .menu-btn, html.recording .pad, html.recording .start { display: none !important; }
+
+/* 只給螢幕閱讀器的文字（遊戲畫面上的對話與選單） */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}

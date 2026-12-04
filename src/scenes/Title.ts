@@ -43,6 +43,7 @@ export class TitleScene extends Phaser.Scene {
     this.events.once('shutdown', () => this.scale.off('resize', layout));
     this.openMenu();
     music.play(this, 'bgm_title');
+    music.prefetch(this, 'bgm_village');
     this.events.once('shutdown', () => takePressed());
   }
 
@@ -56,7 +57,8 @@ export class TitleScene extends Phaser.Scene {
         const sure = await this.confirm(['開新遊戲會蓋掉原本的存檔，確定嗎？']);
         if (!sure) { this.menu?.setVisible(true); return; }
         startSession(true);
-      } else if (!saved) startSession(true);
+      } else if (saved) startSession(false); // 按下去當下重新讀檔（別的分頁可能存了比較新的進度；網址有 ?new=1 也照讀存檔）
+      else startSession(true);
       this.go();
     };
     this.menu = m;

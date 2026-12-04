@@ -1,0 +1,37 @@
+{
+ "source": "codex",
+ "file": "v01/codex/title.png",
+ "asset": "title",
+ "style": "ehon",
+ "body": "title",
+ "auto": [],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "medium",
+  "resembles": "吉卜力動畫風格",
+  "has_text_or_logo": false,
+  "defects": [
+   "女孩持傘之右手手指結構略顯不自然"
+  ],
+  "verdict": "keep",
+  "one_line": "構圖精準符合標題畫面需求，留白充足且角色與場景氛圍溫馨生動。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 5,
+  "game_ready": 5,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "女孩的頭部與紅髮帶高過畫面中線，超出指定的下半部。"
+  ],
+  "verdict": "keep",
+  "one_line": "女孩與橘貓仰望天空的姿態自然帶出標題位置，中央上方的藍天留白充足，右側逼近的雲層也有颱風將至的氣氛。"
+ }
+}

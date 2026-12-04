@@ -1,0 +1,31 @@
+{
+ "file": "music/v01/bgm_title_1.wav",
+ "track": "bgm_title",
+ "measure": {
+  "key_wander": 0.017,
+  "out_scale": 0.259,
+  "key_clarity": 0.872,
+  "key": "F#m",
+  "CE": 7.936,
+  "CU": 8.159,
+  "PC": 5.267,
+  "PQ": 8.298,
+  "line": "MUSIC_WEIRD_OK game：調性飄 0.02、不在調上 0.26、PQ 8.30（F#m）"
+ },
+ "gemini": {
+  "fits_brief": 4,
+  "mood_match": 5,
+  "loopable_steady": 3,
+  "sound_quality": 5,
+  "appeal": 5,
+  "has_vocals": false,
+  "sounds_like": "久石讓風格配樂（如《菊次郎之夏》與吉卜力日常曲風）",
+  "issues": [
+   "2:40–2:58 結尾有明顯的漸慢與收尾定音，無法直接無縫循環，需重新剪輯循環點",
+   "笛類樂器比重略高於規格要求的二胡主導"
+  ],
+  "verdict": "keep",
+  "one_line": "旋律極美且台灣鄉村氛圍與情境完全契合，音質極高，僅需重新處理結尾以便無縫循環。",
+  "_model": "gemini-3.8-flash"
+ }
+}

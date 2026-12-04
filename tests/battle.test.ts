@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { data, validate } from '../src/core/data';
-import {
+import { outOfMoves,
   calcDamage, captureChance, captureRoll, chooseEnemyMove, effectiveness, expReward, forcedSwitch, needSwitch,
   resolveTurn, stageMul, startBattle, activeMon, type BattleEvent,
 } from '../src/core/battle';
@@ -291,12 +291,24 @@ describe('逃跑與敵方 AI', () => {
     const i = chooseEnemyMove(st, scriptedRng([0.99]));
     expect(activeMon(st.enemy).moves[i].id).toBe('pine_headbutt');
   });
-  it('招式全部用完就沒招', () => {
+  it('敵方招式全部用完就硬拚，自己也受傷', () => {
     const st = startBattle([createMon('orange_cat', 10)], [createMon('wanglai', 10)], true);
     for (const s of activeMon(st.enemy).moves) s.pp = 0;
     expect(chooseEnemyMove(st, makeRng(1))).toBe(-1);
-    const ev = resolveTurn(st, { kind: 'move', index: 0 }, makeRng(1), {});
-    expect(texts(ev).some((t) => t.includes('沒有招式可以用了'))).toBe(true);
+    const hp0 = activeMon(st.enemy).hp;
+    const ev = resolveTurn(st, { kind: 'move', index: 2 }, scriptedRng([0.99, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]), {});
+    expect(texts(ev).some((t) => t.includes('使出了硬拚'))).toBe(true);
+    expect(texts(ev).some((t) => t.includes('反作用力'))).toBe(true);
+    expect(activeMon(st.enemy).hp).toBeLessThan(hp0);
+  });
+  it('我方招式全部用完：可以硬拚（對戰不能逃也不會卡住）；還有招時不能硬拚', () => {
+    const st = startBattle([createMon('orange_cat', 10)], [createMon('wanglai', 10)], false, { name: '阿明' });
+    expect(() => resolveTurn(st, { kind: 'move', index: -1 }, makeRng(1), {})).toThrow('還有招式');
+    for (const s of activeMon(st.player).moves) s.pp = 0;
+    expect(outOfMoves(activeMon(st.player))).toBe(true);
+    const ev = resolveTurn(st, { kind: 'move', index: -1 }, makeRng(2), {});
+    expect(texts(ev).some((t) => t.includes('使出了硬拚'))).toBe(true);
+    expect(activeMon(st.player).moves.every((s) => s.pp === 0)).toBe(true);
   });
 });
 

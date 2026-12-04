@@ -1,0 +1,28 @@
+{
+ "file": "music/v01/bgm_temple_3.wav",
+ "track": "bgm_temple",
+ "measure": {
+  "key_wander": 0.1,
+  "out_scale": 0.289,
+  "key_clarity": 0.827,
+  "key": "F",
+  "CE": 7.795,
+  "CU": 8.002,
+  "PC": 5.454,
+  "PQ": 8.062,
+  "line": "MUSIC_WEIRD_OK game：調性飄 0.10、不在調上 0.29、PQ 8.06（F）"
+ },
+ "gemini": {
+  "fits_brief": 5,
+  "mood_match": 5,
+  "loopable_steady": 5,
+  "sound_quality": 5,
+  "appeal": 4,
+  "has_vocals": false,
+  "sounds_like": "仙劍奇俠傳系列城鎮背景音樂",
+  "issues": [],
+  "verdict": "keep",
+  "one_line": "完美契合廟宇庭院氛圍與配器要求，動態穩定且留白恰當，非常適合作為循環背景音樂。",
+  "_model": "gemini-3.8-flash"
+ }
+}

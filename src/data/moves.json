@@ -211,6 +211,20 @@
     "delta": 2
    },
    "text": "穩穩站好，防禦大幅上升。"
+  },
+  {
+   "id": "struggle",
+   "name": "硬拚",
+   "type": "plain",
+   "power": 35,
+   "accuracy": 100,
+   "pp": 0,
+   "effect": {
+    "kind": "recoil",
+    "target": "self",
+    "fraction": 0.25
+   },
+   "text": "招式都用完時才會用：硬拚過去，自己也會受傷（扣最大體力的四分之一）。"
   }
  ]
 }

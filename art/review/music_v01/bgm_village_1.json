@@ -1,0 +1,30 @@
+{
+ "file": "music/v01/bgm_village_1.wav",
+ "track": "bgm_village",
+ "measure": {
+  "key_wander": 0.017,
+  "out_scale": 0.308,
+  "key_clarity": 0.836,
+  "key": "D",
+  "CE": 7.944,
+  "CU": 8.253,
+  "PC": 5.716,
+  "PQ": 8.321,
+  "line": "MUSIC_WEIRD_OK game：調性飄 0.02、不在調上 0.31、PQ 8.32（D）"
+ },
+ "gemini": {
+  "fits_brief": 5,
+  "mood_match": 5,
+  "loopable_steady": 4,
+  "sound_quality": 5,
+  "appeal": 5,
+  "has_vocals": false,
+  "sounds_like": "集合啦！動物森友會 (Animal Crossing: New Horizons)",
+  "issues": [
+   "2:28–2:34 曲末有常規終止式收尾與長音消退，未做直接無縫循環處理"
+  ],
+  "verdict": "keep",
+  "one_line": "編制與台灣鄉村悠閒溫馨的氛圍高度契合，配器乾淨留白足夠，只需將結尾的終止式修剪即可直接作為村莊BGM使用。",
+  "_model": "gemini-3.8-flash"
+ }
+}

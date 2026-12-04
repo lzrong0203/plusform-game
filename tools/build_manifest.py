@@ -13,6 +13,9 @@ for p in sorted(G.glob('*.png')):
     im.convert('RGBA' if alpha else 'RGB').save(p.with_suffix('.webp'), 'WEBP', quality=90 if alpha else 88, method=6)
     p.unlink()
 images = {p.stem: f'assets/game/{p.name}' for p in sorted(G.glob('*.webp'))}
-audio = {p.stem: f'assets/game/audio/{p.name}' for p in sorted((G / 'audio').glob('*.mp3'))}
+# 音樂：同名的 .opus 與 .m4a 一組（opus 在前，瀏覽器放不了才用 m4a）
+audio = {}
+for p in sorted((G / 'audio').glob('*.opus')) + sorted((G / 'audio').glob('*.m4a')):
+    audio.setdefault(p.stem, []).append(f'assets/game/audio/{p.name}')
 (G / 'manifest.json').write_text(json.dumps({'images': images, 'audio': audio}, ensure_ascii=False, indent=1) + '\n')
 print('MANIFEST_OK', len(images), 'images', len(audio), 'audio')

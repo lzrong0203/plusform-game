@@ -24,6 +24,7 @@ if 'sets' not in picks:  # v01 起：畫風定案後，一輪一個來源
     rows += [(f'{k}.png', '戰鬥背景', f) for k, f in picks['battlebg'].items()]
     rows += [(f'{k}.png', '島獸', f) for k, (f, _) in picks['monsters'].items()]
     rows += [('、'.join(f'{n}.png' for n in picks['npcs']['names']), '村民四人（一張切開）', picks['npcs']['file'])]
+    if 'title' in picks: rows.append(('title.png', '標題插畫', picks['title']))
     lines = [f'### {rnd}（2026-12-04，畫風定案：繪本風・Codex 畫）', '',
              '| 遊戲裡的檔案（public/assets/game/） | 素材 | 生成工具 | 原始候選圖 | 提示詞 | 誰挑的 | 盲審分數（Gemini／Codex） |', '|---|---|---|---|---|---|---|']
     for out, what, f in rows:

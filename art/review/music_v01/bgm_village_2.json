@@ -1,0 +1,28 @@
+{
+ "file": "music/v01/bgm_village_2.wav",
+ "track": "bgm_village",
+ "measure": {
+  "key_wander": 0.05,
+  "out_scale": 0.294,
+  "key_clarity": 0.857,
+  "key": "C#",
+  "CE": 7.866,
+  "CU": 8.415,
+  "PC": 5.615,
+  "PQ": 8.442,
+  "line": "MUSIC_WEIRD_OK game：調性飄 0.05、不在調上 0.29、PQ 8.44（C#）"
+ },
+ "gemini": {
+  "fits_brief": 5,
+  "mood_match": 5,
+  "loopable_steady": 5,
+  "sound_quality": 5,
+  "appeal": 4,
+  "has_vocals": false,
+  "sounds_like": "集合啦！動物森友會 村莊BGM",
+  "issues": [],
+  "verdict": "keep",
+  "one_line": "木琴與月琴音色溫潤質樸，律動穩定且留白極佳，完美契合台灣鄉村日常探索氛圍。",
+  "_model": "gemini-3.8-flash"
+ }
+}

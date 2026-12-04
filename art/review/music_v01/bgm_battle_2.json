@@ -1,0 +1,31 @@
+{
+ "file": "music/v01/bgm_battle_2.wav",
+ "track": "bgm_battle",
+ "measure": {
+  "key_wander": 0.017,
+  "out_scale": 0.324,
+  "key_clarity": 0.825,
+  "key": "G",
+  "CE": 7.864,
+  "CU": 8.335,
+  "PC": 5.841,
+  "PQ": 8.435,
+  "line": "MUSIC_WEIRD_OK game：調性飄 0.02、不在調上 0.32、PQ 8.44（G）"
+ },
+ "gemini": {
+  "fits_brief": 4,
+  "mood_match": 5,
+  "loopable_steady": 3,
+  "sound_quality": 5,
+  "appeal": 5,
+  "has_vocals": false,
+  "sounds_like": "精靈寶可夢阿爾宙斯戰鬥曲",
+  "issues": [
+   "0:00–0:04 前奏為純拍手聲，未在第一秒維持滿載戰鬥能量",
+   "2:35–2:40 有明確的段落結尾收分與殘響淡出，無法直接無縫循環"
+  ],
+  "verdict": "maybe",
+  "one_line": "笛子與彈撥樂器的台灣田園冒險氛圍極佳且旋律討喜，但頭尾有拍手前奏與定音收尾，需剪輯調整才能作為循環背景音樂。",
+  "_model": "gemini-3.8-flash"
+ }
+}

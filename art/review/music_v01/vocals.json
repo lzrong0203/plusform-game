@@ -1,0 +1,32 @@
+{
+ "bgm_title": {
+  "segments": 8,
+  "voice": [],
+  "errors": 0
+ },
+ "bgm_village": {
+  "segments": 5,
+  "voice": [],
+  "errors": 0
+ },
+ "bgm_route": {
+  "segments": 8,
+  "voice": [],
+  "errors": 0
+ },
+ "bgm_temple": {
+  "segments": 7,
+  "voice": [],
+  "errors": 0
+ },
+ "bgm_battle": {
+  "segments": 8,
+  "voice": [],
+  "errors": 0
+ },
+ "bgm_boss": {
+  "segments": 5,
+  "voice": [],
+  "errors": 0
+ }
+}
