@@ -7,6 +7,7 @@ import { BattleScene } from './scenes/Battle';
 import { expForLevel, gainExp, restore } from './core/monster';
 import { TitleScene } from './scenes/Title';
 import { saveGame, session, startSession, type ArtSet } from './session';
+import { RES } from './ui/view';
 
 const params = new URLSearchParams(location.search);
 
@@ -34,8 +35,9 @@ async function boot() {
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: gameEl,
-    width: 960,
-    height: 640,
+    // 畫布照裝置像素比放大，各場景的鏡頭再縮回 960×640 的設計座標（src/ui/view.ts）
+    width: 960 * RES,
+    height: 640 * RES,
     backgroundColor: '#1f2d26',
     // EXPAND：960×640 這塊一定看得到，畫面比較寬（手機橫放）就往兩邊多畫，不留黑邊
     scale: { mode: Phaser.Scale.EXPAND, autoCenter: Phaser.Scale.CENTER_BOTH },
@@ -223,7 +225,7 @@ function exposeTestHooks(game: Phaser.Game) {
     // 對話框在畫布上的位置（遊戲座標），自動試玩檢查有沒有被觸控按鈕蓋住
     dialogRect: () => {
       const sc = active() as unknown as { dialogRect?: () => { x: number; y: number; w: number; h: number } };
-      return { ...(sc?.dialogRect?.() ?? { x: 0, y: 0, w: 0, h: 0 }), canvasW: game.scale.width };
+      return { ...(sc?.dialogRect?.() ?? { x: 0, y: 0, w: 0, h: 0 }), canvasW: game.scale.width / RES };
     },
   };
 }

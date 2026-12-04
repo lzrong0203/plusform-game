@@ -1,6 +1,7 @@
 // 載入素材：正式版的圖和音樂；有開畫風實測（?styletest=1）才多載另外三套。
 import Phaser from 'phaser';
 import { session } from '../session';
+import { flatCamera, RES, viewSize } from '../ui/view';
 
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -8,9 +9,10 @@ export class BootScene extends Phaser.Scene {
   }
 
   preload() {
-    const { width, height } = this.scale;
+    flatCamera(this);
+    const { width, height } = viewSize(this);
     const bar = this.add.graphics();
-    const label = this.add.text(width / 2, height / 2 - 40, '載入中……', { fontFamily: 'Huninn, sans-serif', fontSize: '24px', color: '#f3ecdc' }).setOrigin(0.5);
+    const label = this.add.text(width / 2, height / 2 - 40, '載入中……', { fontFamily: 'Huninn, sans-serif', fontSize: '24px', color: '#f3ecdc', resolution: RES }).setOrigin(0.5);
     this.load.on('progress', (p: number) => {
       bar.clear().fillStyle(0xf2c14e).fillRect(width / 2 - 200, height / 2, 400 * p, 12).lineStyle(2, 0xf3ecdc).strokeRect(width / 2 - 200, height / 2, 400, 12);
     });

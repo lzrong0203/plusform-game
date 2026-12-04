@@ -15,6 +15,7 @@ import { reducedMotion, takePressed } from '../input';
 import { saveGame, session } from '../session';
 import { drawPanel, textStyle, type Theme } from '../theme';
 import { bottomBand, DESIGN_H, DESIGN_W, DialogBox, Menu, uiOffset } from '../ui/widgets';
+import { flatCamera, viewSize } from '../ui/view';
 
 const MSG_AUTO = 1100;
 
@@ -69,6 +70,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   create() {
+    flatCamera(this);
     const t = (this.theme = session.theme);
     const hi = session.set.hiDpi ? 0.5 : 1;
     // 背景撐滿整個畫布（手機橫放比較寬），底部對齊；角色與介面放在中間 960×640 這塊
@@ -116,7 +118,7 @@ export class BattleScene extends Phaser.Scene {
 
   /** 鏡頭往回捲，讓設計區塊在畫布正中間；背景放大到蓋滿整個畫布。 */
   private layout() {
-    const { width: W, height: H } = this.scale;
+    const { width: W, height: H } = viewSize(this);
     const o = uiOffset(this);
     this.cameras.main.setScroll(-o.x, -o.y);
     const k = Math.max(W / DESIGN_W, H / DESIGN_H);

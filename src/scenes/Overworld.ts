@@ -11,6 +11,7 @@ import { heldDir, reducedMotion, takePressed } from '../input';
 import { MAPS, saveGame, session } from '../session';
 import { InfoPanel, MenuStack, partyItem, partyItems } from '../ui/menus';
 import { bottomBand, DialogBox } from '../ui/widgets';
+import { mapZoom, RES, splitCameras, viewSize } from '../ui/view';
 
 const STEP_MS = 170;
 
@@ -82,6 +83,7 @@ export class OverworldScene extends Phaser.Scene {
     const catOk = m.legend[m.rows[cy]?.[cx]]?.walk && !this.occupied(cx, cy);
     this.cat = this.makeWalker('cat', catOk ? cx : g.x, catOk ? cy : g.y, g.facing);
 
+    splitCameras(this);
     this.cameras.main.startFollow(this.hero.sprite, true, 0.2, 0.2, 0, 30);
     this.cameras.main.setRoundPixels(session.set.pixelArt);
     this.dialog = new DialogBox(this, session.theme);
@@ -108,7 +110,11 @@ export class OverworldScene extends Phaser.Scene {
   private layout() {
     const m = session.map, T = m.tileSize;
     const mw = m.width * T, mh = m.height * T;
-    const { width: W, height: H } = this.scale;
+    // 地圖鏡頭拉近 z 倍：看得到的地圖範圍是畫面大小除以 z
+    const z = mapZoom(this, T);
+    this.cameras.main.setZoom(RES * z);
+    const { width, height } = viewSize(this);
+    const W = width / z, H = height / z;
     const bx = mw < W ? (mw - W) / 2 : 0, by = mh < H ? (mh - H) / 2 : 0;
     this.cameras.main.setBounds(bx, by, Math.max(mw, W), Math.max(mh, H));
     this.dialog.relayout();
@@ -337,7 +343,7 @@ export class OverworldScene extends Phaser.Scene {
     const T = session.map.tileSize;
     if (spotted) {
       const mark = this.add.text(n.sprite.x, n.sprite.y - n.sprite.displayHeight - 6, '！', {
-        fontFamily: 'Huninn, sans-serif', fontSize: '34px', color: '#d2553f', stroke: '#ffffff', strokeThickness: 6,
+        fontFamily: 'Huninn, sans-serif', fontSize: '34px', color: '#d2553f', stroke: '#ffffff', strokeThickness: 6, resolution: RES * 1.6,
       }).setOrigin(0.5, 1).setDepth(5000);
       await new Promise((r) => this.time.delayedCall(650, r));
       mark.destroy();

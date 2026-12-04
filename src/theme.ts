@@ -1,3 +1,5 @@
+import { RES } from './ui/view';
+
 // 介面外觀：繪本風、像素風各一套（對話框、選單、血條、字型）。畫風實測時跟著素材一起切換。
 export interface Theme {
   font: string;
@@ -62,7 +64,8 @@ export const THEMES: Record<'ehon' | 'pixel', Theme> = {
 };
 
 export function textStyle(t: Theme, size = t.fontSize, color = t.text): Phaser.Types.GameObjects.Text.TextStyle {
-  return { fontFamily: `${t.font}, 'PingFang TC', 'Noto Sans TC', sans-serif`, fontSize: `${size}px`, color, lineSpacing: 6 };
+  // resolution：字照畫布倍率畫，不然鏡頭放大後字會糊（src/ui/view.ts）
+  return { fontFamily: `${t.font}, 'PingFang TC', 'Noto Sans TC', sans-serif`, fontSize: `${size}px`, color, lineSpacing: 6, resolution: RES };
 }
 
 export function drawPanel(g: Phaser.GameObjects.Graphics, t: Theme, x: number, y: number, w: number, h: number) {

@@ -5,6 +5,7 @@ import { isTouch } from '../input';
 import type { Key } from '../input';
 import { reducedMotion } from '../input';
 import { drawPanel, textStyle, type Theme } from '../theme';
+import { viewSize } from './view';
 
 /** 介面設計尺寸。手機橫放時畫布會比這個寬（Phaser EXPAND），介面放在正中間這塊。 */
 export const DESIGN_W = 960;
@@ -12,7 +13,8 @@ export const DESIGN_H = 640;
 
 /** 設計區塊左上角在畫面上的位置（畫布比設計尺寸寬或高時置中）。 */
 export function uiOffset(scene: Phaser.Scene) {
-  return { x: Math.round((scene.scale.width - DESIGN_W) / 2), y: Math.round((scene.scale.height - DESIGN_H) / 2) };
+  const v = viewSize(scene);
+  return { x: Math.round((v.width - DESIGN_W) / 2), y: Math.round((v.height - DESIGN_H) / 2) };
 }
 
 /**
@@ -25,14 +27,14 @@ export function touchInsets(scene: Phaser.Scene) {
   const d = document.getElementById('dpad')?.getBoundingClientRect();
   const ab = document.querySelector('#pad .ab')?.getBoundingClientRect();
   if (!c.width || !d?.width || !ab?.width) return { left: 0, right: 0 };
-  const k = scene.scale.width / c.width;
+  const k = viewSize(scene).width / c.width;
   return { left: (d.right - c.left + 10) * k, right: (c.right - ab.left + 10) * k };
 }
 
 /** 畫面下方介面列可以用的左右範圍（設計座標：960×640 那塊的左上角是 0,0；可以超出 0–960） */
 export function bottomBand(scene: Phaser.Scene) {
   const o = uiOffset(scene), t = touchInsets(scene);
-  const left = Math.round(Math.max(16, t.left - o.x)), right = Math.round(Math.min(944, scene.scale.width - t.right - o.x));
+  const left = Math.round(Math.max(16, t.left - o.x)), right = Math.round(Math.min(944, viewSize(scene).width - t.right - o.x));
   // 太窄（例如手機拿直的，反正會蓋上「請轉橫」提示）就不避了，用整條
   return right - left >= 560 ? { left, right } : { left: 16, right: 944 };
 }
@@ -84,7 +86,7 @@ export class DialogBox {
     this.txt.setPosition(r.x + 28, r.y + 24).setWordWrapWidth(r.w - 70, true);
     this.more.setPosition(r.x + r.w - 40, r.y + r.h - 40);
     this.hint.setPosition(r.x + r.w - 52, r.y + r.h - 40);
-    const { width: W, height: H } = this.scene.scale;
+    const { width: W, height: H } = viewSize(this.scene);
     this.zone.setPosition(-o.x, -o.y).setSize(W, H);
     if (this.zone.input) this.zone.input.hitArea.setSize(W, H);
   }

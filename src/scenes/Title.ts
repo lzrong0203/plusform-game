@@ -5,6 +5,7 @@ import { takePressed } from '../input';
 import { hasSave, session, startSession } from '../session';
 import { textStyle } from '../theme';
 import { DESIGN_H, DESIGN_W, DialogBox, Menu, uiOffset } from '../ui/widgets';
+import { flatCamera, viewSize } from '../ui/view';
 
 export class TitleScene extends Phaser.Scene {
   private menu: Menu | null = null;
@@ -17,6 +18,7 @@ export class TitleScene extends Phaser.Scene {
   }
 
   create() {
+    flatCamera(this);
     const t = session.theme;
     const key = this.textures.exists(session.tex('title')) ? session.tex('title') : session.tex('map_village');
     this.bg = this.add.image(0, 0, key).setOrigin(0.5);
@@ -29,7 +31,7 @@ export class TitleScene extends Phaser.Scene {
     this.ui.add([title, tag, sub, foot]);
     this.dialog = new DialogBox(this, t);
     const layout = () => {
-      const { width: W, height: H } = this.scale;
+      const { width: W, height: H } = viewSize(this);
       const k = Math.max(W / this.bg.width, H / this.bg.height);
       this.bg.setPosition(W / 2, H / 2).setScale(k);
       shade.setSize(W, H);

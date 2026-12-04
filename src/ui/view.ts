@@ -1,0 +1,62 @@
+// 畫面解析度與鏡頭。
+// 畫布照裝置像素比放大（RES 倍），鏡頭再縮回來：遊戲裡的排版一律用設計座標（960×640 那套），
+// 跟以前一樣；只是手機上不再是「畫小張、再被瀏覽器放大」，字和人物邊緣才會清楚。
+// 研究與量測：docs/research/mobile_readability.md 第一節第 3 項、第三節第 2 項。
+import Phaser from 'phaser';
+
+const q = new URLSearchParams(location.search);
+
+/**
+ * 畫布倍率：裝置像素比，最多 2。3 倍的手機用 2 倍畫，畫布已經跟螢幕像素差不多大；用 3 倍像素量多一倍，不划算。
+ * 網址 ?res=1 可以回到舊的畫法（前後對照、測試用）。
+ */
+export const RES = (() => {
+  const v = Number(q.get('res'));
+  if (v >= 1 && v <= 3) return v;
+  return Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+})();
+
+/** 畫面大小（設計座標單位）。排版一律用這個，不要直接讀 scale.width：那是畫布像素，是這個的 RES 倍。 */
+export function viewSize(scene: Phaser.Scene) {
+  return { width: scene.scale.width / RES, height: scene.scale.height / RES };
+}
+
+/** 不捲動的場景（載入、標題、戰鬥）：一台鏡頭，原點在左上角，放大 RES 倍。 */
+export function flatCamera(scene: Phaser.Scene) {
+  scene.cameras.main.setOrigin(0, 0).setZoom(RES);
+}
+
+/**
+ * 地圖場景：兩台鏡頭。
+ * - 地圖鏡頭（cameras.main）跟著主角捲動，可以拉近（mapZoom），只拍會跟著地圖捲的東西。
+ * - 介面鏡頭不捲動、不拉近，只拍 scrollFactor 0 的東西（對話框、選單、地名）。
+ * 用 scrollFactor 分：介面元件本來就都設成 0，新加的東西不用另外登記。
+ */
+export function splitCameras(scene: Phaser.Scene) {
+  const world = scene.cameras.main;
+  const ui = scene.cameras.add(0, 0, scene.scale.width, scene.scale.height, false, 'ui').setOrigin(0, 0).setZoom(RES);
+  const sort = () => {
+    for (const go of scene.children.list) {
+      const o = go as Phaser.GameObjects.GameObject & { scrollFactorX?: number };
+      o.cameraFilter = o.scrollFactorX === 0 ? world.id : ui.id;
+    }
+  };
+  sort();
+  scene.events.on(Phaser.Scenes.Events.PRE_RENDER, sort);
+  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.events.off(Phaser.Scenes.Events.PRE_RENDER, sort));
+  return { world, ui };
+}
+
+/**
+ * 地圖鏡頭拉近多少倍。手機橫放時一格只有 29 點（約 4.9 mm），主角不到 1 公分；拉近到一格約 40 點。
+ * 平板和電腦一格本來就夠大，不拉近。網址 ?zoom=1 可以關掉（前後對照、測試用）。
+ */
+export function mapZoom(scene: Phaser.Scene, tile: number) {
+  const v = Number(q.get('zoom'));
+  if (v >= 1 && v <= 2) return v;
+  const cssH = scene.game.canvas.getBoundingClientRect().height;
+  const { height } = viewSize(scene);
+  if (!cssH || !height) return 1;
+  const tileCss = (tile * cssH) / height;
+  return Math.min(1.6, Math.max(1, 40 / tileCss));
+}
