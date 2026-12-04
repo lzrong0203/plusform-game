@@ -34,6 +34,8 @@ interface InfoBox {
 
 export class BattleScene extends Phaser.Scene {
   private inputGraceUntil = 0;
+  /** 頭目頭上轉圈的漩渦（「被怪風吹得暈頭轉向」） */
+  private daze?: Phaser.GameObjects.Graphics;
   private st!: BattleState;
   private enemy!: Mon;
   private enemies: Mon[] = [];
@@ -129,6 +131,7 @@ export class BattleScene extends Phaser.Scene {
     });
     this.events.once('shutdown', () => takePressed());
     this.inputGraceUntil = this.game.loop.time + 300; // 不用 this.time.now：場景重開時還停在上一場
+    if (tr?.guardian) this.startDaze();
   }
 
   /** 鏡頭往回捲，讓設計區塊在畫布正中間；背景放大到蓋滿整個畫布。 */
@@ -372,6 +375,43 @@ export class BattleScene extends Phaser.Scene {
     this.commandMenu();
   }
 
+  /**
+   * 頭目頭上一個逆時針轉的漩渦：對白說牠「被怪風吹得暈頭轉向」，戰鬥畫面也要看得出來（v0.3 盲測：頭目戰跟一般戰鬥看起來一樣）。
+   * 跟作業角落的漩渦同一種畫法（逆時針），但沒有眼睛。冷靜下來就飄走。
+   */
+  private startDaze() {
+    const s = this.sprites.enemy;
+    const g = this.add.graphics().setDepth(s.depth + 1);
+    const spiral = (w: number, color: number, a: number) => {
+      g.lineStyle(w, color, a);
+      g.beginPath();
+      const n = 56, turns = 2.2, R = 32;
+      for (let i = 0; i <= n; i++) {
+        const t = i / n, ang = -t * turns * Math.PI * 2;
+        const px = Math.cos(ang) * R * t, py = Math.sin(ang) * R * t * 0.75;
+        if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
+      }
+      g.strokePath();
+    };
+    spiral(8, 0xffffff, 0.75); // 白邊：石板地、紅牆上都看得到
+    spiral(3.5, 0x3d4a63, 0.95);
+    const place = () => { if (g.active && s.active) g.setPosition(s.x, s.getTopCenter().y - 18); };
+    place();
+    this.events.on(Phaser.Scenes.Events.UPDATE, place);
+    g.once(Phaser.GameObjects.Events.DESTROY, () => this.events.off(Phaser.Scenes.Events.UPDATE, place));
+    if (!reducedMotion()) this.tweens.add({ targets: g, angle: -360, duration: 2400, repeat: -1 });
+    this.daze = g;
+  }
+
+  private endDaze() {
+    const g = this.daze;
+    if (!g) return;
+    this.daze = undefined;
+    if (reducedMotion()) { g.destroy(); return; }
+    this.tweens.killTweensOf(g);
+    this.tweens.add({ targets: g, alpha: 0, scale: 1.6, duration: 700, ease: 'Quad.out', onComplete: () => g.destroy() });
+  }
+
   /** 打到時從身體中間噴出一圈小點（減少動態時不叫這個） */
   private impact(s: Phaser.GameObjects.Image, strong: boolean) {
     const cx = s.x, cy = s.y - s.displayHeight * 0.5;
@@ -450,8 +490,17 @@ export class BattleScene extends Phaser.Scene {
           break;
         case 'faint': {
           sfx(this, 'faint');
-          if (e.side === 'enemy') this.stopTremble();
+          if (e.side === 'enemy') { this.stopTremble(); this.endDaze(); }
           const s = this.sprites[e.side];
+          if (e.side === 'enemy' && this.st.foe?.guardian) {
+            // 頭目不是倒下，是冷靜下來：頭上的漩渦飄走，縮一下再坐好，留在場上（v0.3 盲測：說「慢慢冷靜下來了」，畫面上牠卻已經不見、只剩影子）
+            if (!rm) {
+              const sy = s.scaleY, y0 = s.y;
+              await this.tweenTo({ targets: s, scaleY: sy * 0.9, y: y0 + 6, duration: 280, ease: 'Quad.out' });
+              await this.tweenTo({ targets: s, scaleY: sy, y: y0, duration: 320, ease: 'Back.out' });
+            }
+            break;
+          }
           if (rm) s.setVisible(false);
           else await this.tweenTo({ targets: s, y: s.y + 80, alpha: 0, duration: 450, ease: 'Quad.in' });
           break;
@@ -691,6 +740,8 @@ export class BattleScene extends Phaser.Scene {
       phase: this.phase, result: this.st.result, dialog: this.dialog.isOpen ? this.dialog.currentText : null,
       menu: this.menu ? this.menu.index : null,
       sfx: sfxLog.slice(-10),
+      daze: !!this.daze,
+      enemyShown: this.sprites.enemy.visible && this.sprites.enemy.alpha > 0.5,
       menuItems: this.menu ? this.menu.entries : null,
       itemColor: this.phase === 'command' ? this.menu?.colorOf(1) ?? null : null,
       charging: this.st.enemy.charging !== null,

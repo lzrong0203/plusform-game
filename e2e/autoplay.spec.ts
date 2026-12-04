@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 type Snap = {
   map?: string; x: number; y: number; dialog: string | null; busy?: boolean; menu?: number | null; money?: number;
   npcs?: { id: string; x: number; y: number }[];
-  phase?: string; result?: string | null; enemy?: { hp: number; species: string }; sfx?: string[];
+  phase?: string; result?: string | null; enemy?: { hp: number; species: string }; sfx?: string[]; daze?: boolean; enemyShown?: boolean;
   /** 最近冒過的頭上符號，例 'cat:heart'（v0.2 阿橘的反應） */
   emotes?: string[];
   /** 地上還沒撿的作業（'page1@18,9'）、現在攤開的作業 */
@@ -330,7 +330,17 @@ test('廟埕：廟公補血、石獅仔頭目戰、第三張作業、結尾', as
   await battleTurn(page);
   await tap(page, 'down'); await tap(page, 'right'); await tap(page, 'confirm');
   await waitDialog(page, '逃不掉');
-  await fightToEnd(page);
+  // v0.3 盲測：頭上要有轉圈的漩渦（「被怪風吹得暈頭轉向」）；「慢慢冷靜下來了」的時候牠要還在場上，不能像一般島獸那樣倒下消失
+  expect((await snap(page)).daze, '石獅仔頭上有漩渦').toBe(true);
+  let calmShown: boolean | undefined;
+  for (let turn = 0; turn < 60 && (await pf(page, 'scene')) === 'battle'; turn++) {
+    const s = await snap(page);
+    if ((s.dialog ?? '').includes('冷靜下來') && calmShown === undefined) calmShown = s.enemyShown;
+    if (s.phase === 'command') { await tap(page, 'confirm'); await page.waitForTimeout(80); await tap(page, 'confirm'); }
+    else if (s.dialog || s.phase === 'done') await tap(page, 'confirm');
+    await page.waitForTimeout(120);
+  }
+  expect(calmShown, '「冷靜下來了」時石獅仔還在場上').toBe(true);
   await waitScene(page, 'overworld');
   await waitDialog(page, '跳回右邊的石座');
   // 獎勵還沒拿完就重新整理：重開後照樣接著發獎、演結局，也不會多拿（Codex 審查 12/04 第 1 點）

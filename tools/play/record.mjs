@@ -38,6 +38,18 @@ const poller = (async () => {
   }
 })();
 
+// phone 模式另外每 5 秒存一張原尺寸截圖（錄影只有 844×390，看不出手機上字清不清楚；給試玩員評清晰度用）
+const shots = [];
+const shooter = phone ? (async () => {
+  while (polling) {
+    await new Promise((r) => setTimeout(r, 5000));
+    if (!polling) break;
+    const t = +((Date.now() - t0) / 1000).toFixed(1);
+    const file = `shot_${String(shots.length).padStart(3, '0')}.png`;
+    try { await p.screenshot({ path: path.join(out, file) }); shots.push({ t, file }); } catch { /* 換頁中 */ }
+  }
+})() : Promise.resolve();
+
 const pf = (f, ...a) => p.evaluate(([f, a]) => window.__pf?.[f]?.(...a), [f, a]);
 const snap = () => pf('snapshot');
 const wait = (ms) => p.waitForTimeout(ms);
@@ -230,9 +242,10 @@ mark('結束');
 
 polling = false;
 await poller;
+await shooter;
 const video = p.video();
 await ctx.close();
 await browser.close();
 fs.renameSync(await video.path(), path.join(out, 'raw.webm'));
-fs.writeFileSync(path.join(out, 'log.json'), JSON.stringify({ url, size: [+W, +H], errors, log, bgm }, null, 1));
+fs.writeFileSync(path.join(out, 'log.json'), JSON.stringify({ url, size: [+W, +H], errors, log, bgm, shots }, null, 1));
 console.log('RECORD_OK', path.join(out, 'raw.webm'), 'errors', errors.length);

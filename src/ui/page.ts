@@ -132,7 +132,8 @@ export function openPage(scene: Phaser.Scene, _theme: Theme, p: PageDef) {
   // 作業紙：上面一行標題、中間是圖、下面一行小孩寫的字
   const top = 12, bottom = BAND.y - 12;
   const cardH = bottom - top;
-  const head = 34, foot = 42, pad = 12;
+  // foot 留兩行：小孩那句太長，以前縮成一行只剩約 14 像素（v0.3 盲測：作業頁底的小字比對白難讀）
+  const head = 34, foot = 62, pad = 12;
   const tex = session.tex(p.image);
   const src = scene.textures.get(tex).getSourceImage() as { width: number; height: number };
   const picH = cardH - head - foot - pad;
@@ -152,9 +153,10 @@ export function openPage(scene: Phaser.Scene, _theme: Theme, p: PageDef) {
   card.add(scene.add.text(-cardW / 2 + pad + 4, -cardH / 2 + 6, `我的家鄉（${nums[p.n - 1] ?? p.n}）　${p.title}`, { ...kid, fontSize: '21px' }));
   const picY = -cardH / 2 + head;
   card.add(scene.add.image(0, picY, tex).setOrigin(0.5, 0).setDisplaySize(picW, picH));
-  const line = scene.add.text(-cardW / 2 + pad + 4, cardH / 2 - 12, KID_LINE[p.id] ?? '', { ...kid, fontSize: '19px' }).setOrigin(0, 1);
   const room = cardW - pad * 2 - 8;
-  if (line.width > room) line.setScale(room / line.width); // 字太多就縮小，不要超出紙
+  const line = scene.add.text(-cardW / 2 + pad + 4, cardH / 2 - 12, KID_LINE[p.id] ?? '',
+    { ...kid, fontSize: '20px', lineSpacing: 2, wordWrap: { width: room, useAdvancedWrap: true } }).setOrigin(0, 1);
+  if (line.height > foot - 6) line.setScale((foot - 6) / line.height); // 兩行還放不下才縮小，不要超出紙
   card.add(line);
 
   // 漩渦：放在圖上空白的天空（pages.json 的 swirlAt）
