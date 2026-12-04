@@ -1,0 +1,64 @@
+{
+ "type": "object",
+ "properties": {
+  "scores": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "version": {
+      "type": "string",
+      "enum": [
+       "P",
+       "Q",
+       "R",
+       "S",
+       "T"
+      ]
+     },
+     "find": {
+      "type": "integer"
+     },
+     "style": {
+      "type": "integer"
+     },
+     "mood": {
+      "type": "integer"
+     },
+     "clean": {
+      "type": "integer"
+     },
+     "comment": {
+      "type": "string"
+     },
+     "grass": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "version",
+     "find",
+     "style",
+     "mood",
+     "grass",
+     "clean",
+     "comment"
+    ]
+   }
+  },
+  "ranking": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "overall": {
+   "type": "string"
+  }
+ },
+ "required": [
+  "scores",
+  "ranking",
+  "overall"
+ ]
+}

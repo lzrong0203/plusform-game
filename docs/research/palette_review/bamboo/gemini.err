@@ -1,0 +1,2 @@
+GEMINI_VISION_FALLBACK gemini-flash-latest
+USAGE {"promptTokenCount": 11222, "candidatesTokenCount": 603, "totalTokenCount": 14087, "promptTokensDetails": [{"modality": "TEXT", "tokenCount": 442}, {"modality": "IMAGE", "tokenCount": 10780}], "thoughtsTokenCount": 2262, "serviceTier": "standard"} gemini-3.8-flash

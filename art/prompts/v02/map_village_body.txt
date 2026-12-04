@@ -1,0 +1,6 @@
+Repaint the attached game map. The FIRST attached image is the current map of a small Taiwanese village road, seen from a high three-quarter overhead angle. Keep its layout EXACTLY: the dirt road across the middle, the small grocery shop on the top left and the tin-roof farmhouse on the top right with their doors, the big banyan tree with two benches, the rice paddies and their narrow earth ridges on the bottom left, the concrete irrigation channel and its little footbridge, the tall wild grass patches, the electric poles, the trees along the border and the short grass must stay in the same positions, sizes and shapes, with the same framing. Nothing moved, nothing added in the open areas. This is a game background on a fixed tile grid, so positions matter more than anything else.
+- The dirt road and the paddy ridges: damp, packed earth in a muted grey-brown, low saturation, mid-dark.
+- The short grass lawn: a muted, slightly cool green, mid-dark.
+- The rice paddies can keep their soft green rows and sky reflection, a bit muted.
+- The two buildings keep their red tile roof and tin roof, slightly muted.
+No people, no animals, no vehicles on the road, no text, no signs with writing.

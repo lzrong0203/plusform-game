@@ -1,0 +1,1 @@
+{"type":"object","properties":{"consistency":{"type":"integer"},"odd_one":{"type":"string","enum":["village","bamboo","temple","none"]},"odd_reason":{"type":"string"},"fix":{"type":"string"}},"required":["consistency","odd_one","odd_reason","fix"]}

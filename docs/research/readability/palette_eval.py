@@ -128,6 +128,7 @@ def main():
 
 
 MIN_DL, MIN_DAB = 20, 25
+MIN_GRASS = 12
 
 
 def ab(stat):
@@ -150,6 +151,16 @@ def check(mapfile, image):
         good = abs(dl) >= MIN_DL and dab >= MIN_DAB
         ok &= good
         print(f"  {'OK  ' if good else 'FAIL'} {gname:6s} {g['tiles']:4d} 格  地面 L {g['L']:5.1f}  明度差 {dl:6.1f}  顏色差 {dab:5.1f}（色相差 {dh:5.1f}）  對比 {contrast(hero['L_edge'], g['L']):4.2f}  光斑 {g['speckle']:.2f}")
+    # 高草叢（會遇到島獸）要跟其他可走地面分得開：明度差或顏色差至少 12
+    enc = {k: g for k, g in st.items() if g['walk'] and g['encounter']}
+    for ename, e in enc.items():
+        for gname, g in st.items():
+            if not g['walk'] or g['encounter']:
+                continue
+            dl = abs(e['L'] - g['L']); dab = float(np.linalg.norm(ab(e) - ab(g)))
+            good = max(dl, dab) >= MIN_GRASS
+            ok &= good
+            print(f"  {'OK  ' if good else 'FAIL'} {ename} 對 {gname}：明度差 {dl:5.1f}  顏色差 {dab:5.1f}")
     print('PALETTE_OK' if ok else 'PALETTE_FAIL')
     return ok
 

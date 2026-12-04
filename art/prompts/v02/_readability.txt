@@ -1,0 +1,6 @@
+What to change: the colors and the light, so that small warm-colored characters (a girl in a bright yellow raincoat, an orange tabby cat, warm-colored villagers and creatures) stand out clearly when they walk on it.
+- Every walkable surface (paths, lawns, small bridges) must be a calm, cool, mid-dark value (roughly 40-50 percent brightness) with low saturation, clearly DARKER and less colorful than the characters. No sandy, golden or warm beige walkable ground.
+- Keep the walkable ground calm and simple: no fallen leaves, no bright sun spots, no dappled light patches, no small bright specks.
+- Light: overcast daylight the afternoon before a typhoon. Soft, diffuse, slightly cool light; no hard sunlight, no strong cast shadows. Still gentle and cozy, not gloomy: the grass keeps a little afternoon daylight.
+- Trees, bamboo and bushes: deep, slightly cool greens, painted as larger simple masses with less tiny leaf detail.
+- Tall wild grass thickets (where wild creatures hide) must stay clearly different from the short lawn at a glance: noticeably taller blades with visible tips, a deeper and more saturated green, slightly darker than the lawn.

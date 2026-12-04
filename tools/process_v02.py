@@ -1,0 +1,79 @@
+"""v0.2 地圖重畫的處理（挑哪張、調不調色寫在 art/picks/v02.json）。
+- 地圖縮成 1296×864（27×18 格、一格 48），存 PNG 到 public/assets/game/，最後跑 build_manifest.py 轉 WebP
+- grade（調色）：一串調整，每組只套在列出的那幾種格子上（邊緣羽化 4 像素）。
+  每組可以有 lift_ev（暗部提亮）、ev（整體曝光）、sat（飽和度倍率）、b_shift（往黃 + 或藍 −），why 寫為什麼調
+用法：.venv/bin/python tools/process_v02.py
+"""
+import json, subprocess, sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+from scipy import ndimage as ndi
+
+ROOT = Path(__file__).resolve().parents[1]
+MEDIA = Path.home() / 'Projects/plusform-game-media/art/v02'
+OUT = ROOT / 'public/assets/game'
+sys.path.insert(0, str(ROOT / 'docs/research/readability'))
+from palette_eval import to_lab  # noqa: E402
+
+
+def lab_to_rgb(lab):
+    L, a, b = lab[..., 0], lab[..., 1], lab[..., 2]
+    fy = (L + 16) / 116; fx = fy + a / 500; fz = fy - b / 200
+    finv = lambda f: np.where(f ** 3 > 0.008856, f ** 3, (f - 16 / 116) / 7.787)
+    xyz = np.stack([finv(fx) * 0.95047, finv(fy), finv(fz) * 1.08883], -1)
+    M = np.array([[3.2406, -1.5372, -0.4986], [-0.9689, 1.8758, 0.0415], [0.0557, -0.2040, 1.0570]])
+    lin = np.clip(xyz @ M.T, 0, 1)
+    srgb = np.where(lin <= 0.0031308, lin * 12.92, 1.055 * lin ** (1 / 2.4) - 0.055)
+    return (np.clip(srgb, 0, 1) * 255 + 0.5).astype(np.uint8)
+
+
+def tile_mask(mapdef, names, shape):
+    T = mapdef['tileSize']
+    m = np.zeros(shape, float)
+    for y, row in enumerate(mapdef['rows']):
+        for x, c in enumerate(row):
+            if mapdef['legend'][c]['name'] in names:
+                m[y * T:(y + 1) * T, x * T:(x + 1) * T] = 1
+    return ndi.gaussian_filter(m, 4)[..., None]
+
+
+def adjust(img, op):
+    """一組調色：lift_ev 暗部提亮（線性亮度乘 2^ev，越亮乘得越少）、ev 整體曝光、sat 飽和度倍率、b_shift 往黃（+）或藍（−）拉"""
+    rgb = img.astype(np.float64) / 255
+    lin = np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4)
+    if 'lift_ev' in op:
+        lin = lin * (1 + (2 ** op['lift_ev'] - 1) * (1 - lin))
+    if 'ev' in op:
+        lin = lin * 2 ** op['ev']
+    lin = np.clip(lin, 0, 1)
+    s = np.where(lin <= 0.0031308, lin * 12.92, 1.055 * lin ** (1 / 2.4) - 0.055)
+    lab = to_lab(s * 255)
+    lab[..., 1:] *= op.get('sat', 1)
+    lab[..., 2] += op.get('b_shift', 0)
+    return lab_to_rgb(lab).astype(np.float64)
+
+
+def grade(img, mapdef, ops):
+    out = img.astype(np.float64)
+    for op in ops:
+        m = tile_mask(mapdef, set(op['tiles']), img.shape[:2])
+        out = out * (1 - m) + adjust(out, op) * m
+    return np.clip(out + 0.5, 0, 255).astype(np.uint8)
+
+
+def main():
+    cfg = json.loads((ROOT / 'art/picks/v02.json').read_text())
+    maps = {json.loads(p.read_text())['art']['map']: json.loads(p.read_text()) for p in (ROOT / 'src/data/maps').glob('*.json')}
+    for key, c in cfg['maps'].items():
+        img = np.asarray(Image.open(MEDIA / c['file']).convert('RGB').resize((1296, 864), Image.LANCZOS))
+        if 'grade' in c:
+            img = grade(img, maps[key], c['grade'])
+        Image.fromarray(img).save(OUT / f'{key}.png', optimize=True)
+        print('MAP', key, c['file'], '調色' if 'grade' in c else '')
+    subprocess.run([sys.executable, str(ROOT / 'tools/build_manifest.py')], check=True)
+
+
+if __name__ == '__main__':
+    main()

@@ -63,6 +63,20 @@ MIT（見 LICENSE），作者 lzrong0203（不會寫程式 plusForm），由 Cla
 | title.png | 標題插畫 | Codex（codex exec 內建生圖工具），風格參考圖是畫風實測選中的 Codex 主角與地圖 | plusform-game-media/art/v01/codex/title.png | art/prompts/v01/title_body.txt＋_style_ehon.txt（Codex 實際送出的完整提示：art/prompts/v01/codex/） | Claude（照三道檢核挑；畫風由 Steve 挑） | 4.00／4.75 |
 | map_village.png、battlebg_field.png、hero_*.png、cat_*.png、wanglai_front.png | 村子地圖、田野戰鬥背景、主角、橘貓、旺來仔 | 同 styletest 的「繪本風・Codex 畫」那套（直接沿用） | 見上一節 | 見上一節 | Steve 選畫風 | 見上一節 |
 
+（上表的 map_bamboo、map_temple 和村子地圖 map_village，12/04 在 v02 換成重畫的版本，見下一節；舊圖留在 plusform-game-media。）
+
+### v02 地圖重畫（2026-12-04，色系問題：docs/research/palette_eval.md）
+
+三張地圖重畫：地面改冷灰、陰天光線，讓暖色的人物跳出來。都拿上一版地圖當版面參考圖，只換材質和光線。處理與調色寫在 art/picks/v02.json、tools/process_v02.py。
+
+| 遊戲裡的檔案（public/assets/game/） | 生成工具 | 原始候選圖（plusform-game-media/art/v02/） | 提示詞 | 誰挑的 | 盲評合計（兩家、各 5 項或 4 項） | 調色 |
+|---|---|---|---|---|---|---|
+| map_village | Codex（codex exec 內建生圖工具），參考圖是畫風實測的 Codex 村子地圖 | codex/map_village_1.png | art/prompts/v02/map_village_body.txt＋_readability.txt＋_style_ehon.txt（完整提示：同資料夾 .prompt.txt） | Claude（自動檢查＋盲評；方向由 Steve 決定要不要重做） | 49（Gemini 第 1、Codex 第 2） | 整張降飽和 15%、壓暗 0.12 EV |
+| map_bamboo | Gemini（gemini-3-pro-image，4K），參考圖是 v0.1 竹林地圖 | gemini/map_bamboo_1.png | 同上，map_bamboo_body.txt（完整提示：gemini/map_bamboo.json） | 同上 | 47（兩家都第 1） | 地面和竹叢壓暗 0.1 EV、溪降飽和 8% |
+| map_temple | Gemini（gemini-3-pro-image，4K），參考圖是 v0.1 廟埕地圖 | gemini/map_temple_2.png | art/prompts/v02/map_temple_body.txt＋_style_ehon.txt（完整提示：gemini/map_temple.json） | 同上 | 38（Codex 第 1、Gemini 第 2） | 樹冠暗部提亮 0.35 EV、往黃綠拉；廟降飽和 15%；石板藍色降 12% |
+
+沒選上的候選圖（各 3 張）都留在 plusform-game-media/art/v02/，盲評紀錄在 docs/research/palette_review/。
+
 ### 程式處理（不是新的生成圖）
 
 - 人物描邊、背景調淡（2026-12-04，畫法實測 ?look=c、?look=d）：遊戲執行時由 src/ui/look.ts 從上面的原圖算出來，不另外存檔。描邊是原圖剪影塗深棕 #2b1d12、往外擴 2 個設計單位、不透明度 90%；調淡是飽和度 ×0.75、亮度 ×0.92。參數依據 docs/research/mobile_readability.md 第三節第 3、5 項。由 Claude 實作；要不要採用，等 Steve 用手機比較後決定。

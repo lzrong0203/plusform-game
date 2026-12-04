@@ -1,0 +1,5 @@
+Repaint the attached game map. The FIRST attached image is the current map of a bamboo grove path in the Taiwanese countryside, seen from a high three-quarter overhead angle. Keep its layout EXACTLY: the bamboo groves, the dirt footpath (entering on the left, turning up, leaving on the right near the top), the shallow stream and the narrow bamboo-pole bridge, the tall wild grass patches, the mossy boulders and the short grass must stay in the same positions, sizes and shapes, with the same framing. Nothing moved, nothing added in the open areas. This is a game background on a fixed tile grid, so positions matter more than anything else.
+- The dirt footpath: damp, packed earth in a muted grey-brown, low saturation, mid-dark.
+- The short grass: a muted, slightly cool green, mid-dark.
+- The stream stays clear and a little blue; the bamboo bridge is weathered grey-green bamboo.
+No people, no animals, no buildings, no text.
