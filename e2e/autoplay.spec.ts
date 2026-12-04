@@ -1350,3 +1350,42 @@ test('減少動態的片尾：按一下 A 以後照樣自己往下換，最後�
   await waitScene(page, 'title', 60000);
   expect(errors).toEqual([]);
 });
+
+// v1.1：走路動畫（Steve：「人物跟貓走路的時候感覺沒有走路的動作，只有貼圖晃動」）
+/** 在頁面裡每一格畫面記一次主角、阿橘在走第幾格（從外面一直截圖太慢，會漏掉） */
+async function sampleWalk(page: Page, dir: string, ms: number) {
+  await pf(page, 'press', dir);
+  const rows = await page.evaluate(async (ms) => {
+    const out: { moving: boolean; hero: number; cat: number }[] = [];
+    const end = performance.now() + ms;
+    while (performance.now() < end) {
+      await new Promise((r) => requestAnimationFrame(r));
+      const s = (window as unknown as { __pf: { snapshot(): { moving: boolean; heroFrame: number; catFrame: number } } }).__pf.snapshot();
+      out.push({ moving: s.moving, hero: s.heroFrame, cat: s.catFrame });
+    }
+    return out;
+  }, ms);
+  await pf(page, 'release', dir);
+  return rows;
+}
+for (const reduced of [false, true]) {
+  test(`走路動畫：四格輪流換腳，連續走不會閃回站姿，停下來站好${reduced ? '（減少動態也照樣換腳）' : ''}`, async ({ page }) => {
+    if (reduced) await page.emulateMedia({ reducedMotion: 'reduce' });
+    await newGame(page, 4);
+    await warp(page, 'temple_square', 8, 10);
+    const rows = await sampleWalk(page, 'right', 650);
+    const start = rows.findIndex((r) => r.moving);
+    expect(start, '有開始走').toBeGreaterThanOrEqual(0);
+    // 第一次更新還沒換格，之後一路走到放開為止
+    const walking = rows.slice(start + 2, rows.length - 3);
+    expect(walking.length).toBeGreaterThan(10);
+    expect(new Set(walking.map((r) => r.hero)), '主角四格都有出現（站姿以外的三格）').toEqual(new Set([1, 2, 3]));
+    expect(walking.filter((r) => r.hero === 0).length, '連續走路時不會閃回站姿').toBe(0);
+    expect(new Set(walking.map((r) => r.cat)).size, '阿橘也在換腳').toBeGreaterThan(1);
+    await waitFree(page);
+    await page.waitForTimeout(200);
+    const s = await snap(page) as unknown as { heroFrame: number; catFrame: number; x: number };
+    expect([s.heroFrame, s.catFrame], '停下來換回站姿').toEqual([0, 0]);
+    expect(s.x).toBeGreaterThan(9);
+  });
+}

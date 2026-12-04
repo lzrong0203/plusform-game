@@ -1,0 +1,56 @@
+{
+ "source": "gemini",
+ "file": "v11/gemini/hero_walk_back_1.png",
+ "asset": "walk",
+ "style": "sprite",
+ "body": "hero_walk_back",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v11/gemini/hero_walk_back_1.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2752,
+    1536
+   ],
+   "bg_dev": 0.6,
+   "fg_frac": 0.446,
+   "parts": 4
+  }
+ ],
+ "gemini": {
+  "matches_brief": 2,
+  "style_fit": 4,
+  "game_ready": 2,
+  "appeal": 3,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "視角不一致：第1張為正背面，第2至4張轉為側面",
+   "配件不連貫：第3張雨傘消失，第4張雨傘換手拿",
+   "動作未符合背向行走循環規範"
+  ],
+  "verdict": "reject",
+  "one_line": "未依需求繪製背向行走循環，且雨傘消失與換手錯誤嚴重，無法作為遊戲資產使用。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 2,
+  "style_fit": 5,
+  "game_ready": 1,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "只有第 1 格是正背面，第 2 至 4 格都轉向右側，腳尖也朝右。",
+   "第 2、4 格的跨步輪廓近乎相同，第 3 格雙腳仍前後分開，縮小後難以辨認交替步伐。",
+   "參考圖中右手持傘，第 1、2 格卻換成左手，第 3 格整把傘消失，第 4 格才回到右手。",
+   "第 1 格右袖與第 2 格右手都越過各自的等寬欄界，直接切格會裁掉角色的一部分。"
+  ],
+  "verdict": "reject",
+  "one_line": "水彩質感與角色造型貼近設定，但後三格轉向右側，無法連成向遠處走的背面循環。"
+ }
+}

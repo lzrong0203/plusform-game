@@ -1,0 +1,55 @@
+{
+ "source": "codex",
+ "file": "v11/codex/cat_walk_side.png",
+ "asset": "walk",
+ "style": "sprite",
+ "body": "cat_walk_side",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v11/codex/cat_walk_side.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    1672,
+    941
+   ],
+   "bg_dev": 1.2,
+   "fg_frac": 0.178,
+   "parts": 4
+  }
+ ],
+ "gemini": {
+  "matches_brief": 3,
+  "style_fit": 5,
+  "game_ready": 3,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "第 1 幀與第 3 幀皆為右前腳向前邁出，未正確繪製對側（左前腳）邁步的交替動作，無法構成自然的四足走循環",
+   "第 4 幀前肢動態模糊，缺乏明確交替支撐結構"
+  ],
+  "verdict": "maybe",
+  "one_line": "風格與設定與設定集完美契合且極為討喜，但走循環未交替左右腳步態，需修正肢體才能切幀使用。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 3,
+  "style_fit": 5,
+  "game_ready": 3,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "第一、三格都是近側前腳前伸、近側後腳後蹬，缺少換腳的跨步。",
+   "第二、四格的兩隻後腳輪廓重疊，縮小後難以分辨。",
+   "四格的尾尖位置與彎度幾乎相同，看不出擺動。",
+   "白底帶有淡淡紙紋，並非純白色塊。"
+  ],
+  "verdict": "maybe",
+  "one_line": "四格都朝右，造型和筆觸貼近參考圖，頭頂與腳底也對齊，但第三格需改由遠側前腳領步，循環才看得出左右交替。"
+ }
+}

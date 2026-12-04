@@ -255,6 +255,21 @@ v0.5 盲測 Codex 說程式畫的色塊「太像圖示」，跟水彩地圖落�
 
 沒選上：v10/ill/codex/ill_night_2.png（5.0／4.5，牆上掛著紅紙傘，可是傘已經送上天了）、ill_sendoff_2、ill_morning_2（分數同級，人物比較小或站位比較散）；Gemini 六張（v10/ill/gemini/，3.25–4.75）；Gemini 第一批六張（v10/ill/gemini/round1/，畫面下面畫了一條黑帶，沒送審）。
 
+### v11 走路動畫（2026-12-05，Codex、Gemini 各畫）
+
+主角、阿橘每個方向一排四個動作（站、跨步、腳併攏、另一腳跨步），走路時輪流換（src/scenes/Overworld.ts 的 animate）。參考圖是畫風實測選中的 Codex 三視圖（plusform-game-media/art/styletest/codex/hero_ehon.png、cat_ehon.png）。處理：tools/process_v11.py（切四格、同一張圖同一個縮放、腳底和頭的中心對齊）；挑選理由在 art/review/v11/picks.md。
+
+| 遊戲裡的檔案（public/assets/game/） | 素材 | 生成工具 | 原始候選圖（plusform-game-media/art/） | 提示詞 | 誰挑的 | 盲審分數（Gemini／Codex） |
+|---|---|---|---|---|---|---|
+| hero_front、hero_front_w1–w3 | 主角正面走路四格 | Codex（codex exec 內建生圖工具） | v11/codex/hero_walk_front.png | art/prompts/v11/hero_walk_front_body.txt＋_style_sprite.txt | Claude（盲審＋放進遊戲裡看） | 4.5／4.25 |
+| hero_side、hero_side_w1–w3 | 主角側面走路四格（往左走時翻過來） | Codex（codex exec 內建生圖工具） | v11/codex/hero_walk_side.png | art/prompts/v11/hero_walk_side_body.txt＋_style_sprite.txt | Claude（盲審＋放進遊戲裡看） | 3.25／4.25 |
+| hero_back、hero_back_w1–w3 | 主角背面走路四格 | Codex（codex exec 內建生圖工具） | v11/codex/hero_walk_back.png | art/prompts/v11/hero_walk_back_body.txt＋_style_sprite.txt | Claude（盲審＋放進遊戲裡看） | 3.75／3.5 |
+| cat_front、cat_front_w1–w3 | 阿橘正面走路四格 | Codex（codex exec 內建生圖工具） | v11/codex/cat_walk_front.png | art/prompts/v11/cat_walk_front_body.txt＋_style_sprite.txt | Claude（盲審＋放進遊戲裡看） | 4.0／4.25 |
+| cat_side、cat_side_w1–w3 | 阿橘側面走路四格 | Codex（codex exec 內建生圖工具） | v11/codex/cat_walk_side.png | art/prompts/v11/cat_walk_side_body.txt＋_style_sprite.txt | Claude（盲審＋放進遊戲裡看） | 4.0／4.0 |
+| cat_back、cat_back_w1–w3 | 阿橘背面走路四格 | Codex（codex exec 內建生圖工具） | v11/codex/cat_walk_back.png | art/prompts/v11/cat_walk_back_body.txt＋_style_sprite.txt | Claude（盲審＋放進遊戲裡看） | 3.5／4.0 |
+
+沒選上：Gemini 十二張（v11/gemini/，每個方向 2 張，盲審 2.75–4.0，每張至少一家判 reject：側面第一格畫成正面、背面幾格轉成側面、兩個跨步領同一隻腳、阿橘正面第一格坐著）。舊的站姿（v01 的三視圖切出來的）換掉了，原圖還在 styletest/codex/。
+
 ## 字型
 
 | 檔案 | 字型 | 授權 | 來源 |

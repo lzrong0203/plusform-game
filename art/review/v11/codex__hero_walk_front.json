@@ -1,0 +1,54 @@
+{
+ "source": "codex",
+ "file": "v11/codex/hero_walk_front.png",
+ "asset": "walk",
+ "style": "sprite",
+ "body": "hero_walk_front",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v11/codex/hero_walk_front.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    1672,
+    941
+   ],
+   "bg_dev": 0.7,
+   "fg_frac": 0.45,
+   "parts": 4
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 5,
+  "game_ready": 4,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "第三動（passing pose）雙腿未如指令嚴格呈現併攏過渡姿態，步態略顯重複",
+   "包含靜止站姿在內的四幀循環若直接播放，步態動畫可能略有節奏頓挫感"
+  ],
+  "verdict": "keep",
+  "one_line": "角色與設定稿一致性極高，水彩繪本風格與藍白拖細節道地，可直接裁切進引擎微調播放。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 5,
+  "game_ready": 3,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "第三格抬起的腳仍偏外側，雙腿沒有收攏，縮小後較難看出過渡步。",
+   "四格等寬裁切後，頭部中心會逐格往左移，循環接回第一格時會向右跳。",
+   "白底帶有淡紙紋，直接以純白去背會留下雜點。"
+  ],
+  "verdict": "maybe",
+  "one_line": "角色造型和水彩筆觸貼近設定，左右跨步也清楚，修正第三格的收腿動作並對齊各格中心後會更適合循環播放。"
+ }
+}

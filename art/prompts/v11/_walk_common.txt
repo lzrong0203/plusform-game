@@ -1,0 +1,2 @@
+Use the attached reference image as the exact character model: same face, hair, outfit, colors, proportions and painting style. This is a walk cycle for a top-down RPG, so every pose must be the SAME character at the SAME scale, with the feet of all poses on one shared horizontal baseline and the head tops at the same height (only small natural bounce allowed). Poses evenly spaced, not overlapping, each pose fully inside its own equal-width column.
+Background: pure solid flat white (#FFFFFF), no ground, no cast shadow, no labels, no frame numbers.

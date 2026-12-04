@@ -1,0 +1,53 @@
+{
+ "source": "codex",
+ "file": "v11/codex/cat_walk_front.png",
+ "asset": "walk",
+ "style": "sprite",
+ "body": "cat_walk_front",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v11/codex/cat_walk_front.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    1672,
+    941
+   ],
+   "bg_dev": 0.6,
+   "fg_frac": 0.416,
+   "parts": 4
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "後腳在邁步時的透視與肢體動態略顯呆板"
+  ],
+  "verdict": "keep",
+  "one_line": "完美延續設定集的水彩繪本風格，四幀正面走動動作清晰且基準線穩定。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 5,
+  "game_ready": 3,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "第 3 格兩隻前掌幾乎並排，縮小後與第 1 格難以區分，經過步不夠清楚。",
+   "後腳的前後交替幅度小，播放時容易看成原地輪流抬前掌。",
+   "白底可見淡淡紙紋，直接按純白去背會留下雜點。"
+  ],
+  "verdict": "maybe",
+  "one_line": "四格正面造型貼近設定，頭頂與腳底對齊，左右抬掌也清楚，但第 3 格需要拉開前後腳距，才能讓小尺寸的步態讀得出來。"
+ }
+}

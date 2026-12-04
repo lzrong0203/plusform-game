@@ -1,5 +1,5 @@
 // 地圖：一格一格走、撞牆、草叢遇敵、對著人或東西按確認會說話（跑腳本）、走到邊界換地圖、訓練師看到你會走過來挑戰。
-// 人物是紙偶式：一張圖，走路時上下彈、左右搖。按取消（X／Esc／B）打開選單：隊伍、背包、存檔、音樂。
+// 人物每個方向四格：站姿＋走路三格（v1.1）。按取消（X／Esc／B）打開選單：隊伍、背包、存檔、音樂。
 import Phaser from 'phaser';
 import { music } from '../audio';
 import { data } from '../core/data';
@@ -46,6 +46,13 @@ import { startRain } from '../ui/rain';
 import { rustle } from '../ui/rustle';
 
 const STEP_MS = 170;
+/** 走路四格的順序：跨步、併攏、另一腳跨步、併攏（每走一格換兩格，v1.1） */
+const WALK_FRAMES = [1, 2, 3, 2];
+/**
+ * 停下來幾次更新才換回站姿：按著方向鍵連續走時，走完一格到下一格開始之間，剛好有一次更新不算在走（補間先結束、
+ * 下一步在同一次更新稍後才開始），不要閃回站姿。用次數不用毫秒：手機卡一下那格可能超過 100 毫秒。
+ */
+const STAND_AFTER_UPDATES = 2;
 /**
  * 站在高草叢裡，下面四分之一被草蓋住（主角約 24 個設計單位，貓只蓋到腳）。
  * 蓋住的部分分三段漸淡，不要一條硬切線：上 1/4 畫 70%、再 1/4 畫 50%、最下面一半畫 35%。
@@ -65,6 +72,12 @@ interface Walker {
   facing: Dir;
   moving: boolean;
   phase: number;
+  /** 走路動畫現在是第幾格（0 是站姿） */
+  frame: number;
+  /** 連續幾次更新沒在走 */
+  still: number;
+  /** 現在往上彈幾點（place 會歸零） */
+  bob: number;
   prefix: 'hero' | 'cat';
   baseY: number;
   /** 上一次沙沙響的格子：同一格只響一次 */
@@ -302,7 +315,8 @@ export class OverworldScene extends Phaser.Scene {
     const shadow = this.makeShadow(0, 0, prefix === 'hero' ? 34 : 30);
     const sprite = this.add.image(0, 0, session.tex(`${prefix}_front`)).setOrigin(0.5, 1);
     const feet = GRASS_BANDS.map(() => this.add.image(0, 0, sprite.texture.key).setVisible(false));
-    const w: Walker = { sprite, shadow, feet, grass: false, tx, ty, facing, moving: false, phase: 0, prefix, baseY: 0 };
+    const w: Walker = { sprite, shadow, feet, grass: false, tx, ty, facing, moving: false, phase: 0, frame: 0, still: 0, bob: 0, prefix, baseY: 0 };
+    this.warmWalkArt(prefix);
     this.place(w, tx * T + T / 2, ty * T + T - 4);
     this.applyFacing(w);
     return w;
@@ -389,6 +403,7 @@ export class OverworldScene extends Phaser.Scene {
   private place(w: Walker, x: number, y: number) {
     const T = session.map.tileSize;
     w.baseY = y;
+    w.bob = 0;
     w.sprite.setPosition(x, y);
     w.shadow.setPosition(x, y - 2);
     w.sprite.setDepth(y);
@@ -405,9 +420,29 @@ export class OverworldScene extends Phaser.Scene {
     w.rustled = w.grass ? key : undefined;
   }
 
-  private applyFacing(w: Walker) {
+  /** 這個方向、這一格的圖。走路的圖（_w1–_w3）只有正式素材有，畫風實測那幾套沒有就用站姿 */
+  private walkerKey(w: Walker) {
     const view = w.facing === 'up' ? 'back' : w.facing === 'down' ? 'front' : 'side';
-    this.setArt(w.sprite, session.tex(`${w.prefix}_${view}`), session.set.hiDpi ? 0.5 : 1);
+    const base = session.tex(`${w.prefix}_${view}`);
+    if (w.frame === 0) return base;
+    const k = session.tex(`${w.prefix}_${view}_w${w.frame}`);
+    return this.textures.exists(k) ? k : base;
+  }
+
+  /** 描邊版第一次用到才畫，走到一半才畫會頓一下：建人物時先把每個方向、每一格都畫好 */
+  private warmWalkArt(prefix: 'hero' | 'cat') {
+    if (!OUTLINE || session.set.pixelArt) return;
+    const r = Math.max(1, Math.round(2 / (session.set.hiDpi ? 0.5 : 1)));
+    for (const v of ['front', 'side', 'back']) {
+      for (const f of ['', '_w1', '_w2', '_w3']) {
+        const k = session.tex(`${prefix}_${v}${f}`);
+        if (this.textures.exists(k)) outlinedKey(this, k, r);
+      }
+    }
+  }
+
+  private applyFacing(w: Walker) {
+    this.setArt(w.sprite, this.walkerKey(w), session.set.hiDpi ? 0.5 : 1);
     // 側面圖畫的是朝右，往左走就翻過來
     w.sprite.setFlipX(w.facing === 'left');
   }
@@ -1211,21 +1246,24 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   // ---------- 動畫 ----------
-  /** 紙偶式走路：上下彈、左右搖。「減少動態」時只平移，不彈不搖。 */
+  /**
+   * 走路：四格輪流換（跨步、併攏、另一腳跨步、併攏），身體輕輕上下（v1.1；之前是一張圖上下彈、左右搖的紙偶式）。
+   * 停下來不歸零，下一格接著換另一隻腳。「減少動態」時照樣換腳（是人在走，不是畫面在晃），只是不上下彈。
+   */
   private animate(w: Walker, dt: number) {
-    const s = session.set.hiDpi ? 0.5 : 1;
-    if (w.moving && !reducedMotion()) {
-      w.phase += dt / STEP_MS * Math.PI;
-      const bob = Math.abs(Math.sin(w.phase)) * (w.prefix === 'hero' ? 5 : 3);
-      w.sprite.setY(w.baseY - bob);
-      w.sprite.setRotation(Math.sin(w.phase) * 0.07);
-      w.sprite.setScale(s * (1 + Math.abs(Math.sin(w.phase)) * 0.03), s * (1 - Math.abs(Math.sin(w.phase)) * 0.03));
+    let frame: number;
+    if (w.moving) {
+      w.still = 0;
+      w.phase = (w.phase + dt / STEP_MS * Math.PI) % (Math.PI * 2);
+      frame = WALK_FRAMES[Math.floor(w.phase / (Math.PI / 2)) % 4];
     } else {
-      w.phase = 0;
-      w.sprite.setY(w.baseY);
-      w.sprite.setRotation(0);
-      w.sprite.setScale(s);
+      w.still++;
+      frame = w.still < STAND_AFTER_UPDATES ? w.frame : 0;
     }
+    if (frame !== w.frame) { w.frame = frame; this.applyFacing(w); }
+    // 只有彈的高度變了才動 y：站著的時候不碰，過場直接拿人物的圖做動畫（颱風夜阿橘追小風）才不會每格被拉回原位
+    const bob = w.moving && !reducedMotion() ? Math.abs(Math.sin(w.phase)) * (w.prefix === 'hero' ? 2 : 1.5) : 0;
+    if (bob !== w.bob) { w.bob = bob; w.sprite.setY(w.baseY - bob); }
     this.syncGrass(w);
   }
 
@@ -1282,7 +1320,7 @@ export class OverworldScene extends Phaser.Scene {
   snapshot() {
     return {
       map: session.game.map, x: this.hero.tx, y: this.hero.ty, facing: this.hero.facing, moving: this.hero.moving,
-      cat: { x: this.cat.tx, y: this.cat.ty }, heroTex: this.hero.sprite.texture.key, mapTex: this.mapTex, dialog: this.dialog.isOpen ? this.dialog.currentText : null, busy: this.busy,
+      cat: { x: this.cat.tx, y: this.cat.ty }, heroTex: this.hero.sprite.texture.key, heroFrame: this.hero.frame, catFrame: this.cat.frame, mapTex: this.mapTex, dialog: this.dialog.isOpen ? this.dialog.currentText : null, busy: this.busy,
       menu: this.menus.open ? this.menus.top!.index : null, menuItems: this.menus.open ? this.menus.top!.entries : null, money: session.game.money, sfx: sfxLog.slice(-10),
       npcs: this.npcs.map((n) => ({ id: n.def.id, x: n.x, y: n.y, bubble: n.bubble.visible })),
       sendoff: this.sendoff ? { stage: this.sendoff.stage, pulls: this.sendoff.pulls, waiting: this.sendoff.waiting } : null,

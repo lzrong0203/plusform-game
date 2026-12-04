@@ -1,0 +1,56 @@
+{
+ "source": "gemini",
+ "file": "v11/gemini/hero_walk_side_2.png",
+ "asset": "walk",
+ "style": "sprite",
+ "body": "hero_walk_side",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v11/gemini/hero_walk_side_2.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2752,
+    1536
+   ],
+   "bg_dev": 0.6,
+   "fg_frac": 0.433,
+   "parts": 4
+  }
+ ],
+ "gemini": {
+  "matches_brief": 3,
+  "style_fit": 4,
+  "game_ready": 2,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "第一張姿勢為四分之三正面視角而非純側面",
+   "各動作腳底未對齊於同一基準線",
+   "手臂擺動與邁步動態不夠連貫"
+  ],
+  "verdict": "maybe",
+  "one_line": "繪畫風格與角色設定吻合度高，但首格角度錯誤且動態銜接需重構以符合循環播放需求。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 2,
+  "style_fit": 5,
+  "game_ready": 2,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "第 1 格只有頭朝右，胸口、膝蓋和鞋尖都朝正面。",
+   "第 2、4 格的跨步和擺臂幾乎相同，縮小後看不出左右腳交替。",
+   "第 3 格的傘尖與抬起的拖鞋重疊，縮小後很難看清後腳。",
+   "第 1 格的手、第 2 格的前腳和第 4 格的傘尖都跨過等寬分格線，直接切圖會截斷。"
+  ],
+  "verdict": "reject",
+  "one_line": "角色造型與水彩筆觸貼近設定，但待機姿勢朝正面，兩個跨步又近乎重複，播起來會像同一隻腳連踏兩次。"
+ }
+}

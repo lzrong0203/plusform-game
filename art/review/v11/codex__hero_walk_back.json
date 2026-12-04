@@ -1,0 +1,54 @@
+{
+ "source": "codex",
+ "file": "v11/codex/hero_walk_back.png",
+ "asset": "walk",
+ "style": "sprite",
+ "body": "hero_walk_back",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v11/codex/hero_walk_back.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    1672,
+    941
+   ],
+   "bg_dev": 0.7,
+   "fg_frac": 0.421,
+   "parts": 4
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "走路循環幀之起落點與動態節奏稍不規律",
+   "手部擺動幅度在不同幀之間略顯僵硬"
+  ],
+  "verdict": "maybe",
+  "one_line": "繪畫風格與角色設定還原度極佳，惟走路循環動作規格需微調後方可套入遊戲。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 3,
+  "style_fit": 5,
+  "game_ready": 2,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "第二、四格都露出左拖鞋鞋底，右腳著地，步伐缺少左右交替。",
+   "第三格的小腿交叉，兩隻拖鞋的輪廓重疊，縮小後難辨前後腳。",
+   "白底帶有淡淡紙紋，並非均勻純白。"
+  ],
+  "verdict": "maybe",
+  "one_line": "四格背影的造型、筆觸與腳底基準線都貼近設定，但第二格需要重畫腿部，走路循環才有清楚的左右節奏。"
+ }
+}

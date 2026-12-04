@@ -1,0 +1,56 @@
+{
+ "source": "codex",
+ "file": "v11/codex/cat_walk_back.png",
+ "asset": "walk",
+ "style": "sprite",
+ "body": "cat_walk_back",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v11/codex/cat_walk_back.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    1672,
+    941
+   ],
+   "bg_dev": 0.4,
+   "fg_frac": 0.375,
+   "parts": 4
+  }
+ ],
+ "gemini": {
+  "matches_brief": 3,
+  "style_fit": 4,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "背面視角的前後腳步態透視混亂，肢體交替辨識度不足",
+   "各幀角色腳底水平基準線不統一，特別是第三幀向下突出",
+   "四足行走動態略顯僵硬"
+  ],
+  "verdict": "maybe",
+  "one_line": "繪畫風格與角色設定契合度高，但背面步態透視混亂且基準線未對齊，需修整後才能作為循環幀使用。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 5,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "第 2、3 格都是左後腿伸直、右後腿收起，縮小後難以辨認第 3 格的交步動作。",
+   "第 2、4 格抬起的前掌向身側突出，看起來像往外撥。",
+   "第 3 格的腳底略高於其餘三格，播放時會輕微跳動。",
+   "白底帶有淡紙紋，並非指定的純白色塊。"
+  ],
+  "verdict": "maybe",
+  "one_line": "四格背影都保留了原貓的圓潤體型與水彩筆觸，主要需修清楚第 3 格的交步，讓小尺寸步態更連貫。"
+ }
+}

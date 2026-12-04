@@ -1,0 +1,54 @@
+{
+ "source": "gemini",
+ "file": "v11/gemini/cat_walk_back_2.png",
+ "asset": "walk",
+ "style": "sprite",
+ "body": "cat_walk_back",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v11/gemini/cat_walk_back_2.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2752,
+    1536
+   ],
+   "bg_dev": 1.2,
+   "fg_frac": 0.399,
+   "parts": 4
+  }
+ ],
+ "gemini": {
+  "matches_brief": 3,
+  "style_fit": 4,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "第2幀與第4幀皆為右前爪抬起，未繪製左前爪邁步姿態",
+   "正背面與斜後視角切換略微不一致，循環時易產生晃動"
+  ],
+  "verdict": "maybe",
+  "one_line": "繪本手繪風格與原設契合度高，但步態動畫幀未交替邁步，需調整動作循環。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 2,
+  "style_fit": 4,
+  "game_ready": 2,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "第 2、4 格都轉向右後方，連播時身體會反覆偏轉。",
+   "第 2、4 格都抬起右前掌，缺少左前掌跨步；第 3 格的交步在小尺寸下也難以辨認。",
+   "第 2 格的尾巴和右臉頰跨出等寬欄位，四等分裁切會切到輪廓。"
+  ],
+  "verdict": "reject",
+  "one_line": "橘虎斑的配色與水彩筆觸貼近設定稿，但兩個跨步都抬同一隻前掌，無法形成清楚的背面步行循環。"
+ }
+}
