@@ -429,3 +429,5 @@
 - 壞過一次：codex exec 在背景跑時一直等標準輸入（「Reading additional input from stdin...」），卡住沒結果；補上 < /dev/null 重跑。
 - Gemini 一次約 0.12 美元（輸入 34,046 token，其中影片 26,941；輸出＋思考 4,224）。
 - 全部自動試玩 36 條都過（12.2 分鐘）。打 v0.3 tag。
+- v0.3 里程碑錄影：plusform-game-media/recordings/v0.3_全程自動試玩_{16x9,9x16}.mp4（302 秒，沒有錯誤；只有配樂，音效 Playwright 錄不到）。抽格看過：進戰鬥的風捲、石獅仔頭上的漩渦和蓄力預告、石獅仔跳回石座、三張作業並排。手機版面那支在 v0.3試玩版_手機版面_*.mp4。網站已更新到 v0.3（GitHub Pages 部署成功）。
+- Steve 的手機試玩待辦（game_v02_play）改成 v0.3：多問音效會不會太電子、方向鍵和 A／B 會不會太大。
