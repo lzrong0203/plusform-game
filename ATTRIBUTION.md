@@ -123,6 +123,12 @@ MIT（見 LICENSE），作者 lzrong0203（不會寫程式 plusForm），由 Cla
 
 - 人物描邊、背景調淡（2026-12-04，畫法實測 ?look=c、?look=d）：遊戲執行時由 src/ui/look.ts 從上面的原圖算出來，不另外存檔。描邊是原圖剪影塗深棕 #2b1d12、往外擴 2 個設計單位、不透明度 90%；調淡是飽和度 ×0.75、亮度 ×0.92。參數依據 docs/research/mobile_readability.md 第三節第 3、5 項。由 Claude 實作；要不要採用，等 Steve 用手機比較後決定。
 
+## 音效（v0.3）
+
+- 全部用程式即時合成（Web Audio：正弦波、濾波噪音、共鳴器），參數都在 src/sfx.ts，沒有音效檔，也沒有用現成音效包。
+- 設計與參數：Claude（Claude Code）。試聽：gemini-3.1-pro-preview 三輪盲聽（docs/research/sfx_review_v03/）。採用哪一版：Claude 依試聽結果決定，等 Steve 手機試玩時再確認。
+- 每一版的 WAV 和接起來的試聽檔都留在 plusform-game-media/sfx/（被淘汰的也留）。
+
 ## 字型
 
 | 檔案 | 字型 | 授權 | 來源 |

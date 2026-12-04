@@ -1,0 +1,6 @@
+{"type":"object","properties":{
+ "sounds":{"type":"array","items":{"type":"object","properties":{
+   "n":{"type":"integer"},"id":{"type":"string"},"heard":{"type":"string"},"fit":{"type":"integer"},"tone":{"type":"integer"},"issue":{"type":"string"},"fix":{"type":"string"}},
+   "required":["n","id","heard","fit","tone","issue","fix"]}},
+ "balance":{"type":"string"},"cohesion":{"type":"string"},"top3":{"type":"array","items":{"type":"string"}}},
+ "required":["sounds","balance","cohesion","top3"]}

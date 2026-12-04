@@ -214,7 +214,10 @@ export class Menu {
       const cx = rect.x + 16 + (i % cols) * cw, cy = rect.y + 12 + Math.floor(i / cols) * ch;
       const t = scene.add.text(cx + 36, cy + ch / 2, it.label, textStyle(theme, theme.fontSize, it.disabled ? theme.textDim : (it.color ?? theme.text))).setOrigin(0, it.sub ? 1 : 0.5);
       this.texts.push(t);
-      const s = scene.add.text(cx + 36, cy + ch / 2 + 2, it.sub ?? '', textStyle(theme, theme.smallSize - (theme.pixel ? 0 : 2), theme.textDim)).setOrigin(0, 0);
+      // 第二行小字（盲測 v0.2.1：剩幾個、收服機會又小又淡，偏偏是做決定時最想看的）：格子夠高就跟其他小字一樣大，顏色用比較深的 textSub
+      const roomy = ch >= theme.fontSize + theme.smallSize + 12;
+      const subSize = theme.pixel || roomy ? theme.smallSize : theme.smallSize - 2;
+      const s = scene.add.text(cx + 36, cy + ch / 2 + 2, it.sub ?? '', textStyle(theme, subSize, it.disabled ? theme.textDim : theme.textSub)).setOrigin(0, 0);
       this.subs.push(s);
       // 格子比字窄（小手機、觸控時要避開按鈕）就把字縮小，不要擠到隔壁格
       const room = cw - 48;

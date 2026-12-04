@@ -7,6 +7,8 @@ import {
 } from '../core/battle';
 import { data } from '../core/data';
 import { music } from '../audio';
+import { sfx, sfxLog } from '../sfx';
+import { rgbOf } from '../ui/transition';
 import { addCaught, markSeen } from '../core/game';
 import { createMon, displayName, expForLevel, maxHp, replaceMove, restore, type Mon } from '../core/monster';
 import { MAPS, START_MAP } from '../core/world';
@@ -31,6 +33,7 @@ interface InfoBox {
 }
 
 export class BattleScene extends Phaser.Scene {
+  private inputGraceUntil = 0;
   private st!: BattleState;
   private enemy!: Mon;
   private enemies: Mon[] = [];
@@ -106,7 +109,8 @@ export class BattleScene extends Phaser.Scene {
     // 出場動畫
     const rm = reducedMotion();
     if (!rm) {
-      this.cameras.main.fadeIn(300, 0, 0, 0);
+      const [r, g, b] = rgbOf(t.panel);
+      this.cameras.main.fadeIn(300, r, g, b); // 從進戰鬥轉場的紙色淡進來
       const ox = uiOffset(this).x;
       this.sprites.enemy.x += 400 + ox;
       this.tweens.add({ targets: this.sprites.enemy, x: this.home.enemy.x, duration: 600, ease: 'Cubic.out' });
@@ -124,6 +128,7 @@ export class BattleScene extends Phaser.Scene {
       this.commandMenu();
     });
     this.events.once('shutdown', () => takePressed());
+    this.inputGraceUntil = this.game.loop.time + 300; // 不用 this.time.now：場景重開時還停在上一場
   }
 
   /** 鏡頭往回捲，讓設計區塊在畫布正中間；背景放大到蓋滿整個畫布。 */
@@ -367,6 +372,21 @@ export class BattleScene extends Phaser.Scene {
     this.commandMenu();
   }
 
+  /** 打到時從身體中間噴出一圈小點（減少動態時不叫這個） */
+  private impact(s: Phaser.GameObjects.Image, strong: boolean) {
+    const cx = s.x, cy = s.y - s.displayHeight * 0.5;
+    const n = strong ? 10 : 8, r = strong ? 120 : 90;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + Math.random() * 0.4;
+      // 暖黃色＋深一點的邊：天空、路面這種亮的背景上也看得到（第一版淡黃白色，手機截圖裡幾乎看不到）
+      const dot = this.add.circle(cx, cy, strong ? 11 : 8, i % 2 ? 0xffd166 : 0xfff1b8).setStrokeStyle(2, 0xc9822e, 0.9).setDepth(s.depth + 1);
+      this.tweens.add({
+        targets: dot, x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r * 0.7, alpha: 0, scale: 0.4,
+        duration: strong ? 320 : 240, ease: 'Quad.out', onComplete: () => dot.destroy(),
+      });
+    }
+  }
+
   // ---------- 播事件 ----------
   private wait(ms: number) {
     return new Promise<void>((r) => this.time.delayedCall(ms, r));
@@ -410,18 +430,26 @@ export class BattleScene extends Phaser.Scene {
           break;
         }
         case 'damage': {
+          // 打擊感（盲測 v0.2.1：沒有特效、閃爍、震動、音效）：閃白、一圈小點噴開、輕輕震一下，效果很好／會心一擊震大一點
           const s = this.sprites[e.side];
+          const strong = e.eff > 1 || e.crit;
+          sfx(this, strong ? 'hitStrong' : e.eff < 1 ? 'hitWeak' : 'hit');
           if (!rm) {
-            this.tweens.add({ targets: s, alpha: 0.2, duration: 70, yoyo: true, repeat: 2 });
-            if (e.eff > 1 || e.crit) this.cameras.main.shake(180, 0.006);
+            s.setTintFill(0xffffff);
+            this.time.delayedCall(80, () => s.clearTint());
+            this.tweens.add({ targets: s, alpha: 0.25, delay: 80, duration: 70, yoyo: true, repeat: 1 });
+            this.impact(s, strong);
+            this.cameras.main.shake(strong ? 200 : 110, strong ? 0.008 : 0.0035);
           }
           await this.animateHp(e.side, e.hp);
           break;
         }
         case 'heal':
+          sfx(this, 'heal');
           await this.animateHp(e.side, e.hp);
           break;
         case 'faint': {
+          sfx(this, 'faint');
           if (e.side === 'enemy') this.stopTremble();
           const s = this.sprites[e.side];
           if (rm) s.setVisible(false);
@@ -450,12 +478,14 @@ export class BattleScene extends Phaser.Scene {
         }
         case 'charge': {
           // 頭目蓄力：原地抖幾下，讓玩家注意到下一句預告
+          sfx(this, 'charge');
           if (rm) break;
           const s = this.sprites[e.side];
           await this.tweenTo({ targets: s, x: s.x + 6, duration: 50, yoyo: true, repeat: 4, ease: 'Sine.inOut' });
           break;
         }
         case 'calm':
+          sfx(this, 'calm');
           this.calmPulse = true;
           this.stopTremble();
           break;
@@ -464,15 +494,18 @@ export class BattleScene extends Phaser.Scene {
           this.refreshBox('player');
           break;
         case 'levelup': {
+          sfx(this, 'levelup');
           this.boxes.player.shownHp = activeMon(this.st.player).hp;
           this.refreshBox('player');
           const m = this.st.player.party.find((x) => x.uid === e.uid);
           if (m) for (const mv of e.result.pending) await this.learnMove(m, mv);
           break;
         }
+        case 'miss':
+          sfx(this, 'miss');
+          break;
         case 'stat':
         case 'status':
-        case 'miss':
         case 'end':
           break;
       }
@@ -561,7 +594,9 @@ export class BattleScene extends Phaser.Scene {
       return;
     }
     // 1. 飄過去（小小的弧線、不旋轉），打開
+    sfx(this, 'throw');
     await this.tweenTo({ targets: u, x: ex, y: uy, duration: 480, ease: 'Sine.inOut' });
+    sfx(this, 'open');
     u.setTexture(openT.key).setScale(k * 0.25, k);
     await this.tweenTo({ targets: u, scaleX: k * openT.squash, duration: 220, ease: 'Back.out' });
     // 2. 下雨（傘面擋雨）、島獸躲到傘下
@@ -575,6 +610,7 @@ export class BattleScene extends Phaser.Scene {
     for (let i = 0; i < shakes; i++) {
       await this.wait(260);
       const dx = (i % 2 === 0 ? -1 : 1) * cw * 0.27; // 探出半個身體就好，整隻跑出去像要走了
+      sfx(this, 'peek');
       await this.tweenTo({ targets: en, x: ex + dx, y: ey - 10, duration: 170, ease: 'Quad.out' });
       await this.wait(160);
       await this.tweenTo({ targets: en, x: ex, y: ey, duration: 170, ease: 'Quad.in' });
@@ -587,6 +623,7 @@ export class BattleScene extends Phaser.Scene {
       stopRain(this, rain);
       await this.tweenTo({ targets: u, scaleX: k * 0.25, duration: 180, ease: 'Quad.in' });
       u.setTexture(closedT.key).setScale(k * closedT.squash, k);
+      sfx(this, 'caught');
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * Math.PI * 2;
         const dot = this.add.circle(ex, uy, 5, 0xffe9a8).setDepth(701);
@@ -596,6 +633,7 @@ export class BattleScene extends Phaser.Scene {
       return;
     }
     // 失敗：跳回原位，傘被風吹走
+    sfx(this, 'escape');
     stopRain(this, rain);
     this.tweens.add({ targets: u, x: ex + 260, y: uy - 220, angle: 35, alpha: 0, duration: 520, ease: 'Quad.in', onComplete: () => u.destroy() });
     await this.tweenTo({ targets: en, x: ex, y: ey, scale: hi, duration: 260, ease: 'Back.out' });
@@ -605,7 +643,7 @@ export class BattleScene extends Phaser.Scene {
     this.phase = 'done';
     const g = session.game;
     const tr = this.trainer ? data().trainers.get(this.trainer) : undefined;
-    const out: OverworldData = {};
+    const out: OverworldData = { fromBattle: true };
     if (this.st.result === 'caught') {
       const first = !g.caught.includes(this.enemy.species);
       const where = addCaught(g, this.enemy);
@@ -628,13 +666,16 @@ export class BattleScene extends Phaser.Scene {
     saveGame();
     if (reducedMotion()) this.scene.start('overworld', out);
     else {
-      this.cameras.main.fadeOut(350, 0, 0, 0);
+      const [r, g, b] = rgbOf(this.theme.panel);
+      this.cameras.main.fadeOut(350, r, g, b);
       this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('overworld', out));
     }
   }
 
-  update(_t: number, dt: number) {
+  update(t: number, dt: number) {
     const keys = takePressed();
+    // 剛進戰鬥的一小段時間不收按鍵（地圖上最後按的那一下，不要把開場那句跳掉）
+    if (t < this.inputGraceUntil) keys.length = 0;
     if (this.dialog.isOpen) {
       this.dialog.handle(keys);
       this.dialog.update(dt);
@@ -649,6 +690,7 @@ export class BattleScene extends Phaser.Scene {
     return {
       phase: this.phase, result: this.st.result, dialog: this.dialog.isOpen ? this.dialog.currentText : null,
       menu: this.menu ? this.menu.index : null,
+      sfx: sfxLog.slice(-10),
       menuItems: this.menu ? this.menu.entries : null,
       itemColor: this.phase === 'command' ? this.menu?.colorOf(1) ?? null : null,
       charging: this.st.enemy.charging !== null,

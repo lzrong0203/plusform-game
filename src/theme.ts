@@ -7,6 +7,8 @@ export interface Theme {
   smallSize: number;
   text: string;
   textDim: string;
+  /** 選單第二行的小字（剩幾個、收服機會）：比 textDim 深，做決定時要看得清楚 */
+  textSub: string;
   panel: number;
   panelAlpha: number;
   border: number;
@@ -29,6 +31,7 @@ export const THEMES: Record<'ehon' | 'pixel', Theme> = {
     smallSize: 18,
     text: '#3b2a1c',
     textDim: '#8a7560',
+    textSub: '#5c4632',
     panel: 0xfbf3e2,
     panelAlpha: 0.97,
     border: 0x6b4a2a,
@@ -48,6 +51,7 @@ export const THEMES: Record<'ehon' | 'pixel', Theme> = {
     smallSize: 22,
     text: '#ffffff',
     textDim: '#9aa6c4',
+    textSub: '#c9d3ec',
     panel: 0x1f2a4a,
     panelAlpha: 1,
     border: 0xffffff,

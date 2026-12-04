@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { initInput, isTouch, testInput, type Key } from './input';
 import { BootScene } from './scenes/Boot';
 import { music } from './audio';
+import { measureSfx, sfxWav, SFX_NAMES, type Sfx } from './sfx';
 import { OverworldScene } from './scenes/Overworld';
 import { BattleScene } from './scenes/Battle';
 import { expForLevel, gainExp, restore } from './core/monster';
@@ -235,6 +236,11 @@ function exposeTestHooks(game: Phaser.Game) {
     // 對話框在畫布上的位置（遊戲座標），自動試玩檢查有沒有被觸控按鈕蓋住
     say: (lines: string[]) => (active() as unknown as { testSay?: (l: string[]) => boolean })?.testSay?.(lines) ?? false,
     cutscene: (id: string) => (active() as unknown as { testCutscene?: (id: string) => boolean })?.testCutscene?.(id) ?? false,
+    sfxCheck: async () => Object.fromEntries(await Promise.all(SFX_NAMES.map(async (n) => [n, await measureSfx(n)] as const))),
+    sfxWav: (n: Sfx) => sfxWav(n),
+    sfxNames: () => SFX_NAMES,
+    /** 截圖用：目前場景的動畫和計時器放慢（0.1 = 十分之一速），抓得到 80 毫秒的閃白 */
+    slow: (k: number) => { const sc = active(); if (sc) { sc.tweens.timeScale = k; sc.time.timeScale = k; } },
     dialogRect: () => {
       const sc = active() as unknown as { dialogRect?: () => { x: number; y: number; w: number; h: number } };
       return { ...(sc?.dialogRect?.() ?? { x: 0, y: 0, w: 0, h: 0 }), canvasW: game.scale.width / RES };

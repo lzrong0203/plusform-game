@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 type Snap = {
   map?: string; x: number; y: number; dialog: string | null; busy?: boolean; menu?: number | null; money?: number;
   npcs?: { id: string; x: number; y: number }[];
-  phase?: string; result?: string | null; enemy?: { hp: number; species: string };
+  phase?: string; result?: string | null; enemy?: { hp: number; species: string }; sfx?: string[];
   /** 最近冒過的頭上符號，例 'cat:heart'（v0.2 阿橘的反應） */
   emotes?: string[];
   /** 地上還沒撿的作業（'page1@18,9'）、現在攤開的作業 */
@@ -823,4 +823,50 @@ test('颱風倒數：打贏阿明、石獅仔回座後，換地圖天色一段�
   await warp(page, 'village_road', 15, 7);
   expect((await snap(page) as unknown as { weather: number }).weather).toBe(2);
   expect(errors).toEqual([]);
+});
+
+// v0.3：音效全部程式合成。每個都要真的有聲音、不爆音、不拖太長（不用耳朵也能抓到參數打錯）
+test('音效：每個都有聲音、不爆音、不拖太長', async ({ page }) => {
+  await newGame(page, 1);
+  const r = (await pf(page, 'sfxCheck')) as Record<string, { peak: number; rms: number; seconds: number }>;
+  expect(Object.keys(r).length).toBeGreaterThanOrEqual(14);
+  for (const [n, m] of Object.entries(r)) {
+    expect(m.peak, `${n} 要有聲音`).toBeGreaterThan(0.03);
+    expect(m.peak, `${n} 不能爆音`).toBeLessThan(0.98);
+    expect(m.seconds, `${n} 不拖太長（含餘音和殘響）`).toBeLessThan(2.5);
+  }
+});
+
+test('打到的時候有音效（記錄下來的音效名稱）', async ({ page }) => {
+  await newGame(page, 11);
+  await goTo(page, 12, 8);
+  await pf(page, 'forceEncounter');
+  await stepIntoGrass(page);
+  await waitScene(page, 'battle');
+  expect(await battleTurn(page)).toBe('command');
+  await tap(page, 'confirm'); // 戰鬥
+  await tap(page, 'confirm'); // 第一招
+  await expect.poll(async () => ((await snap(page)).sfx ?? []).filter((x) => x.startsWith('hit') || x === 'miss').length, { timeout: 15000 }).toBeGreaterThan(0);
+});
+
+// 12/04 全套試玩抓到：打完戰鬥連按確認，最後一下剛好落在回地圖的那一刻，回來的第一句話直接被跳掉
+test('打完戰鬥連按確認：回地圖的第一句話不會被跳掉', async ({ page }) => {
+  await newGame(page, 12);
+  await goTo(page, 12, 8);
+  await pf(page, 'weaken');
+  await pf(page, 'forceEncounter');
+  await stepIntoGrass(page);
+  await waitScene(page, 'battle');
+  expect(await battleTurn(page)).toBe('command');
+  await tap(page, 'confirm'); await tap(page, 'confirm'); // 招式 → 第一招（體力 1，會輸）
+  // 一直連按，直到回到地圖之後再多按 0.15 秒
+  let back = 0;
+  for (let i = 0; i < 400; i++) {
+    await pf(page, 'tap', 'confirm');
+    await page.waitForTimeout(50);
+    if ((await pf(page, 'scene')) === 'overworld' && !back) back = Date.now();
+    if (back && Date.now() - back > 150) break;
+  }
+  expect(back, '有回到地圖').toBeGreaterThan(0);
+  await waitDialog(page, '眼前一片黑', 3000);
 });

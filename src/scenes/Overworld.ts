@@ -17,6 +17,8 @@ import { makeBubble, setActionLabel, showBubble } from '../ui/hints';
 import { kidLine, makePaper, openPage, openPagesRow } from '../ui/page';
 import { playWind } from '../ui/wind';
 import { announce } from '../ui/announce';
+import { rgbOf, windWipe } from '../ui/transition';
+import { sfx } from '../sfx';
 import { VERSION } from '../version';
 import { CloudShadows } from '../ui/clouds';
 import { showEmote, type Emote } from '../ui/emote';
@@ -62,6 +64,8 @@ export interface OverworldData {
   /** 打贏訓練師之後接著跑的腳本 */
   /** 從別張地圖走過來（顯示地名） */
   arrive?: boolean;
+  /** 打完仗回來：從紙的顏色淡進來（跟進戰鬥的轉場同一個顏色） */
+  fromBattle?: boolean;
 }
 
 export class OverworldScene extends Phaser.Scene {
@@ -87,6 +91,8 @@ export class OverworldScene extends Phaser.Scene {
   private pageOpen: string | null = null;
   /** 正在演的過場（自動測試看得到） */
   private cutsceneOn: string | null = null;
+  /** 剛進來的這一小段時間不收按鍵（上一個畫面最後連按的那一下，不要把這裡的第一句話跳掉） */
+  private inputGraceUntil = 0;
 
   constructor() {
     super('overworld');
@@ -144,7 +150,13 @@ export class OverworldScene extends Phaser.Scene {
       takePressed();
       setActionLabel(null);
     });
-    if (!reducedMotion()) this.cameras.main.fadeIn(250, 0, 0, 0);
+    // 12/04 全套自動試玩抓到：打完阿明連按確認，最後一下落在回地圖的那一刻，把「上了電視」那句直接跳掉。玩家連按也會這樣。
+    // 用遊戲迴圈的時間：場景重開時 this.time.now 還停在上次離開的時候（戰鬥前），拿來算會早就過期
+    this.inputGraceUntil = this.game.loop.time + (d.fromBattle ? 400 : 250);
+    if (!reducedMotion()) {
+      const [r, g, b] = d.fromBattle ? rgbOf(session.theme.panel) : [0, 0, 0];
+      this.cameras.main.fadeIn(250, r, g, b);
+    }
     music.play(this, m.bgm);
     music.prefetch(this, 'bgm_battle');
 
@@ -311,8 +323,9 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   // ---------- 每一格 ----------
-  update(_t: number, dt: number) {
+  update(t: number, dt: number) {
     const keys = takePressed();
+    if (t < this.inputGraceUntil) keys.length = 0;
     this.animate(this.hero, dt);
     this.animate(this.cat, dt);
     this.clouds.update(dt);
@@ -643,22 +656,23 @@ export class OverworldScene extends Phaser.Scene {
     this.transition(() => this.scene.start('battle', { enemy }));
   }
 
-  /** 進戰鬥的閃兩下＋變黑（減少動態時只變黑） */
+  /** 進戰鬥：主角頭上冒「！」、鏡頭往前推一點、一圈風捲出來，畫面變成紙的顏色（減少動態時只淡成紙色） */
   private transition(go: () => void) {
+    const cam = this.cameras.main;
+    const [r, g, b] = rgbOf(session.theme.panel);
     if (reducedMotion()) {
-      this.cameras.main.fadeOut(200, 0, 0, 0);
-      this.cameras.main.once('camerafadeoutcomplete', go);
+      cam.fadeOut(200, r, g, b);
+      cam.once('camerafadeoutcomplete', go);
       return;
     }
-    this.cameras.main.flash(120, 255, 255, 255);
-    this.time.delayedCall(140, () => {
-      this.cameras.main.flash(120, 255, 255, 255);
-      this.time.delayedCall(160, () => {
-        this.cameras.main.fadeOut(220, 0, 0, 0);
-        this.cameras.main.once('camerafadeoutcomplete', go);
-      });
+    void showEmote(this, session.theme, this.hero.sprite, 'surprise', 560);
+    cam.zoomTo(cam.zoom * 1.12, 760, 'Quad.easeIn'); // 鏡頭特效的 ease 要寫全名（'Quad.in' 只有 tween 認得）
+    this.time.delayedCall(320, () => {
+      sfx(this, 'encounter');
+      void windWipe(this, session.theme.panel, 460).then(go);
     });
   }
+
 
   private async ending() {
     session.game.flags.demoEnd = true;
