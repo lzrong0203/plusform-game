@@ -207,7 +207,10 @@ function exposeTestHooks(game: Phaser.Game) {
     press: (k: Key) => testInput.press(k),
     release: (k: Key) => testInput.release(k),
     tap: (k: Key) => { testInput.press(k); setTimeout(() => testInput.release(k), 30); },
-    forceEncounter: () => { session.forceEncounter = true; },
+    forceEncounter: (species?: string, level = 10) => {
+      session.forceEncounter = true;
+      session.forceSpecies = species ? { species, level } : null;
+    },
     pathTo: (x: number, y: number) => (active() as unknown as { pathTo?: (x: number, y: number) => unknown })?.pathTo?.(x, y) ?? null,
     /** 把隊伍升到 level 級、補滿（測頭目戰用） */
     boost: (level: number) => {

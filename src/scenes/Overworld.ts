@@ -5,7 +5,7 @@ import { music } from '../audio';
 import { data } from '../core/data';
 import { markSeen, rollEncounter } from '../core/game';
 import { actionVerb, DIRS, exitAt, findPath, interactionAt, isEncounterTile, npcPlace, stepsApart, step, trainerSees, type Dir, type NpcDef, type Pickup } from '../core/map';
-import { displayName, maxHp } from '../core/monster';
+import { createMon, displayName, maxHp } from '../core/monster';
 import { runScript, type ScriptHost } from '../core/script';
 import { heldDir, reducedMotion, takePressed } from '../input';
 import { MAPS, saveGame, session } from '../session';
@@ -719,7 +719,9 @@ export class OverworldScene extends Phaser.Scene {
   private startWild() {
     const m = session.map;
     this.busy = true;
-    const enemy = rollEncounter(m.encounters!.table, session.rng);
+    const f = session.forceSpecies;
+    session.forceSpecies = null;
+    const enemy = f ? createMon(f.species, f.level, session.rng) : rollEncounter(m.encounters!.table, session.rng);
     markSeen(session.game, enemy.species);
     saveGame();
     this.transition(() => this.scene.start('battle', { enemy }));

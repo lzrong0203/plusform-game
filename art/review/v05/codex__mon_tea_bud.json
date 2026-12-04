@@ -1,0 +1,54 @@
+{
+ "source": "codex",
+ "file": "v05/codex/mon_tea_bud.png",
+ "asset": "monster",
+ "style": "ehon",
+ "body": "mon_tea_bud",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v05/codex/mon_tea_bud.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    1254,
+    1254
+   ],
+   "bg_dev": 0.8,
+   "fg_frac": 0.25,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "背景帶有水彩紙紋底色非純白"
+  ],
+  "verdict": "keep",
+  "one_line": "造型完美符合一心二葉設定，姿態生動且手繪質感優秀。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "臉部接近正面，朝左的四分之三側面不明顯。",
+   "角色約占畫高 96%，芽尖和腳底的留白都偏少。",
+   "白底帶淡淡紙紋，去背時需留意淺色芽尖。",
+   "芽身輪廓線偏淺金褐，縮小後與淡黃芽身的對比偏弱。"
+  ],
+  "verdict": "maybe",
+  "one_line": "一心二葉的輪廓清楚，帶露打呵欠的模樣討喜，微調朝向與上下留白後就適合戰鬥畫面。"
+ }
+}

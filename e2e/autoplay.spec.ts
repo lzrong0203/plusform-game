@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 type Snap = {
   map?: string; x: number; y: number; dialog: string | null; busy?: boolean; menu?: number | null; money?: number;
   npcs?: { id: string; x: number; y: number }[];
-  phase?: string; result?: string | null; enemy?: { hp: number; species: string }; sfx?: string[]; daze?: boolean; enemyShown?: boolean; rustles?: number;
+  phase?: string; result?: string | null; enemy?: { hp: number; species: string }; sfx?: string[]; daze?: boolean; enemyShown?: boolean; rustles?: number; habit?: string | null;
   /** 最近冒過的頭上符號，例 'cat:heart'（v0.2 阿橘的反應） */
   emotes?: string[];
   /** 地上還沒撿的作業（'page1@18,9'）、現在攤開的作業 */
@@ -436,6 +436,29 @@ test('打輸了：回到上次休息的地方，體力恢復', async ({ page }) 
   const g = await game(page);
   expect([g.map, g.x, g.y]).toEqual(['village_road', 23, 6]);
   expect(g.party.every((m) => m.hp > 1)).toBe(true);
+});
+
+// v0.5 習性：狀態一直寫在對方體力框下面。連打兩場（第一版的牌子第二場會當掉：場景物件重用，留著上一場被清掉的參照）
+test('習性：對方體力框下面寫狀態，連續兩場都進得了戰鬥', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await newGame(page, 11);
+  await pf(page, 'boost', 14);
+  for (const [sp, want] of [['tung', '回合飄走'], ['tetrapod', '傷害減半']] as const) {
+    await warp(page, 'village_road', 12, 8);
+    await pf(page, 'forceEncounter', sp, 12);
+    await tap(page, 'down');
+    await waitScene(page, 'battle');
+    expect(await battleTurn(page)).toBe('command');
+    expect((await snap(page)).habit).toContain(want);
+    await tap(page, 'down'); await tap(page, 'right'); await tap(page, 'confirm'); // 逃跑
+    for (let i = 0; i < 6 && (await pf(page, 'scene')) === 'battle'; i++) {
+      if ((await battleTurn(page)) === 'command') { await tap(page, 'down'); await tap(page, 'right'); await tap(page, 'confirm'); }
+    }
+    await waitScene(page, 'overworld');
+    await waitFree(page);
+  }
+  expect(errors).toEqual([]);
 });
 
 // v0.3 盲測：新夥伴要有用、要看得出來 → 戰鬥換島獸的選單寫「對牠有利／不利」

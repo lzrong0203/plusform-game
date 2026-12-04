@@ -1,4 +1,5 @@
 // 遊戲資料：怪獸、招式、屬性、道具都從 JSON 讀進來，這裡只定義形狀與載入時的檢查。
+import { HABITS, type HabitId } from './habit';
 import typesJson from '../data/types.json';
 import movesJson from '../data/moves.json';
 import monstersJson from '../data/monsters.json';
@@ -37,6 +38,8 @@ export interface SpeciesDef {
   home?: string;
   learnset: [number, string][];
   evolve?: { level: number; into: string };
+  /** 習性（v0.5）：當對方時的戰鬥小規則，見 src/core/habit.ts */
+  habit?: HabitId;
   dex: string;
   art: { front: string; back: string };
 }
@@ -134,6 +137,7 @@ export function validate(d: GameData): string[] {
     if (s.catchRate > 0 || s.id === 'orange_cat') for (const [, mv] of s.learnset) if (d.moves.get(mv)?.charge) errs.push(`怪獸 ${s.id} 是玩家會有的島獸，不能學蓄力大招：${mv}`);
     if (s.catchRate > 0 && !s.scared) errs.push(`怪獸 ${s.id} 會在野外遇到，要寫 scared（害怕的樣子）`);
     if (s.catchRate > 0 && !s.home) errs.push(`怪獸 ${s.id} 收得到，要寫 home（家在哪、誰在等）`);
+    if (s.habit && !(HABITS as readonly string[]).includes(s.habit)) errs.push(`怪獸 ${s.id} 的習性不存在：${s.habit}`);
   }
   for (const t of d.trainers.values()) {
     if (!t.party.length) errs.push(`訓練師 ${t.id} 沒有島獸`);

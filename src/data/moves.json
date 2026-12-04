@@ -235,6 +235,87 @@
     "fraction": 0.25
    },
    "text": "招式都用完時才會用：硬拚過去，自己也會受傷（扣最大體力的四分之一）。"
+  },
+  {
+   "id": "tea_mist",
+   "name": "茶園起霧",
+   "type": "rain",
+   "power": 45,
+   "accuracy": 100,
+   "pp": 25,
+   "effect": {
+    "kind": "stat",
+    "target": "foe",
+    "stat": "acc",
+    "delta": -1,
+    "chance": 30
+   },
+   "text": "茶園飄來一陣霧，可能讓對方看不清楚。"
+  },
+  {
+   "id": "petal_snow",
+   "name": "五月雪",
+   "type": "wind",
+   "power": 60,
+   "accuracy": 95,
+   "pp": 15,
+   "text": "滿天的油桐花瓣像雪一樣飄下來。"
+  },
+  {
+   "id": "frost_powder",
+   "name": "撒糖霜",
+   "type": "sun",
+   "power": 45,
+   "accuracy": 100,
+   "pp": 25,
+   "effect": {
+    "kind": "stat",
+    "target": "foe",
+    "stat": "acc",
+    "delta": -1,
+    "chance": 30
+   },
+   "text": "拍一拍身上的白糖霜，可能讓對方睜不開眼。"
+  },
+  {
+   "id": "wave_block",
+   "name": "擋浪",
+   "type": "plain",
+   "power": 0,
+   "accuracy": 100,
+   "pp": 15,
+   "effect": {
+    "kind": "stat",
+    "target": "self",
+    "stat": "def",
+    "delta": 1
+   },
+   "text": "四隻腳站穩，防禦上升。"
+  },
+  {
+   "id": "sand_whip",
+   "name": "揚沙",
+   "type": "wind",
+   "power": 50,
+   "accuracy": 95,
+   "pp": 20,
+   "effect": {
+    "kind": "stat",
+    "target": "foe",
+    "stat": "acc",
+    "delta": -1,
+    "chance": 30
+   },
+   "text": "颳起一陣沙，可能讓對方睜不開眼。"
+  },
+  {
+   "id": "tide_slap",
+   "name": "浪打",
+   "type": "rain",
+   "power": 55,
+   "accuracy": 100,
+   "pp": 20,
+   "text": "一波浪打過去。"
   }
  ]
 }

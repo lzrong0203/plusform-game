@@ -1,0 +1,53 @@
+{
+ "source": "gemini",
+ "file": "v05/gemini/mon_tea_bud.png",
+ "asset": "monster",
+ "style": "ehon",
+ "body": "mon_tea_bud",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v05/gemini/mon_tea_bud.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2048,
+    2048
+   ],
+   "bg_dev": 0.7,
+   "fg_frac": 0.201,
+   "parts": 1
+  }
+ ],
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 5,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "底部只有一截長莖，缺少短短的莖狀雙腳，站姿不明顯。",
+   "臉部接近正面，朝左的四分之三側面角度不明顯。"
+  ],
+  "verdict": "maybe",
+  "one_line": "一心二葉的輪廓清楚，茶芽打呵欠的表情討喜，補上短腳並讓臉稍微轉向左側，戰鬥站姿會更清楚。"
+ },
+ "gemini": {
+  "matches_brief": 3,
+  "style_fit": 4,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "缺少文字描述中要求的短小莖足結構",
+   "底部僅為單一花梗未處理站立姿態"
+  ],
+  "verdict": "maybe",
+  "one_line": "水彩繪本風格與一心二葉概念契合，但缺少站立小腳需補足。",
+  "_model": "gemini-3.8-flash"
+ }
+}

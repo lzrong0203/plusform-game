@@ -20,6 +20,7 @@ import { BAND, bottomBand, DESIGN_H, DESIGN_W, DialogBox, Menu, uiOffset } from 
 import { COMPACT, flatCamera, viewSize } from '../ui/view';
 import { startRain, stopRain } from '../ui/rain';
 import { showEmote } from '../ui/emote';
+import { habitCatchMul, habitLabel } from '../core/habit';
 
 const MSG_AUTO = 1100;
 
@@ -49,6 +50,8 @@ export class BattleScene extends Phaser.Scene {
   // 手機（COMPACT）的下方介面比較高，玩家狀態框頂在 y=344：敵方往上挪，腳底和影子才不會被框蓋住
   private home: Record<Side, { x: number; y: number }> = { player: { x: 250, y: 470 }, enemy: { x: 720, y: COMPACT ? 318 : 352 } };
   private boxes: Record<Side, InfoBox> = {} as never;
+  /** 對方的習性狀態（v0.5）：貼在對方體力框下面的小牌子，一直看得到 */
+  private habitTag?: { g: Phaser.GameObjects.Graphics; text: Phaser.GameObjects.Text };
   private phase: 'intro' | 'command' | 'learn' | 'anim' | 'done' = 'intro';
   private theme!: Theme;
   private bg!: Phaser.GameObjects.Image;
@@ -79,6 +82,12 @@ export class BattleScene extends Phaser.Scene {
     this.reopenMenu = null;
     this.shown = { player: 0, enemy: 0 };
     this.phase = 'intro';
+    // 場景物件每場戰鬥都是同一個：上一場畫的東西已經被清掉了，留著舊的參照，第二場一 setText 就當掉
+    // （v0.5 習性牌子第一版就是這樣：第一場正常，第二場進不了戰鬥）
+    this.habitTag = undefined;
+    this.daze = undefined;
+    this.tremble = null;
+    this.calmPulse = false;
   }
 
   create() {
@@ -100,6 +109,7 @@ export class BattleScene extends Phaser.Scene {
     if (activeMon(this.st.player).species !== 'orange_cat') this.sprites.player.setFlipX(true);
 
     this.boxes.enemy = this.makeBox('enemy', { x: 40, y: 36, w: 380, h: 96 });
+    this.refreshHabit();
     this.boxes.player = this.makeBox('player', { x: bottomBand(this).right - 384, y: BAND.y - 104, w: 384, h: 96 });
     this.dialog = new DialogBox(this, t);
     this.promptPanel = this.add.graphics().setDepth(900);
@@ -234,6 +244,34 @@ export class BattleScene extends Phaser.Scene {
     }
   }
 
+  /** 習性的小牌子：對方體力框正下方（Codex 審查：預告一翻頁就得靠記憶，狀態要一直留在體力條旁） */
+  private refreshHabit() {
+    const label = this.habitText();
+    const t = this.theme;
+    if (!label) { this.habitTag?.g.setVisible(false); this.habitTag?.text.setVisible(false); return; }
+    if (!this.habitTag) {
+      this.habitTag = {
+        g: this.add.graphics().setDepth(800),
+        text: this.add.text(0, 0, '', textStyle(t, t.smallSize)).setOrigin(0, 0.5).setDepth(801),
+      };
+    }
+    const { g, text } = this.habitTag;
+    const r = this.boxes.enemy.rect;
+    text.setText(label).setVisible(true);
+    const w = text.width + 32, h = t.smallSize + 18, y = r.y + r.h + 6;
+    g.clear().setVisible(true);
+    drawPanel(g, t, r.x, y, w, h);
+    text.setPosition(r.x + 16, y + h / 2);
+  }
+
+  private habitText(): string | null {
+    if (this.shown.enemy !== this.st.enemy.active) return null; // 換下一隻的動畫還沒播到
+    const m = activeMon(this.st.enemy);
+    if (m.hp <= 0 || this.st.result) return null;
+    const d = data();
+    return habitLabel(this.st.habit, m.status === 'soaked', (id) => d.moves.get(id)?.name ?? id);
+  }
+
   // ---------- 選單 ----------
   private showPrompt(text: string) {
     this.promptPanel.setVisible(true);
@@ -269,6 +307,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private commandMenu() {
+    this.refreshHabit();
     if (needSwitch(this.st)) return this.partyMenu(true);
     this.phase = 'command';
     this.showPrompt(`${displayName(activeMon(this.st.player))}要做什麼？`);
@@ -280,7 +319,7 @@ export class BattleScene extends Phaser.Scene {
       const d = data();
       for (const [id, n] of Object.entries(session.game.bag)) {
         const it = d.items.get(id);
-        if (n && n > 0 && it?.kind === 'capture') best = Math.max(best, captureChance(activeMon(this.st.enemy), it.bonus));
+        if (n && n > 0 && it?.kind === 'capture') best = Math.max(best, captureChance(activeMon(this.st.enemy), it.bonus, data(), habitCatchMul(this.st.habit)));
       }
     }
     const itemSub = best > 0 ? `撐傘約 ${Math.round(best * 100)}%` : undefined;
@@ -328,7 +367,7 @@ export class BattleScene extends Phaser.Scene {
     const items = ids.map((id) => {
       const it = d.items.get(id)!;
       let sub = `剩 ${bag[id]} 個`;
-      if (it.kind === 'capture') sub += wild ? `　收服機會約 ${Math.round(captureChance(activeMon(this.st.enemy), it.bonus) * 100)}%` : '　這場不能用';
+      if (it.kind === 'capture') sub += wild ? `　收服機會約 ${Math.round(captureChance(activeMon(this.st.enemy), it.bonus, data(), habitCatchMul(this.st.habit)) * 100)}%` : '　這場不能用';
       // 體力滿的時候補品反灰：12/04 v0.2.1 錄影裡喝了一瓶「恢復了 0 點體力」，白白浪費一回合和一瓶
       if (it.kind === 'heal' && full) sub += '　體力是滿的';
       return { label: it.name, sub, disabled: (it.kind === 'capture' && !wild) || (it.kind === 'heal' && full) };
@@ -476,6 +515,8 @@ export class BattleScene extends Phaser.Scene {
   private async play(events: BattleEvent[]) {
     const rm = reducedMotion();
     for (const e of events) {
+      // 習性的牌子：核心已經算到回合結束了，播到一半就換字會先劇透（「退潮」比「潮水退了」早出現）；回到指令時再換
+      if (e.t === 'faint' || e.t === 'switch' || e.t === 'end') this.refreshHabit();
       switch (e.t) {
         case 'msg':
           await this.dialog.show([e.text], MSG_AUTO);
@@ -768,6 +809,7 @@ export class BattleScene extends Phaser.Scene {
       menu: this.menu ? this.menu.index : null,
       sfx: sfxLog.slice(-10),
       daze: !!this.daze,
+      habit: this.habitText(),
       enemyShown: this.sprites.enemy.visible && this.sprites.enemy.alpha > 0.5,
       menuItems: this.menu ? this.menu.entries : null,
       itemColor: this.phase === 'command' ? this.menu?.colorOf(1) ?? null : null,

@@ -1,0 +1,52 @@
+{
+ "source": "gemini",
+ "file": "v05/gemini/mon_persimmon.png",
+ "asset": "monster",
+ "style": "ehon",
+ "body": "mon_persimmon",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v05/gemini/mon_persimmon.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2048,
+    2048
+   ],
+   "bg_dev": 0.5,
+   "fg_frac": 0.381,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 3,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "角色視角接近正向，未完全符合朝左側身四分之三角度之要求"
+  ],
+  "verdict": "keep",
+  "one_line": "柿餅質感與手繪水彩風格極佳，角色討喜且去背容易，唯視角稍偏正面。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 5,
+  "game_ready": 4,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "餅身偏厚、輪廓近圓，少了日曬柿餅的扁塌感。",
+   "右側糖霜聚成大片白斑，縮小後較難看出細粉質感。"
+  ],
+  "verdict": "maybe",
+  "one_line": "四瓣柿蒂和瞇眼曬太陽的神情很討喜，將餅身稍微壓扁會更像新竹柿餅。"
+ }
+}

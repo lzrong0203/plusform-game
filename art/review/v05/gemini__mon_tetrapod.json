@@ -1,0 +1,50 @@
+{
+ "source": "gemini",
+ "file": "v05/gemini/mon_tetrapod.png",
+ "asset": "monster",
+ "style": "ehon",
+ "body": "mon_tetrapod",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v05/gemini/mon_tetrapod.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2048,
+    2048
+   ],
+   "bg_dev": 0.1,
+   "fg_frac": 0.369,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 5,
+  "style_fit": 5,
+  "game_ready": 5,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "消波塊造型精準且極具在地特色，水彩質感與神情拿捏出色，可直接去背使用。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 5,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "兩側支腳的藤壺偏多，縮小後容易連成一串白點。",
+   "輪廓線偏灰，暖褐色鉛筆線的色感較弱。"
+  ],
+  "verdict": "keep",
+  "one_line": "三腳撐地、一腳朝天的輪廓讓人一眼認出消波塊，厚眉配上微翹的嘴角，顯得倔強又討喜。"
+ }
+}

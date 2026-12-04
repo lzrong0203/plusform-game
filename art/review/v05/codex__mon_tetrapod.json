@@ -1,0 +1,51 @@
+{
+ "source": "codex",
+ "file": "v05/codex/mon_tetrapod.png",
+ "asset": "monster",
+ "style": "ehon",
+ "body": "mon_tetrapod",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v05/codex/mon_tetrapod.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    1254,
+    1254
+   ],
+   "bg_dev": 0.6,
+   "fg_frac": 0.47,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 5,
+  "game_ready": 5,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "完美結合台灣消波塊特色與溫暖繪本風格，神情倔強可愛且背景純淨易去背。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 5,
+  "game_ready": 4,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "混凝土整體偏橘褐，灰色只在陰影處較明顯。",
+   "全身約占畫面高度九成，上下留白比指定的八成構圖少。",
+   "右後腳與右前腳重疊，縮小後較難分辨。"
+  ],
+  "verdict": "maybe",
+  "one_line": "粗眉和微笑讓消波塊顯得倔強又親人，將主色調回暖灰便更有港邊混凝土的質感。"
+ }
+}

@@ -232,6 +232,240 @@
     "front": "stone_lion_front",
     "back": "stone_lion_front"
    }
+  },
+  {
+   "id": "tea_bud",
+   "name": "茶米仔",
+   "type": "rain",
+   "habit": "sleepy",
+   "base": {
+    "hp": 50,
+    "atk": 42,
+    "def": 52,
+    "spd": 40
+   },
+   "catchRate": 180,
+   "baseExp": 64,
+   "scared": "縮在茶樹底下打瞌睡，頭一點一點",
+   "home": "茶米仔是山上茶園的。阿婆說，今年的春茶還靠牠。",
+   "learnset": [
+    [
+     1,
+     "bump"
+    ],
+    [
+     1,
+     "splash"
+    ],
+    [
+     10,
+     "tea_mist"
+    ],
+    [
+     14,
+     "afternoon_rain"
+    ]
+   ],
+   "dex": "茶園裡的一心二葉。很愛睏，霧越濃睡得越香。",
+   "art": {
+    "front": "tea_bud_front",
+    "back": "tea_bud_front"
+   }
+  },
+  {
+   "id": "tung",
+   "name": "油桐仔",
+   "type": "wind",
+   "habit": "drift",
+   "base": {
+    "hp": 44,
+    "atk": 52,
+    "def": 40,
+    "spd": 62
+   },
+   "catchRate": 200,
+   "baseExp": 62,
+   "scared": "被風吹得一直往上飄，抓不住樹枝",
+   "home": "油桐仔是山路旁那棵老油桐的。五月的時候，整條路都是白的。",
+   "learnset": [
+    [
+     1,
+     "gust"
+    ],
+    [
+     1,
+     "glare"
+    ],
+    [
+     11,
+     "petal_snow"
+    ],
+    [
+     15,
+     "tangle"
+    ]
+   ],
+   "dex": "一朵油桐花變的小獸。很輕，起風就飄走，落地的時候像下雪。",
+   "art": {
+    "front": "tung_front",
+    "back": "tung_front"
+   }
+  },
+  {
+   "id": "persimmon",
+   "name": "柿餅仔",
+   "type": "sun",
+   "habit": "sunbath",
+   "base": {
+    "hp": 58,
+    "atk": 48,
+    "def": 50,
+    "spd": 34
+   },
+   "catchRate": 170,
+   "baseExp": 66,
+   "scared": "躲在竹篩上，一直往有太陽的地方挪",
+   "home": "柿餅仔是曬柿場竹篩上的。少一顆，阿伯數得出來。",
+   "learnset": [
+    [
+     1,
+     "bump"
+    ],
+    [
+     1,
+     "curl"
+    ],
+    [
+     10,
+     "frost_powder"
+    ],
+    [
+     14,
+     "scorch"
+    ]
+   ],
+   "dex": "曬得扁扁的柿餅，身上有一層白糖霜。最愛曬太陽，淋到雨會很沮喪。",
+   "art": {
+    "front": "persimmon_front",
+    "back": "persimmon_front"
+   }
+  },
+  {
+   "id": "tetrapod",
+   "name": "消波塊仔",
+   "type": "plain",
+   "habit": "sturdy",
+   "base": {
+    "hp": 62,
+    "atk": 50,
+    "def": 80,
+    "spd": 20
+   },
+   "catchRate": 150,
+   "baseExp": 72,
+   "scared": "四隻腳卡在堤防邊，浪一來就晃",
+   "home": "消波塊仔是堤防最外面那一排的。牠不在，浪就打進港了。",
+   "learnset": [
+    [
+     1,
+     "bump"
+    ],
+    [
+     1,
+     "wave_block"
+    ],
+    [
+     13,
+     "stone_bash"
+    ],
+    [
+     16,
+     "roll"
+    ]
+   ],
+   "dex": "四隻腳的水泥塊，身上長青苔。很固執，只有大浪推得動。",
+   "art": {
+    "front": "tetrapod_front",
+    "back": "tetrapod_front"
+   }
+  },
+  {
+   "id": "casuarina",
+   "name": "木麻黃仔",
+   "type": "wind",
+   "habit": "mimic",
+   "base": {
+    "hp": 50,
+    "atk": 54,
+    "def": 46,
+    "spd": 56
+   },
+   "catchRate": 170,
+   "baseExp": 68,
+   "scared": "躲在防風林裡，偷偷學你的動作",
+   "home": "木麻黃仔是防風林的。林子裡缺了一棵的那個洞，就是牠的位置。",
+   "learnset": [
+    [
+     1,
+     "gust"
+    ],
+    [
+     1,
+     "glare"
+    ],
+    [
+     12,
+     "sand_whip"
+    ],
+    [
+     16,
+     "mountain_wind"
+    ]
+   ],
+   "dex": "海邊防風林的小樹，永遠斜斜地對著海風。很愛學別人。",
+   "art": {
+    "front": "casuarina_front",
+    "back": "casuarina_front"
+   }
+  },
+  {
+   "id": "agar",
+   "name": "石花仔",
+   "type": "rain",
+   "habit": "tide",
+   "base": {
+    "hp": 54,
+    "atk": 46,
+    "def": 48,
+    "spd": 46
+   },
+   "catchRate": 160,
+   "baseExp": 66,
+   "scared": "抱著礁石，浪一來就縮起來",
+   "home": "石花仔是退潮時那片礁石上的。阿嬤說，夏天的石花凍就是牠的親戚。",
+   "learnset": [
+    [
+     1,
+     "splash"
+    ],
+    [
+     1,
+     "curl"
+    ],
+    [
+     12,
+     "tide_slap"
+    ],
+    [
+     16,
+     "juicy"
+    ]
+   ],
+   "dex": "貼在礁石上的石花菜，紅紅的、透透的。退潮的時候最好找。",
+   "art": {
+    "front": "agar_front",
+    "back": "agar_front"
+   }
   }
  ]
 }

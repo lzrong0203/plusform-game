@@ -1,0 +1,53 @@
+{
+ "source": "gemini",
+ "file": "v05/gemini/mon_agar.png",
+ "asset": "monster",
+ "style": "ehon",
+ "body": "mon_agar",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v05/gemini/mon_agar.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2048,
+    2048
+   ],
+   "bg_dev": 0.2,
+   "fg_frac": 0.421,
+   "parts": 1
+  }
+ ],
+ "codex": {
+  "matches_brief": 3,
+  "style_fit": 4,
+  "game_ready": 3,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "頭頂幾束藻絲粗厚，末端分叉像珊瑚角，削弱了石花菜細羽狀的特徵。",
+   "臉部接近正面，朝左的四分之三側面角度不明顯。",
+   "水滴偏多，右側細絲與淡色水滴縮小後容易糊在一起。"
+  ],
+  "verdict": "maybe",
+  "one_line": "抱石的姿勢和笑臉很討喜，把頭頂的粗叉改成細密、柔軟的羽狀藻絲，石花菜的形象會更鮮明。"
+ },
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "部分藻絲質地略偏向獸毛感"
+  ],
+  "verdict": "keep",
+  "one_line": "水彩質感細緻且造型討喜，良好呈現石花菜抱石的意象。",
+  "_model": "gemini-3.8-flash"
+ }
+}

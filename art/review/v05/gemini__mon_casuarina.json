@@ -1,0 +1,55 @@
+{
+ "source": "gemini",
+ "file": "v05/gemini/mon_casuarina.png",
+ "asset": "monster",
+ "style": "ehon",
+ "body": "mon_casuarina",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v05/gemini/mon_casuarina.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2048,
+    2048
+   ],
+   "bg_dev": 0.0,
+   "fg_frac": 0.379,
+   "parts": 1
+  }
+ ],
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 5,
+  "game_ready": 3,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "臉朝畫面右側，與指定的左向姿勢相反。",
+   "角色約占畫面高度九成，比指定的八成更滿。",
+   "抬起的枝條與樹冠重疊，縮小後難以看出模仿動作。",
+   "外緣的灰綠細枝密集，淡色枝尖在去背時容易流失。"
+  ],
+  "verdict": "maybe",
+  "one_line": "風吹偏的針狀樹冠和探頭的笑臉讓這株木麻黃很討喜，轉為左向並讓抬起的枝條露出清楚輪廓，會更適合戰鬥畫面。"
+ },
+ "gemini": {
+  "matches_brief": 3,
+  "style_fit": 4,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "角色朝向右側，與需求要求的朝左不符",
+   "底部帶有沙堆結構，需額外去背處理"
+  ],
+  "verdict": "maybe",
+  "one_line": "水彩手繪質感優秀且神態討喜，惟角色朝向相反且帶有地面沙堆需修正。",
+  "_model": "gemini-3.8-flash"
+ }
+}

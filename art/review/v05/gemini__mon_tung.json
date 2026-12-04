@@ -1,0 +1,55 @@
+{
+ "source": "gemini",
+ "file": "v05/gemini/mon_tung.png",
+ "asset": "monster",
+ "style": "ehon",
+ "body": "mon_tung",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v05/gemini/mon_tung.png",
+   "pass": false,
+   "reasons": [
+    "主體有 3 塊，預期 1 塊（多了可能是多畫了東西或字）"
+   ],
+   "size": [
+    2048,
+    2048
+   ],
+   "bg_dev": 0.0,
+   "fg_frac": 0.332,
+   "parts": 3
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 5,
+  "game_ready": 5,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "底部帶有兩隻類似小腳的瓣狀分岔，與需求中完全無腳的描述略有出入"
+  ],
+  "verdict": "keep",
+  "one_line": "完美呈現油桐花特徵與溫潤繪本水彩風格，角色神態討喜且輪廓乾淨易去背。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 5,
+  "game_ready": 4,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "臉部接近正面，朝左的四分之三側身角度不明顯。",
+   "兩隻小手像額外疊上的花瓣，和主花瓣的捲邊缺少連接。",
+   "下緣兩片尖瓣形似雙腳，削弱了無腿漂浮的輪廓。"
+  ],
+  "verdict": "maybe",
+  "one_line": "五瓣桐花的粉紅花心與金黃花蕊很討喜，若讓臉更朝左、收起腳形尖瓣，迎風飄浮的姿態會更清楚。"
+ }
+}

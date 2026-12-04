@@ -1,0 +1,54 @@
+{
+ "source": "codex",
+ "file": "v05/codex/mon_casuarina.png",
+ "asset": "monster",
+ "style": "ehon",
+ "body": "mon_casuarina",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v05/codex/mon_casuarina.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    1254,
+    1254
+   ],
+   "bg_dev": 0.7,
+   "fg_frac": 0.397,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "針葉細節過密縮小後易模糊",
+   "底部帶有沙堆需額外去背整理"
+  ],
+  "verdict": "maybe",
+  "one_line": "角色動態與木麻黃特徵表現良好，但細部線條過細需調整以適應遊戲縮放。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 5,
+  "game_ready": 3,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "樹冠到沙丘幾乎占滿畫面高度，上下留白少於指定比例。",
+   "白底可見淡淡紙紋，細枝間的空隙較難去背。",
+   "右側枝葉細密重疊，縮成戰鬥圖時容易糊成一片。"
+  ],
+  "verdict": "maybe",
+  "one_line": "側望的笑臉和模仿手勢很討喜，將迎風枝葉整理成幾束清楚的輪廓，會更適合戰鬥畫面。"
+ }
+}

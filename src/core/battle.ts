@@ -2,6 +2,7 @@
 import { data, type GameData, type MoveDef, type StageKey, type StatusId } from './data';
 import { displayName, gainExp, maxHp, stats, type LevelUpResult, type Mon } from './monster';
 import type { Rng } from './rng';
+import { habitCatchMul, initHabit, TIDE_EVERY, type HabitState } from './habit';
 
 export type Side = 'player' | 'enemy';
 
@@ -29,6 +30,8 @@ export interface BattleState {
   participants: string[];
   /** 野生的島獸體力剩一半以下時，提示過「可以撐傘了」（每場只提示一次） */
   calmHinted: boolean;
+  /** 對方現在這隻的習性（v0.5，src/core/habit.ts）；換下一隻時重來 */
+  habit: HabitState | null;
   result: null | 'win' | 'lose' | 'run' | 'caught';
 }
 
@@ -74,6 +77,7 @@ export function startBattle(playerParty: Mon[], enemyParty: Mon[], wild: boolean
     runAttempts: 0,
     participants: [playerParty[first].uid],
     calmHinted: false,
+    habit: initHabit(data().species.get(enemyParty[0].species)?.habit),
     result: null,
   };
 }
@@ -138,6 +142,11 @@ function applyDamage(st: BattleState, side: Side, amount: number, ev: BattleEven
   const dealt = Math.min(m.hp, amount);
   m.hp -= dealt;
   ev.push({ t: 'damage', side, amount: dealt, hp: m.hp, maxHp: maxHp(m, d), eff, crit });
+  const h = st.habit;
+  if (side === 'enemy' && h?.id === 'sleepy' && h.asleep && dealt > 0 && m.hp > 0) {
+    h.asleep = false;
+    ev.push({ t: 'msg', text: `${displayName(m, d)}被打醒了！` });
+  }
 }
 
 function changeStage(st: BattleState, side: Side, stat: StageKey, delta: number, ev: BattleEvent[], d: GameData) {
@@ -200,9 +209,22 @@ function applyEffect(st: BattleState, user: Side, move: MoveDef, rng: Rng, ev: B
 function useMove(st: BattleState, side: Side, index: number, rng: Rng, ev: BattleEvent[], d: GameData) {
   const f = st[side];
   const m = activeMon(f);
-  const slot = index >= 0 ? m.moves[index] : null; // -1：招式都用完了，硬拚
-  const move = d.moves.get(slot ? slot.id : STRUGGLE)!;
   const name = displayName(m, d);
+  const h = side === 'enemy' ? st.habit : null;
+  if (h?.id === 'sleepy' && h.asleep) {
+    ev.push({ t: 'msg', text: `${name}睡得頭一點一點……` });
+    return;
+  }
+  let copied: string | null = null;
+  if (h?.id === 'mimic') {
+    if (!h.copy) {
+      ev.push({ t: 'msg', text: `${name}想學你，可是學不會，愣在那裡。` });
+      return;
+    }
+    copied = h.copy;
+  }
+  const slot = copied ? null : index >= 0 ? m.moves[index] : null; // -1：招式都用完了，硬拚
+  const move = d.moves.get(copied ?? (slot ? slot.id : STRUGGLE))!;
   if (f.dizzy > 0) {
     f.dizzy -= 1;
     if (f.dizzy === 0) {
@@ -229,7 +251,7 @@ function useMove(st: BattleState, side: Side, index: number, rng: Rng, ev: Battl
   } else if (side === 'enemy') f.cooldown = null;
   if (slot) slot.pp = Math.max(0, slot.pp - 1);
   ev.push({ t: 'move', side, moveId: move.id });
-  ev.push({ t: 'msg', text: `${name}使出了${move.name}！` });
+  ev.push({ t: 'msg', text: copied ? `${name}學你使出了${move.name}！` : `${name}使出了${move.name}！` });
   const foe = other(side);
   const accMul = stageMul(f.stages.acc);
   if (!rng.chance((move.accuracy / 100) * accMul)) {
@@ -240,11 +262,21 @@ function useMove(st: BattleState, side: Side, index: number, rng: Rng, ev: Battl
   if (move.power > 0) {
     const crit = rng.chance(1 / 16);
     const roll = 0.85 + rng.next() * 0.15;
-    const { damage, eff } = calcDamage(m, f.stages, activeMon(st[foe]), st[foe].stages, move, roll, crit, d);
+    const { damage: raw, eff } = calcDamage(m, f.stages, activeMon(st[foe]), st[foe].stages, move, roll, crit, d);
+    const fh = foe === 'enemy' ? st.habit : null;
+    const hard = fh?.id === 'sturdy' && !fh.wobble;
+    const damage = hard ? Math.max(1, Math.floor(raw / 2)) : raw;
     applyDamage(st, foe, damage, ev, eff, crit, d);
     if (crit) ev.push({ t: 'msg', text: '打到要害了！' });
     if (eff > 1) ev.push({ t: 'msg', text: '效果很好！' });
     else if (eff < 1) ev.push({ t: 'msg', text: '效果不太好……' });
+    const target = activeMon(st[foe]);
+    if (hard && target.hp > 0) ev.push({ t: 'msg', text: `${displayName(target, d)}硬梆梆的，只打掉一點點。` });
+    if (fh?.id === 'sunbath' && move.type === 'rain' && target.hp > 0 && target.status !== 'soaked') {
+      target.status = 'soaked';
+      ev.push({ t: 'status', side: foe, status: 'soaked' });
+      ev.push({ t: 'msg', text: `${displayName(target, d)}被雨淋濕了，曬不乾！` });
+    }
   }
   applyEffect(st, side, move, rng, ev, d);
 }
@@ -278,10 +310,10 @@ export function chooseEnemyMove(st: BattleState, rng: Rng, d: GameData = data())
 }
 
 /** 收服：體力越少、捕獲率越高、傘越好越容易。回傳搖了幾下（0–3）和成不成功。 */
-export function captureRoll(target: Mon, bonus: number, rng: Rng, d: GameData = data()): { shakes: number; success: boolean } {
+export function captureRoll(target: Mon, bonus: number, rng: Rng, d: GameData = data(), habitMul = 1): { shakes: number; success: boolean } {
   const s = d.species.get(target.species)!;
   const mx = maxHp(target, d);
-  const statusBonus = target.status ? 1.5 : 1;
+  const statusBonus = Math.max(target.status ? 1.5 : 1, habitMul);
   const a = ((3 * mx - 2 * target.hp) * s.catchRate * bonus * statusBonus) / (3 * mx);
   const p = Math.min(1, a / 255);
   if (p >= 1) return { shakes: 3, success: true };
@@ -291,10 +323,10 @@ export function captureRoll(target: Mon, bonus: number, rng: Rng, d: GameData = 
   return { shakes, success: shakes === 3 };
 }
 
-export function captureChance(target: Mon, bonus: number, d: GameData = data()): number {
+export function captureChance(target: Mon, bonus: number, d: GameData = data(), habitMul = 1): number {
   const s = d.species.get(target.species)!;
   const mx = maxHp(target, d);
-  const a = ((3 * mx - 2 * target.hp) * s.catchRate * bonus * (target.status ? 1.5 : 1)) / (3 * mx);
+  const a = ((3 * mx - 2 * target.hp) * s.catchRate * bonus * Math.max(target.status ? 1.5 : 1, habitMul)) / (3 * mx);
   return Math.min(1, a / 255);
 }
 
@@ -343,6 +375,7 @@ function checkFaints(st: BattleState, ev: BattleEvent[], d: GameData): void {
     st.enemy.dizzy = 0;
     st.enemy.charging = null;
     st.enemy.cooldown = null;
+    st.habit = initHabit(d.species.get(activeMon(st.enemy).species)?.habit);
     ev.push({ t: 'switch', side: 'enemy', index: next });
     ev.push({ t: 'msg', text: `${st.foe?.name ?? '對方'}派出了${displayName(activeMon(st.enemy), d)}！` });
   }
@@ -413,7 +446,7 @@ export function resolveTurn(st: BattleState, action: Action, rng: Rng, bag: Reco
         ev.push({ t: 'msg', text: st.foe?.guardian ? `${st.foe.name}不肯躲進傘裡！` : '別人的島獸不能收服！' });
       } else {
         const target = activeMon(st.enemy);
-        const r = captureRoll(target, item.bonus, rng, d);
+        const r = captureRoll(target, item.bonus, rng, d, habitCatchMul(st.habit));
         ev.push({ t: 'msg', text: `撐開了${item.name}！` });
         ev.push({ t: 'throw', itemId: item.id, shakes: r.shakes, success: r.success });
         if (r.success) {
@@ -423,6 +456,10 @@ export function resolveTurn(st: BattleState, action: Action, rng: Rng, bag: Reco
           return ev;
         }
         ev.push({ t: 'msg', text: ['牠跑出來了！', '差一點點！', '可惜，就差一點！'][Math.min(2, r.shakes)] });
+        if (st.habit?.id === 'sleepy' && st.habit.asleep) {
+          st.habit.asleep = false;
+          ev.push({ t: 'msg', text: `${displayName(target, d)}被傘的聲音吵醒了！` });
+        }
       }
     } else {
       const m = st.player.party[action.targetIndex ?? st.player.active];
@@ -467,8 +504,63 @@ export function resolveTurn(st: BattleState, action: Action, rng: Rng, bag: Reco
     endOfTurn(st, ev, d);
     checkFaints(st, ev, d);
   }
+  if (!st.result) habitEndOfTurn(st, action, ev, d);
   if (!st.result) calmHint(st, bag, ev, d);
   return ev;
+}
+
+/** 習性的回合結束：曬太陽補血、飄高一點、浪推一下、記下要學的招、漲退潮 */
+function habitEndOfTurn(st: BattleState, action: Action, ev: BattleEvent[], d: GameData) {
+  const h = st.habit;
+  if (!h) return;
+  const m = activeMon(st.enemy);
+  if (m.hp <= 0) return;
+  const name = displayName(m, d);
+  switch (h.id) {
+    case 'sunbath': {
+      const mx = maxHp(m, d);
+      if (m.status === 'soaked' || m.hp >= mx) break;
+      const amt = Math.min(mx - m.hp, Math.max(1, Math.floor(mx / 8)));
+      m.hp += amt;
+      ev.push({ t: 'heal', side: 'enemy', amount: amt, hp: m.hp, maxHp: mx });
+      ev.push({ t: 'msg', text: `${name}曬著太陽，恢復了一點體力。` });
+      break;
+    }
+    case 'drift':
+      h.turnsLeft = (h.turnsLeft ?? 1) - 1;
+      if (h.turnsLeft <= 0) {
+        st.result = 'run';
+        ev.push({ t: 'msg', text: `${name}被風吹走了……` });
+        ev.push({ t: 'end', result: 'run' });
+      } else ev.push({ t: 'msg', text: `${name}又飄高了一點……` });
+      break;
+    case 'sturdy':
+      h.wobble = !h.wobble;
+      if (h.wobble) ev.push({ t: 'msg', text: `浪打過來，${name}晃了一下！現在打得動。` });
+      else ev.push({ t: 'msg', text: `${name}又站穩了。` });
+      break;
+    case 'mimic': {
+      const mv = action.kind === 'move' ? d.moves.get(action.index >= 0 ? activeMon(st.player).moves[action.index]?.id ?? STRUGGLE : STRUGGLE) : null;
+      h.copy = mv && mv.power > 0 ? mv.id : null;
+      break;
+    }
+    case 'tide':
+      if (h.low) {
+        h.low = false;
+        h.ebb = 0;
+        ev.push({ t: 'msg', text: '潮水又漲上來了。' });
+      } else {
+        h.ebb = (h.ebb ?? 0) + 1;
+        if (h.ebb >= TIDE_EVERY) {
+          h.low = true;
+          h.ebb = 0;
+          ev.push({ t: 'msg', text: `潮水退了，礁石露出來，${name}看起來想找地方躲！` });
+        }
+      }
+      break;
+    case 'sleepy':
+      break;
+  }
 }
 
 /**

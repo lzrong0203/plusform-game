@@ -1,0 +1,53 @@
+{
+ "source": "codex",
+ "file": "v05/codex/mon_tung.png",
+ "asset": "monster",
+ "style": "ehon",
+ "body": "mon_tung",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v05/codex/mon_tung.png",
+   "pass": false,
+   "reasons": [
+    "主體有 2 塊，預期 1 塊（多了可能是多畫了東西或字）"
+   ],
+   "size": [
+    1254,
+    1254
+   ],
+   "bg_dev": 0.7,
+   "fg_frac": 0.368,
+   "parts": 2
+  }
+ ],
+ "gemini": {
+  "matches_brief": 5,
+  "style_fit": 5,
+  "game_ready": 4,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "完美體現油桐花化身怪物的設定，繪本水彩質感與神態極為出彩，去背時需注意周邊碎花瓣。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 3,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "花心與五瓣接近正面，朝左的四分之三側視角不明顯。",
+   "花體約占畫高九成，右側花瓣貼近畫緣。",
+   "白底可見淡淡紙紋，花瓣外緣的暖棕線條偏淡，去背時容易吃掉瓣尖。"
+  ],
+  "verdict": "maybe",
+  "one_line": "兩瓣捲成小手，搭配歪斜的笑臉，很有桐花乘風飄動的神情，稍微拉開白瓣與底色的明暗差就更適合戰鬥畫面。"
+ }
+}

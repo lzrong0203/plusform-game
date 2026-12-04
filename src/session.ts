@@ -32,6 +32,8 @@ export const session = {
   encounters: params.get('encounters') !== '0',
   /** 自動試玩可以讓下一步必定遇敵 */
   forceEncounter: false,
+  /** 自動試玩指定遇到哪一種、幾級（測習性用）；用一次就清掉 */
+  forceSpecies: null as { species: string; level: number } | null,
   debugGrid: params.get('debug') === '1',
   get theme(): Theme {
     return fitTheme(THEMES[this.set.style]);
