@@ -5,7 +5,7 @@ import { music } from './audio';
 import { measureSfx, sfxWav, SFX_NAMES, type Sfx } from './sfx';
 import { OverworldScene } from './scenes/Overworld';
 import { BattleScene } from './scenes/Battle';
-import { expForLevel, gainExp, restore } from './core/monster';
+import { createMon, expForLevel, gainExp, restore } from './core/monster';
 import { TitleScene } from './scenes/Title';
 import { saveGame, session, startSession, type ArtSet } from './session';
 import { RES } from './ui/view';
@@ -218,6 +218,12 @@ function exposeTestHooks(game: Phaser.Game) {
     },
     /** 隊伍體力剩 1（測打輸） */
     weaken: () => { for (const m of session.game.party) m.hp = 1; },
+    /** 隊伍加一隻（測隊伍選單、換上場、習性用；已經 6 隻就不加） */
+    addMon: (species: string, level = 5) => {
+      if (session.game.party.length >= 6) return false;
+      session.game.party.push(createMon(species, level));
+      return true;
+    },
     /** 現在放哪首（錄影時拿來配音樂） */
     bgm: () => music.playing,
     /** 直接傳送到某張地圖（存檔也跟著改） */

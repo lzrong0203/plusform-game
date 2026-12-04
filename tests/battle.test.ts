@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { data, validate } from '../src/core/data';
 import { outOfMoves,
-  calcDamage, captureChance, captureRoll, chooseEnemyMove, effectiveness, expReward, forcedSwitch, needSwitch,
+  calcDamage, captureChance, captureRoll, chooseEnemyMove, effectiveness, expReward, forcedSwitch, matchup, needSwitch,
   resolveTurn, stageMul, startBattle, activeMon, type BattleEvent,
 } from '../src/core/battle';
 import { createMon, expForLevel, gainExp, maxHp, movesAtLevel, restore, stat, stats } from '../src/core/monster';
@@ -25,6 +25,12 @@ describe('資料', () => {
 });
 
 describe('屬性相剋', () => {
+  it('隊伍選單的有利／不利：照我方這隻的屬性', () => {
+    expect(matchup('wind', 'rain')).toBe('good'); // 風吹仔對蓮霧仔
+    expect(matchup('rain', 'wind')).toBe('bad');
+    expect(matchup('sun', 'sun')).toBe(null); // 同屬性互打都減半，不算誰有利
+    expect(matchup('plain', 'rain')).toBe(null);
+  });
   it('雨剋晴、風剋雨、晴剋風', () => {
     expect(effectiveness('rain', 'sun')).toBe(2);
     expect(effectiveness('wind', 'rain')).toBe(2);

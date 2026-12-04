@@ -97,6 +97,14 @@ export function effectiveness(moveType: string, defType: string, d: GameData = d
   return d.chart[moveType]?.[defType] ?? 1;
 }
 
+/** 隊伍選單用：我方這隻（照牠自己的屬性）對上對方，誰占便宜。牠的屬性打對方加倍 → good；對方的屬性打牠加倍 → bad；其他 null。
+ *  v0.3 盲測：新夥伴要有用、要看得出來。 */
+export function matchup(mineType: string, foeType: string, d: GameData = data()): 'good' | 'bad' | null {
+  if (effectiveness(mineType, foeType, d) > 1) return 'good';
+  if (effectiveness(foeType, mineType, d) > 1) return 'bad';
+  return null;
+}
+
 function effStat(f: Fighter, key: 'atk' | 'def' | 'spd', d: GameData): number {
   const m = activeMon(f);
   let v = stats(m, d)[key] * stageMul(f.stages[key]);

@@ -1,7 +1,7 @@
 // 戰鬥畫面：照 core/battle.ts 回傳的事件一個一個播（訊息、扣血、收服搖晃…）。
 import Phaser from 'phaser';
 import {
-  activeMon, captureChance, forcedSwitch, needSwitch, resolveTurn, startBattle,
+  activeMon, captureChance, forcedSwitch, matchup, needSwitch, resolveTurn, startBattle,
   type Action, type BattleEvent, type BattleState, type Side,
   outOfMoves, STRUGGLE,
 } from '../core/battle';
@@ -350,11 +350,18 @@ export class BattleScene extends Phaser.Scene {
     this.phase = 'command';
     this.showPrompt(forced ? '換哪一隻上場？' : '');
     if (!forced) this.hidePrompt();
-    const items = party.map((p, i) => ({
-      label: `${displayName(p)} Lv${p.level}`,
-      sub: `體力 ${p.hp}/${maxHp(p)}${i === this.st.player.active ? '　上場中' : ''}`,
-      disabled: p.hp <= 0 || i === this.st.player.active,
-    }));
+    // 每隻旁邊寫對上現在這隻是有利還是不利（照屬性；v0.3 盲測：新夥伴要有用、要看得出來）
+    const d = data();
+    const foeType = d.species.get(activeMon(this.st.enemy).species)!.type;
+    const items = party.map((p, i) => {
+      const mt = matchup(d.species.get(p.species)!.type, foeType);
+      const tag = mt === 'good' ? '　對牠有利' : mt === 'bad' ? '　對牠不利' : '';
+      return {
+        label: `${displayName(p)} Lv${p.level}`,
+        sub: `體力 ${p.hp}/${maxHp(p)}${i === this.st.player.active ? '　上場中' : ''}${tag}`,
+        disabled: p.hp <= 0 || i === this.st.player.active,
+      };
+    });
     this.reopenMenu = () => this.partyMenu(forced);
     const m = new Menu(this, this.theme, items, forced ? { x: bottomBand(this).right - 464, y: 330, w: 464, h: 294 } : this.wideRect(), forced ? 1 : 2);
     m.onSelect = async (i) => {

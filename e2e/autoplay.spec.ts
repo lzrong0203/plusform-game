@@ -438,6 +438,25 @@ test('打輸了：回到上次休息的地方，體力恢復', async ({ page }) 
   expect(g.party.every((m) => m.hp > 1)).toBe(true);
 });
 
+// v0.3 盲測：新夥伴要有用、要看得出來 → 戰鬥換島獸的選單寫「對牠有利／不利」
+test('戰鬥隊伍選單：每隻旁邊寫對上現在這隻有利還是不利', async ({ page }) => {
+  await newGame(page, 11);
+  await pf(page, 'addMon', 'kite', 6);
+  await pf(page, 'addMon', 'wax_apple', 6);
+  await goTo(page, 12, 8);
+  await pf(page, 'forceEncounter');
+  await stepIntoGrass(page);
+  await waitScene(page, 'battle');
+  expect(await battleTurn(page)).toBe('command');
+  const foe = (await snap(page)).enemy!.species;
+  await tap(page, 'down'); await tap(page, 'confirm'); // 隊伍
+  await expect.poll(async () => (await snap(page)).menuItems?.length ?? 0).toBe(3);
+  const subs = (await snap(page)).menuItems!.map((m) => m.sub);
+  // 村子的草叢：旺來仔（晴）或土豆仔（平）
+  if (foe === 'wanglai') expect(subs.slice(1)).toEqual([expect.stringContaining('對牠不利'), expect.stringContaining('對牠有利')]);
+  else expect(subs.join('')).not.toMatch(/有利|不利/);
+});
+
 // v0.3 盲測：走進草叢沒有反應，新手不知道可以進去找島獸 → 每走進一格高草叢，草晃一下
 test('走進高草叢：草會晃（同一格只晃一次，走在路上不晃）', async ({ page }) => {
   await newGame(page, 12);
