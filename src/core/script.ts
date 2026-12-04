@@ -59,6 +59,7 @@ export async function runScript(id: string, host: ScriptHost, d: GameData = data
       } else if ('money' in st) { host.game.money += st.money; await host.say([`得到了 ${st.money} 元！`]); }
       else if ('flag' in st) host.game.flags[st.flag] = true;
       else if ('if' in st) { jump = check(st.if, host.game) ? st.then : st.else; break; }
+      else if ('next' in st) { jump = st.next; break; }
       else if ('choose' in st) {
         const i = host.choose ? await host.choose(st.choose, st.options.map((o) => o.label)) : 0;
         if (i === null) return 'done';

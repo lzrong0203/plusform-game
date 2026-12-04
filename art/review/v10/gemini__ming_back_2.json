@@ -1,0 +1,57 @@
+{
+ "source": "gemini",
+ "file": "v10/gemini/ming_back_2.png",
+ "asset": "back",
+ "style": "sprite",
+ "body": "ming_back",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v10/gemini/ming_back_2.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    1696,
+    2528
+   ],
+   "bg_dev": 0.7,
+   "fg_frac": 0.22,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 3,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "動作未完全符合需求（手臂高舉露出雙手，非胸前隱藏）",
+   "角度偏向側後方而非正背面",
+   "畫面帶有細風箏線需額外處理"
+  ],
+  "verdict": "maybe",
+  "one_line": "水彩手繪質感與角色動態極佳，但動作與視角未完全遵照需求設定。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 2,
+  "style_fit": 4,
+  "game_ready": 2,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "頭和肩膀向右轉得太多，露出側臉，與主角的正背面構圖不合。",
+   "雙手都露在身體右側，一手高過肩膀，偏離雙手在胸前被軀幹遮住的姿勢。",
+   "頭髮比正面參考蓬厚，後頸髮尾較長，削弱同一角色的辨識度。",
+   "上衣藍條紋比參考圖鮮豔，白底可見淡淡紙紋。",
+   "風箏線延伸到右上邊界，去背後需配合場景接線。"
+  ],
+  "verdict": "reject",
+  "one_line": "後仰拉線的動作生動，但側臉和外露的雙手改變了背影輪廓，需要重畫上半身才能與主角並排入鏡。"
+ }
+}

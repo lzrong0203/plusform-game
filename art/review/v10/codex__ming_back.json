@@ -1,0 +1,54 @@
+{
+ "source": "codex",
+ "file": "v10/codex/ming_back.png",
+ "asset": "back",
+ "style": "sprite",
+ "body": "ming_back",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v10/codex/ming_back.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    1024,
+    1536
+   ],
+   "bg_dev": 0.6,
+   "fg_frac": 0.209,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 3,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "髮型較正面設定略長且刺，未完全吻合寸頭特徵",
+   "膝蓋OK繃位置與正面設定左右顛倒且邊緣過於模糊"
+  ],
+  "verdict": "maybe",
+  "one_line": "水彩質感激似且動作生動，但髮長與OK繃位置與前視圖有落差。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "髮色偏淺棕，後腦髮量比正面參考的短髮蓬厚。",
+   "雙肘收在身側，後仰感偏弱，縮小後難讀出拉風箏的動作。",
+   "白底帶有淡淡紙紋，去背時需留意髮梢和鞋帶。"
+  ],
+  "verdict": "maybe",
+  "one_line": "條紋衫和被風吹起的衣襬讓背影容易辨認，修短髮型、加強後仰姿勢，會更像阿明在迎風拉線。"
+ }
+}

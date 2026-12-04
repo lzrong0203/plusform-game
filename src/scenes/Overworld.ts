@@ -9,6 +9,8 @@ import { drawObstacle, playHelp, playRescued, type ObstacleView } from '../ui/fi
 import { NightScene } from '../ui/night';
 import { drawProp } from '../ui/props';
 import { SummitScene, bellWind, bellWindGo } from '../ui/summit';
+import { SendOff } from '../ui/sendoff';
+import { check } from '../core/script';
 import { Guide, Gusts } from '../ui/tower';
 
 // 中場在阿嬤家門口演（村子地圖）：門、窗戶的燈、小風探頭的位置（格子）
@@ -115,6 +117,8 @@ export class OverworldScene extends Phaser.Scene {
   private guide?: Guide;
   private gusts?: Gusts;
   private bellWisp?: Phaser.GameObjects.Container;
+  /** 送它回去（v1.0）：陽台那一段，等玩家按 A 放線 */
+  private sendoff?: SendOff;
   /** 颱風倒數：地上的雲影 */
   private clouds!: CloudShadows;
   /** 演過的符號（自動試玩用，最多留 10 個） */
@@ -147,6 +151,7 @@ export class OverworldScene extends Phaser.Scene {
     this.guide = undefined;
     this.gusts = undefined;
     this.bellWisp = undefined;
+    this.sendoff = undefined;
     // ?look=d：背景調淡（人物不動）。畫風實測的像素風不調。
     const mapKey = DIM_BG && !session.set.pixelArt ? dimmedKey(this, session.tex(m.art.map)) : session.tex(m.art.map);
     this.mapTex = mapKey;
@@ -419,6 +424,7 @@ export class OverworldScene extends Phaser.Scene {
       return;
     }
     if (this.menus.open) { this.menus.handle(keys); return; }
+    if (this.sendoff?.waiting) { if (keys.includes('confirm')) this.sendoff.pull(); return; }
     if (this.busy || this.hero.moving) return;
     if (keys.includes('cancel')) { void this.pauseMenu(); return; }
     if (keys.includes('confirm') && this.interact()) return;
@@ -865,6 +871,11 @@ export class OverworldScene extends Phaser.Scene {
       else if (id === 'bell_wind' && session.map.bell) this.bellWisp = await bellWind(this, T, [session.map.bell.x, session.map.bell.y]);
       else if (id === 'bell_wind_go' && session.map.bell) await bellWindGo(this, T, [session.map.bell.x, session.map.bell.y], this.bellWisp);
       else if (id === 'tower_gust') await this.gusts?.demo();
+      else if (id === 'sendoff_open') { setActionLabel(null); this.sendoff = new SendOff(this); await this.sendoff.open(); }
+      else if (id === 'sendoff_kite') await this.sendoff?.kite(check('has:kite', session.game));
+      else if (id === 'sendoff_ming') await this.sendoff?.mingIn();
+      else if (id === 'sendoff_line') await this.sendoff?.line();
+      else if (id === 'sendoff_far') await this.sendoff?.far();
       else if (id === 'summit_back' && ming) {
         await this.summitShow?.back(ming.sprite, MING_LEDGE, this.hero.sprite);
         // 村民的格子位置跟著改（不然原本站的那格還是擋著、說話對不到人）
@@ -1003,7 +1014,7 @@ export class OverworldScene extends Phaser.Scene {
   private async ending() {
     session.game.flags.demoEnd = true;
     saveGame();
-    await this.dialog.show([`── ${VERSION} 到這裡 ──`, '謝謝你試玩！燈塔裡有什麼、那團小風在叫誰，下一版見。', '（可以繼續在島上逛、收服島獸。坐阿伯的車可以回村子、上山。）']);
+    await this.dialog.show([`── ${VERSION} 到這裡 ──`, session.game.flags.sent_off ? '謝謝你試玩！颱風夜和隔天早上，下一版見。' : '謝謝你試玩！燈塔裡有什麼、那團小風在叫誰，下一版見。', '（可以繼續在島上逛、收服島獸。坐阿伯的車可以回村子、上山。）']);
   }
 
   // ---------- 選單 ----------
@@ -1188,6 +1199,7 @@ export class OverworldScene extends Phaser.Scene {
       cat: { x: this.cat.tx, y: this.cat.ty }, heroTex: this.hero.sprite.texture.key, mapTex: this.mapTex, dialog: this.dialog.isOpen ? this.dialog.currentText : null, busy: this.busy,
       menu: this.menus.open ? this.menus.top!.index : null, menuItems: this.menus.open ? this.menus.top!.entries : null, money: session.game.money, sfx: sfxLog.slice(-10),
       npcs: this.npcs.map((n) => ({ id: n.def.id, x: n.x, y: n.y, bubble: n.bubble.visible })),
+      sendoff: this.sendoff ? { stage: this.sendoff.stage, pulls: this.sendoff.pulls, waiting: this.sendoff.waiting } : null,
       tower: this.gusts || this.guide ? { guide: this.guide?.index ?? null, guideGone: this.guide?.gone ?? null, gusts: this.gusts?.count ?? 0, pushes: this.gusts?.pushes ?? 0, warning: this.gusts?.warning ?? false } : null,
       spots: this.spotBubbles.filter((b) => b.g.visible).map((b) => `${b.x},${b.y}`),
       grass: { hero: this.hero.grass, cat: this.cat.grass }, act: this.actLabel, rustles: this.rustleCount, ambient: this.ambientCount, ambientAt: this.ambientAt,

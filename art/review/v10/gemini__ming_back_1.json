@@ -1,0 +1,60 @@
+{
+ "source": "gemini",
+ "file": "v10/gemini/ming_back_1.png",
+ "asset": "back",
+ "style": "sprite",
+ "body": "ming_back",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v10/gemini/ming_back_1.png",
+   "pass": false,
+   "reasons": [
+    "背景不是單色（邊緣色差 128），去背會髒",
+    "主體碰到圖邊，可能被裁掉"
+   ],
+   "size": [
+    1696,
+    2528
+   ],
+   "bg_dev": 128.3,
+   "fg_frac": 0.619,
+   "parts": 1
+  }
+ ],
+ "codex": {
+  "matches_brief": 2,
+  "style_fit": 4,
+  "game_ready": 2,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "欄杆、木地板與投影占據畫面下半部，鞋底和地板交接處需要手動去背。",
+   "頭和肩膀向右轉得太多，雙手伸出身體右側，偏離正背面、雙手藏在身前的姿勢。",
+   "風箏線從手中一路延伸到畫面右緣，去背後仍需修除。",
+   "頭髮比正面參考更厚、更黑，尖翹的髮束改變了原本的短髮輪廓。",
+   "右膝的繃帶露在膝後外側，與正面參考中貼在膝蓋前方的位置不一致。"
+  ],
+  "verdict": "reject",
+  "one_line": "條紋上衣和水彩質感保留了男孩的特色，但斜背姿勢與陽台布景讓這張圖無法直接用作正背面角色素材。"
+ },
+ "gemini": {
+  "matches_brief": 2,
+  "style_fit": 4,
+  "game_ready": 2,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "未依需求提供純白底角色獨立圖，畫入了陽台欄杆與木質地板",
+   "手部姿勢與風箏線外露，未如需求置於胸前身軀遮蔽處",
+   "髮型略長於設定圖之平頭造型"
+  ],
+  "verdict": "maybe",
+  "one_line": "繪本手繪風格優秀且氛圍佳，但因包含大型場景物件導致無法直接做為角色素材使用。",
+  "_model": "gemini-3.8-flash"
+ }
+}

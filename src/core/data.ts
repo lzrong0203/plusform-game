@@ -65,7 +65,7 @@ export interface TrainerDef {
 /** wind 開場的怪風、pages 三張作業並排、peek 草叢探頭；v0.5 中場：night 天黑、tv 電視、swirl 窗邊的小風、chase 阿橘追過去 */
 /** 山頂（阿明第二場之後）：summit_look 鏡頭移到山頂的小風、ming_catch 阿明用傘罩住它、ming_release 放走、summit_back 回主角 */
 /** 海邊：bell_wind 燈塔門口，警鐘的繩子上纏著一小團風 */
-export const CUTSCENES = ['wind', 'pages', 'peek', 'night', 'tv', 'swirl', 'chase', 'summit_look', 'ming_catch', 'ming_release', 'summit_back', 'bell_wind', 'bell_wind_go', 'tower_gust'] as const;
+export const CUTSCENES = ['wind', 'pages', 'peek', 'night', 'tv', 'swirl', 'chase', 'summit_look', 'ming_catch', 'ming_release', 'summit_back', 'bell_wind', 'bell_wind_go', 'tower_gust', 'sendoff_open', 'sendoff_kite', 'sendoff_ming', 'sendoff_line', 'sendoff_far'] as const;
 export type Cutscene = (typeof CUTSCENES)[number];
 
 export type ScriptStep =
@@ -77,6 +77,8 @@ export type ScriptStep =
   | { money: number }
   | { flag: string }
   | { if: string; then?: string; else?: string }
+  /** 接著跑另一個腳本（if 分兩條講不同的話以後，接回同一段） */
+  | { next: string }
   /** 頭上冒符號：who 是 cat、hero 或村民的 id；icon 見 src/ui/emote.ts */
   | { emote: string; icon: 'surprise' | 'question' | 'sweat' | 'heart' }
   /** 撿到一張作業：設旗標（page 就是旗標名），把那張圖攤開給玩家看，同時說 say 這幾句 */
@@ -165,6 +167,7 @@ export function validate(d: GameData): string[] {
       if ('give' in st && !d.items.has(st.give)) errs.push(`腳本 ${id} 要給的道具不存在：${st.give}`);
       if ('battle' in st) { if (!d.trainers.has(st.battle)) errs.push(`腳本 ${id} 的訓練師不存在：${st.battle}`); ref(st.win); }
       if ('if' in st) { ref(st.then); ref(st.else); }
+      if ('next' in st) ref(st.next);
       if ('goto' in st) ref(st.then);
       if ('choose' in st) { if (!st.options.length) errs.push(`腳本 ${id} 的 choose 沒有選項`); for (const o of st.options) ref(o.then); }
       if ('emote' in st && !['surprise', 'question', 'sweat', 'heart'].includes(st.icon)) errs.push(`腳本 ${id} 的符號不存在：${st.icon}`);

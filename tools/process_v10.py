@@ -11,7 +11,7 @@ from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
-from process_art import MEDIA, cover, remove_bg  # noqa: E402
+from process_art import MEDIA, cover, remove_bg, split_views, trim  # noqa: E402
 
 OUT = ROOT / 'public/assets/game'
 
@@ -58,6 +58,14 @@ def main():
             h = c['height'] * 2; w = round(im.width * h / im.height)
             im.resize((w, h), Image.LANCZOS).save(OUT / f'{k}.png', optimize=True)
             print('WISP', k, srcs[k]['source'], w, h)
+    for key, c in cfg.get('sprites', {}).items():
+        if key.startswith('_') or c.get('source') == 'PENDING': continue
+        src = Image.open(MEDIA / c['source'] / c['file']).convert('RGB')
+        im = split_views(remove_bg(src))[c['view']] if 'view' in c else remove_bg(src)
+        im = trim(im)
+        h = c['height'] * 2; w = round(im.width * h / im.height)
+        im.resize((w, h), Image.LANCZOS).save(OUT / f'{key}.png', optimize=True)
+        print('SPRITE', key, w, h)
     for key, c in cfg.get('maps', {}).items():
         if key.startswith('_'): continue
         Image.open(MEDIA / 'v10' / c['source'] / c['file']).convert('RGB').resize(tuple(c['size']), Image.LANCZOS).save(OUT / f'{key}.png', optimize=True)

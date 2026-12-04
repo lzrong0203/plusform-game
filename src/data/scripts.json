@@ -964,9 +964,18 @@
   ],
   "send_off": [
    {
+    "cutscene": "sendoff_open"
+   },
+   {
     "say": [
-     "傘撐在陽台上。風颱仔從傘緣探出頭，看著海上那團大雲。"
+     "傘撐在陽台上，風颱仔躲在傘底下。",
+     "它從傘緣探出頭，一直看著海上那團大雲。"
     ]
+   },
+   {
+    "if": "has:kite",
+    "then": "send_off_mine",
+    "else": "send_off_wild"
    }
   ],
   "tower_enter": [
@@ -1038,6 +1047,61 @@
     "x": 26,
     "y": 4,
     "facing": "down"
+   }
+  ],
+  "send_off_mine": [
+   {
+    "cutscene": "sendoff_kite"
+   },
+   {
+    "say": [
+     "風吹仔把自己的線解下一段，一頭綁在傘柄上，一頭交到你手上。"
+    ]
+   },
+   {
+    "next": "send_off_line"
+   }
+  ],
+  "send_off_wild": [
+   {
+    "cutscene": "sendoff_kite"
+   },
+   {
+    "say": [
+     "是竹林那隻風吹仔，一路追著鐘聲飛上來。",
+     "它把自己的線解下一段，一頭綁在傘柄上，一頭交到你手上。"
+    ]
+   },
+   {
+    "next": "send_off_line"
+   }
+  ],
+  "send_off_line": [
+   {
+    "cutscene": "sendoff_ming"
+   },
+   {
+    "say": [
+     "阿明：「我幫你拉！」"
+    ]
+   },
+   {
+    "cutscene": "sendoff_line"
+   },
+   {
+    "cutscene": "sendoff_far"
+   },
+   {
+    "say": [
+     "阿明：「……它有回去嗎？」",
+     "你沒有回答，一直看著那團雲。"
+    ]
+   },
+   {
+    "flag": "sent_off"
+   },
+   {
+    "ending": true
    }
   ]
  }

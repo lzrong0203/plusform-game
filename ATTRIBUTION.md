@@ -211,6 +211,17 @@ v0.5 盲測 Codex 說程式畫的色塊「太像圖示」，跟水彩地圖落�
 
 沒選上：codex/map_lighthouse.png（3.0／2.5，格子對得最準，但畫風像寫實的桌遊地圖，地板暖棕色）、gemini/map_lighthouse_1.png（4.0／3.25，地板暖棕色）、gemini/battlebg_lighthouse_top_1.png（手機上漩渦被裁掉；Codex 評審 3.25）、gemini/battlebg_lighthouse_top_2.png（3.5，左上燈室和光束壓在資訊框後面，風颱仔背後太亮看不到眼睛）。
 
+### v10 送它回去（2026-12-05）
+
+燈塔頂陽台那一段（src/ui/sendoff.ts）用到的大張人物。挑選理由在 art/picks/v10.json，處理：tools/process_v10.py。
+
+| 遊戲裡的檔案（public/assets/game/） | 素材 | 生成工具 | 原始候選圖（plusform-game-media/art/） | 提示詞 | 誰挑的 | 盲審分數（Gemini／Codex） |
+|---|---|---|---|---|---|---|
+| hero_back_big | 主角背面（大張） | 沿用畫風實測選中的 Codex 主角三視圖，從原圖重新切背面 | styletest/codex/hero_ehon.png | art/prompts/styletest/hero_body.txt＋_style_ehon.txt | Claude | （沿用） |
+| ming_back | 阿明背面，雙手握線 | Codex（codex exec 內建生圖工具），參考圖是 v0.1 的阿明正面和主角背面 | v10/codex/ming_back.png | art/prompts/v10/ming_back_body.txt＋_style_sprite.txt | Claude（盲審＋放進陽台那一段看） | 3.75／4.0 |
+
+沒選上：v10/gemini/ming_back_1.png（3.0／3.0，自己畫了欄杆和地板）、v10/gemini/ming_back_2.png（3.75／3.0，斜背面、自己畫了線）。
+
 ## 字型
 
 | 檔案 | 字型 | 授權 | 來源 |
