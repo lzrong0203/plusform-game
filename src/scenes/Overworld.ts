@@ -85,6 +85,8 @@ export class OverworldScene extends Phaser.Scene {
   private pickups: { def: Pickup; sprite: Phaser.GameObjects.Image }[] = [];
   /** 現在攤開的作業（自動試玩用） */
   private pageOpen: string | null = null;
+  /** 正在演的過場（自動測試看得到） */
+  private cutsceneOn: string | null = null;
 
   constructor() {
     super('overworld');
@@ -351,12 +353,18 @@ export class OverworldScene extends Phaser.Scene {
     first?.sprite.setVisible(false);
     // 過場沒有字：螢幕閱讀器先唸一句發生什麼事
     announce('一陣會轉圈的怪風從田那邊捲過來，把你攤在門口的暑假作業吹上天。大部分飛走了，一張落在左下方的草叢旁邊。');
+    // 等畫面從黑色淡入完、再多等一下（剛進地圖的頭幾格可能會卡），不然怪風一出場就被黑幕蓋住
+    const cam = this.cameras.main;
+    if (cam.fadeEffect.isRunning) await new Promise<void>((r) => cam.once(Phaser.Cameras.Scene2D.Events.FADE_IN_COMPLETE, () => r()));
+    await new Promise<void>((r) => this.time.delayedCall(300, r));
+    this.cutsceneOn = 'wind';
     await playWind(this, {
       pile, T, fromX: Math.max(T, pile.x - 8 * T),
       landing: first ? { x: first.sprite.x, y: first.sprite.y, show: () => first.sprite.setVisible(true) } : undefined,
       onNear: () => { void this.emote('cat', 'surprise', 800); },
       onLift: () => { void this.emote('hero', 'surprise', 800); },
     });
+    this.cutsceneOn = null;
     if (first && !reducedMotion()) await this.lookAt(first.sprite.x, first.sprite.y);
   }
 
@@ -803,7 +811,7 @@ export class OverworldScene extends Phaser.Scene {
       npcs: this.npcs.map((n) => ({ id: n.def.id, x: n.x, y: n.y, bubble: n.bubble.visible })),
       spots: this.spotBubbles.filter((b) => b.g.visible).map((b) => `${b.x},${b.y}`),
       grass: { hero: this.hero.grass, cat: this.cat.grass }, act: this.actLabel, weather: this.clouds.weather.stage, emotes: this.emoteLog,
-      pickups: this.pickups.map((p) => `${p.def.id}@${p.def.x},${p.def.y}`), page: this.pageOpen,
+      pickups: this.pickups.map((p) => `${p.def.id}@${p.def.x},${p.def.y}`), page: this.pageOpen, cutscene: this.cutsceneOn,
     };
   }
 }

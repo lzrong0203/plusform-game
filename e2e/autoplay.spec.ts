@@ -11,6 +11,7 @@ type Snap = {
   /** 地上還沒撿的作業（'page1@18,9'）、現在攤開的作業 */
   pickups?: string[];
   page?: string | null;
+  cutscene?: string | null;
 };
 type Game = { map: string; x: number; y: number; money: number; flags: Record<string, boolean>; bag: Record<string, number>; party: { species: string; hp: number; level: number }[]; lastHeal?: { map: string; x: number; y: number } };
 
@@ -412,6 +413,23 @@ test('打輸了：回到上次休息的地方，體力恢復', async ({ page }) 
   const g = await game(page);
   expect([g.map, g.x, g.y]).toEqual(['village_road', 23, 6]);
   expect(g.party.every((m) => m.hp > 1)).toBe(true);
+});
+
+// 12/04：剛進地圖大圖上傳到顯示卡會卡一下，過場的時鐘直接用 scene.time.now 相減，卡住的那幾秒就「演完了」；
+// v0.2 錄影裡整段怪風都沒錄到，進地圖 1.9 秒就跳出第一句話。過場要真的演完（約 4 秒）才講話。
+test('開場怪風真的有演：剛進地圖卡一下也不會跳過', async ({ page }) => {
+  await page.goto('/?new=1&skiptitle=1&seed=5');
+  await waitScene(page, 'overworld');
+  await expect.poll(async () => (await snap(page)).cutscene, { timeout: 5000 }).toBe('wind');
+  await page.waitForTimeout(300);
+  // 故意讓網頁卡 3 秒（像慢手機剛進地圖那樣）；卡完過場要接著演，不能直接跳到結束
+  await page.evaluate(() => { const end = performance.now() + 3000; while (performance.now() < end) { /* 卡住 */ } });
+  const t0 = Date.now();
+  await expect.poll(async () => (await snap(page)).cutscene, { timeout: 10000, intervals: [50] }).toBeNull();
+  expect((Date.now() - t0) / 1000, '卡完之後怪風還演了幾秒').toBeGreaterThan(2);
+  await waitIntro(page);
+  const s = await snap(page);
+  expect(s.pickups, '第一張作業落在地上了').toContain('page1@18,9');
 });
 
 test('作業：開場被怪風吹走，第一張落在草叢旁邊，走過去撿起來，選單裡看得到', async ({ page }) => {

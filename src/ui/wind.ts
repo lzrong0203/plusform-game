@@ -35,13 +35,16 @@ export function playWind(scene: Phaser.Scene, o: WindOpts): Promise<void> {
     scene.add.ellipse(0, 0, 7, 4, i % 3 === 0 ? 0xa07a46 : 0x6f9a4a, 0.95).setDepth(5001));
 
   return new Promise((resolve) => {
-    const t0 = scene.time.now;
+    // 過場自己的時鐘：每一格最多前進 1/30 秒。剛進地圖時大圖上傳到顯示卡會卡一下，
+    // 用 scene.time.now 直接相減的話，卡住的那幾秒過場就「演完了」，玩家只看到紙已經在地上
+    // （12/04 v0.2 錄影：沒有顯示卡的瀏覽器卡了約 4 秒，整段怪風都沒錄到；慢一點的手機也會這樣）。
+    let t = 0;
     let near = false, lifted = false, landed = false;
     const start = sheets.map((s) => ({ x: s.x, y: s.y, a: s.angle }));
     // 飛走的方向：第 0 張落到 landing，其他往右上飛出畫面
     const away = sheets.map((_, i) => ({ dx: (8 + rnd(i, 2) * 8) * T, dy: -(3 + rnd(i, 3) * 6) * T }));
-    const tick = () => {
-      const t = scene.time.now - t0;
+    const tick = (_time: number, delta: number) => {
+      t += Math.min(delta, 1000 / 30);
       const ease = (u: number) => Phaser.Math.Easing.Sine.InOut(Phaser.Math.Clamp(u, 0, 1));
       // 怪風的位置：先往作業堆移動，捲完繼續往右走、慢慢散掉
       let vx: number, fade = 1;
