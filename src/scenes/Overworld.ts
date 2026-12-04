@@ -17,6 +17,7 @@ import { makeBubble, setActionLabel, showBubble } from '../ui/hints';
 import { makePaper, openPage } from '../ui/page';
 import { playWind } from '../ui/wind';
 import { announce } from '../ui/announce';
+import { VERSION } from '../version';
 import { CloudShadows } from '../ui/clouds';
 import { showEmote, type Emote } from '../ui/emote';
 import { weatherFor } from '../core/weather';
@@ -634,7 +635,7 @@ export class OverworldScene extends Phaser.Scene {
   private async ending() {
     session.game.flags.demoEnd = true;
     saveGame();
-    await this.dialog.show(['── v0.1 到這裡 ──', '謝謝你試玩！', '颱風還沒到，海邊和山上的島獸還在等你。下一版見！', '（可以繼續在這三個地方逛、收服島獸。）']);
+    await this.dialog.show([`── ${VERSION} 到這裡 ──`, '謝謝你試玩！', '作業上的漩渦，到底是誰畫的？颱風還沒到，海邊和山上的島獸還在等你。下一版見！', '（可以繼續在這三個地方逛、收服島獸。）']);
   }
 
   // ---------- 選單 ----------

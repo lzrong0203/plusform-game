@@ -301,7 +301,7 @@ test('竹林小路：走出村子、阿明看到你就來挑戰、打贏才讓�
   await expect.poll(async () => { const t = await snap(page); return [t.map, t.x, t.y]; }).toEqual(['temple_square', 0, 3]);
 });
 
-test('廟埕：廟公補血、石獅仔頭目戰、v0.1 結尾', async ({ page }) => {
+test('廟埕：廟公補血、石獅仔頭目戰、第三張作業、結尾', async ({ page }) => {
   await newGame(page, 8);
   await pf(page, 'boost', 16);
   await warp(page, 'temple_square', 1, 3);
@@ -330,8 +330,8 @@ test('廟埕：廟公補血、石獅仔頭目戰、v0.1 結尾', async ({ page }
   await page.goto('/?skiptitle=1');
   await waitScene(page, 'overworld');
   await waitDialog(page, '跳回右邊的石座');
-  for (let i = 0; i < 60 && !((await snap(page)).dialog ?? '').includes('v0.1'); i++) { await tap(page, 'confirm'); await page.waitForTimeout(110); }
-  await waitDialog(page, 'v0.1');
+  for (let i = 0; i < 60 && !((await snap(page)).dialog ?? '').includes('到這裡'); i++) { await tap(page, 'confirm'); await page.waitForTimeout(110); }
+  await waitDialog(page, '到這裡');
   await clearDialog(page);
   const g = await game(page);
   expect(g.flags.beat_lion && g.flags.demoEnd).toBe(true);
@@ -615,6 +615,7 @@ test.describe('小手機橫放（667×375）', () => {
     const longest = [
       '廟公：「聽說海邊和山上也有守護小獸被吹走……颱風來之前，還有很多地方要跑喔。」',
       '廟公：「這個漩渦……老一輩的人說，大風颱來之前，會先掉一陣『風颱仔』下來。」',
+      '作業上的漩渦，到底是誰畫的？颱風還沒到，海邊和山上的島獸還在等你。下一版見！',
       '這個瀏覽器不讓網頁存資料（可能是無痕模式，或儲存空間滿了）。可以繼續玩，但關掉網頁進度就不見了。',
     ];
     for (const line of longest) {

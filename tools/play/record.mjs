@@ -1,4 +1,4 @@
-// 里程碑錄影：自動玩一輪 v0.1（標題 → 開場 → 阿嬤 → 柑仔店 → 草叢收服 → 竹林被阿明攔 → 廟埕 → 石獅仔 → 結尾），
+// 里程碑錄影：自動玩一輪（v0.2：標題 → 開場怪風 → 阿嬤 → 撿第一張作業 → 柑仔店 → 草叢收服 → 竹林粉筆字、被阿明攔、撿第二張作業 → 廟埕粉筆字 → 石獅仔、第三張作業 → 結尾 → 選單看作業），
 // 用一般人看得懂的速度（對話停留讀得完、走路按住方向鍵連續走）。
 // 用法：node tools/play/record.mjs <網址，例 http://localhost:5189/> <輸出資料夾> [寬 高]
 // 輸出 <輸出資料夾>/raw.webm（Playwright 錄的畫面，沒有聲音）與 log.json（每一段開始的秒數，剪片用；bgm 是每首配樂開始的秒數）。
@@ -39,11 +39,20 @@ const wait = (ms) => p.waitForTimeout(ms);
 async function until(fn, ms = 20000) { const end = Date.now() + ms; while (Date.now() < end) { if (await fn()) return true; await wait(40); } throw new Error('等太久：' + fn); }
 async function tap(k, hold = 60) { await pf('press', k); await wait(hold); await pf('release', k); await wait(60); }
 
-/** 對話：等字打完、停一下讓人讀，再按確認 */
+/**
+ * 對話：等字打完、停一下讓人讀，再按確認。
+ * 劇情中間會有沒有對話的空檔（阿橘頭上冒符號、開場過場）：地圖還在忙、也沒開選單時就等一下，不要當成講完了
+ * （12/04：阿嬤補完體力冒愛心那 0.9 秒被當成講完，「隊伍的體力都恢復了！」卡在畫面上、主角走不動）。
+ */
 async function read(pause = 1100) {
-  for (let i = 0; i < 40; i++) {
+  const end = Date.now() + 40000;
+  for (let i = 0; i < 40 && Date.now() < end;) {
     const s = await snap();
-    if (!s?.dialog) return;
+    if (!s?.dialog) {
+      if (s?.busy && s.menu === null && (await pf('scene')) === 'overworld') { await wait(120); continue; }
+      return;
+    }
+    i++;
     await wait(pause + Math.min(1600, s.dialog.length * 35));
     await tap('confirm');
     await wait(150);
@@ -121,12 +130,19 @@ mark('標題畫面');
 await wait(3500);
 await tap('confirm');
 await scene('overworld');
-mark('開場：阿嬤');
+mark('開場：怪風吹走作業（沒有字的小過場）');
 await until(async () => (await snap()).dialog);
+mark('「我的暑假作業！」、阿嬤');
 await read(1400);
 
 mark('跟阿嬤說話（補體力）');
 await wait(600); await face('right'); await wait(300); await tap('confirm'); await read();
+
+mark('撿第一張作業（角落淡淡的小漩渦）');
+await goTo(18, 9);
+await until(async () => (await snap()).page, 8000);
+await read(1600);
+await wait(800);
 
 mark('柑仔店');
 await goTo(6, 6); await face('up'); await wait(300); await tap('confirm'); await read();
@@ -151,6 +167,9 @@ await wait(1500);
 await pf('boost', 12);
 log.push({ t: +((Date.now() - t0) / 1000).toFixed(1), what: '（測試捷徑：隊伍等級拉到 12）' });
 
+mark('竹林入口的粉筆字「阿明到此一遊」');
+await hold('right', 2); await wait(400); await tap('confirm'); await read(1400);
+
 mark('阿明看到你了');
 await goTo(12, 4);
 await hold('up', 1);
@@ -162,11 +181,19 @@ await fight(async () => useMove(0));
 await scene('overworld');
 await readNext();
 
+mark('撿第二張作業（漩渦多了兩個點）');
+await goTo(22, 2);
+await until(async () => (await snap()).page, 8000);
+await read(1600);
+
 mark('過橋到廟埕');
 await goTo(26, 3);
 await hold('right', 1);
 await until(async () => (await snap()).map === 'temple_square' && !(await snap()).busy, 8000);
 await wait(1500);
+
+mark('廟埕入口的粉筆字');
+await goTo(5, 3); await face('down'); await wait(300); await tap('confirm'); await read(1200);
 
 mark('廟公');
 await goTo(12, 7); await face('up'); await wait(300); await tap('confirm'); await read();
@@ -178,8 +205,17 @@ await goTo(13, 8); await face('down'); await wait(300); await tap('confirm'); aw
 await scene('battle');
 await fight(async () => useMove(0));
 await scene('overworld');
-mark('結尾');
+mark('石獅仔吐出第三張作業、廟公講風颱仔、結尾');
 await readNext(1500);
+await wait(1500);
+mark('選單：作業 3/3');
+await tap('cancel'); await until(async () => (await snap()).menu === 0); await wait(900);
+await tap('down'); await wait(250); await tap('down'); await wait(500); await tap('confirm');
+await until(async () => (await snap()).menu !== null); await wait(900);
+await tap('down'); await wait(250); await tap('down'); await wait(500); await tap('confirm');
+await until(async () => (await snap()).page, 8000);
+await read(2200);
+await wait(400); await tap('cancel'); await wait(400); await tap('cancel');
 await wait(2500);
 mark('結束');
 

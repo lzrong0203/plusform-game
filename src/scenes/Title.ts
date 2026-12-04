@@ -6,6 +6,7 @@ import { hasSave, session, startSession } from '../session';
 import { textStyle } from '../theme';
 import { DESIGN_H, DESIGN_W, DialogBox, Menu, uiOffset } from '../ui/widgets';
 import { flatCamera, viewSize } from '../ui/view';
+import { VERSION } from '../version';
 
 export class TitleScene extends Phaser.Scene {
   private menu: Menu | null = null;
@@ -27,7 +28,7 @@ export class TitleScene extends Phaser.Scene {
     const title = this.add.text(DESIGN_W / 2, 150, '颱風假', { ...textStyle(t, 86, '#fff8ea'), stroke: '#3a2a1c', strokeThickness: 10 }).setOrigin(0.5);
     const tag = this.add.text(DESIGN_W / 2 + 170, 104, '暫定名稱', { ...textStyle(t, 18, '#3a2a1c'), backgroundColor: '#f2c14e', padding: { x: 8, y: 4 } }).setOrigin(0.5);
     const sub = this.add.text(DESIGN_W / 2, 232, '颱風來之前，把島獸找回家', { ...textStyle(t, 26, '#fff8ea'), stroke: '#3a2a1c', strokeThickness: 6 }).setOrigin(0.5);
-    const foot = this.add.text(DESIGN_W / 2, DESIGN_H - 26, 'v0.1 製作中　不會寫程式 plusForm', { ...textStyle(t, 16, '#fff8ea'), stroke: '#3a2a1c', strokeThickness: 4 }).setOrigin(0.5);
+    const foot = this.add.text(DESIGN_W / 2, DESIGN_H - 26, `${VERSION} 製作中　不會寫程式 plusForm`, { ...textStyle(t, 16, '#fff8ea'), stroke: '#3a2a1c', strokeThickness: 4 }).setOrigin(0.5);
     this.ui.add([title, tag, sub, foot]);
     this.dialog = new DialogBox(this, t);
     const layout = () => {

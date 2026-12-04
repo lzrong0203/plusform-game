@@ -1,5 +1,5 @@
 {
- "_說明": "對話腳本。每個腳本是一串步驟，照順序執行：say 說話（一句一格）、heal 隊伍全部回復、shop 開商店（賣哪些道具）、battle 跟訓練師打（win 是打贏後接著跑的腳本）、give 給道具、money 給錢、flag 設旗標、if 看旗標決定接哪個腳本、ending 顯示 v0.1 結尾。",
+ "_說明": "對話腳本。每個腳本是一串步驟，照順序執行：say 說話（一句一格）、heal 隊伍全部回復、shop 開商店（賣哪些道具）、battle 跟訓練師打（win 是打贏後接著跑的腳本）、give 給道具、money 給錢、flag 設旗標、if 看旗標決定接哪個腳本、ending 顯示目前版本的結尾（src/version.ts）。",
  "scripts": {
   "intro": [
    {
