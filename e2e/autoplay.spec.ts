@@ -700,6 +700,31 @@ test('燈塔裡：小風帶路、阿明追上來、陣風往回推、陽台上�
   expect(errors).toEqual([]);
 });
 
+// v1.0 設計第 6 節：最後一場打輸，不回休息的地方，回到陽台門口，阿明「再一次！」
+test('最後一場打輸：回到燈塔頂樓門口再來一次', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await newGame(page, 11);
+  for (const f of ['beat_ming', 'beat_lion', 'day2', 'sea_door', 'tower_ming']) await pf(page, 'flag', f, true);
+  await warp(page, 'lighthouse', 10, 2);
+  await pf(page, 'weaken');
+  await pf(page, 'fight', 'fengtai');
+  await waitScene(page, 'battle');
+  await fightToEnd(page);
+  await waitScene(page, 'overworld');
+  await waitDialog(page, '吹回門裡', 15000);
+  await tap(page, 'confirm');
+  await waitDialog(page, '再一次');
+  const g = await game(page);
+  expect([g.map, g.x, g.y]).toEqual(['lighthouse', 10, 2]);
+  expect(g.flags.calm_fengtai ?? false).toBe(false);
+  expect(g.party.every((m) => m.hp > 1), '體力恢復了').toBe(true);
+  await clearDialog(page); await waitFree(page);
+  await tap(page, 'up');
+  await expect.poll(async () => (await snap(page)).act, { message: '可以再推門一次' }).toBe('推開陽台的門');
+  expect(errors).toEqual([]);
+});
+
 // v0.5 習性：狀態一直寫在對方體力框下面。連打兩場（第一版的牌子第二場會當掉：場景物件重用，留著上一場被清掉的參照）
 test('習性：對方體力框下面寫狀態，連續兩場都進得了戰鬥', async ({ page }) => {
   const errors: string[] = [];

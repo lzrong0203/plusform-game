@@ -955,6 +955,11 @@ export class BattleScene extends Phaser.Scene {
       if (tr.money) { g.money += tr.money; lines.push(`得到了 ${tr.money} 元！`); }
       if (this.after) g.pending = this.after; // 跟勝利旗標一起存
       await this.dialog.show(lines, 0);
+    } else if (this.st.result === 'lose' && tr?.retry) {
+      // 最後一場打輸：不回休息的地方，回到門口再來一次（體力恢復）
+      for (const m of g.party) restore(m);
+      g.map = tr.retry.map; g.x = tr.retry.x; g.y = tr.retry.y; g.facing = tr.retry.facing ?? 'up';
+      out.message = [...tr.retry.say];
     } else if (this.st.result === 'lose') {
       for (const m of g.party) restore(m);
       const home = g.lastHeal ?? { map: START_MAP, ...MAPS[START_MAP].spawn };

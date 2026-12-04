@@ -59,6 +59,8 @@ export interface TrainerDef {
   bgm?: string;
   /** 戰鬥裡站在島獸後面的訓練師圖（v0.6：進場看得出是跟誰打） */
   art?: string;
+  /** 打輸不回休息的地方，回到這裡再來一次（v1.0 最後一場：回頂樓門口，阿明「再一次！」） */
+  retry?: { map: string; x: number; y: number; facing?: Dir; say: string[] };
 }
 
 /** 腳本步驟（見 src/data/scripts.json 的說明） */
