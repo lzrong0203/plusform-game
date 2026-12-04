@@ -40,7 +40,8 @@ export class BattleScene extends Phaser.Scene {
   private promptPanel!: Phaser.GameObjects.Graphics;
   private promptW = 400;
   private sprites: Record<Side, Phaser.GameObjects.Image> = {} as never;
-  private home: Record<Side, { x: number; y: number }> = { player: { x: 250, y: 470 }, enemy: { x: 720, y: 352 } };
+  // 手機（COMPACT）的下方介面比較高，玩家狀態框頂在 y=344：敵方往上挪，腳底和影子才不會被框蓋住
+  private home: Record<Side, { x: number; y: number }> = { player: { x: 250, y: 470 }, enemy: { x: 720, y: COMPACT ? 318 : 352 } };
   private boxes: Record<Side, InfoBox> = {} as never;
   private phase: 'intro' | 'command' | 'learn' | 'anim' | 'done' = 'intro';
   private theme!: Theme;
