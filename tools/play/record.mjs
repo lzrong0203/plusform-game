@@ -364,14 +364,22 @@ await readAll(() => flag('tower_ming'), 40000);
 await wait(900);
 mark('頂樓走道：陣風把人往回推（不扣血）');
 await goTo(10, 7);
-await pf('press', 'up');
-try { await until(async () => (await tower()).pushes > 0, 20000); } finally { await pf('release', 'up'); }
+// 走進走道三格、站著等風（一路按著上會直接走到門口那格，那裡吹不到）
+await hold('up', 3);
+await until(async () => (await tower()).pushes > 0, 20000);
 await until(async () => { const s = await snap(); return !s.busy && !s.moving; }, 8000).catch(() => {});
 await wait(900);
 mark('　等這陣風過去，衝到門口');
-await until(async () => (await tower()).warning, 12000);
-await until(async () => !(await tower()).warning, 8000);
-await goTo(10, 2);
+// 走到一半被下一陣風推回走道的話，等風過去再走一次（試跑時遇過）
+for (let k = 0; ; k++) {
+  await until(async () => (await tower()).warning, 12000);
+  await until(async () => !(await tower()).warning, 8000);
+  await goTo(10, 2);
+  await until(async () => { const s = await snap(); return !s.busy && !s.moving; }, 8000).catch(() => {});
+  const s = await snap();
+  if (s.x === 10 && s.y === 2) break;
+  if (k >= 3) throw new Error('走不到陽台門口：' + JSON.stringify({ x: s.x, y: s.y, busy: s.busy, moving: s.moving, dialog: s.dialog, tower: s.tower }));
+}
 await wait(1500);
 
 mark('最後一場：風颱仔（用傘擋風，再讓牠躲）');
