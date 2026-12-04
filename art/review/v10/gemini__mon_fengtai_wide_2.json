@@ -1,0 +1,51 @@
+{
+ "source": "gemini",
+ "file": "v10/gemini/mon_fengtai_wide_2.png",
+ "asset": "monster",
+ "style": "ehon",
+ "body": "mon_fengtai_wide",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v10/gemini/mon_fengtai_wide_2.png",
+   "pass": false,
+   "reasons": [
+    "主體有 2 塊，預期 1 塊（多了可能是多畫了東西或字）"
+   ],
+   "size": [
+    2048,
+    2048
+   ],
+   "bg_dev": 1.4,
+   "fg_frac": 0.322,
+   "parts": 2
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "完全契合修改需求，眼神生動驚訝且水彩繪本質感優良。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 5,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "外圈幾道風尾的筆線太淡，去背或縮成戰鬥小圖時容易消失。"
+  ],
+  "verdict": "maybe",
+  "one_line": "圓眼裡的小白點傳達了驚訝感，捲起的童畫也很討喜，只需稍微加深外圈風尾。"
+ }
+}

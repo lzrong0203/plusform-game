@@ -563,8 +563,8 @@ test('山頂：阿明第二場、傘罩住小風又放走、讓路', async ({ pa
   expect(errors).toEqual([]);
 });
 
-// v0.5 海邊：拿到第四張以後阿伯會問要去哪；竹竿用繩子拉（沒有風吹仔）；燈塔門口看到纏在警鐘上的小風，v0.5 到這裡
-test('海邊：阿伯問要去哪、警鐘自己響、拉繩子扶竹竿、燈塔門口（v0.5 結尾）', async ({ page }) => {
+// v0.5 海邊：拿到第四張以後阿伯會問要去哪；竹竿用繩子拉（沒有風吹仔）；燈塔門口看到纏在警鐘上的小風（v1.0：它往上飛、門開了，走進燈塔）
+test('海邊：阿伯問要去哪、警鐘自己響、拉繩子扶竹竿、燈塔的門被小風吹開', async ({ page }) => {
   test.setTimeout(120_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -601,16 +601,79 @@ test('海邊：阿伯問要去哪、警鐘自己響、拉繩子扶竹竿、燈�
   await walk(page, 'up');
   await expect.poll(async () => (await snap(page)).act).toBe('看燈塔的門');
   await tap(page, 'confirm');
+  // v1.0：小風鬆開繩子往上飛，門被吹開一條縫，走進燈塔裡
+  const seen: string[] = [];
   await expect.poll(async () => {
     const s = await snap(page);
-    if (s?.dialog?.includes('到這裡')) return 'end';
+    seen.push(...(s?.cutscenes ?? []));
+    if (s?.map === 'lighthouse' && !s.busy && !s.dialog) return 'in';
     if (s?.dialog) await tap(page, 'confirm');
     return 'wait';
-  }, { timeout: 30000, intervals: [120] }).toBe('end');
-  expect((await snap(page)).cutscenes).toContain('bell_wind');
-  await clearDialog(page);
+  }, { timeout: 40000, intervals: [120] }).toBe('in');
+  expect(seen).toContain('bell_wind');
+  expect(seen).toContain('bell_wind_go');
   const g = await game(page);
-  expect(g.flags.sea_door && g.flags.demoEnd).toBe(true);
+  expect(g.flags.sea_door).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+// v1.0 燈塔裡（docs/design/v10_設計.md 第 3、4 節）：小風帶路、三樓阿明追上來、陣風把站在走道上的人往回推、陽台的門後面是最後一場
+test('燈塔裡：小風帶路、阿明追上來、陣風往回推、陽台上的風颱仔用傘擋風再讓牠躲（v1.0）', async ({ page }) => {
+  test.setTimeout(240_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await newGame(page, 11);
+  for (const f of ['beat_ming', 'beat_lion', 'day2', 'sea_door']) await pf(page, 'flag', f, true);
+  await pf(page, 'addMon', 'wanglai', 15);
+  await pf(page, 'boost', 16);
+  await warp(page, 'lighthouse', 10, 29);
+  type Tower = { guide: number | null; guideGone: boolean | null; gusts: number; pushes: number; warning: boolean };
+  const tower = async () => ((await snap(page)) as unknown as { tower: Tower | null }).tower!;
+  expect((await tower()).guide, '小風在一樓樓梯口').toBe(0);
+  // 一樓 → 二樓：小風往上飛一段
+  await goTo(page, 13, 22);
+  await expect.poll(async () => (await tower()).guide).toBe(1);
+  await goTo(page, 6, 12);
+  await expect.poll(async () => (await tower()).guide).toBe(2);
+  // 三樓：踩上來就看到紙片飛、阿明追上來
+  await goTo(page, 5, 8);
+  await tap(page, 'up');
+  await expect.poll(async () => { const s = await snap(page); if (s?.dialog) await tap(page, 'confirm'); return (await game(page)).flags.tower_ming ?? false; }, { timeout: 20000 }).toBe(true);
+  await clearDialog(page); await waitFree(page);
+  expect((await snap(page)).npcs?.map((n) => n.id), '阿明站在樓梯口').toContain('ming');
+  expect((await snap(page)).cutscenes).toContain('tower_gust');
+  // 站在走道上：預告以後被推回去，不扣血
+  const hp0 = (await game(page)).party.map((m: { hp: number }) => m.hp);
+  await goTo(page, 10, 4);
+  await expect.poll(async () => (await tower()).pushes, { timeout: 12000 }).toBeGreaterThan(0);
+  // 風到的時候剛好還在走最後一步：遊戲等這步走完才推，所以等位置變了再看
+  await expect.poll(async () => (await snap(page)).y, { message: '被往下推' }).toBeGreaterThan(4);
+  await waitFree(page);
+  expect((await game(page)).party.map((m: { hp: number }) => m.hp), '陣風不傷人').toEqual(hp0);
+  // 等這陣過去、衝到門口（貼著門那格吹不到）
+  await expect.poll(async () => (await tower()).warning, { timeout: 8000 }).toBe(true);
+  await expect.poll(async () => (await tower()).warning, { timeout: 4000 }).toBe(false);
+  await goTo(page, 10, 1);
+  await page.waitForTimeout(4500);
+  expect((await snap(page)).y, '門口吹不到').toBe(1);
+  await tap(page, 'up');
+  await expect.poll(async () => (await snap(page)).act).toBe('推開陽台的門');
+  await tap(page, 'confirm');
+  await expect.poll(async () => { const s = await snap(page); if (s?.dialog) await tap(page, 'confirm'); return pf(page, 'scene'); }, { timeout: 20000 }).toBe('battle');
+  // 最後一場：每回合都按傘鍵（主指令右下那格）。擋三陣就放心，再按一次讓牠躲
+  const labels: string[] = [];
+  for (let turn = 0; turn < 12; turn++) {
+    const ph = await battleTurn(page);
+    if (ph !== 'command') break;
+    const s = await snap(page);
+    labels.push(s.menuItems?.[3]?.label ?? '');
+    await tap(page, 'up'); await tap(page, 'left'); await tap(page, 'down'); await tap(page, 'right');
+    await tap(page, 'confirm');
+  }
+  expect(labels[0]).toBe('擋風');
+  expect(labels).toContain('讓牠躲');
+  await expect.poll(async () => { const s = await snap(page); if (s?.dialog) await tap(page, 'confirm'); return (await game(page)).flags.calm_fengtai ?? false; }, { timeout: 30000 }).toBe(true);
+  await expect.poll(async () => { const s = await snap(page); if (s?.dialog?.includes('傘撐在陽台上')) return 'sendoff'; if (s?.dialog) await tap(page, 'confirm'); return 'wait'; }, { timeout: 30000 }).toBe('sendoff');
   expect(errors).toEqual([]);
 });
 

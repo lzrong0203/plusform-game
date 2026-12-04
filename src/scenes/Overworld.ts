@@ -8,7 +8,8 @@ import { actionVerb, DIRS, encounterTable, exitAt, findPath, interactionAt, isEn
 import { drawObstacle, playHelp, playRescued, type ObstacleView } from '../ui/fieldhelp';
 import { NightScene } from '../ui/night';
 import { drawProp } from '../ui/props';
-import { SummitScene, bellWind } from '../ui/summit';
+import { SummitScene, bellWind, bellWindGo } from '../ui/summit';
+import { Guide, Gusts } from '../ui/tower';
 
 // 中場在阿嬤家門口演（村子地圖）：門、窗戶的燈、小風探頭的位置（格子）
 const NIGHT_DOOR: [number, number] = [23, 5];
@@ -110,6 +111,10 @@ export class OverworldScene extends Phaser.Scene {
   private nightShow?: NightScene;
   /** 山頂（阿明第二場之後）的畫面 */
   private summitShow?: SummitScene;
+  /** 燈塔裡（v1.0）：小風帶路、三樓的陣風；警鐘上的那團小風（海邊） */
+  private guide?: Guide;
+  private gusts?: Gusts;
+  private bellWisp?: Phaser.GameObjects.Container;
   /** 颱風倒數：地上的雲影 */
   private clouds!: CloudShadows;
   /** 演過的符號（自動試玩用，最多留 10 個） */
@@ -139,6 +144,9 @@ export class OverworldScene extends Phaser.Scene {
     this.obstacles = [];
     this.nightShow = undefined;
     this.summitShow = undefined;
+    this.guide = undefined;
+    this.gusts = undefined;
+    this.bellWisp = undefined;
     // ?look=d：背景調淡（人物不動）。畫風實測的像素風不調。
     const mapKey = DIM_BG && !session.set.pixelArt ? dimmedKey(this, session.tex(m.art.map)) : session.tex(m.art.map);
     this.mapTex = mapKey;
@@ -174,7 +182,7 @@ export class OverworldScene extends Phaser.Scene {
     // 第二天的海邊下細雨：整張地圖都下，雨絲在人物和地圖上面、對話框下面
     if (weather.rain) startRain(this, { x0: -80, x1: mw, top: -40, bottom: mh }, new Phaser.Geom.Rectangle(-9999, -9999, 1, 1), 8000, { alpha: weather.rain, quantity: 2, frequency: 14 });
 
-    for (const def of m.npcs ?? []) this.npcs.push(this.makeNpc(def));
+    for (const def of m.npcs ?? []) if (!def.showIf || g.flags[def.showIf]) this.npcs.push(this.makeNpc(def));
     this.spotBubbles = (m.interactions ?? []).filter((it) => it.hint)
       .map((it) => ({ x: it.x, y: it.y, range: it.hintRange ?? 2, g: makeBubble(this, session.theme, it.x * T + T / 2, it.y * T + 6).setDepth(9000) }));
     this.hero = this.makeWalker('hero', g.x, g.y, g.facing);
@@ -185,6 +193,20 @@ export class OverworldScene extends Phaser.Scene {
     this.cat = this.makeWalker('cat', catOk ? cx : g.x, catOk ? cy : g.y, g.facing);
     const nudge = this.catNudge(this.cat.tx, this.cat.ty);
     if (nudge) this.place(this.cat, this.cat.sprite.x + nudge, this.cat.sprite.y);
+    // 燈塔裡（v1.0）：小風帶路、三樓的陣風
+    if (m.guide && !(m.guide.until && g.flags[m.guide.until])) {
+      this.guide = new Guide(this, T, m.guide.points);
+      this.guide.update(g.x, g.y);
+    }
+    if (m.gusts && !(m.gusts.until && g.flags[m.gusts.until])) {
+      const gd = m.gusts;
+      this.gusts = new Gusts(this, T, gd, {
+        hero: () => [this.hero.tx, this.hero.ty],
+        idle: () => !this.busy && !this.dialog.isOpen && !this.menus.open && !this.cutsceneOn,
+        on: () => (!gd.from || !!session.game.flags[gd.from]) && !(gd.until && session.game.flags[gd.until]),
+        push: (n) => this.pushHero(n),
+      });
+    }
 
     splitCameras(this);
     this.cameras.main.startFollow(this.hero.sprite, true, 0.2, 0.2, 0, 30);
@@ -615,6 +637,52 @@ export class OverworldScene extends Phaser.Scene {
     if (++this.stepsSinceSave >= 8) { this.stepsSinceSave = 0; saveGame(); }
   }
 
+  /** 旗標剛設、該出現的村民（showIf）：淡入 */
+  private spawnShown() {
+    for (const def of session.map.npcs ?? []) {
+      if (!def.showIf || !session.game.flags[def.showIf] || this.npcs.some((n) => n.def.id === def.id)) continue;
+      const n = this.makeNpc(def);
+      this.npcs.push(n);
+      if (!reducedMotion()) { n.sprite.setAlpha(0); this.tweens.add({ targets: n.sprite, alpha: 1, duration: 300 }); }
+    }
+  }
+
+  /**
+   * 被陣風往下（地圖的下方）推 n 格：碰到牆、村民就停。臉的方向不變，阿橘跟在主角下面一格。
+   * 走到一半被吹到：等這一步走完再推。
+   */
+  private pushHero(n: number) {
+    if (this.hero.moving) { this.time.delayedCall(STEP_MS + 20, () => this.pushHero(n)); return; }
+    const T = session.map.tileSize, m = session.map;
+    let y = this.hero.ty;
+    const x = this.hero.tx;
+    for (let k = 0; k < n; k++) {
+      const r = step(m, x, y, 'down', (cx, cy) => this.occupied(cx, cy));
+      if (!r.moved) break;
+      y = r.y;
+    }
+    if (y === this.hero.ty) return;
+    const g = session.game;
+    this.busy = true;
+    const done = () => {
+      g.x = x; g.y = y;
+      this.busy = false;
+      // 阿橘：主角下面一格能走就站那裡，不然疊在主角腳邊
+      const cy = step(m, x, y, 'down', (cx, cyy) => this.occupied(cx, cyy)).moved ? y + 1 : y;
+      this.cat.tx = x; this.cat.ty = cy;
+      this.place(this.cat, x * T + T / 2 + this.catNudge(x, cy), cy * T + T - 4);
+    };
+    this.hero.tx = x; this.hero.ty = y;
+    void this.emote('hero', 'sweat', 900);
+    if (reducedMotion()) { this.place(this.hero, x * T + T / 2, y * T + T - 4); done(); return; }
+    const from = this.hero.sprite.y, to = y * T + T - 4;
+    this.tweens.addCounter({
+      from: 0, to: 1, duration: 320, ease: 'Quad.out',
+      onUpdate: (tw) => this.place(this.hero, x * T + T / 2, from + (to - from) * (tw.getValue() ?? 0)),
+      onComplete: done,
+    });
+  }
+
   /** 村民該換位置（旗標改了）但剛才被主角擋住的，主角走開後換過去 */
   private settleNpcs(hx: number, hy: number) {
     const T = session.map.tileSize;
@@ -635,8 +703,14 @@ export class OverworldScene extends Phaser.Scene {
   /** 走完一格：先看有沒有訓練師看到你，再看草叢遇敵 */
   private afterStep(x: number, y: number) {
     this.settleNpcs(x, y);
+    this.guide?.update(x, y);
     if (this.busy) return;
     const m = session.map;
+    for (const t of m.triggers ?? []) {
+      if (session.game.flags[t.once] || x < t.x0 || x > t.x1 || y < t.y0 || y > t.y1) continue;
+      void this.run(t.script);
+      return;
+    }
     const pk = this.pickupAt(x, y);
     if (pk) { void this.run(pk.def.script); return; }
     for (const n of this.npcs) {
@@ -721,6 +795,7 @@ export class OverworldScene extends Phaser.Scene {
     this.busy = true;
     if (pre) await this.dialog.show(pre);
     const r = await runScript(id, this.host());
+    this.spawnShown();
     if (r === 'done') {
       if (session.game.pending === id) delete session.game.pending;
       this.busy = false;
@@ -732,7 +807,7 @@ export class OverworldScene extends Phaser.Scene {
     const g = session.game;
     return {
       game: g,
-      say: (lines) => this.dialog.show(lines),
+      say: (lines) => { this.spawnShown(); return this.dialog.show(lines); },
       shop: (items) => this.shop(items),
       battle: (id, win) => { void this.trainerBattle(id, win); },
       healed: () => { g.lastHeal = { map: g.map, x: g.x, y: g.y, facing: g.facing }; },
@@ -787,7 +862,9 @@ export class OverworldScene extends Phaser.Scene {
       if (id === 'summit_look') { this.summitShow = new SummitScene(this, T); await this.summitShow.look(SUMMIT_WIND); }
       else if (id === 'ming_catch' && ming) await this.summitShow?.catch(ming.sprite);
       else if (id === 'ming_release') await this.summitShow?.release();
-      else if (id === 'bell_wind' && session.map.bell) await bellWind(this, T, [session.map.bell.x, session.map.bell.y]);
+      else if (id === 'bell_wind' && session.map.bell) this.bellWisp = await bellWind(this, T, [session.map.bell.x, session.map.bell.y]);
+      else if (id === 'bell_wind_go' && session.map.bell) await bellWindGo(this, T, [session.map.bell.x, session.map.bell.y], this.bellWisp);
+      else if (id === 'tower_gust') await this.gusts?.demo();
       else if (id === 'summit_back' && ming) {
         await this.summitShow?.back(ming.sprite, MING_LEDGE, this.hero.sprite);
         // 村民的格子位置跟著改（不然原本站的那格還是擋著、說話對不到人）
@@ -1111,6 +1188,7 @@ export class OverworldScene extends Phaser.Scene {
       cat: { x: this.cat.tx, y: this.cat.ty }, heroTex: this.hero.sprite.texture.key, mapTex: this.mapTex, dialog: this.dialog.isOpen ? this.dialog.currentText : null, busy: this.busy,
       menu: this.menus.open ? this.menus.top!.index : null, menuItems: this.menus.open ? this.menus.top!.entries : null, money: session.game.money, sfx: sfxLog.slice(-10),
       npcs: this.npcs.map((n) => ({ id: n.def.id, x: n.x, y: n.y, bubble: n.bubble.visible })),
+      tower: this.gusts || this.guide ? { guide: this.guide?.index ?? null, guideGone: this.guide?.gone ?? null, gusts: this.gusts?.count ?? 0, pushes: this.gusts?.pushes ?? 0, warning: this.gusts?.warning ?? false } : null,
       spots: this.spotBubbles.filter((b) => b.g.visible).map((b) => `${b.x},${b.y}`),
       grass: { hero: this.hero.grass, cat: this.cat.grass }, act: this.actLabel, rustles: this.rustleCount, ambient: this.ambientCount, ambientAt: this.ambientAt,
       obstacles: Object.fromEntries(this.obstacles.map((v) => [v.ob.flag, v.cleared])), weather: this.clouds.weather.stage, emotes: this.emoteLog, cutscenes: this.cutsceneLog,

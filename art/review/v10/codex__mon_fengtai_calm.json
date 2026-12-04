@@ -1,0 +1,53 @@
+{
+ "source": "codex",
+ "file": "v10/codex/mon_fengtai_calm.png",
+ "asset": "monster",
+ "style": "ehon",
+ "body": "mon_fengtai_calm",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v10/codex/mon_fengtai_calm.png",
+   "pass": false,
+   "reasons": [
+    "主體有 5 塊，預期 1 塊（多了可能是多畫了東西或字）"
+   ],
+   "size": [
+    1254,
+    1254
+   ],
+   "bg_dev": 0.8,
+   "fg_frac": 0.246,
+   "parts": 5
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "邊緣氣流半透明且羽化發散，直接去背需要額外手動修飾"
+  ],
+  "verdict": "keep",
+  "one_line": "溫暖放鬆的表情與舒緩風圈完全切中要求，去背處理後即可使用。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 5,
+  "style_fit": 5,
+  "game_ready": 3,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "外圈幾縷風絲的末端融入白底，去背時容易一併消失。"
+  ],
+  "verdict": "maybe",
+  "one_line": "兩彎閉眼和鬆開的風帶讓風颱仔顯得安心，但外圈風絲需要稍微加深，縮成戰鬥圖時才看得清楚。"
+ }
+}

@@ -38,6 +38,30 @@ export async function bellWind(scene: Phaser.Scene, T: number, bell: [number, nu
   return c;
 }
 
+/**
+ * v1.0：推不開門以後，那團小風鬆開繩子，繞燈塔往上飛、不見了；門被它帶起來的風吹開一條縫（門口晃一下）。
+ * c：bellWind 留在畫面上的那團（讀檔進來沒有的話，在鐘那邊重畫一團）。
+ */
+export async function bellWindGo(scene: Phaser.Scene, T: number, bell: [number, number], c?: Phaser.GameObjects.Container) {
+  const x = bell[0] * T + T / 2, y = bell[1] * T + T * 0.35;
+  if (!c || !c.active) {
+    c = scene.add.container(x - T * 0.1, y).setDepth(y + T);
+    const g = scene.add.graphics();
+    drawSwirl(g, 2, 1.6, { color: 0xdfe9f5 });
+    c.add(g);
+  }
+  sfx(scene, 'gust', 0.6);
+  if (reducedMotion()) { c.destroy(); await wait(scene, 50); return; }
+  scene.tweens.add({ targets: c, angle: c.angle - 720, duration: 1400 });
+  // 繞到燈塔左邊、往上，越飛越小
+  await tween(scene, { targets: c, x: x - T * 2.2, y: y - T * 1.2, duration: 520, ease: 'Sine.inOut' });
+  await tween(scene, { targets: c, x: x - T * 1.4, y: y - T * 4, scale: 0.3, alpha: 0, duration: 700, ease: 'Quad.in' });
+  c.destroy();
+  scene.cameras.main.shake(220, 0.004);
+  sfx(scene, 'creak');
+  await wait(scene, 380);
+}
+
 export class SummitScene {
   private wind?: Phaser.GameObjects.Container;
   private umbrella?: Phaser.GameObjects.Image;

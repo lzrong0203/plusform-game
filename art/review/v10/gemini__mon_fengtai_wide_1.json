@@ -1,0 +1,52 @@
+{
+ "source": "gemini",
+ "file": "v10/gemini/mon_fengtai_wide_1.png",
+ "asset": "monster",
+ "style": "ehon",
+ "body": "mon_fengtai_wide",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v10/gemini/mon_fengtai_wide_1.png",
+   "pass": false,
+   "reasons": [
+    "主體有 4 塊，預期 1 塊（多了可能是多畫了東西或字）"
+   ],
+   "size": [
+    2048,
+    2048
+   ],
+   "bg_dev": 1.1,
+   "fg_frac": 0.314,
+   "parts": 4
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "水彩質地溫潤自然，眼神神態生動，完全符合需求且去背容易。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 5,
+  "game_ready": 4,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "兩眼各有一大一小兩個白色亮點，委託指定每眼一個小亮點。",
+   "外圈幾道風絲的尖端太接近白底，縮小後容易看不清楚。"
+  ],
+  "verdict": "maybe",
+  "one_line": "圓睜的雙眼讓這陣風有了受驚的神情，捲起的童畫也很討喜，稍微加深外圈風絲就能提升戰鬥時的辨識度。"
+ }
+}

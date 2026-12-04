@@ -4,18 +4,19 @@ import bamboo from '../data/maps/bamboo_path.json';
 import temple from '../data/maps/temple_square.json';
 import mountain from '../data/maps/mountain_tea.json';
 import sea from '../data/maps/sea_harbor.json';
+import lighthouse from '../data/maps/lighthouse.json';
 import type { GameData } from './data';
 import { exitAt, isWalkable, reachable, validateMap, type MapDef } from './map';
 
 export const MAPS: Record<string, MapDef> = Object.fromEntries(
-  ([village, bamboo, temple, mountain, sea] as unknown as MapDef[]).map((m) => [m.id, m]),
+  ([village, bamboo, temple, mountain, sea, lighthouse] as unknown as MapDef[]).map((m) => [m.id, m]),
 );
 
 export const START_MAP = 'village_road';
 
 /** 這張地圖上（村民、按 A 的東西、擋路的東西）的腳本會坐車去哪裡（goto），包含 if 接過去的腳本 */
 export function gotos(d: GameData, m: MapDef): { goto: string; x: number; y: number }[] {
-  const ids = [...(m.npcs ?? []).map((n) => n.script), ...(m.interactions ?? []).map((i) => i.script), ...(m.obstacles ?? []).map((o) => o.script)]
+  const ids = [...(m.npcs ?? []).map((n) => n.script), ...(m.interactions ?? []).map((i) => i.script), ...(m.obstacles ?? []).map((o) => o.script), ...(m.triggers ?? []).map((t) => t.script)]
     .filter((k): k is string => !!k);
   const seen = new Set<string>(), out: { goto: string; x: number; y: number }[] = [];
   while (ids.length) {
@@ -65,6 +66,10 @@ export function validateWorld(d: GameData, maps: Record<string, MapDef> = MAPS):
       if (n.trainer && !d.trainers.has(n.trainer)) errs.push(`${m.id}：${n.id} 的訓練師不存在：${n.trainer}`);
     }
     for (const it of m.interactions ?? []) if (it.script && !d.scripts[it.script]) errs.push(`${m.id}：(${it.x},${it.y}) 的腳本不存在：${it.script}`);
+    for (const t of m.triggers ?? []) {
+      if (!d.scripts[t.script]) errs.push(`${m.id}：踩到 (${t.x0},${t.y0})–(${t.x1},${t.y1}) 要跑的腳本不存在：${t.script}`);
+      else if (!setsFlag(d, t.script, t.once)) errs.push(`${m.id}：踩到就跑的 ${t.script} 沒有設 ${t.once}，會一直重跑`);
+    }
     for (const p of m.pickups ?? []) {
       if (!d.scripts[p.script]) errs.push(`${m.id}：撿東西 ${p.id} 的腳本不存在：${p.script}`);
       // 撿起來要設 id 那個旗標，不然地上那張紙撿了還在

@@ -18,6 +18,36 @@ C.update({'C':'#2f5a3a', 'X':'#9a9a96', 'w':'#8f9a88', 'F':'#d8c89a', 'G':'#d8c8
 if m['id'] == 'sea_harbor':
     C.update({'.':'#d8c89a', '=':'#b9b4a8', 'T':'#3f6a3a', 'B':'#4aa3d8'})
 def at(x, y): return rows[y][x] if 0 <= x < W and 0 <= y < H else 'T'
+if m['id'] == 'lighthouse':
+    # v1.0 燈塔裡：字跟別張地圖重疊、意思不同，整張另外畫（木地板、石牆、樓梯、家具都是簡單色塊）
+    LC = {'.': '#b89a72', 's': '#c8a878', '#': '#6a6460', '~': '#243446', 'W': '#9ab8d0', 'P': '#8a8278', 'c': '#9a7448',
+          'o': '#4f6474', 'b': '#d8cbb0', 't': '#8a6a4a', 'k': '#6e4f33', 'm': '#7f9090', 'h': '#a0522d', 'd': '#4a2e1a', 'e': '#4a2e1a'}
+    for y in range(H):
+        for x in range(W):
+            c = rows[y][x]; x0, y0 = x*T, y*T
+            d.rectangle([x0, y0, x0+T-1, y0+T-1], fill=LC.get(c, '#b89a72'))
+            if c == '.':
+                d.line([x0, y0+T-1, x0+T, y0+T-1], fill='#a08458', width=2)
+            if c == 's':
+                for k in range(4): d.line([x0+2, y0+6+k*12, x0+T-2, y0+6+k*12], fill='#8a6a42', width=3)
+            if c == '#':
+                for k in range(3): d.line([x0, y0+10+k*14, x0+T, y0+10+k*14], fill='#5a5450', width=2)
+            if c == 'W':
+                d.rectangle([x0+8, y0+6, x0+T-8, y0+T-6], fill='#c8dcea', outline='#4a3a2a', width=3)
+            if c == 'P':
+                d.ellipse([x0+4, y0+4, x0+T-4, y0+T-4], fill='#a8a090', outline='#5a5450', width=3)
+            if c in 'ckm':
+                d.rectangle([x0+3, y0+3, x0+T-3, y0+T-3], outline='#3a2a1a', width=2)
+            if c == 'o':
+                d.ellipse([x0+6, y0+6, x0+T-6, y0+T-6], fill='#6a8090', outline='#2a3a44', width=2)
+            if c == 'h':
+                d.rectangle([x0+10, y0+10, x0+T-10, y0+T-6], fill='#b0643a', outline='#3a2a1a', width=2)
+            if c in 'de':
+                d.rectangle([x0+6, y0, x0+T-6, y0+T-1], fill='#6a4428', outline='#2a1a0a', width=3)
+    if '--grid' in sys.argv:
+        for x in range(W + 1): d.line([x*T, 0, x*T, H*T], fill='#00000040', width=1)
+        for y in range(H + 1): d.line([0, y*T, W*T, y*T], fill='#00000040', width=1)
+    img.save(out); print('GUIDE', out, img.size); sys.exit(0)
 for y in range(H):
     for x in range(W):
         c = rows[y][x]; x0, y0 = x*T, y*T

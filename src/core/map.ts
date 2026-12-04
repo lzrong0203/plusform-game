@@ -24,7 +24,12 @@ export interface NpcDef {
   /** 在地圖上顯示的高度（px），沒寫就跟主角差不多 */
   height?: number;
   moved?: { flag: string; x: number; y: number; facing: Dir };
+  /** 這個旗標設了才出現（v1.0 燈塔裡的阿明：追上來以後才站在那裡） */
+  showIf?: string;
 }
+
+/** 走進這個範圍（格子，含兩端）就跑腳本，只跑一次（once 旗標設了就不再跑；腳本自己要設 once） */
+export interface Trigger { x0: number; y0: number; x1: number; y1: number; script: string; once: string }
 
 export interface MapDef {
   id: string;
@@ -53,6 +58,11 @@ export interface MapDef {
   obstacles?: Obstacle[];
   /** 自己一直響的鐘（v0.5 漁港的警鐘）：每 every 毫秒響一次、頭上冒「噹」；until 那個旗標設了就不響 */
   bell?: { x: number; y: number; every: number; until?: string };
+  triggers?: Trigger[];
+  /** 小風在前面帶路（v1.0 燈塔裡）：一個一個點，主角靠近就飛到下一個；until 設了就不出現 */
+  guide?: { points: [number, number][]; until?: string };
+  /** 陣風（v1.0 燈塔三樓）：src/ui/tower.ts。lane 不含門口那一格：都摸到門了還被吹走很冤（12/05 自動試玩：剛好在預告時按 A，被推回去） */
+  gusts?: { lane: [number, number, number, number]; every: number; warn: number; push: number; from?: string; until?: string };
 }
 
 export const PROP_KINDS = ['planks', 'rope'] as const;

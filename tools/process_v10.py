@@ -15,13 +15,22 @@ from process_art import MEDIA, remove_bg  # noqa: E402
 OUT = ROOT / 'public/assets/game'
 
 
-def wisp(im: Image.Image, gain=3.2, haze=0.38) -> Image.Image:
+def shape_of(im: Image.Image) -> np.ndarray:
+    """整團風的範圍（被風帶圍住的中心也算），邊緣柔一點"""
+    shape = np.asarray(remove_bg(im).getchannel('A'))
+    return np.asarray(Image.fromarray(shape).filter(ImageFilter.GaussianBlur(6))).astype(float) / 255
+
+
+def wisp(im: Image.Image, gain=3.2, haze=0.38, shape=None) -> Image.Image:
+    """shape：中心那層霧用哪個範圍。三個表情都用害怕那張的（放心那張風帶比較鬆，中心跟外面的白紙連在一起，
+    自己算會整個被當成背景，連笑眼都被切掉：12/05 第一次處理）。"""
     rgb = np.asarray(im.convert('RGB')).astype(float)
-    ink = (255 - rgb.min(axis=2)) * gain / 255  # 離白色多遠
-    shape = np.asarray(remove_bg(im).getchannel('A')).astype(float) / 255
-    shape = np.asarray(Image.fromarray((shape * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(6))).astype(float) / 255
-    a = np.clip(np.maximum(ink, shape * haze), 0, 1) * (shape > 0.02)
-    out = im.convert('RGBA'); out.putalpha(Image.fromarray((a * 255).astype(np.uint8)))
+    ink = np.clip((255 - rgb.min(axis=2)) * gain / 255, 0, 1)  # 離白色多遠
+    own = shape_of(im)
+    sh = own if shape is None else np.maximum(own, shape)
+    # 夠深的筆觸（眼睛、葉子）不管在不在範圍裡都留；淡的只留在範圍裡（白紙的紋路不要變成一層灰）
+    a = np.maximum(np.where(ink > 0.25, ink, ink * (sh > 0.02)), sh * haze)
+    out = im.convert('RGBA'); out.putalpha(Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)))
     return out
 
 
@@ -35,11 +44,12 @@ def main():
     for group, c in cfg.get('wisps', {}).items():
         if group.startswith('_'): continue
         srcs = {k: v for k, v in c['frames'].items() if v['source'] != 'PENDING'}
-        cut = {}
+        raw = {}
         for k, v in srcs.items():
             im = Image.open(MEDIA / 'v10' / v['source'] / v['file']).convert('RGB')
-            if im.size != (1024, 1024): im = im.resize((1024, 1024), Image.LANCZOS)
-            cut[k] = wisp(im, c.get('gain', 3.2), c.get('haze', 0.38))
+            raw[k] = im if im.size == (1024, 1024) else im.resize((1024, 1024), Image.LANCZOS)
+        base = shape_of(raw[c['base']]) if c.get('base') in raw else None
+        cut = {k: wisp(im, c.get('gain', 3.2), c.get('haze', 0.38), base) for k, im in raw.items()}
         boxes = [bbox(im) for im in cut.values()]
         box = (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
         for k, im in cut.items():

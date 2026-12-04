@@ -1,0 +1,55 @@
+{
+ "source": "gemini",
+ "file": "v10/gemini/mon_fengtai_calm_2.png",
+ "asset": "monster",
+ "style": "ehon",
+ "body": "mon_fengtai_calm",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v10/gemini/mon_fengtai_calm_2.png",
+   "pass": false,
+   "reasons": [
+    "主體有 2 塊，預期 1 塊（多了可能是多畫了東西或字）"
+   ],
+   "size": [
+    2048,
+    2048
+   ],
+   "bg_dev": 0.4,
+   "fg_frac": 0.329,
+   "parts": 2
+  }
+ ],
+ "codex": {
+  "matches_brief": 3,
+  "style_fit": 5,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "兩道閉眼弧線下方多了一張笑嘴，違反無嘴設定。",
+   "外圈幾道風帶仍拉出細長尖尾，旋轉感偏強。",
+   "最淡的風絲幾乎融入白底，去背或縮圖時容易消失。"
+  ],
+  "verdict": "maybe",
+  "one_line": "閉眼弧線已帶出安心感，擦掉嘴巴、放鬆外圈風帶，就更貼近這隻安定下來的小風靈。"
+ },
+ "gemini": {
+  "matches_brief": 3,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "需求明確要求無嘴巴，但臉部多畫了一道微笑的小嘴"
+  ],
+  "verdict": "maybe",
+  "one_line": "畫風與動態放鬆感掌握極佳，唯獨誤添了嘴巴，需修掉以符合設定。",
+  "_model": "gemini-3.8-flash"
+ }
+}

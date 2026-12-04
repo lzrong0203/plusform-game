@@ -195,8 +195,10 @@ v0.5 盲測 Codex 說程式畫的色塊「太像圖示」，跟水彩地圖落�
 | 遊戲裡的檔案（public/assets/game/） | 素材 | 生成工具 | 原始候選圖（plusform-game-media/art/v10/） | 提示詞 | 誰挑的 | 盲審分數（Gemini／Codex） |
 |---|---|---|---|---|---|---|
 | fengtai_front | 風颱仔（害怕、一直轉） | Codex（codex exec 內建生圖工具），風格參考圖是 v0.1 的蓮霧仔 | codex/mon_fengtai.png | art/prompts/v10/mon_fengtai_body.txt＋_style_ehon.txt | Claude（盲審＋貼到戰鬥背景上比） | 4.0／4.0 |
+| fengtai_wide | 風颱仔（大風被傘擋住，睜大眼） | Codex（codex exec 內建生圖工具），照上面那張改 | codex/mon_fengtai_wide.png | art/prompts/v10/mon_fengtai_wide_body.txt＋_style_ehon_edit.txt | Claude（三張同分，選畫法跟原圖一樣的） | 4.0／4.5 |
+| fengtai_calm | 風颱仔（放心了，笑眼） | Codex（codex exec 內建生圖工具），照上面那張改 | codex/mon_fengtai_calm.png | art/prompts/v10/mon_fengtai_calm_body.txt＋_style_ehon_edit.txt | Claude（兩張同分，選位置跟原圖一樣、換圖不會跳的） | 3.75／4.5 |
 
-沒選上：gemini/mon_fengtai_1.png（3.0／3.75，中心像實心的球）、gemini/mon_fengtai_2.png（3.25／3.75，畫成龍捲風漏斗）。
+沒選上：gemini/mon_fengtai_1.png（3.0／3.75，中心像實心的球）、gemini/mon_fengtai_2.png（3.25／3.75，畫成龍捲風漏斗）。表情沒選上：gemini/mon_fengtai_wide_1、_2（4.0／4.5，眼睛加了白框，像卡通大眼珠）、gemini/mon_fengtai_calm_1（3.75／4.5，整團轉了一個角度）、gemini/mon_fengtai_calm_2（3.75／3.75，自己加了嘴巴）。
 
 ## 字型
 

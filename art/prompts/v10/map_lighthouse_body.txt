@@ -1,0 +1,14 @@
+Paint a complete top-down game map for an ORIGINAL Taiwanese countryside monster-collecting RPG: the inside of a small old lighthouse tower, seen from a high three-quarter overhead angle like a classic top-down RPG (we look down onto the floors). The tower's three floors are shown one above the other on the same picture, like a cutaway: the bottom block is the ground floor, the middle block is the keeper's room, the top block is the watch room. Portrait format.
+The FIRST attached image is the layout plan. Follow it EXACTLY: same positions, sizes and shapes for every element, same framing, nothing moved, nothing added that would block the open floor. Repaint the flat color-block plan as a finished, detailed illustration. The SECOND attached image is only a style reference (another map from the same game).
+Legend of the plan:
+- Dark navy on the far left and far right: outside the tower at dusk in a storm, dark churning sea and wet black rocks with rain streaks. Impassable.
+- Grey bands with stone lines: the thick old whitewashed stone walls of the tower: the outer walls on the left and right, the top and bottom walls, and the two horizontal walls that separate the floors. Impassable.
+- Pale blue squares set into the side walls: small deep-set windows with wooden frames, grey stormy light coming in.
+- Light brown with plank lines: worn wooden floorboards.
+- Striped tan strips: steep narrow wooden staircases that go up through openings in the floor: the one on the right connects the ground floor to the keeper's room, the one on the left connects the keeper's room to the watch room.
+- Grey circles in the middle of the ground floor and the keeper's room: a round stone column (the shaft of the old clockwork weight). Impassable.
+- Ground floor (bottom block): stacked wooden crates with rope (brown squares, left), blue-grey oil drums (round, bottom right).
+- Keeper's room (middle block): a narrow bed with a pale patchwork quilt (light rectangle, top right), a small wooden table with an oil lamp (brown, left), a long low wooden cabinet along the top wall.
+- Watch room (top block): two banks of old brass-and-iron lamp machinery (gears, oil tanks, pipes, grey-green squares) on the left and on the right, leaving a straight aisle in the middle that leads up to the balcony door; a wooden chair with a folded blanket by the right wall (small red-brown square).
+- Dark brown door at the top center: a narrow wooden door to the outside balcony, slightly ajar, a thin line of grey light coming through the gap. Dark brown door at the bottom center: the entrance door of the tower.
+Everything must line up with the plan so the map can be used as a game background. No people, no animals, no creatures, no text, no signs, no logos.

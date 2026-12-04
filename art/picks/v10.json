@@ -7,10 +7,26 @@
    "haze": 0.82,
    "_why_cut": "整隻是一團風：一般去背中間會是一塊不透明白底，像有臉的白蛋；全透明又在海邊背景上看不清眼睛。試了 3 組，選中心留一層亮霧的。",
    "frames": {
-    "fengtai_front": {"source": "codex", "file": "mon_fengtai.png", "picked_by": "Claude", "why": "兩家盲審都最高（4.0／4.0）；開放的風之漩渦，跟遊戲裡程式畫的小風、作業上的漩渦最像。Gemini 第 2 張是龍捲風漏斗（提示詞明講不要），第 1 張中心像實心的球。"},
-    "fengtai_wide": {"source": "PENDING", "file": "", "picked_by": "", "why": "擋住大風時睜大眼"},
-    "fengtai_calm": {"source": "PENDING", "file": "", "picked_by": "", "why": "放心了：笑眼、風帶鬆開"}
-   }
+    "fengtai_front": {
+     "source": "codex",
+     "file": "mon_fengtai.png",
+     "picked_by": "Claude",
+     "why": "兩家盲審都最高（4.0／4.0）；開放的風之漩渦，跟遊戲裡程式畫的小風、作業上的漩渦最像。Gemini 第 2 張是龍捲風漏斗（提示詞明講不要），第 1 張中心像實心的球。"
+    },
+    "fengtai_wide": {
+     "source": "codex",
+     "file": "mon_fengtai_wide.png",
+     "picked_by": "Claude",
+     "why": "眼睛放大、加一個小亮點，畫法跟原圖一樣；Gemini 兩張的眼睛加了白框，像卡通大眼珠。形狀幾乎沒動，換圖不會跳。"
+    },
+    "fengtai_calm": {
+     "source": "codex",
+     "file": "mon_fengtai_calm.png",
+     "picked_by": "Claude",
+     "why": "笑眼、風帶變鬆變淡，位置跟原圖一樣。Gemini 第 2 張自己加了嘴巴（提示詞明講不要）；第 1 張整團轉了一個角度，停下來換圖會跳一下。"
+    }
+   },
+   "base": "fengtai_front"
   }
  }
 }

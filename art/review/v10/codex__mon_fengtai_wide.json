@@ -1,0 +1,49 @@
+{
+ "source": "codex",
+ "file": "v10/codex/mon_fengtai_wide.png",
+ "asset": "monster",
+ "style": "ehon",
+ "body": "mon_fengtai_wide",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v10/codex/mon_fengtai_wide.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    1254,
+    1254
+   ],
+   "bg_dev": 0.8,
+   "fg_frac": 0.394,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "完美契合繪本水彩手繪風格，圓眼高光生動且白底極易去背。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 5,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "右下方幾縷細風絲的輪廓太淡，縮成戰鬥小圖時容易融進淺色背景。"
+  ],
+  "verdict": "maybe",
+  "one_line": "兩顆帶白色亮點的圓眼傳達出驚訝感，風裡捲著的童畫也很討喜，只有外圈細風絲在小尺寸下稍嫌模糊。"
+ }
+}
