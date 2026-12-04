@@ -3,6 +3,8 @@
   "agar_front": "assets/game/agar_front.webp",
   "battlebg_bamboo": "assets/game/battlebg_bamboo.webp",
   "battlebg_field": "assets/game/battlebg_field.webp",
+  "battlebg_mountain_tea": "assets/game/battlebg_mountain_tea.webp",
+  "battlebg_sea_harbor": "assets/game/battlebg_sea_harbor.webp",
   "battlebg_temple": "assets/game/battlebg_temple.webp",
   "casuarina_front": "assets/game/casuarina_front.webp",
   "cat_back": "assets/game/cat_back.webp",
@@ -11,6 +13,7 @@
   "cat_front": "assets/game/cat_front.webp",
   "cat_side": "assets/game/cat_side.webp",
   "diary_bamboo": "assets/game/diary_bamboo.webp",
+  "diary_mountain": "assets/game/diary_mountain.webp",
   "diary_temple": "assets/game/diary_temple.webp",
   "diary_village": "assets/game/diary_village.webp",
   "hero_back": "assets/game/hero_back.webp",
@@ -19,11 +22,14 @@
   "kite_front": "assets/game/kite_front.webp",
   "map_bamboo": "assets/game/map_bamboo.webp",
   "map_mountain_tea": "assets/game/map_mountain_tea.webp",
+  "map_sea_harbor": "assets/game/map_sea_harbor.webp",
   "map_temple": "assets/game/map_temple.webp",
   "map_village": "assets/game/map_village.webp",
+  "npc_fisher": "assets/game/npc_fisher.webp",
   "npc_grandma": "assets/game/npc_grandma.webp",
   "npc_keeper": "assets/game/npc_keeper.webp",
   "npc_ming": "assets/game/npc_ming.webp",
+  "npc_tea_granny": "assets/game/npc_tea_granny.webp",
   "npc_uncle": "assets/game/npc_uncle.webp",
   "peanut_front": "assets/game/peanut_front.webp",
   "persimmon_front": "assets/game/persimmon_front.webp",
@@ -46,9 +52,17 @@
    "assets/game/audio/bgm_boss.opus",
    "assets/game/audio/bgm_boss.m4a"
   ],
+  "bgm_mountain": [
+   "assets/game/audio/bgm_mountain.opus",
+   "assets/game/audio/bgm_mountain.m4a"
+  ],
   "bgm_route": [
    "assets/game/audio/bgm_route.opus",
    "assets/game/audio/bgm_route.m4a"
+  ],
+  "bgm_sea": [
+   "assets/game/audio/bgm_sea.opus",
+   "assets/game/audio/bgm_sea.m4a"
   ],
   "bgm_temple": [
    "assets/game/audio/bgm_temple.opus",

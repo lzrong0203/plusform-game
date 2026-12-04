@@ -1,0 +1,28 @@
+{
+ "file": "music/v05/bgm_sea_4.wav",
+ "track": "bgm_sea",
+ "measure": {
+  "key_wander": 0.083,
+  "out_scale": 0.291,
+  "key_clarity": 0.847,
+  "key": "Fm",
+  "CE": 7.882,
+  "CU": 8.336,
+  "PC": 5.469,
+  "PQ": 8.363,
+  "line": "MUSIC_WEIRD_OK game：調性飄 0.08、不在調上 0.29、PQ 8.36（Fm）"
+ },
+ "gemini": {
+  "fits_brief": 5,
+  "mood_match": 5,
+  "loopable_steady": 5,
+  "sound_quality": 5,
+  "appeal": 5,
+  "has_vocals": false,
+  "sounds_like": "Chrono Cross - Arni Village",
+  "issues": [],
+  "verdict": "keep",
+  "one_line": "完美契合暴風雨前夕海港的微憂鬱與好奇氛圍，配器精準乾淨且動態平穩，非常適合長時間無縫循環。",
+  "_model": "gemini-3.8-flash"
+ }
+}

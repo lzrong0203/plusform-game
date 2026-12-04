@@ -264,7 +264,8 @@
    "x": 11,
    "y": 1,
    "text": [
-    "從山頂往下看，海上有一大團雲，慢慢地在轉。"
+    "從山頂往下看，海上有一大團雲，慢慢地在轉。",
+    "轉的方向，跟作業上那個大的漩渦一樣。"
    ]
   }
  ],
@@ -282,11 +283,28 @@
   {
    "id": "tea_granny",
    "verb": "找阿婆",
-   "sprite": "npc_grandma",
+   "sprite": "npc_tea_granny",
    "x": 8,
    "y": 11,
    "facing": "down",
    "script": "tea_granny"
+  },
+  {
+   "id": "ming",
+   "verb": "找阿明",
+   "sprite": "npc_ming",
+   "x": 11,
+   "y": 5,
+   "facing": "down",
+   "trainer": "ming2",
+   "sight": 3,
+   "moved": {
+    "flag": "beat_ming2",
+    "x": 12,
+    "y": 5,
+    "facing": "left"
+   },
+   "script": "ming2"
   }
  ],
  "decals": [
@@ -303,7 +321,15 @@
  ],
  "art": {
   "map": "map_mountain_tea",
-  "battlebg": "battlebg_bamboo"
+  "battlebg": "battlebg_mountain_tea"
  },
- "bgm": "bgm_route"
+ "bgm": "bgm_mountain",
+ "pickups": [
+  {
+   "id": "page4",
+   "x": 14,
+   "y": 2,
+   "script": "page4_get"
+  }
+ ]
 }

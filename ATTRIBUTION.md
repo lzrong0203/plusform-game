@@ -132,12 +132,42 @@ MIT（見 LICENSE），作者 lzrong0203（不會寫程式 plusForm），由 Cla
 | casuarina_front.png | 島獸（木麻黃仔） | Codex（codex exec 內建生圖工具），風格參考圖是 v0.1 的蓮霧仔 | plusform-game-media/art/v05/codex/mon_casuarina.png | art/prompts/v05/mon_casuarina_body.txt＋_style_ehon.txt | Claude 暫選（照三道檢核挑；等 Steve 挑） | 3.75／4.25 |
 | agar_front.png | 島獸（石花仔） | Codex（codex exec 內建生圖工具），風格參考圖是 v0.1 的蓮霧仔 | plusform-game-media/art/v05/codex/mon_agar_v2.png | art/prompts/v05/mon_agar_body.txt（第二輪；第一輪留在 mon_agar_body_第一輪.txt）＋_style_ehon.txt | Claude 暫選（照三道檢核挑；等 Steve 挑） | 4.75／3.50 |
 
+### v05 山上茶園：地圖、茶園阿婆、第四張作業（2026-12-05，Codex、Gemini 各畫）
+
+挑哪張、為什麼寫在 art/picks/v05.json；三道檢核（程式檢查格子對不對、Gemini 與 Codex 盲審）在 art/review/v05/。處理：tools/process_v05.py（地圖縮到一格 96 像素；阿婆去背、存 188 高；作業頁裁出繪畫區、存 680 高）。
+
+| 遊戲裡的檔案（public/assets/game/） | 素材 | 生成工具 | 原始候選圖（plusform-game-media/art/v05/） | 提示詞 | 誰挑的 | 盲審分數（Gemini／Codex） |
+|---|---|---|---|---|---|---|
+| map_mountain_tea | 山上茶園地圖（24×30 格） | Codex（codex exec 內建生圖工具），參考圖是 tools/map_guide.py 畫的配置圖和村子的地圖 | codex/map_mountain_tea.png | art/prompts/v05/map_mountain_tea_body.txt＋_style_map.txt | Claude（照程式檢查與盲審挑） | 4.0／3.0 |
+| npc_tea_granny | 茶園阿婆 | Codex（codex exec 內建生圖工具），風格參考圖是 v0.1 的村民 | codex/npc_tea_granny.png | art/prompts/v05/npc_tea_granny_body.txt＋_style_ehon.txt | Claude | 5.0／4.5 |
+| battlebg_mountain_tea | 山上茶園的戰鬥背景 | Codex（codex exec 內建生圖工具），參考圖是廟埕的戰鬥背景和上面那張山上地圖 | codex/battlebg_mountain_tea.png | art/prompts/v05/battlebg_mountain_tea_body.txt＋_style_ehon.txt | Claude | 5.0／4.25 |
+| diary_mountain | 第四張作業「山上的茶園」 | Codex（codex exec 內建生圖工具） | diary/codex/diary_mountain_2.png | art/prompts/v05/diary_mountain_body.txt＋_style_kid2.txt | Claude（只有這張右上角空著，放得下漩渦） | — |
+
+沒選上的：地圖 Codex 第二張、Gemini 兩張（Gemini 自己改了山壁和岔路的位置，格子對不上）；戰鬥背景 Codex 第二張、Gemini 一張（站位上有落花）；阿婆 Gemini 一張；作業 Codex 第一張、Gemini 一張（右上角畫了阿明和紅傘）。全部留在 plusform-game-media/art/v05/。
+
+### v05 海邊漁港：地圖、船長伯（2026-12-05，Codex、Gemini 各畫）
+
+挑哪張、為什麼寫在 art/picks/v05.json；三道檢核在 art/review/v05/。處理：tools/process_v05.py（地圖縮到一格 96 像素；船長伯去背、存 192 高）。
+
+| 遊戲裡的檔案（public/assets/game/） | 素材 | 生成工具 | 原始候選圖（plusform-game-media/art/v05/） | 提示詞 | 誰挑的 | 盲審分數（Gemini／Codex） |
+|---|---|---|---|---|---|---|
+| map_sea_harbor | 海邊漁港地圖（30×20 格） | Codex（codex exec 內建生圖工具），參考圖是 tools/map_guide.py 畫的配置圖和村子的地圖 | codex/map_sea_harbor_v2.png | art/prompts/v05/map_sea_harbor_body.txt＋_style_map_sea.txt | Claude（照程式檢查與盲審挑） | 4.0／3.0 |
+| npc_fisher | 漁港的船長伯 | Codex（codex exec 內建生圖工具），風格參考圖是 v0.1 的村民 | codex/npc_fisher.png | art/prompts/v05/npc_fisher_body.txt＋_style_ehon.txt | Claude | 3.75／4.5 |
+| battlebg_sea_harbor | 海邊的戰鬥背景 | Codex（codex exec 內建生圖工具），參考圖是廟埕的戰鬥背景和上面那張漁港地圖 | codex/battlebg_sea_harbor.png | art/prompts/v05/battlebg_sea_harbor_body.txt＋_style_ehon.txt | Claude | 5.0／4.5 |
+
+沒選上的：地圖 Codex 第一張、Gemini 一張（畫成平視、右邊的海變成沙地）；船長伯 Gemini 一張（比例比村民高瘦）；戰鬥背景 Gemini 一張（畫了兩隻生物在島獸的位置上）。全部留在 plusform-game-media/art/v05/。地圖畫好以後，格子跟著圖改了兩處：小貨車往上一格、變三格寬；魚市場多一列（屋頂從第 9 列開始）。
+
 ### 程式處理（不是新的生成圖）
 
 - 人物描邊、背景調淡（2026-12-04，畫法實測 ?look=c、?look=d）：遊戲執行時由 src/ui/look.ts 從上面的原圖算出來，不另外存檔。描邊是原圖剪影塗深棕 #2b1d12、往外擴 2 個設計單位、不透明度 90%；調淡是飽和度 ×0.75、亮度 ×0.92。參數依據 docs/research/mobile_readability.md 第三節第 3、5 項。由 Claude 實作；要不要採用，等 Steve 用手機比較後決定。
-- map_mountain_tea.webp（2026-12-05，暫用）：山上茶園的正式地圖還沒畫，先用 tools/map_guide.py 把格子 JSON 畫成色塊圖（放大 2 倍）。之後拿這張當參考圖請 Gemini／Codex 畫正式版，畫好就換掉。
+- map_mountain_tea.webp 的色塊暫用版（2026-12-05 上午）：已換成上面 Codex 畫的正式版；色塊配置圖留著當畫圖的參考（plusform-game-media/art/v05/mountain_tea_guide.png）。
 - 地圖上幫忙的坍方、山泉、竹竿（2026-12-05，暫用）：src/ui/fieldhelp.ts 用程式畫的色塊（灰石頭、石頭圍的泉眼、竹竿＋小魚乾），跟正式地圖一起換成畫的。
 - 音效 rumble（坍方的石頭滾開）、splash（山泉湧出來）、creak（竹竿扶起來）：src/sfx.ts 程式合成，跟其他音效同一套做法。
+- 中場（颱風前一晚）的天黑、門口和窗戶的燈、客廳電視（颱風螺旋、跑馬燈）、窗邊的小風（2026-12-05）：src/ui/night.ts 用程式畫。
+- 山頂的小風、阿明用傘罩住又放走、打雷（2026-12-05）：src/ui/summit.ts 用程式畫，傘用 v02 的 umbrella_open。
+- map_sea_harbor.webp 的色塊暫用版（2026-12-05 上午）：已換成上面 Codex 畫的正式版；配置圖留著當參考（plusform-game-media/art/v05/sea_harbor_guide.png）。
+- 燈塔門口纏在警鐘上的小風、警鐘頭上的「噹～」（2026-12-05）：src/ui/summit.ts、src/scenes/Overworld.ts 用程式畫。
+- 音效 alarm（漁港的警鐘，銅鐘噹兩下）：src/sfx.ts 程式合成。
 
 ## 音效（v0.3）
 
@@ -168,5 +198,15 @@ MIT（見 LICENSE），作者 lzrong0203（不會寫程式 plusForm），由 Cla
 | public/assets/game/audio/bgm_temple.opus、.m4a | 廟埕 | Google Lyria（lyria-3.5，經 youtube_proj/motion/tools/lyria_gen.py） | music/v01/bgm_temple_2.wav | art/music/v01/bgm_temple.txt＋_common.txt | Claude（照檢核挑，Steve 試玩時確認） | 原曲 1.207–76.997 秒，48 小節，75.79 秒 |
 | public/assets/game/audio/bgm_battle.opus、.m4a | 一般戰鬥（野生島獸、阿明） | Google Lyria（lyria-3.5，經 youtube_proj/motion/tools/lyria_gen.py） | music/v01/bgm_battle_4.wav | art/music/v01/bgm_battle.txt＋_common.txt | Claude（照檢核挑，Steve 試玩時確認） | 原曲 1.672–89.246 秒，54 小節，87.57 秒 |
 | public/assets/game/audio/bgm_boss.opus、.m4a | 頭目戰（石獅仔） | Google Lyria（lyria-3.5，經 youtube_proj/motion/tools/lyria_gen.py） | music/v01/bgm_boss_1.wav | art/music/v01/bgm_boss.txt＋_common.txt | Claude（照檢核挑，Steve 試玩時確認） | 原曲 1.44–60.511 秒，32 小節，59.07 秒 |
+
+
+### v05 配樂：山上茶園、海邊漁港（2026-12-05）
+
+做法同 v01。兩首各生 6 首候選（兩批，各 3 首），檢核與挑選理由在 art/review/music_v05/picks.md。
+
+| 檔案 | 用在哪 | 工具 | 原檔（plusform-game-media/） | 提示 | 誰挑的 | 循環 |
+|---|---|---|---|---|---|---|
+| public/assets/game/audio/bgm_mountain.opus、.m4a | 山上茶園 | Google Lyria（lyria-3.5，經 youtube_proj/motion/tools/lyria_gen.py） | music/v05/bgm_mountain_6.wav | art/music/v05/bgm_mountain.txt（第二批）＋_common.txt；第一批的提示存在 music/v05/bgm_mountain_1.prompt.txt | Claude（照檢核挑） | 原曲 1.231–62.102 秒，26 小節，60.87 秒 |
+| public/assets/game/audio/bgm_sea.opus、.m4a | 海邊漁港 | Google Lyria（lyria-3.5，經 youtube_proj/motion/tools/lyria_gen.py） | music/v05/bgm_sea_6.wav | art/music/v05/bgm_sea.txt（第二批）＋_common.txt；第一批的提示存在 music/v05/bgm_sea_1.prompt.txt | Claude（照檢核挑） | 原曲 40.821–132.04 秒（跳過前 38 秒的前奏），38 小節，91.22 秒 |
 
 音效：還沒有，之後用程式合成，會記在這裡。

@@ -520,7 +520,8 @@ function habitEndOfTurn(st: BattleState, action: Action, ev: BattleEvent[], d: G
     case 'sunbath': {
       const mx = maxHp(m, d);
       if (m.status === 'soaked' || m.hp >= mx) break;
-      const amt = Math.min(mx - m.hp, Math.max(1, Math.floor(mx / 8)));
+      // 1/12（12/05 第一版 1/8：沒有雨屬性的隊伍打阿明第二場的柿餅仔幾乎贏不了，見 tests/balance_v05.test.ts）
+      const amt = Math.min(mx - m.hp, Math.max(1, Math.floor(mx / 12)));
       m.hp += amt;
       ev.push({ t: 'heal', side: 'enemy', amount: amt, hp: m.hp, maxHp: mx });
       ev.push({ t: 'msg', text: `${name}曬著太陽，恢復了一點體力。` });

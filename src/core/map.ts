@@ -45,9 +45,16 @@ export interface MapDef {
   decals?: Decal[];
   /** 地上撿得起來的東西（被風吹走的作業）：旗標 id 還沒設就畫在地上，走上去或對著按 A 就跑 script */
   pickups?: Pickup[];
+  /** 旗標設了才畫的東西（程式畫，v0.5 颱風倒數：窗戶釘木板、長椅綁繩子）。x、y、w、h 是格子，可以有小數 */
+  props?: Prop[];
   /** 擋路的東西（v0.5 地圖上幫忙）：旗標還沒設就擋住、對著按 A 跑 script；設了就不擋（畫成清掉以後的樣子） */
   obstacles?: Obstacle[];
+  /** 自己一直響的鐘（v0.5 漁港的警鐘）：每 every 毫秒響一次、頭上冒「噹」；until 那個旗標設了就不響 */
+  bell?: { x: number; y: number; every: number; until?: string };
 }
+
+export const PROP_KINDS = ['planks', 'rope'] as const;
+export interface Prop { flag: string; kind: (typeof PROP_KINDS)[number]; x: number; y: number; w: number; h: number }
 
 export const OBSTACLE_KINDS = ['rockfall', 'spring', 'pole'] as const;
 export type ObstacleKind = (typeof OBSTACLE_KINDS)[number];
@@ -142,6 +149,10 @@ export function validateMap(m: MapDef): string[] {
   }
   for (const p of m.pickups ?? []) {
     if (!isWalkable(m, p.x, p.y)) errs.push(`${m.id}：撿東西的地方 (${p.x},${p.y}) 不能走`);
+  }
+  for (const p of m.props ?? []) {
+    if (!PROP_KINDS.includes(p.kind)) errs.push(`${m.id}：不認得的 prop「${p.kind}」`);
+    if (p.x < 0 || p.y < 0 || p.x + p.w > m.width || p.y + p.h > m.height) errs.push(`${m.id}：prop（${p.kind}）超出地圖`);
   }
   for (const d of m.decals ?? []) {
     if (!inBounds(m, d.x, d.y)) errs.push(`${m.id}：地上的字 (${d.x},${d.y}) 在地圖外`);

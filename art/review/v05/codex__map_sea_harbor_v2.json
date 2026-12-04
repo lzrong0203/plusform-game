@@ -1,0 +1,71 @@
+{
+ "source": "codex",
+ "file": "v05/codex/map_sea_harbor_v2.png",
+ "asset": "map",
+ "style": "ehon",
+ "body": "map_sea_harbor",
+ "auto": [
+  {
+   "kind": "map",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v05/codex/map_sea_harbor_v2.png",
+   "pass": false,
+   "reasons": [
+    "15 格錯位（可走／不可走看反、旁邊也沒有那類東西）：(15,4) 該是海卻像沙地、(28,4) 該是沙地卻像消波塊、(15,5) 該是木麻黃防風林卻像沙地、(17,6) 該是木麻黃防風林卻像沙地、(16,7) 該是木麻黃防風林卻像沙地、(3,9) 該是沙地卻像消波塊"
+   ],
+   "tile_match": 0.815,
+   "edge_flips": 15,
+   "hard_flips": 15,
+   "hard": [
+    "15,4:海->沙地",
+    "28,4:沙地->消波塊",
+    "15,5:木麻黃防風林->沙地",
+    "17,6:木麻黃防風林->沙地",
+    "16,7:木麻黃防風林->沙地",
+    "3,9:沙地->消波塊",
+    "12,9:沙地->海邊的矮樹叢",
+    "4,10:魚市場->碼頭和堤防",
+    "16,10:防風林缺口的草叢->海邊的矮樹叢",
+    "1,11:沙地->海",
+    "4,11:魚市場->沙地",
+    "1,12:沙地->海",
+    "28,14:曬魚乾的架子->沙地",
+    "2,17:沙地->消波塊",
+    "28,18:沙地->木麻黃防風林"
+   ]
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "左下角小貨車視角偏純側視，與地圖俯視角度略有落差",
+   "右上角燈塔平台鋪面由沙地變為水泥"
+  ],
+  "verdict": "keep",
+  "one_line": "地圖物件與動線嚴格遵循規劃圖，紙本水彩質感與台灣海濱氛圍掌握良好。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 3,
+  "style_fit": 3,
+  "game_ready": 2,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "依畫幅比例比對，中央橫向海堤偏上，左端也偏左，通行邊界與圖格錯位。",
+   "防風林樹冠向左上方伸出，蓋過配置圖上的部分水面，底部樹叢也比圖上厚。",
+   "潮間帶上緣畫了七座消波塊，配置圖只有六座。",
+   "左下小貨車偏右上，車門與車輪呈近側視，俯視感不足。",
+   "海浪、樹葉與牆面斑駁的刻畫偏細密，暖褐色鉛筆線與柔和筆觸較弱。"
+  ],
+  "verdict": "reject",
+  "one_line": "鏽鐵皮魚市與繫纜木船很有漁港味，但海堤和防風林邊界與圖格錯位，無法直接套用既有碰撞地圖。"
+ }
+}

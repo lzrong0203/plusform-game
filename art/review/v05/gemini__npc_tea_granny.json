@@ -1,0 +1,51 @@
+{
+ "source": "gemini",
+ "file": "v05/gemini/npc_tea_granny.png",
+ "asset": "npc",
+ "style": "ehon",
+ "body": "npc_tea_granny",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v05/gemini/npc_tea_granny.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2048,
+    2048
+   ],
+   "bg_dev": 1.0,
+   "fg_frac": 0.255,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 5,
+  "style_fit": 5,
+  "game_ready": 5,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "完美呈現台灣採茶阿嬤的道地造型與溫暖繪本風格，輪廓乾淨且表情生動討喜。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 5,
+  "game_ready": 4,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "白底有極淡的紙紋，顏色不完全均勻。",
+   "茶葉密密地鋪滿籃口，超出只露出幾片葉子的設定。",
+   "頭巾與上衣的花紋都很密，縮成地圖角色時容易糊成色塊。"
+  ],
+  "verdict": "maybe",
+  "one_line": "阿嬤的笑眼很親切，斗笠和背籃讓人一眼認出採茶人的身分，簡化碎花與葉叢後會更適合地圖尺寸。"
+ }
+}

@@ -1,0 +1,36 @@
+{
+ "source": "codex",
+ "file": "v05/codex/battlebg_sea_harbor.png",
+ "asset": "battlebg",
+ "style": "ehon",
+ "body": "battlebg_sea_harbor",
+ "auto": [],
+ "gemini": {
+  "matches_brief": 5,
+  "style_fit": 5,
+  "game_ready": 5,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "完美符合颱風前夕台灣漁港氛圍與戰鬥畫面佈局，手繪水彩質感極佳且UI預留空間恰當。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 5,
+  "game_ready": 5,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "前景沙地略偏暖褐，和暖色角色的冷暖對比會稍弱。",
+   "右側樹冠的葉簇較寬厚，木麻黃細長下垂的枝條特徵不夠鮮明。"
+  ],
+  "verdict": "keep",
+  "one_line": "白浪、風彎的樹冠與淡紅條紋燈塔帶出颱風前的港邊氣氛，兩個對戰站位和左上資訊框都有乾淨的空間。"
+ }
+}

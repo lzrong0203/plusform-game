@@ -1,0 +1,28 @@
+{
+ "file": "music/v05/bgm_mountain_5.wav",
+ "track": "bgm_mountain",
+ "measure": {
+  "key_wander": 0.017,
+  "out_scale": 0.258,
+  "key_clarity": 0.88,
+  "key": "C#",
+  "CE": 7.752,
+  "CU": 8.12,
+  "PC": 5.65,
+  "PQ": 8.219,
+  "line": "MUSIC_WEIRD_OK game：調性飄 0.02、不在調上 0.26、PQ 8.22（C#）"
+ },
+ "gemini": {
+  "fits_brief": 5,
+  "mood_match": 5,
+  "loopable_steady": 5,
+  "sound_quality": 5,
+  "appeal": 4,
+  "has_vocals": false,
+  "sounds_like": "原神 輕策莊/璃月探索配樂",
+  "issues": [],
+  "verdict": "keep",
+  "one_line": "完全精準命中需求，配器清澈木質且節奏穩定，非常適合茶山探索無縫循環。",
+  "_model": "gemini-3.8-flash"
+ }
+}

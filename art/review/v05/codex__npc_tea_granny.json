@@ -1,0 +1,51 @@
+{
+ "source": "codex",
+ "file": "v05/codex/npc_tea_granny.png",
+ "asset": "npc",
+ "style": "ehon",
+ "body": "npc_tea_granny",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v05/codex/npc_tea_granny.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    1254,
+    1254
+   ],
+   "bg_dev": 0.8,
+   "fg_frac": 0.276,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 5,
+  "style_fit": 5,
+  "game_ready": 5,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "完美契合台灣採茶阿嬤的在地形象與水彩繪本風格，神情生動討喜且輪廓完整乾淨。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 5,
+  "game_ready": 4,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "白底帶淡淡紙紋，去背時需清理。",
+   "身形比指定的四頭身略修長。",
+   "縮成地圖角色後，花布圖案會搶過肩帶的輪廓。"
+  ],
+  "verdict": "maybe",
+  "one_line": "斗笠、茶簍和豎起拇指的笑容讓採茶阿嬤一眼可辨，清理底色並簡化花紋後更適合地圖尺寸。"
+ }
+}

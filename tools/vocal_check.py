@@ -2,7 +2,7 @@
 為什麼：整首丟給 Gemini 聽，第一次說竹林小路第 1 首沒有人聲，第二次說有；切成 12 秒一段問，三次都說有、時間點一致
 （對照：廟埕第 1 首已知有女聲吟唱，三次都抓到；標題曲沒有，三次都說沒有）。所以正式要用的循環，逐段查。
 做法：把 public/assets/game/audio/<曲>.opus（玩家實際聽到的）切成 12 秒一段，每段問一次；說有的段再問兩次，三次裡兩次以上說有才算。
-用法：.venv/bin/python tools/vocal_check.py [曲名 ...]  → art/review/music_v01/vocals.json
+用法：.venv/bin/python tools/vocal_check.py [--round v05] [曲名 ...]  → art/review/music_<round>/vocals.json（沒給 round 就是 v01）
 """
 import json, os, subprocess, sys, tempfile, concurrent.futures as cf
 from pathlib import Path
@@ -30,8 +30,8 @@ def dur(f):
     return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(f)], capture_output=True, text=True).stdout)
 
 
-def main(keys):
-    out_p = ROOT / 'art/review/music_v01/vocals.json'
+def main(keys, rnd='v01'):
+    out_p = ROOT / f'art/review/music_{rnd}/vocals.json'
     with tempfile.TemporaryDirectory() as d:
         Path(f'{d}/p.txt').write_text(PROMPT); Path(f'{d}/s.json').write_text(json.dumps(SCHEMA))
         jobs = []
@@ -63,4 +63,7 @@ def main(keys):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1:] or ['bgm_title', 'bgm_village', 'bgm_route', 'bgm_temple', 'bgm_battle', 'bgm_boss'])
+    args = sys.argv[1:]
+    rnd = 'v01'
+    if args[:1] == ['--round']: rnd, args = args[1], args[2:]
+    main(args or ['bgm_title', 'bgm_village', 'bgm_route', 'bgm_temple', 'bgm_battle', 'bgm_boss'], rnd)

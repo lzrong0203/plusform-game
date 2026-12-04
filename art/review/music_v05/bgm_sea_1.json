@@ -1,0 +1,30 @@
+{
+ "file": "music/v05/bgm_sea_1.wav",
+ "track": "bgm_sea",
+ "measure": {
+  "key_wander": 0.15,
+  "out_scale": 0.303,
+  "key_clarity": 0.843,
+  "key": "Dm",
+  "CE": 7.9,
+  "CU": 8.35,
+  "PC": 5.587,
+  "PQ": 8.287,
+  "line": "MUSIC_WEIRD_OK game：調性飄 0.15、不在調上 0.30、PQ 8.29（Dm）"
+ },
+ "gemini": {
+  "fits_brief": 5,
+  "mood_match": 5,
+  "loopable_steady": 4,
+  "sound_quality": 5,
+  "appeal": 5,
+  "has_vocals": false,
+  "sounds_like": "Chrono Cross (Yasunori Mitsuda) 漁村港口配樂風格",
+  "issues": [
+   "2:54–3:00 結尾有自然淡出與尾音收束，需手動切齊以利遊戲內無縫循環"
+  ],
+  "verdict": "keep",
+  "one_line": "完全命中指引的樂器編制與颱風前夕漁港氛圍，木質手感極佳且留白恰到好處。",
+  "_model": "gemini-3.8-flash"
+ }
+}

@@ -1,0 +1,76 @@
+{
+ "source": "gemini",
+ "file": "v05/gemini/map_mountain_tea_v2.png",
+ "asset": "map",
+ "style": "ehon",
+ "body": "map_mountain_tea",
+ "auto": [
+  {
+   "kind": "map",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v05/gemini/map_mountain_tea_v2.png",
+   "pass": false,
+   "reasons": [
+    "39 格錯位（可走／不可走看反、旁邊也沒有那類東西）：(8,2) 該是草地卻像樹林、(0,3) 該是樹林卻像草地、(8,5) 該是樹林卻像草地、(9,5) 該是山壁卻像草地、(15,5) 該是樹林卻像草地、(16,5) 該是樹林卻像草地"
+   ],
+   "tile_match": 0.764,
+   "edge_flips": 26,
+   "hard_flips": 39,
+   "hard": [
+    "8,2:草地->樹林",
+    "0,3:樹林->草地",
+    "8,5:樹林->草地",
+    "9,5:山壁->草地",
+    "15,5:樹林->草地",
+    "16,5:樹林->草地",
+    "15,6:樹林->草地",
+    "16,6:樹林->草地",
+    "17,6:樹林->草地",
+    "18,6:樹林->曬柿場邊的草叢",
+    "4,7:草地->山壁",
+    "18,7:樹林->草地",
+    "3,8:草地->樹林",
+    "4,8:草地->山壁",
+    "5,8:草地->山壁",
+    "6,8:草地->山壁",
+    "4,9:高草叢->樹林",
+    "19,9:草地->山壁",
+    "5,10:高草叢->石頭",
+    "15,10:茶樹->高草叢"
+   ]
+  }
+ ],
+ "gemini": {
+  "matches_brief": 3,
+  "style_fit": 4,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "下半段未依規劃繪製岩壁狹道，誤替換為縱向茶樹叢",
+   "藍色小貨車停放位置偏離底端邊界",
+   "部分草叢與灌木區塊與規劃圖位置有出入"
+  ],
+  "verdict": "maybe",
+  "one_line": "童書水彩質感與光影表現極佳，但部分地形未嚴格貼合規劃圖。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 2,
+  "style_fit": 4,
+  "game_ready": 2,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "藍色小貨車從底邊移到工寮旁，車身過長，占住入口主路。",
+   "下半部窄道兩側的岩壁缺失，沿路變成整排茶樹。",
+   "兩條岔路旁的高草叢畫成修剪整齊的茶籬，地形分區失準。",
+   "上方岩壁橫跨兩側林地，左側茶列旁預留給泉水的空地也多了一組巨石。"
+  ],
+  "verdict": "reject",
+  "one_line": "油桐花與曬柿竹盤很有台灣山村味，但岩壁、草叢和貨車的位置無法對齊既定的碰撞格。"
+ }
+}

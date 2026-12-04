@@ -1,0 +1,69 @@
+{
+ "source": "codex",
+ "file": "v05/codex/map_sea_harbor.png",
+ "asset": "map",
+ "style": "ehon",
+ "body": "map_sea_harbor",
+ "auto": [
+  {
+   "kind": "map",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v05/codex/map_sea_harbor.png",
+   "pass": false,
+   "reasons": [
+    "14 格錯位（可走／不可走看反、旁邊也沒有那類東西）：(14,4) 該是海卻像沙地、(18,7) 該是潮間帶卻像海、(16,9) 該是防風林缺口的草叢卻像海邊的矮樹叢、(20,9) 該是潮間帶卻像海、(21,9) 該是潮間帶卻像曬魚乾的架子、(12,10) 該是沙地卻像海"
+   ],
+   "tile_match": 0.773,
+   "edge_flips": 13,
+   "hard_flips": 14,
+   "hard": [
+    "14,4:海->沙地",
+    "18,7:潮間帶->海",
+    "16,9:防風林缺口的草叢->海邊的矮樹叢",
+    "20,9:潮間帶->海",
+    "21,9:潮間帶->曬魚乾的架子",
+    "12,10:沙地->海",
+    "16,10:防風林缺口的草叢->海邊的矮樹叢",
+    "12,11:沙地->海邊的矮樹叢",
+    "16,11:防風林缺口的草叢->海邊的矮樹叢",
+    "5,12:魚市場->潮間帶",
+    "23,12:消波塊->潮間帶",
+    "13,14:碼頭和堤防->海邊的矮樹叢",
+    "16,14:碼頭和堤防->海邊的矮樹叢",
+    "15,15:木麻黃防風林->沙地"
+   ]
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 3,
+  "game_ready": 4,
+  "appeal": 3,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "小貨車呈現純側面視角，與地圖整體俯視透視不一致",
+   "防風林樹木紋理帶有重複貼圖感"
+  ],
+  "verdict": "maybe",
+  "one_line": "版面配置高度精準還原規劃圖，唯貨車透視錯誤且手繪繪本質感略顯不足。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 3,
+  "style_fit": 3,
+  "game_ready": 2,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "中央橫向海堤比配置圖高約一格，左端也向左多出近一格，路面與通行格錯位。",
+   "防風林的草叢缺口偏左、偏上，右下方三排曬魚架也偏上。",
+   "兩艘漁船都比配置圖長，左下角小貨車的視角偏側面。",
+   "樹冠陰影與鐵皮鏽紋偏寫實，暖棕色鉛筆線條不明顯。"
+  ],
+  "verdict": "reject",
+  "one_line": "白浪、鏽紅鐵皮與褪色燈塔畫出了漁港特色，但中央海堤和防風林缺口錯位，無法直接套用既定通行格。"
+ }
+}

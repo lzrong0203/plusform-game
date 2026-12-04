@@ -1,0 +1,12 @@
+{
+ "bgm_mountain": {
+  "segments": 6,
+  "voice": [],
+  "errors": 0
+ },
+ "bgm_sea": {
+  "segments": 8,
+  "voice": [],
+  "errors": 0
+ }
+}

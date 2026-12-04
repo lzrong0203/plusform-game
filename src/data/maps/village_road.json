@@ -112,10 +112,7 @@
   {
    "x": 9,
    "y": 5,
-   "text": [
-    "招牌被風吹得有點歪。",
-    "上面寫著：「溪埔村　往東：竹林小路、廟埕」"
-   ]
+   "script": "sign"
   },
   {
    "x": 23,
@@ -126,16 +123,12 @@
   {
    "x": 12,
    "y": 4,
-   "text": [
-    "榕樹下的長椅。平常阿伯們都在這裡下棋。"
-   ]
+   "script": "bench"
   },
   {
    "x": 14,
    "y": 4,
-   "text": [
-    "長椅上有人留了一把蒲扇。"
-   ]
+   "script": "fan"
   }
  ],
  "art": {
@@ -158,15 +151,23 @@
  ],
  "npcs": [
   {
-   "id": "grandma", "verb": "找阿嬤",
+   "id": "grandma",
+   "verb": "找阿嬤",
    "sprite": "npc_grandma",
    "x": 24,
    "y": 6,
    "facing": "left",
-   "script": "grandma"
+   "script": "grandma",
+   "moved": {
+    "flag": "day2",
+    "x": 20,
+    "y": 6,
+    "facing": "up"
+   }
   },
   {
-   "id": "uncle", "verb": "找阿伯",
+   "id": "uncle",
+   "verb": "找阿伯",
    "sprite": "npc_uncle",
    "x": 13,
    "y": 5,
@@ -181,6 +182,40 @@
    "x": 18,
    "y": 9,
    "script": "page1_get"
+  }
+ ],
+ "props": [
+  {
+   "flag": "day2",
+   "kind": "planks",
+   "x": 20.0,
+   "y": 4.12,
+   "w": 1.22,
+   "h": 1.0
+  },
+  {
+   "flag": "day2",
+   "kind": "rope",
+   "x": 11.6,
+   "y": 4.35,
+   "w": 0.95,
+   "h": 0.5
+  },
+  {
+   "flag": "day2",
+   "kind": "rope",
+   "x": 14.3,
+   "y": 4.35,
+   "w": 0.95,
+   "h": 0.5
+  },
+  {
+   "flag": "day2",
+   "kind": "rope",
+   "x": 9.08,
+   "y": 5.14,
+   "w": 0.82,
+   "h": 0.5
   }
  ]
 }

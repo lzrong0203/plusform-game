@@ -1,0 +1,28 @@
+{
+ "file": "music/v05/bgm_mountain_6.wav",
+ "track": "bgm_mountain",
+ "measure": {
+  "key_wander": 0.117,
+  "out_scale": 0.299,
+  "key_clarity": 0.852,
+  "key": "Fm",
+  "CE": 7.792,
+  "CU": 8.153,
+  "PC": 5.842,
+  "PQ": 8.303,
+  "line": "MUSIC_WEIRD_OK game：調性飄 0.12、不在調上 0.30、PQ 8.30（Fm）"
+ },
+ "gemini": {
+  "fits_brief": 5,
+  "mood_match": 5,
+  "loopable_steady": 5,
+  "sound_quality": 5,
+  "appeal": 5,
+  "has_vocals": false,
+  "sounds_like": "原神《輕策莊》晝間探索配樂",
+  "issues": [],
+  "verdict": "keep",
+  "one_line": "完美契合茶園探索氛圍，木質打擊與笛聲靈動清爽，配器留白適度極易循環。",
+  "_model": "gemini-3.8-flash"
+ }
+}

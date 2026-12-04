@@ -1,0 +1,52 @@
+{
+ "source": "gemini",
+ "file": "v05/gemini/npc_fisher.png",
+ "asset": "npc",
+ "style": "ehon",
+ "body": "npc_fisher",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v05/gemini/npc_fisher.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2048,
+    2048
+   ],
+   "bg_dev": 0.7,
+   "fg_frac": 0.231,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "頭身比例約五頭身，略高於指定的四頭身設定"
+  ],
+  "verdict": "keep",
+  "one_line": "完美重現台灣漁民穿著與神態，水彩繪本质感優良，去背即可直接使用。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "身形約五頭身，偏離設定的四頭身，縮成地圖角色後較難看清表情。",
+   "白底帶有淡淡紙紋，白靴與背景接近，去背時需保留靴緣。"
+  ],
+  "verdict": "maybe",
+  "one_line": "白雨靴、橘手套和肩上的繩圈一眼就能認出漁夫身分，調成四頭身後，玩家也更容易看清他抬眼望天的擔憂神情。"
+ }
+}

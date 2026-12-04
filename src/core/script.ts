@@ -20,8 +20,10 @@ export interface ScriptHost {
   cutscene?(id: string): Promise<void>;
   /** 地圖上幫忙的動畫（沒有畫面時跳過） */
   help?(kind: string, by: string): Promise<void>;
+  /** 問玩家，回傳選了第幾個；取消回傳 null（沒有畫面時選第一個） */
+  choose?(question: string, labels: string[]): Promise<number | null>;
   /** 換地圖；腳本跟著結束 */
-  goto?(map: string, x: number, y: number, facing: Dir): void;
+  goto?(map: string, x: number, y: number, facing: Dir, then?: string): void;
   ending(): Promise<void>;
 }
 
@@ -57,8 +59,14 @@ export async function runScript(id: string, host: ScriptHost, d: GameData = data
       } else if ('money' in st) { host.game.money += st.money; await host.say([`得到了 ${st.money} 元！`]); }
       else if ('flag' in st) host.game.flags[st.flag] = true;
       else if ('if' in st) { jump = check(st.if, host.game) ? st.then : st.else; break; }
+      else if ('choose' in st) {
+        const i = host.choose ? await host.choose(st.choose, st.options.map((o) => o.label)) : 0;
+        if (i === null) return 'done';
+        jump = st.options[i].then;
+        break;
+      }
       else if ('help' in st) await host.help?.(st.help, st.by);
-      else if ('goto' in st) { host.goto?.(st.goto, st.x, st.y, st.facing ?? 'down'); return 'goto'; }
+      else if ('goto' in st) { host.goto?.(st.goto, st.x, st.y, st.facing ?? 'down', st.then); return 'goto'; }
       else if ('emote' in st) await host.emote?.(st.emote, st.icon);
       else if ('cutscene' in st) await host.cutscene?.(st.cutscene);
       else if ('ending' in st) await host.ending();

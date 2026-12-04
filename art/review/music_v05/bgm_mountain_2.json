@@ -1,0 +1,28 @@
+{
+ "file": "music/v05/bgm_mountain_2.wav",
+ "track": "bgm_mountain",
+ "measure": {
+  "key_wander": 0.067,
+  "out_scale": 0.259,
+  "key_clarity": 0.861,
+  "key": "D",
+  "CE": 7.479,
+  "CU": 7.903,
+  "PC": 5.414,
+  "PQ": 7.995,
+  "line": "MUSIC_WEIRD_OK game：調性飄 0.07、不在調上 0.26、PQ 8.00（D）"
+ },
+ "gemini": {
+  "fits_brief": 5,
+  "mood_match": 5,
+  "loopable_steady": 5,
+  "sound_quality": 5,
+  "appeal": 4,
+  "has_vocals": false,
+  "sounds_like": "天穗之咲稻姬原聲帶",
+  "issues": [],
+  "verdict": "keep",
+  "one_line": "完美契合茶園晨風與山林探索氛圍，樂器編制到位且極適合無縫循環。",
+  "_model": "gemini-3.8-flash"
+ }
+}

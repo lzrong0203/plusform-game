@@ -245,6 +245,7 @@ function exposeTestHooks(game: Phaser.Game) {
     // 對話框在畫布上的位置（遊戲座標），自動試玩檢查有沒有被觸控按鈕蓋住
     say: (lines: string[]) => (active() as unknown as { testSay?: (l: string[]) => boolean })?.testSay?.(lines) ?? false,
     cutscene: (id: string) => (active() as unknown as { testCutscene?: (id: string) => boolean })?.testCutscene?.(id) ?? false,
+    run: (id: string) => (active() as unknown as { testRun?: (id: string) => boolean })?.testRun?.(id) ?? false,
     sfxCheck: async () => Object.fromEntries(await Promise.all(SFX_NAMES.map(async (n) => [n, await measureSfx(n)] as const))),
     sfxWav: (n: Sfx) => sfxWav(n),
     sfxNames: () => SFX_NAMES,

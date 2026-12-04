@@ -60,8 +60,10 @@ export interface TrainerDef {
 }
 
 /** 腳本步驟（見 src/data/scripts.json 的說明） */
-/** 程式演的過場：wind 開場怪風；pages 三張作業並排（第三張之後）；peek 旁邊草叢露出島獸的葉子（第一張之後） */
-export const CUTSCENES = ['wind', 'pages', 'peek'] as const;
+/** wind 開場的怪風、pages 三張作業並排、peek 草叢探頭；v0.5 中場：night 天黑、tv 電視、swirl 窗邊的小風、chase 阿橘追過去 */
+/** 山頂（阿明第二場之後）：summit_look 鏡頭移到山頂的小風、ming_catch 阿明用傘罩住它、ming_release 放走、summit_back 回主角 */
+/** 海邊：bell_wind 燈塔門口，警鐘的繩子上纏著一小團風 */
+export const CUTSCENES = ['wind', 'pages', 'peek', 'night', 'tv', 'swirl', 'chase', 'summit_look', 'ming_catch', 'ming_release', 'summit_back', 'bell_wind'] as const;
 export type Cutscene = (typeof CUTSCENES)[number];
 
 export type ScriptStep =
@@ -81,8 +83,10 @@ export type ScriptStep =
   | { cutscene: Cutscene }
   /** 地圖上幫忙（v0.5）：kind 是哪一種障礙；by 是誰來幫：島獸 id，或 hero（主角和阿橘自己來，比較慢） */
   | { help: ObstacleKind; by: string }
-  /** 換地圖（坐阿伯的小貨車上山、下山）：腳本到這裡結束 */
-  | { goto: string; x: number; y: number; facing?: Dir }
+  /** 換地圖（坐阿伯的小貨車上山、下山；天黑回阿嬤家）：腳本到這裡結束；then：到了以後接著跑的腳本 */
+  | { goto: string; x: number; y: number; facing?: Dir; then?: string }
+  /** 問玩家（v0.5，阿伯問要去哪）：choose 是問句（左上角小框裡一直看得到），選了就接著跑那個選項的腳本；按取消就結束 */
+  | { choose: string; options: { label: string; then: string }[] }
   | { ending: true };
 
 export interface GameData {
@@ -159,6 +163,8 @@ export function validate(d: GameData): string[] {
       if ('give' in st && !d.items.has(st.give)) errs.push(`腳本 ${id} 要給的道具不存在：${st.give}`);
       if ('battle' in st) { if (!d.trainers.has(st.battle)) errs.push(`腳本 ${id} 的訓練師不存在：${st.battle}`); ref(st.win); }
       if ('if' in st) { ref(st.then); ref(st.else); }
+      if ('goto' in st) ref(st.then);
+      if ('choose' in st) { if (!st.options.length) errs.push(`腳本 ${id} 的 choose 沒有選項`); for (const o of st.options) ref(o.then); }
       if ('emote' in st && !['surprise', 'question', 'sweat', 'heart'].includes(st.icon)) errs.push(`腳本 ${id} 的符號不存在：${st.icon}`);
       if ('page' in st && !d.pages.has(st.page)) errs.push(`腳本 ${id} 的作業不存在：${st.page}`);
       if ('cutscene' in st && !CUTSCENES.includes(st.cutscene)) errs.push(`腳本 ${id} 的過場不存在：${st.cutscene}`);

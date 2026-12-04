@@ -1,11 +1,106 @@
 {
  "_說明": "v0.5 新島獸用哪張候選圖（~/Projects/plusform-game-media/art/v05/<來源>/）。Codex、Gemini 各畫一版，三道檢核見 art/review/v05/summary.md，挑選理由在 art/review/v05/picks.md。數字是戰鬥畫面上的高度（設計座標），存成兩倍。Steve 挑之前先用這幾張。",
  "monsters": {
-  "tea_bud_front": ["codex", "mon_tea_bud.png", 200],
-  "tung_front": ["gemini", "mon_tung.png", 190],
-  "persimmon_front": ["codex", "mon_persimmon_v2.png", 160],
-  "tetrapod_front": ["gemini", "mon_tetrapod.png", 200],
-  "casuarina_front": ["codex", "mon_casuarina.png", 230],
-  "agar_front": ["codex", "mon_agar_v2.png", 190]
+  "tea_bud_front": [
+   "codex",
+   "mon_tea_bud.png",
+   200
+  ],
+  "tung_front": [
+   "gemini",
+   "mon_tung.png",
+   190
+  ],
+  "persimmon_front": [
+   "codex",
+   "mon_persimmon_v2.png",
+   160
+  ],
+  "tetrapod_front": [
+   "gemini",
+   "mon_tetrapod.png",
+   200
+  ],
+  "casuarina_front": [
+   "codex",
+   "mon_casuarina.png",
+   230
+  ],
+  "agar_front": [
+   "codex",
+   "mon_agar_v2.png",
+   190
+  ]
+ },
+ "maps": {
+  "_說明": "地圖存 2 倍（一格 96 像素）。mountain_tea 是 24×30 格 → 2304×2880；sea_harbor 是 30×20 格 → 2880×1920。",
+  "map_mountain_tea": {
+   "source": "codex",
+   "file": "map_mountain_tea.png",
+   "size": [
+    2304,
+    2880
+   ],
+   "picked_by": "Claude（參考 Gemini、Codex 盲評與程式檢查）",
+   "why": "兩張 Codex 都照配置圖畫，Gemini 兩張山壁和岔路自己改了位置（Codex 評審：「兩條支路都被岩壁封住」），沒辦法套格子。Codex 第一張格子對得比較準（程式檢查 87%、看反的格子 12 格，第二張 83%、18 格），錯的多在地圖邊緣的樹林，窄路、坍方、泉眼、貨車那幾格都對。Gemini 評審 4.0 keep、Codex 評審 3.0（嫌主路沒逐格對齊）。"
+  },
+  "map_sea_harbor": {
+   "source": "codex",
+   "file": "map_sea_harbor_v2.png",
+   "size": [
+    2880,
+    1920
+   ],
+   "picked_by": "Claude（參考 Gemini、Codex 盲評與程式檢查）",
+   "why": "Codex 第二張格子對得最準（程式檢查 82%，第一張 77%）：右邊那條海、堤防、堤防左邊一排消波塊、潮間帶、防風林缺口、燈塔的門和警鐘都在對的格子上；倒竹竿那兩格是乾淨的堤防。Gemini 那張畫成平視、有天空，右邊的海變成沙地（Codex 評審：「右側海面變成沙地」），格子對不上。唯一的差別：小貨車畫高了一格、三格寬，格子改成跟著圖走（tools/maps/sea_harbor.py）。Gemini 評審 4.0 keep、Codex 評審 3.0（嫌防風林邊界差半格）。"
+  }
+ },
+ "npcs": {
+  "_說明": "單人的村民：去背、裁到貼邊，存 height×2 像素高（跟 v0.1 的村民同一個倍率：阿嬤 185、廟公 200）。",
+  "npc_tea_granny": {
+   "source": "codex",
+   "file": "npc_tea_granny.png",
+   "height": 94,
+   "picked_by": "Claude（Gemini 評審 5.0 keep、Codex 評審 4.5）",
+   "why": "比讚、笑開的表情縮小後還看得出來，斗笠和背上的茶簍一眼就知道是採茶的阿婆；Gemini 那張比較安靜、靴子是黑的，地圖上跟深色地面混在一起。"
+  },
+  "npc_fisher": {
+   "source": "codex",
+   "file": "npc_fisher.png",
+   "height": 96,
+   "picked_by": "Claude（Gemini 評審 3.75 keep、Codex 評審 4.5）",
+   "why": "矮壯、水彩質感，跟村子的阿伯、阿嬤是同一套畫法；抬頭看天、皺眉，白雨鞋和橘手套一眼認得出是討海人。Gemini 那張比例比較高瘦，放在村民旁邊不像同一套。"
+  }
+ },
+ "pages": {
+  "_說明": "作業頁：crop 是繪畫區（印好的框裡面），縮到 height 高（跟前三張一樣 680）。",
+  "diary_mountain": {
+   "source": "diary/codex",
+   "file": "diary_mountain_2.png",
+   "crop": [
+    27,
+    27,
+    1058,
+    1133
+   ],
+   "height": 680,
+   "picked_by": "Claude",
+   "why": "三張裡只有這張右上角是空的灰天空（遊戲要在那裡疊第四個漩渦，提示詞有要求，另外兩張右上角都畫了阿明和紅傘）。女孩黑瀏海、紫雨靴、阿橘紅領結、茶園阿婆、遠處的海都有，跟前三張像同一個小孩畫的。"
+  }
+ },
+ "battlebg": {
+  "_說明": "戰鬥背景：裁成 3:2，存 1920×1280（設計尺寸 960×640 的 2 倍）。",
+  "battlebg_mountain_tea": {
+   "source": "codex",
+   "file": "battlebg_mountain_tea.png",
+   "picked_by": "Claude（Gemini 評審 5.0 keep、Codex 評審 4.25 keep）",
+   "why": "三張都有茶壟、油桐花、遠處一線海。Gemini 那張最漂亮，但右邊島獸站的地方有落花和草叢（Codex 評審也說要壓暗）；Codex 第一張地面乾淨、左上角天空平靜（資訊框放那裡），跟其他戰鬥背景放在一起也最一致。"
+  },
+  "battlebg_sea_harbor": {
+   "source": "codex",
+   "file": "battlebg_sea_harbor.png",
+   "picked_by": "Claude（Gemini 評審 5.0 keep、Codex 評審 4.5 keep）",
+   "why": "地面空、兩個島獸站的位置都乾淨，左上資訊框後面是平靜的天空；燈塔、消波塊、被風吹彎的木麻黃都在。Gemini 那張雲很好看，但畫了兩隻生物站在島獸的位置（兩位評審都 reject）。"
+  }
  }
 }

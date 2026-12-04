@@ -1,0 +1,4 @@
+One villager character for an ORIGINAL Taiwanese countryside RPG. The attached image is only a style reference (the villagers of the same game): match its rendering, proportions (about 4 heads tall, chibi-ish but not exaggerated) and level of detail.
+Tea-garden grandma: a cheerful, sun-tanned elderly Taiwanese tea picker. A wide conical woven bamboo hat with a flowered cotton cloth hanging down the back to shade her neck, a long-sleeve floral work shirt with cloth arm covers, dark loose trousers, short rubber boots, a woven bamboo basket on her back with a few green tea leaves peeking out.
+Exactly one character, full body, standing, front view facing the viewer, centered.
+Background: pure solid flat white (#FFFFFF), no ground, no cast shadow, no labels, no text.

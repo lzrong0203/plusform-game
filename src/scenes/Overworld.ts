@@ -6,6 +6,17 @@ import { data } from '../core/data';
 import { markSeen, rollEncounter } from '../core/game';
 import { actionVerb, DIRS, encounterTable, exitAt, findPath, interactionAt, isEncounterTile, npcPlace, obstacleAt, stepsApart, step, trainerSees, type Dir, type NpcDef, type Pickup } from '../core/map';
 import { drawObstacle, playHelp, type ObstacleView } from '../ui/fieldhelp';
+import { NightScene } from '../ui/night';
+import { drawProp } from '../ui/props';
+import { SummitScene, bellWind } from '../ui/summit';
+
+// 中場在阿嬤家門口演（村子地圖）：門、窗戶的燈、小風探頭的位置（格子）
+const NIGHT_DOOR: [number, number] = [23, 5];
+const NIGHT_WINDOW: [number, number] = [20.5, 4];
+const NIGHT_WIND: [number, number] = [20.4, 4.4];
+// 山頂：小風出現的地方、阿明演完站回去的小平台（跟 mountain_tea.json 阿明的 moved 一樣）
+const SUMMIT_WIND: [number, number] = [11.5, 2.2];
+const MING_LEDGE: [number, number] = [12, 5];
 import { createMon, displayName, maxHp } from '../core/monster';
 import { runScript, type ScriptHost } from '../core/script';
 import { heldDir, reducedMotion, takePressed } from '../input';
@@ -19,7 +30,7 @@ import { kidLine, makePaper, openPage, openPagesRow } from '../ui/page';
 import { playWind } from '../ui/wind';
 import { announce } from '../ui/announce';
 import { rgbOf, windWipe } from '../ui/transition';
-import { sfx } from '../sfx';
+import { sfx, sfxLog } from '../sfx';
 import { VERSION } from '../version';
 import { CloudShadows } from '../ui/clouds';
 import { showEmote, type Emote } from '../ui/emote';
@@ -89,10 +100,16 @@ export class OverworldScene extends Phaser.Scene {
   private rustleCount = 0;
   /** 擋路的東西（v0.5 地圖上幫忙） */
   private obstacles: ObstacleView[] = [];
+  /** 中場（颱風前一晚）的畫面 */
+  private nightShow?: NightScene;
+  /** 山頂（阿明第二場之後）的畫面 */
+  private summitShow?: SummitScene;
   /** 颱風倒數：地上的雲影 */
   private clouds!: CloudShadows;
   /** 演過的符號（自動試玩用，最多留 10 個） */
   private emoteLog: string[] = [];
+  /** 演過的過場（自動試玩用：電視只滑進來 0.4 秒，輪詢會漏看） */
+  private cutsceneLog: string[] = [];
   /** 地上還沒撿的作業 */
   private pickups: { def: Pickup; sprite: Phaser.GameObjects.Image }[] = [];
   /** 現在攤開的作業（自動試玩用） */
@@ -114,6 +131,8 @@ export class OverworldScene extends Phaser.Scene {
     this.npcs = [];
     this.panels = [];
     this.obstacles = [];
+    this.nightShow = undefined;
+    this.summitShow = undefined;
     // ?look=d：背景調淡（人物不動）。畫風實測的像素風不調。
     const mapKey = DIM_BG && !session.set.pixelArt ? dimmedKey(this, session.tex(m.art.map)) : session.tex(m.art.map);
     this.mapTex = mapKey;
@@ -125,10 +144,21 @@ export class OverworldScene extends Phaser.Scene {
     this.add.image(mw, 0, mapKey).setOrigin(0, 0).setFlipX(true).setDepth(0).setDisplaySize(mw, mh);
     this.add.image(0, 0, mapKey).setOrigin(0, 1).setFlipY(true).setDepth(0).setDisplaySize(mw, mh);
     this.add.image(0, mh, mapKey).setOrigin(0, 0).setFlipY(true).setDepth(0).setDisplaySize(mw, mh);
+    for (const p of m.props ?? []) if (g.flags[p.flag]) drawProp(this, p, T);
     for (const d of m.decals ?? []) this.drawChalk(d.x * T + T / 2, d.y * T + T / 2, d.text, d.angle ?? 0, d.doodle);
     this.pickups = (m.pickups ?? []).filter((p) => !g.flags[p.id])
       .map((p) => ({ def: p, sprite: makePaper(this, p.x * T + T / 2, p.y * T + T / 2 + 6) }));
     this.obstacles = (m.obstacles ?? []).map((o) => drawObstacle(this, o, T, !!g.flags[o.flag]));
+    // 自己一直響的警鐘（漁港）：越靠近越大聲，頭上冒「噹」；過場、對話中不響
+    if (m.bell && !(m.bell.until && g.flags[m.bell.until])) {
+      const b = m.bell;
+      this.time.addEvent({ delay: b.every, loop: true, callback: () => {
+        if (this.cutsceneOn || (b.until && session.game.flags[b.until])) return;
+        const dist = Math.hypot(this.hero.tx - b.x, this.hero.ty - b.y);
+        sfx(this, 'alarm', Math.max(0.25, Math.min(1, 1.6 - dist / 14)));
+        this.dong(b.x, b.y);
+      } });
+    }
     if (session.debugGrid) this.drawGrid();
     // 雲影用自己的亂數（照地圖和進度固定），不動到遊戲的亂數：遇敵、戰鬥照樣重現得了
     let seed = [...m.id].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) >>> 0;
@@ -659,10 +689,64 @@ export class OverworldScene extends Phaser.Scene {
       emote: (who, icon) => this.emote(who, icon as Emote),
       page: (id, lines) => this.showPage(id, lines),
       help: (kind, by) => this.help(kind, by),
-      goto: (map, x, y, facing) => this.warp({ map, x, y, facing }),
-      cutscene: (id) => (id === 'wind' ? this.windCutscene() : id === 'pages' ? this.comparePages() : id === 'peek' ? this.peekCutscene() : Promise.resolve()),
+      goto: (map, x, y, facing, then) => { if (then) g.pending = then; this.warp({ map, x, y, facing }); },
+      cutscene: (id) => {
+        this.cutsceneLog = [...this.cutsceneLog, id].slice(-20);
+        return id === 'wind' ? this.windCutscene() : id === 'pages' ? this.comparePages() : id === 'peek' ? this.peekCutscene() : this.nightBeat(id);
+      },
+      choose: (q, labels) => this.choose(q, labels),
       ending: () => this.ending(),
     };
+  }
+
+  /**
+   * 中場（颱風前一晚）的畫面，一段一段由 night 腳本叫：天黑、電視、窗邊的小風、阿橘追過去。
+   * 天亮不用收：腳本最後 goto 重新進地圖，這些東西跟著場景清掉。
+   */
+  /** 問玩家：問句放左上角的小框（跟商店的錢包同一個位置），選項放在下面的列表 */
+  private async choose(question: string, labels: string[]) {
+    const panel = new InfoPanel(this, session.theme, { x: 16, y: 16, w: Math.min(520, 40 + question.length * 22), h: 56 }).set(question);
+    this.panels.push(panel);
+    const i = await this.menus.ask(labels.map((label) => ({ label })), this.listRect(labels.length));
+    panel.destroy();
+    this.panels = this.panels.filter((x) => x !== panel);
+    return i;
+  }
+
+  /** 警鐘頭上冒「噹～」，往上飄、淡掉 */
+  private dong(x: number, y: number) {
+    const T = session.map.tileSize;
+    const t = this.add.text(x * T + T / 2, y * T - 4, '噹～', {
+      fontFamily: 'Huninn, sans-serif', fontSize: '20px', color: '#fff6d8', stroke: '#3a2a18', strokeThickness: 4, resolution: RES * 2,
+    }).setOrigin(0.5, 1).setDepth(9500);
+    if (reducedMotion()) { this.time.delayedCall(900, () => t.destroy()); return; }
+    this.tweens.add({ targets: t, y: t.y - 26, alpha: 0, duration: 1100, ease: 'Sine.out', onComplete: () => t.destroy() });
+  }
+
+  private async nightBeat(id: string) {
+    const T = session.map.tileSize;
+    this.cutsceneOn = id;
+    if (id === 'night') {
+      this.nightShow = new NightScene(this, T);
+      await this.nightShow.start(NIGHT_DOOR, NIGHT_WINDOW, session.map.width * T, session.map.height * T);
+    } else if (id === 'tv') await this.nightShow?.tv();
+    else if (id === 'swirl') await this.nightShow?.peek(NIGHT_WIND);
+    else if (id === 'chase') await this.nightShow?.chase(this.cat.sprite, NIGHT_DOOR);
+    else {
+      const ming = this.npcs.find((n) => n.def.id === 'ming');
+      if (id === 'summit_look') { this.summitShow = new SummitScene(this, T); await this.summitShow.look(SUMMIT_WIND); }
+      else if (id === 'ming_catch' && ming) await this.summitShow?.catch(ming.sprite);
+      else if (id === 'ming_release') await this.summitShow?.release();
+      else if (id === 'bell_wind' && session.map.bell) await bellWind(this, T, [session.map.bell.x, session.map.bell.y]);
+      else if (id === 'summit_back' && ming) {
+        await this.summitShow?.back(ming.sprite, MING_LEDGE, this.hero.sprite);
+        // 村民的格子位置跟著改（不然原本站的那格還是擋著、說話對不到人）
+        [ming.x, ming.y] = MING_LEDGE;
+        ming.facing = 'left';
+        ming.shadow.setPosition(ming.sprite.x, ming.sprite.y - 2);
+      }
+    }
+    this.cutsceneOn = null;
   }
 
   /**
@@ -785,7 +869,7 @@ export class OverworldScene extends Phaser.Scene {
   private async ending() {
     session.game.flags.demoEnd = true;
     saveGame();
-    await this.dialog.show([`── ${VERSION} 到這裡 ──`, '謝謝你試玩！颱風還沒到，海邊和山上的島獸還在等你。下一版見！', '（可以繼續在這三個地方逛、收服島獸。）']);
+    await this.dialog.show([`── ${VERSION} 到這裡 ──`, '謝謝你試玩！燈塔裡有什麼、那團小風在叫誰，下一版見。', '（可以繼續在島上逛、收服島獸。坐阿伯的車可以回村子、上山。）']);
   }
 
   // ---------- 選單 ----------
@@ -945,6 +1029,13 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   /** 自動測試、截圖用：直接演一段過場（地圖空著的時候） */
+  /** 自動試玩：直接跑一個腳本（中場這種要打完整個廟埕才會到的，不用每次從頭打） */
+  testRun(id: string) {
+    if (this.busy || this.dialog.isOpen || this.menus.open || !data().scripts[id]) return false;
+    void this.run(id);
+    return true;
+  }
+
   testCutscene(id: string) {
     if (this.busy || this.dialog.isOpen || this.menus.open) return false;
     this.busy = true;
@@ -961,11 +1052,11 @@ export class OverworldScene extends Phaser.Scene {
     return {
       map: session.game.map, x: this.hero.tx, y: this.hero.ty, facing: this.hero.facing, moving: this.hero.moving,
       cat: { x: this.cat.tx, y: this.cat.ty }, heroTex: this.hero.sprite.texture.key, mapTex: this.mapTex, dialog: this.dialog.isOpen ? this.dialog.currentText : null, busy: this.busy,
-      menu: this.menus.open ? this.menus.top!.index : null, money: session.game.money,
+      menu: this.menus.open ? this.menus.top!.index : null, menuItems: this.menus.open ? this.menus.top!.entries : null, money: session.game.money, sfx: sfxLog.slice(-10),
       npcs: this.npcs.map((n) => ({ id: n.def.id, x: n.x, y: n.y, bubble: n.bubble.visible })),
       spots: this.spotBubbles.filter((b) => b.g.visible).map((b) => `${b.x},${b.y}`),
       grass: { hero: this.hero.grass, cat: this.cat.grass }, act: this.actLabel, rustles: this.rustleCount,
-      obstacles: Object.fromEntries(this.obstacles.map((v) => [v.ob.flag, v.cleared])), weather: this.clouds.weather.stage, emotes: this.emoteLog,
+      obstacles: Object.fromEntries(this.obstacles.map((v) => [v.ob.flag, v.cleared])), weather: this.clouds.weather.stage, emotes: this.emoteLog, cutscenes: this.cutsceneLog,
       pickups: this.pickups.map((p) => `${p.def.id}@${p.def.x},${p.def.y}`), page: this.pageOpen, cutscene: this.cutsceneOn,
     };
   }

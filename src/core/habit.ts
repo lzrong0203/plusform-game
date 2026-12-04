@@ -51,7 +51,7 @@ export function habitLabel(h: HabitState | null, soaked: boolean, moveName: (id:
   switch (h.id) {
     case 'sleepy': return h.asleep ? '睡著了：撐傘機會高一點' : null;
     case 'drift': return `還有 ${h.turnsLeft} 回合飄走`;
-    case 'sunbath': return soaked ? '濕透了：不會補血' : '曬太陽：每回合補血';
+    case 'sunbath': return soaked ? '濕透了：不會補血' : '曬太陽補血：淋濕就不補';
     case 'sturdy': return h.wobble ? '晃了：這回合打得動' : '硬梆梆：傷害減半';
     case 'mimic': return h.copy ? `下一招學你：${moveName(h.copy)}` : '學不會：下回合不會動';
     case 'tide': return h.low ? '退潮：願意躲進傘下' : `漲潮：再 ${TIDE_EVERY - (h.ebb ?? 0)} 回合退潮`;

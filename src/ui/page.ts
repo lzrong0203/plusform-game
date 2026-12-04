@@ -14,6 +14,7 @@ const KID_LINE: Record<string, string> = {
   page1: '阿嬤家前面是稻田，阿橘最喜歡睡在門口。',
   page2: '竹林裡的小橋，走起來會搖。',
   page3: '廟口的石獅子嘴巴裡有一顆球，拿不出來。',
+  page4: '茶園的阿婆採茶好快，我和阿明比賽爬到最上面。',
 };
 
 const PENCIL = 0x4f5d7a;
@@ -90,7 +91,9 @@ export function makePaper(scene: Phaser.Scene, x: number, y: number) {
  * 漩渦：從中心往外畫的螺線。level 1 淡淡的小漩渦；2 大一點、多兩個點像眼睛；3 更大更清楚；4 一大一小兩個。
  * g 已經放在漩渦中心（容器裡），這裡只畫線。
  */
-export function drawSwirl(g: Phaser.GameObjects.Graphics, level: number, scale = 1) {
+/** opt.color：預設鉛筆色（畫在作業紙上）；夜裡、電視上用淺色。opt.eyes：預設 level ≥ 2 才有眼睛（電視上的颱風不要眼睛） */
+export function drawSwirl(g: Phaser.GameObjects.Graphics, level: number, scale = 1, opt: { color?: number; eyes?: boolean } = {}) {
+  const color = opt.color ?? PENCIL;
   const spec = [
     { r: 13, turns: 1.6, a: 0.55, w: 1.8 },
     { r: 18, turns: 2.1, a: 0.68, w: 2 },
@@ -98,7 +101,7 @@ export function drawSwirl(g: Phaser.GameObjects.Graphics, level: number, scale =
     { r: 26, turns: 2.5, a: 0.92, w: 2.4 },
   ][Math.min(4, Math.max(1, level)) - 1];
   const one = (cx: number, cy: number, r: number, eyes: boolean) => {
-    g.lineStyle(spec.w * scale, PENCIL, spec.a);
+    g.lineStyle(spec.w * scale, color, spec.a);
     g.beginPath();
     const n = 64, th = spec.turns * Math.PI * 2;
     for (let i = 0; i <= n; i++) {
@@ -109,13 +112,13 @@ export function drawSwirl(g: Phaser.GameObjects.Graphics, level: number, scale =
     }
     g.strokePath();
     if (eyes) {
-      g.fillStyle(PENCIL, spec.a);
+      g.fillStyle(color, spec.a);
       g.fillCircle(cx - r * 0.28 * scale, cy - r * 0.18 * scale, Math.max(1.6, r * 0.09) * scale);
       g.fillCircle(cx + r * 0.22 * scale, cy - r * 0.2 * scale, Math.max(1.6, r * 0.09) * scale);
     }
   };
   if (level >= 4) { one(-14, 4, spec.r, true); one(spec.r + 4, -6, spec.r * 0.5, true); }
-  else one(0, 0, spec.r, level >= 2);
+  else one(0, 0, spec.r, opt.eyes ?? level >= 2);
 }
 
 /**

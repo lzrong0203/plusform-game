@@ -12,6 +12,8 @@ type Snap = {
   pickups?: string[];
   page?: string | null;
   cutscene?: string | null;
+  /** 演過的過場（最近 20 個） */
+  cutscenes?: string[];
   menuItems?: { label: string; sub: string; disabled: boolean }[] | null;
 };
 type Game = { map: string; x: number; y: number; money: number; flags: Record<string, boolean>; bag: Record<string, number>; party: { species: string; hp: number; level: number }[]; lastHeal?: { map: string; x: number; y: number } };
@@ -308,8 +310,8 @@ test('竹林小路：走出村子、阿明看到你就來挑戰、打贏才讓�
   await expect.poll(async () => { const t = await snap(page); return [t.map, t.x, t.y]; }).toEqual(['temple_square', 0, 3]);
 });
 
-test('廟埕：廟公補血、石獅仔頭目戰、第三張作業、結尾', async ({ page }) => {
-  test.setTimeout(120000); // v0.3 結尾前多了三張作業並排
+test('廟埕：廟公補血、石獅仔頭目戰、第三張作業、天黑回阿嬤家（中場）、天亮', async ({ page }) => {
+  test.setTimeout(150000); // v0.3 多了三張作業並排、v0.5 多了中場
   await newGame(page, 8);
   await pf(page, 'boost', 16);
   // 前兩張作業當作已經撿了（結尾前要三張並排）
@@ -351,18 +353,24 @@ test('廟埕：廟公補血、石獅仔頭目戰、第三張作業、結尾', as
   await waitScene(page, 'overworld');
   await waitDialog(page, '跳回右邊的石座');
   // 第三張作業之後：三張作業並排（v0.3），漩渦一張一張浮出來，再講一句
+  // v0.5：接著天黑回阿嬤家（中場）：天黑、電視、窗邊的小風、阿橘追過去，然後天亮
   let sawRow = false;
-  for (let i = 0; i < 80 && !((await snap(page)).dialog ?? '').includes('到這裡'); i++) {
-    if ((await snap(page)).cutscene === 'pages') sawRow = true;
+  for (let i = 0; i < 200 && !((await snap(page)).dialog ?? '').includes('天亮了'); i++) {
+    const c = (await snap(page))?.cutscene;
+    if (c === 'pages') sawRow = true;
     await tap(page, 'confirm'); await page.waitForTimeout(110);
   }
-  await waitDialog(page, '到這裡');
-  expect(sawRow, '結尾前三張作業並排').toBe(true);
+  await waitDialog(page, '天亮了');
+  expect(sawRow, '天黑前三張作業並排').toBe(true);
+  expect((await snap(page)).cutscenes!.filter((b) => ['night', 'tv', 'swirl', 'chase'].includes(b)), '中場四段都有演、照順序').toEqual(['night', 'tv', 'swirl', 'chase']);
   await clearDialog(page);
   const g = await game(page);
-  expect(g.flags.beat_lion && g.flags.demoEnd).toBe(true);
+  expect(g.flags.beat_lion && g.flags.day2).toBe(true);
+  expect(g.map, '天亮在村子').toBe('village_road');
   expect(g.flags.page3, '石獅仔吐出第三張作業').toBe(true);
   expect(g.bag.good_umbrella).toBe(3);
+  await waitFree(page);
+  await warp(page, 'temple_square', 16, 8);
   const s = await snap(page);
   expect(s.npcs!.find((n) => n.id === 'lion'), '石獅仔回到石座').toMatchObject({ x: 16, y: 5 });
   // 打完再找牠只會說話
@@ -509,6 +517,91 @@ test('阿伯的小貨車：上山、下山', async ({ page }) => {
   await expect.poll(async () => (await snap(page)).act).toBe('坐車下山');
   await tap(page, 'confirm');
   await expect.poll(async () => { const s = await snap(page); if (s?.dialog) await tap(page, 'confirm'); return s?.map; }, { timeout: 15000 }).toBe('village_road');
+});
+
+// v0.5「轉」：山頂前面的窄路，阿明第二場；打完阿明用好紙傘罩住小風、又自己放走，之後站到旁邊的小平台讓路
+test('山頂：阿明第二場、傘罩住小風又放走、讓路', async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await newGame(page, 11);
+  await pf(page, 'boost', 18);
+  for (const f of ['beat_ming', 'beat_lion', 'day2', 'rockfall_cleared']) await pf(page, 'flag', f, true);
+  await warp(page, 'mountain_tea', 11, 9);
+  // 往上走一步就被看到
+  await tap(page, 'up');
+  await expect.poll(async () => { const s = await snap(page); if (s?.dialog) await tap(page, 'confirm'); return pf(page, 'scene'); }, { timeout: 20000 }).toBe('battle');
+  await fightToEnd(page);
+  await waitScene(page, 'overworld');
+  await expect.poll(async () => {
+    const s = await snap(page);
+    if (s?.dialog) await tap(page, 'confirm');
+    return (await game(page)).flags.ming2_told ?? false;
+  }, { timeout: 40000, intervals: [120] }).toBe(true);
+  expect((await snap(page)).cutscenes!.filter((b) => b.startsWith('summit') || b.startsWith('ming')), '山頂四段都有演、照順序').toEqual(['summit_look', 'ming_catch', 'ming_release', 'summit_back']);
+  await clearDialog(page); await waitFree(page);
+  expect((await game(page)).flags.beat_ming2).toBe(true);
+  expect((await snap(page)).npcs!.find((n) => n.id === 'ming'), '阿明站到旁邊的小平台').toMatchObject({ x: 12, y: 5 });
+  // 窄路通了，走得到山頂
+  await goTo(page, 11, 3);
+  expect([(await snap(page)).x, (await snap(page)).y]).toEqual([11, 3]);
+  // 再找阿明只說一句
+  await goTo(page, 11, 5);
+  await walk(page, 'right');
+  await tap(page, 'confirm');
+  await waitDialog(page, '海邊');
+  expect(errors).toEqual([]);
+});
+
+// v0.5 海邊：拿到第四張以後阿伯會問要去哪；竹竿用繩子拉（沒有風吹仔）；燈塔門口看到纏在警鐘上的小風，v0.5 到這裡
+test('海邊：阿伯問要去哪、警鐘自己響、拉繩子扶竹竿、燈塔門口（v0.5 結尾）', async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await newGame(page, 11);
+  for (const f of ['beat_ming', 'beat_lion', 'day2', 'page1', 'page2', 'page3', 'page4']) await pf(page, 'flag', f, true);
+  await warp(page, 'village_road', 13, 6);
+  await tap(page, 'up');
+  await tap(page, 'confirm');
+  // 對話翻完會跳出選單：第一個是海邊漁港
+  let labels: string[] = [];
+  await expect.poll(async () => {
+    const s = await snap(page);
+    if (s?.menuItems) { labels = s.menuItems.map((m) => m.label); return 'menu'; }
+    if (s?.dialog) await tap(page, 'confirm');
+    return 'wait';
+  }, { timeout: 15000 }).toBe('menu');
+  expect(labels).toEqual(['海邊漁港', '山上茶園']);
+  await tap(page, 'confirm');
+  await expect.poll(async () => { const s = await snap(page); if (s?.dialog) await tap(page, 'confirm'); return s?.map; }, { timeout: 15000 }).toBe('sea_harbor');
+  await waitFree(page);
+  // 警鐘自己響（每 7 秒）
+  await expect.poll(async () => (await snap(page)).sfx ?? [], { timeout: 12000 }).toContain('alarm');
+  // 竹竿擋住堤防
+  await warp(page, 'sea_harbor', 24, 13);
+  await tap(page, 'up');
+  expect((await snap(page)).y, '竹竿擋路').toBe(13);
+  await expect.poll(async () => (await snap(page)).act).toBe('看竹竿');
+  await tap(page, 'confirm');
+  await expect.poll(async () => { const s = await snap(page); if (s.dialog) await tap(page, 'confirm'); return s.cutscene; }, { timeout: 15000 }).toBe('help:pole');
+  await clearDialog(page); await waitFree(page, 20000);
+  expect((await snap(page)).obstacles).toEqual({ poles_up: true });
+  // 一路走到燈塔門口
+  await goTo(page, 26, 4);
+  await walk(page, 'up');
+  await expect.poll(async () => (await snap(page)).act).toBe('看燈塔的門');
+  await tap(page, 'confirm');
+  await expect.poll(async () => {
+    const s = await snap(page);
+    if (s?.dialog?.includes('到這裡')) return 'end';
+    if (s?.dialog) await tap(page, 'confirm');
+    return 'wait';
+  }, { timeout: 30000, intervals: [120] }).toBe('end');
+  expect((await snap(page)).cutscenes).toContain('bell_wind');
+  await clearDialog(page);
+  const g = await game(page);
+  expect(g.flags.sea_door && g.flags.demoEnd).toBe(true);
+  expect(errors).toEqual([]);
 });
 
 // v0.5 習性：狀態一直寫在對方體力框下面。連打兩場（第一版的牌子第二場會當掉：場景物件重用，留著上一場被清掉的參照）

@@ -1,0 +1,32 @@
+{
+ "file": "music/v05/bgm_mountain_1.wav",
+ "track": "bgm_mountain",
+ "measure": {
+  "key_wander": 0.05,
+  "out_scale": 0.266,
+  "key_clarity": 0.791,
+  "key": "Bm",
+  "CE": 7.67,
+  "CU": 7.981,
+  "PC": 5.626,
+  "PQ": 8.036,
+  "line": "MUSIC_WEIRD_OK game：調性飄 0.05、不在調上 0.27、PQ 8.04（Bm）"
+ },
+ "gemini": {
+  "fits_brief": 3,
+  "mood_match": 3,
+  "loopable_steady": 3,
+  "sound_quality": 4,
+  "appeal": 4,
+  "has_vocals": false,
+  "sounds_like": "仙劍奇俠傳或天穗之咲稻姬村莊日常配樂",
+  "issues": [
+   "節奏約在 70–80 BPM 左右，明顯低於指定的 104 BPM",
+   "整體氛圍過於靜謐悠閒，缺少暴風雨將至的風動與躁動張力",
+   "2:48–2:57 結尾處自然淡出漸弱，無法直接無縫循環"
+  ],
+  "verdict": "maybe",
+  "one_line": "旋律優美具山林意境，但速度偏慢且缺乏颱風前的冒險緊張感，結尾淡出需再修整。",
+  "_model": "gemini-3.8-flash"
+ }
+}

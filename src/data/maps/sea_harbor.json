@@ -1,0 +1,237 @@
+{
+ "id": "sea_harbor",
+ "name": "海邊漁港",
+ "width": 30,
+ "height": 20,
+ "tileSize": 48,
+ "legend": {
+  ".": {
+   "name": "沙地",
+   "walk": true
+  },
+  "=": {
+   "name": "碼頭和堤防",
+   "walk": true
+  },
+  ",": {
+   "name": "防風林缺口的草叢",
+   "walk": true,
+   "encounter": true
+  },
+  "w": {
+   "name": "潮間帶",
+   "walk": true,
+   "encounter": true
+  },
+  "~": {
+   "name": "海",
+   "walk": false
+  },
+  "B": {
+   "name": "漁船",
+   "walk": false
+  },
+  "H": {
+   "name": "魚市場",
+   "walk": false
+  },
+  "D": {
+   "name": "魚市場的鐵門",
+   "walk": false
+  },
+  "V": {
+   "name": "阿伯的小貨車",
+   "walk": false
+  },
+  "C": {
+   "name": "木麻黃防風林",
+   "walk": false
+  },
+  "X": {
+   "name": "消波塊",
+   "walk": false
+  },
+  "F": {
+   "name": "曬魚乾的架子",
+   "walk": false
+  },
+  "L": {
+   "name": "燈塔",
+   "walk": false
+  },
+  "d": {
+   "name": "燈塔的門",
+   "walk": false
+  },
+  "G": {
+   "name": "警鐘",
+   "walk": false
+  },
+  "r": {
+   "name": "礁石",
+   "walk": false
+  },
+  "T": {
+   "name": "海邊的矮樹叢",
+   "walk": false
+  }
+ },
+ "rows": [
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~rLLLr~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~.LLLr~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~.LdLG~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~.....~",
+  "~~~~~~~~~~~~CCCCCCXXXXXX==~~~T",
+  "~~~~~~~~~~~~CCCCCCwwwwwX==~~~T",
+  "~~BB~~~BBB~~CCCCCCwwXwwX==~~~T",
+  "T===========.CCCCCwwwwwX==~~~T",
+  "T.HHHHHH.....C,,,CwwwwwX==~~~T",
+  "T.HHHHHH.....C,,,C.....X==~~~T",
+  "T.HHHHHH.....C,,,C.....X==~~~T",
+  "T.HHDHHH.....C,,,C.....X==~~~T",
+  "T............=============FFFT",
+  "T............=============FFFT",
+  "T............CCCCC........FFFT",
+  "T............CCCCC...........T",
+  "TVVV.........CCCCC...........T",
+  "T............CCCCC...........T",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+ ],
+ "spawn": {
+  "x": 2,
+  "y": 16,
+  "facing": "up"
+ },
+ "encounters": {
+  "rate": 0.12,
+  "table": [
+   {
+    "monster": "casuarina",
+    "minLevel": 13,
+    "maxLevel": 15,
+    "weight": 4,
+    "tile": ","
+   },
+   {
+    "monster": "kite",
+    "minLevel": 13,
+    "maxLevel": 14,
+    "weight": 2,
+    "tile": ","
+   },
+   {
+    "monster": "agar",
+    "minLevel": 13,
+    "maxLevel": 15,
+    "weight": 3,
+    "tile": "w"
+   },
+   {
+    "monster": "tetrapod",
+    "minLevel": 14,
+    "maxLevel": 16,
+    "weight": 3,
+    "tile": "w"
+   },
+   {
+    "monster": "wax_apple",
+    "minLevel": 13,
+    "maxLevel": 14,
+    "weight": 1,
+    "tile": "w"
+   }
+  ]
+ },
+ "npcs": [
+  {
+   "id": "fisher",
+   "verb": "找船長伯",
+   "sprite": "npc_fisher",
+   "x": 5,
+   "y": 8,
+   "facing": "up",
+   "script": "fisher"
+  }
+ ],
+ "interactions": [
+  {
+   "x": 1,
+   "y": 17,
+   "script": "truck_home",
+   "verb": "坐車回村子"
+  },
+  {
+   "x": 2,
+   "y": 17,
+   "script": "truck_home",
+   "verb": "坐車回村子"
+  },
+  {
+   "x": 3,
+   "y": 17,
+   "script": "truck_home",
+   "verb": "坐車回村子"
+  },
+  {
+   "x": 4,
+   "y": 12,
+   "text": [
+    "魚市場的鐵門拉下來了，上面貼著一張紙：「颱風休市」。"
+   ]
+  },
+  {
+   "x": 28,
+   "y": 3,
+   "text": [
+    "一口生鏽的銅鐘。繩子被風吹得一直晃。"
+   ]
+  },
+  {
+   "x": 26,
+   "y": 3,
+   "script": "lighthouse_door",
+   "verb": "看燈塔的門"
+  },
+  {
+   "x": 27,
+   "y": 15,
+   "text": [
+    "曬魚乾的架子空了一大半，竹竿都被吹倒了。"
+   ]
+  }
+ ],
+ "obstacles": [
+  {
+   "kind": "pole",
+   "flag": "poles_up",
+   "tiles": [
+    [
+     24,
+     12
+    ],
+    [
+     25,
+     12
+    ]
+   ],
+   "script": "pole",
+   "verb": "看竹竿"
+  }
+ ],
+ "bell": {
+  "x": 28,
+  "y": 3,
+  "every": 7000,
+  "until": "sea_door"
+ },
+ "edgeText": [
+  "再過去就是海了。",
+  "「阿橘，要回村子的話，去找阿伯的車。」"
+ ],
+ "art": {
+  "map": "map_sea_harbor",
+  "battlebg": "battlebg_sea_harbor"
+ },
+ "bgm": "bgm_sea"
+}

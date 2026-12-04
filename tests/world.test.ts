@@ -57,11 +57,12 @@ describe('訓練師的視線', () => {
 function fakeHost() {
   const g = newGame(MAPS[START_MAP], makeRng(1));
   const log: string[] = [];
-  const host: ScriptHost & { battles: [string, string | undefined][]; healedAt: number; ended: boolean } = {
+  const host: ScriptHost & { battles: [string, string | undefined][]; healedAt: number; ended: boolean; went: string[] } = {
     game: g,
     battles: [],
     healedAt: 0,
     ended: false,
+    went: [],
     say: async (lines) => { log.push(...lines); },
     shop: async (items) => { log.push(`shop:${items.join(',')}`); },
     battle(id, win) { this.battles.push([id, win]); },
@@ -70,11 +71,45 @@ function fakeHost() {
     page: async (id, lines) => { log.push(`page:${id}`, ...lines); },
     cutscene: async (id) => { log.push(`cutscene:${id}`); },
     ending: async () => { host.ended = true; },
+    goto: (map, x, y, _f, then) => { host.went.push(`${map}@${x},${y}${then ? `→${then}` : ''}`); },
   };
   return { g, log, host };
 }
 
 describe('腳本', () => {
+  it('阿伯的車：拿到第四張作業以前直接上山；之後問要去哪，選海邊、選山上、按取消都對（v0.5）', async () => {
+    const { g, host } = fakeHost();
+    g.flags.day2 = true;
+    expect(await runScript('uncle', host)).toBe('goto');
+    expect(host.went.at(-1)).toBe('mountain_tea@11,28');
+    g.flags.page4 = true;
+    let asked = '';
+    host.choose = async (q, labels) => { asked = `${q}:${labels.join('/')}`; return 0; };
+    expect(await runScript('uncle', host)).toBe('goto');
+    expect(asked).toBe('阿伯：「要去哪？」:海邊漁港/山上茶園');
+    expect(host.went.at(-1)).toBe('sea_harbor@2,16');
+    host.choose = async () => 1;
+    await runScript('uncle', host);
+    expect(host.went.at(-1)).toBe('mountain_tea@11,28');
+    host.choose = async () => null;
+    const n = host.went.length;
+    expect(await runScript('uncle', host), '按取消：不坐車').toBe('done');
+    expect(host.went.length).toBe(n);
+  });
+  it('第二天的村子：阿嬤釘窗戶、泡麵賣光、長椅綁起來（颱風倒數）', async () => {
+    for (const [id, d1, d2] of [['shop_village', '颱風天還出門', '泡麵'], ['bench', '下棋', '綁了'], ['sign', '有點歪', '麻繩'], ['grandma_home', '明天傍晚登陸', '暴風圈']] as const) {
+      const { g, host, log } = fakeHost();
+      await runScript(id, host);
+      expect(log.join(), `${id} 第一天`).toContain(d1);
+      g.flags.day2 = true; log.length = 0;
+      await runScript(id, host);
+      expect(log.join(), `${id} 第二天`).toContain(d2);
+    }
+    const { g, host, log } = fakeHost();
+    g.flags.beat_lion = true; g.flags.day2 = true;
+    await runScript('grandma', host);
+    expect(log.join()).toContain('釘木板');
+  });
   it('開場：先演怪風吹走作業，再由阿嬤給紙傘、設旗標', async () => {
     const { g, host, log } = fakeHost();
     expect(await runScript('intro', host)).toBe('done');
@@ -128,14 +163,14 @@ describe('腳本', () => {
     expect(g.flags.page3).toBe(true);
     expect(log.join()).toContain('風颱仔');
   });
-  it('第三張作業之後三張並排看，再到結尾；贈禮只說一句', () => {
+  it('第三張作業之後三張並排看，天黑回阿嬤家（v0.5 中場）；贈禮只說一句', () => {
     const steps = data().scripts.lion_after;
     const i = steps.findIndex((s) => 'cutscene' in s && s.cutscene === 'pages');
     const page3 = steps.findIndex((s) => 'page' in s && s.page === 'page3');
-    const end = steps.findIndex((s) => 'ending' in s);
+    const home = steps.findIndex((s) => 'goto' in s && s.goto === 'village_road' && s.then === 'night');
     expect(page3).toBeGreaterThanOrEqual(0);
     expect(i).toBeGreaterThan(page3);
-    expect(end).toBe(i + 1);
+    expect(home).toBeGreaterThan(i);
     for (const s of steps) if ('give' in s) expect(s.quiet, `${s.give} 不另外說「得到了」`).toBe(true);
   });
   it('v0.1 已經打完石獅仔的舊存檔：讀檔時補上第三張作業，不重發道具（12/04 Codex review）', () => {
@@ -159,14 +194,19 @@ describe('腳本', () => {
     expect(a.log.join()).not.toEqual(b.log.join());
     expect(b.log.join()).not.toEqual(c.log.join());
   });
-  it('石獅仔：開打就停，打贏的腳本給獎勵並走到結尾', async () => {
+  it('石獅仔：開打就停，打贏的腳本給獎勵、天黑回阿嬤家', async () => {
     const { g, host } = fakeHost();
     expect(await runScript('lion', host)).toBe('battle');
     expect(host.battles).toEqual([['lion', 'lion_after']]);
     g.flags.beat_lion = true;
-    expect(await runScript('lion_after', host)).toBe('done');
+    expect(await runScript('lion_after', host)).toBe('goto');
     expect(g.bag.good_umbrella).toBeGreaterThan(0);
-    expect(host.ended).toBe(true);
+    expect(host.went).toEqual(['village_road@22,6→night']);
+    // 中場：補滿、第二天，再回到門口接早上的話
+    expect(await runScript('night', host)).toBe('goto');
+    expect(g.flags.day2).toBe(true);
+    expect(host.healedAt).toBeGreaterThan(0);
+    expect(host.went.at(-1)).toBe('village_road@22,6→morning');
     // 打完再找牠只會說話，不會再打
     host.battles.length = 0;
     expect(await runScript('lion', host)).toBe('done');

@@ -1,0 +1,67 @@
+{
+ "source": "codex",
+ "file": "v05/codex/map_mountain_tea.png",
+ "asset": "map",
+ "style": "ehon",
+ "body": "map_mountain_tea",
+ "auto": [
+  {
+   "kind": "map",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v05/codex/map_mountain_tea.png",
+   "pass": false,
+   "reasons": [
+    "12 格錯位（可走／不可走看反、旁邊也沒有那類東西）：(19,1) 該是樹林卻像草地、(14,4) 該是山壁卻像油桐樹下的草叢、(23,5) 該是樹林卻像草地、(3,13) 該是草地卻像工寮、(3,17) 該是油桐樹下的草叢卻像山壁、(2,18) 該是油桐樹下的草叢卻像山壁"
+   ],
+   "tile_match": 0.873,
+   "edge_flips": 31,
+   "hard_flips": 12,
+   "hard": [
+    "19,1:樹林->草地",
+    "14,4:山壁->油桐樹下的草叢",
+    "23,5:樹林->草地",
+    "3,13:草地->工寮",
+    "3,17:油桐樹下的草叢->山壁",
+    "2,18:油桐樹下的草叢->山壁",
+    "13,20:高草叢->茶樹",
+    "14,20:高草叢->茶樹",
+    "21,23:樹林->草地",
+    "2,24:草地->山壁",
+    "7,24:工寮->山路",
+    "7,26:工寮->油桐樹下的草叢"
+   ]
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "小屋後方樹木穿插略顯突兀",
+   "部分草叢邊緣略帶矩形方塊感"
+  ],
+  "verdict": "keep",
+  "one_line": "高度忠實還原配置圖，水彩繪本風格溫潤且具備遊戲實用性。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 3,
+  "style_fit": 3,
+  "game_ready": 2,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "畫幅比配置圖窄長。即使將四邊對齊，主路仍偏左、偏窄，下方隘口的路緣會與碰撞格錯位。",
+   "右下六顆苔石整組偏左，右上樹冠也比配置圖更深入山頂草坪。",
+   "左下樹幹的根部疊在鐵皮屋頂上，看起來像從屋頂長出來。",
+   "整體偏灰綠，樹冠陰影較重，暖褐色鉛筆線和午後暖光都不明顯。"
+  ],
+  "verdict": "reject",
+  "one_line": "桐花樹和曬柿竹盤讓茶園很有台灣山村風味，但主路與隘口未逐格對齊，無法直接套用既有碰撞圖。"
+ }
+}

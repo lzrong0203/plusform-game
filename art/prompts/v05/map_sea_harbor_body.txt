@@ -1,0 +1,17 @@
+Paint a complete top-down game map for an ORIGINAL Taiwanese countryside monster-collecting RPG, seen from a high three-quarter overhead angle like a classic top-down RPG (we look down on the ground). Landscape format.
+The FIRST attached image is the layout plan. Follow it EXACTLY: same positions, sizes and shapes for every element, same framing, nothing moved, nothing added that would block the open paths. Repaint the flat color-block plan as a finished, detailed illustration. The SECOND attached image is only a style reference (another map from the same game).
+Legend of the plan:
+- Blue with white dashes: the sea, grey-green and choppy before a typhoon, small whitecaps. Impassable.
+- The two white-and-red shapes in the water on the left: two small Taiwanese wooden fishing boats moored side by side against the quay, seen from above, with ropes tied to the quay.
+- Light grey bands: plain concrete. The long one along the water on the left is the fishing quay; the band in the middle and the vertical strip on the right are a concrete sea wall path that leads up to the lighthouse.
+- Beige: damp, cool grey-beige packed sand of a small fishing harbor (a mid-dark value, not golden, not bright).
+- The red-roofed block on the left with a dark door: a small fish market hall with a rusty corrugated tin roof and a closed roll-up metal shutter facing down.
+- Dark green rows of tall slim trees: a windbreak of casuarina (ironwood) trees with drooping needle-like foliage, impassable. In the middle of the windbreak, the bright green patch with grass strokes is a gap where one tree is missing, now overgrown with tall wild grass.
+- Grey-green speckled area with small blue puddles: a rocky tidal flat with shallow pools and pebbles.
+- Grey three-pronged shapes: concrete tetrapod breakwater blocks (four-legged), impassable.
+- Bottom right, the rows of small brown frames: wooden racks for drying small fish, mostly empty.
+- Top right, on a small rocky point in the sea: a short old white lighthouse with two faded red bands, its door facing down. Next to it on the right, a wooden post with an old brass alarm bell hanging from it, with a rope. Grey round spots: rocks.
+- The small white-and-blue block at the bottom left: a small old light-blue pickup truck, seen from above.
+- Dark green round blobs along the left, right and bottom edges: low coastal bushes, impassable.
+- Leave the vertical sea wall path just below the windbreak exit clear (the game draws fallen bamboo poles on it itself).
+Everything must line up with the plan so the map can be used as a game background. No people, no animals, no text, no signs, no logos, no boat names.

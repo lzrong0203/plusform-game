@@ -1,0 +1,31 @@
+{
+ "file": "music/v05/bgm_sea_6.wav",
+ "track": "bgm_sea",
+ "measure": {
+  "key_wander": 0.167,
+  "out_scale": 0.285,
+  "key_clarity": 0.862,
+  "key": "Dm",
+  "CE": 7.716,
+  "CU": 8.187,
+  "PC": 5.549,
+  "PQ": 7.947,
+  "line": "MUSIC_WEIRD_OK game：調性飄 0.17、不在調上 0.28、PQ 7.95（Dm）"
+ },
+ "gemini": {
+  "fits_brief": 5,
+  "mood_match": 5,
+  "loopable_steady": 4,
+  "sound_quality": 5,
+  "appeal": 5,
+  "has_vocals": false,
+  "sounds_like": "Chrono Cross OST (光田康典)",
+  "issues": [
+   "0:00–0:04 開頭帶有數拍敲擊聲，需剪除以利無縫循環",
+   "02:54–03:00 結尾樂音自然衰減留白，需整理切點"
+  ],
+  "verdict": "keep",
+  "one_line": "配器完全命中需求，吉他與鐵琴交織出風雨前夕的港口氛圍，修剪頭尾後即可作為極高水準的探索曲。",
+  "_model": "gemini-3.8-flash"
+ }
+}

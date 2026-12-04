@@ -1,0 +1,53 @@
+{
+ "source": "codex",
+ "file": "v05/codex/npc_fisher.png",
+ "asset": "npc",
+ "style": "ehon",
+ "body": "npc_fisher",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v05/codex/npc_fisher.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    1254,
+    1254
+   ],
+   "bg_dev": 0.8,
+   "fg_frac": 0.294,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "肩上繩索結構略顯混亂",
+   "鞋底邊緣貼近畫布底端"
+  ],
+  "verdict": "keep",
+  "one_line": "造型與服裝細節完全符合需求，繪本水彩質感溫潤且輪廓完整。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 5,
+  "game_ready": 4,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "角色約五頭身，比指定的四頭身修長。",
+   "白底帶有淡淡紙紋，去背時需清理。"
+  ],
+  "verdict": "maybe",
+  "one_line": "微蹙的眉頭和仰望天空的眼神傳達出老漁夫的掛心，調整頭身比例與白底後就適合做成地圖角色。"
+ }
+}

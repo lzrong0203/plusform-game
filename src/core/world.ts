@@ -3,11 +3,12 @@ import village from '../data/maps/village_road.json';
 import bamboo from '../data/maps/bamboo_path.json';
 import temple from '../data/maps/temple_square.json';
 import mountain from '../data/maps/mountain_tea.json';
+import sea from '../data/maps/sea_harbor.json';
 import type { GameData } from './data';
 import { exitAt, isWalkable, reachable, validateMap, type MapDef } from './map';
 
 export const MAPS: Record<string, MapDef> = Object.fromEntries(
-  ([village, bamboo, temple, mountain] as unknown as MapDef[]).map((m) => [m.id, m]),
+  ([village, bamboo, temple, mountain, sea] as unknown as MapDef[]).map((m) => [m.id, m]),
 );
 
 export const START_MAP = 'village_road';
@@ -24,6 +25,7 @@ export function gotos(d: GameData, m: MapDef): { goto: string; x: number; y: num
     for (const st of d.scripts[id] ?? []) {
       if ('goto' in st) out.push(st);
       if ('if' in st) for (const k of [st.then, st.else]) if (k) ids.push(k);
+      if ('choose' in st) for (const o of st.options) ids.push(o.then);
     }
   }
   return out;
@@ -38,6 +40,7 @@ export function setsFlag(d: GameData, id: string, flag: string, seen = new Set<s
   for (const st of d.scripts[id] ?? []) {
     if ('flag' in st && st.flag === flag) return true;
     if ('if' in st) return [st.then, st.else].some((k) => !!k && setsFlag(d, k, flag, seen));
+    if ('choose' in st) return st.options.some((o) => setsFlag(d, o.then, flag, seen));
   }
   return false;
 }

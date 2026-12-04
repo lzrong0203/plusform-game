@@ -1,0 +1,15 @@
+Paint a complete top-down game map for an ORIGINAL Taiwanese countryside monster-collecting RPG, seen from a high three-quarter overhead angle like a classic top-down RPG (we look down on the ground). Portrait format: the path climbs from the bottom of the image to the top.
+The FIRST attached image is the layout plan. Follow it EXACTLY: same positions, sizes and shapes for every element, same framing, nothing moved, nothing added that would block the open paths. Repaint the flat color-block plan as a finished, detailed illustration. The SECOND attached image is only a style reference (another map from the same game).
+Legend of the plan:
+- Dark green round blobs and the big dark canopies: dense broadleaf mountain forest seen from above, impassable.
+- Brown-grey blocks with layered lines: steep rocky cliff walls, impassable. Between them the path squeezes through narrow passes.
+- Tan bands: a packed dirt mountain path. It enters at the bottom center, climbs straight up through the tea garden to a small lookout lawn at the very top, with one side path to the left and one to the right.
+- Rows of rounded dark-green hedges: neat rows of trimmed tea bushes in a Taiwanese hillside tea plantation, impassable.
+- Dark green patches with grass strokes: tall wild grass thickets, clearly taller and darker than the lawn.
+- Left side, grass with small white dots, and the big round canopy covered in white dots: a big tung oil tree in full bloom, white five-petal flowers on the tree and scattered on the grass under it.
+- Right side, olive grass with small orange dots, and the round trays with orange circles: a persimmon drying yard: round flat bamboo trays on low wooden stands, each covered with rows of flattened orange persimmons drying in the wind.
+- The red-and-cream block at the bottom left with a dark door: a small old work shed with a rusty corrugated tin roof and a wooden door facing down.
+- Grey round spots: mossy boulders.
+- The small white-and-blue block at the very bottom center: a small old light-blue pickup truck parked at the end of the path, seen from above.
+- The plain light-green clearing at the top left (next to the tea rows) and the narrow pass in the lower middle: leave them as plain short grass and plain path with nothing on them (the game draws a spring and a rockfall there itself).
+Everything must line up with the plan so the map can be used as a game background. No people, no animals, no text, no signs.

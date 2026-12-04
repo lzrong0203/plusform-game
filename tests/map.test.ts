@@ -64,7 +64,7 @@ describe('地圖', () => {
   });
   it('互動點', () => {
     expect(interactionAt(m, 6, 5)?.script).toBe('shop_village');
-    expect(interactionAt(m, 9, 5)?.text?.length).toBeGreaterThan(0);
+    expect(interactionAt(m, 9, 5)?.script, '招牌：第二天會換一句（v0.5 颱風倒數）').toBe('sign');
     expect(interactionAt(m, 7, 7)).toBeUndefined();
   });
 });

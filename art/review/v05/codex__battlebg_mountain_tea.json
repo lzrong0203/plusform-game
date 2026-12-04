@@ -1,0 +1,36 @@
+{
+ "source": "codex",
+ "file": "v05/codex/battlebg_mountain_tea.png",
+ "asset": "battlebg",
+ "style": "ehon",
+ "body": "battlebg_mountain_tea",
+ "auto": [],
+ "gemini": {
+  "matches_brief": 5,
+  "style_fit": 5,
+  "game_ready": 5,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "完美契合茶園與颱風前夕氛圍的需求，前景戰鬥站位平整乾淨，可直接導入遊戲使用。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 5,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "前排茶樹逐葉勾線，縮小後葉叢略顯碎雜。",
+   "幾片飛散的白色桐花瓣兩端尖翹，容易看成遠處的飛鳥。"
+  ],
+  "verdict": "keep",
+  "one_line": "彎曲的茶行、山霧間的一線灰海與斜飛的落葉帶出颱風前的山區氣氛，灰綠前景和左上天空也為角色與資訊框留足空間。"
+ }
+}

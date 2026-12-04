@@ -7,7 +7,7 @@ import { music } from './audio';
 export type Sfx =
   | 'hit' | 'hitStrong' | 'hitWeak' | 'miss' | 'faint' | 'heal'
   | 'throw' | 'open' | 'caught' | 'escape' | 'calm' | 'charge' | 'levelup' | 'peek' | 'encounter'
-  | 'rumble' | 'splash' | 'creak';
+  | 'rumble' | 'splash' | 'creak' | 'alarm';
 
 /** 整體音量（音樂是 0.45 左右，音效不要比它大聲太多） */
 const MASTER = 0.55;
@@ -95,6 +95,8 @@ const BANK: Record<Sfx, Part[]> = {
     tone({ type: 'triangle', from: 210, to: 260, dur: 0.18, vol: 0.18, attack: 0.04 }), tone({ type: 'triangle', from: 240, to: 300, at: 0.2, dur: 0.18, vol: 0.18, attack: 0.04 }),
     ...wood(520, 0.42, 0.32),
   ],
+  // 漁港的警鐘（v0.5）：銅鐘噹—噹兩下，低一點、餘音長一點（不要像風鈴）
+  alarm: [...bell(493.9, 0, 0.3, 0.55), ...bell(493.9, 0.5, 0.24, 0.5)],
   // 升級：木琴快速往上五個音＋風鈴
   levelup: [...marimba(C5, 0, 0.3, 0.18), ...marimba(D5, 0.06, 0.3, 0.18), ...marimba(E5, 0.12, 0.3, 0.18), ...marimba(G5, 0.18, 0.3, 0.18), ...marimba(A5, 0.24, 0.36, 0.4), ...bell(E6, 0.27, 0.16, 0.45)],
 };
@@ -210,8 +212,8 @@ function play(c: BaseAudioContext, out: AudioNode, parts: Part[]) {
 /** 最近放過的音效（自動試玩看得到；不出聲的環境也會記） */
 export const sfxLog: string[] = [];
 
-/** 放一個音效。靜音、瀏覽器不支援 Web Audio、還沒解鎖時安靜跳過。 */
-export function sfx(scene: Phaser.Scene, name: Sfx) {
+/** 放一個音效。靜音、瀏覽器不支援 Web Audio、還沒解鎖時安靜跳過。vol：音量倍率（遠處的警鐘小聲一點） */
+export function sfx(scene: Phaser.Scene, name: Sfx, vol = 1) {
   sfxLog.push(name);
   if (sfxLog.length > 30) sfxLog.shift();
   if (music.muted) return;
@@ -219,7 +221,11 @@ export function sfx(scene: Phaser.Scene, name: Sfx) {
   const c = (sm as unknown as { context?: AudioContext }).context;
   if (!c || c.state !== 'running') return;
   const dst = (sm as unknown as { destination?: AudioNode }).destination ?? c.destination;
-  try { play(c, dst, BANK[name]); } catch { /* 少數瀏覽器不支援某個參數：不出聲就好 */ }
+  try {
+    let out: AudioNode = dst;
+    if (vol !== 1) { const g = c.createGain(); g.gain.value = vol; g.connect(dst); out = g; }
+    play(c, out, BANK[name]);
+  } catch { /* 少數瀏覽器不支援某個參數：不出聲就好 */ }
 }
 
 export const SFX_NAMES = Object.keys(BANK) as Sfx[];

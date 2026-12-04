@@ -18,6 +18,8 @@ export interface ObstacleView {
   rocks: Phaser.GameObjects.Ellipse[];
   dirt?: Phaser.GameObjects.Ellipse;
   poles?: Phaser.GameObjects.Container;
+  /** 竹竿倒在路上的影子（扶起來就收掉） */
+  shade?: Phaser.GameObjects.Ellipse;
   water?: Phaser.GameObjects.Container;
 }
 
@@ -91,15 +93,19 @@ export function drawObstacle(scene: Phaser.Scene, ob: Obstacle, T: number, clear
     }
   } else {
     // 曬魚的竹竿：三根斜倒在路上，掛著幾條小魚乾。轉軸在左端，扶起來就是往上轉
-    const poles = scene.add.container(-b.w / 2 + T * 0.2, -T * 0.3);
-    const len = b.w + T * 0.2;
-    [[-6, -T * 0.05], [4, -T * 0.32], [-2, -T * 0.6]].forEach(([ang, dy], i) => {
+    // 第一版三根細竹竿只蓋到路的一半，手機上看不出「擋住」：改成四根粗一點、兩頭超出路面，下面一道影子
+    v.shade = scene.add.ellipse(0, -T * 0.1, b.w + T * 0.8, T * 0.9, 0x000000, 0.16);
+    c.add(v.shade);
+    const poles = scene.add.container(-b.w / 2 - T * 0.4, -T * 0.25);
+    const len = b.w + T * 0.9;
+    [[-5, T * 0.05], [4, -T * 0.2], [-3, -T * 0.45], [2, -T * 0.7]].forEach(([ang, dy], i) => {
       const p = scene.add.container(0, dy).setAngle(ang);
       const g = scene.add.graphics();
-      g.fillStyle(BAMBOO, 1).fillRoundedRect(0, -4, len, 8, 4);
+      g.lineStyle(2, 0x6b5428, 1).strokeRoundedRect(0, -6, len, 12, 6);
+      g.fillStyle(BAMBOO, 1).fillRoundedRect(0, -6, len, 12, 6);
       g.lineStyle(2, BAMBOO_NODE, 1);
-      for (let x = T * 0.5; x < len; x += T * 0.7) g.lineBetween(x, -4, x, 4);
-      if (i === 1) {
+      for (let x = T * 0.5; x < len; x += T * 0.7) g.lineBetween(x, -6, x, 6);
+      if (i === 1 || i === 3) {
         // 小魚乾：銀灰色的小橢圓＋尾巴
         for (let x = T * 0.4; x < len - T * 0.2; x += T * 0.55) {
           g.lineStyle(1.5, 0x5e5a50, 0.9).lineBetween(x, 4, x, 12);
@@ -124,6 +130,7 @@ function showCleared(v: ObstacleView) {
   for (const r of v.rocks) r.setVisible(false);
   v.dirt?.setAlpha(0.3).setScale(0.7, 0.6);
   v.poles?.setAngle(-78);
+  v.shade?.setVisible(false);
   v.water?.setScale(1);
 }
 

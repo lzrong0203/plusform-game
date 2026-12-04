@@ -1,0 +1,30 @@
+{
+ "file": "music/v05/bgm_mountain_4.wav",
+ "track": "bgm_mountain",
+ "measure": {
+  "key_wander": 0.083,
+  "out_scale": 0.287,
+  "key_clarity": 0.774,
+  "key": "Em",
+  "CE": 7.69,
+  "CU": 7.896,
+  "PC": 5.784,
+  "PQ": 8.123,
+  "line": "MUSIC_WEIRD_OK game：調性飄 0.08、不在調上 0.29、PQ 8.12（Em）"
+ },
+ "gemini": {
+  "fits_brief": 5,
+  "mood_match": 5,
+  "loopable_steady": 4,
+  "sound_quality": 4,
+  "appeal": 4,
+  "has_vocals": false,
+  "sounds_like": "原神 (Genshin Impact) 輕策莊原聲帶",
+  "issues": [
+   "2:42–2:48 曲末有自然漸慢與收尾，遊戲實裝無縫循環前需先做剪裁處理"
+  ],
+  "verdict": "keep",
+  "one_line": "竹笛與木質打擊樂器極為契合台灣山林茶園意象，律動平穩清新，微調尾端即可完美循環。",
+  "_model": "gemini-3.8-flash"
+ }
+}

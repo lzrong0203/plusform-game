@@ -13,6 +13,10 @@ C = {'.':'#8fc46a', ',':'#3f8a3a', '=':'#d2b07a', '-':'#b8955e', 'B':'#9a7448', 
      'K':'#4f8f3a', 'r':'#9a9a92', 'P':'#d9d2c0', 'L':'#a8a8a0', 'M':'#c8402e',
      # v0.5 山上：茶樹、山壁、油桐樹下／曬柿場邊的草叢（顏色跟一般草叢分得出來）、油桐樹、曬柿子的竹篩、泉眼（程式另外畫）
      't':'#8fc46a', '#':'#8a7a66', ';':'#5a9a4a', ':':'#7a9a3a', 'U':'#8fc46a', 'R':'#8fc46a', 'O':'#8fc46a', 'V':'#d2b07a'}
+# v0.5 海邊：沙地、水泥碼頭和堤防、潮間帶（濕沙）、防風林缺口的草叢、木麻黃、消波塊、曬魚乾的架子、警鐘、燈塔的門（同一個字在別張地圖意思不同的，只在海邊改顏色）
+C.update({'C':'#2f5a3a', 'X':'#9a9a96', 'w':'#8f9a88', 'F':'#d8c89a', 'G':'#d8c89a', 'd':'#d8c89a'})
+if m['id'] == 'sea_harbor':
+    C.update({'.':'#d8c89a', '=':'#b9b4a8', 'T':'#3f6a3a', 'B':'#4aa3d8'})
 def at(x, y): return rows[y][x] if 0 <= x < W and 0 <= y < H else 'T'
 for y in range(H):
     for x in range(W):
@@ -44,6 +48,26 @@ for y in range(H):
         if c == 't':  # 茶樹：一排圓圓的矮樹叢
             d.rounded_rectangle([x0+1, y0+6, x0+T-2, y0+T-4], radius=14, fill='#2e6b3a', outline='#1f4a28', width=2)
             d.line([x0+8, y0+16, x0+T-8, y0+16], fill='#4f9a4a', width=3)
+        if c == 'w':  # 潮間帶：濕沙上一小攤一小攤的水、小石頭
+            for _ in range(2):
+                px, py = x0 + rnd.randint(8, T-8), y0 + rnd.randint(8, T-8)
+                d.ellipse([px-8, py-4, px+8, py+4], fill='#6f9ab0')
+            px, py = x0 + rnd.randint(6, T-6), y0 + rnd.randint(6, T-6); d.ellipse([px-3, py-3, px+3, py+3], fill='#5a5a52')
+        if c == 'C':  # 木麻黃：細長的深綠樹，一叢一叢針葉
+            d.ellipse([x0-2, y0-10, x0+T+2, y0+T], fill='#2f5a3a', outline='#1c3a24', width=2)
+            for k in range(4): d.line([x0+8+k*10, y0, x0+4+k*10, y0+T-10], fill='#4a7a4a', width=2)
+        if c == 'X':  # 消波塊：灰色三叉的水泥塊
+            cx, cy = x0+T//2, y0+T//2
+            for ang in ((0, -16), (-15, 10), (15, 10)): d.line([cx, cy, cx+ang[0], cy+ang[1]], fill='#7a7a76', width=12)
+            d.ellipse([cx-8, cy-8, cx+8, cy+8], fill='#b0b0aa')
+        if c == 'F':  # 曬魚乾的架子：竹竿框，上面掛一排小魚乾
+            d.rectangle([x0+2, y0+10, x0+T-2, y0+T-10], outline='#8a6a3a', width=3)
+            for k in range(4): d.ellipse([x0+6+k*10, y0+16, x0+12+k*10, y0+28], fill='#c0a070')
+        if c == 'G':  # 警鐘：木柱上掛一口銅鐘
+            d.rectangle([x0+T//2-3, y0+2, x0+T//2+3, y0+T-2], fill='#6b4a2a')
+            d.rectangle([x0+8, y0+4, x0+T-8, y0+9], fill='#6b4a2a')
+            d.pieslice([x0+12, y0+8, x0+T-12, y0+34], 180, 360, fill='#c99a3a', outline='#7a5a1a', width=2)
+            d.rectangle([x0+12, y0+20, x0+T-12, y0+26], fill='#c99a3a')
         if c == '#':  # 山壁：一層一層的岩石
             for k in range(3):
                 d.line([x0, y0+10+k*14, x0+T, y0+6+k*14], fill='#6a5c4c', width=2)
@@ -82,6 +106,17 @@ for y in range(H):
         if c == 'R':  # 曬柿子的竹篩：圓竹篩上一顆一顆橘色柿餅
             d.ellipse([x0+3, y0+8, x0+T-3, y0+T-6], fill='#c9a86a', outline='#8c7a45', width=2)
             for k in range(3): d.ellipse([x0+9+k*11, y0+18, x0+17+k*11, y0+26], fill='#d9772e')
+# 燈塔：白色圓塔、紅色兩圈，門朝下（d 那格）
+for (x0, y0, x1, y1) in blocks('Ld'):
+    d.rounded_rectangle([x0*T+6, y0*T-12, (x1+1)*T-6, (y1+1)*T-2], radius=30, fill='#f2efe6', outline='#5a5a52', width=3)
+    for k in (0.3, 0.62): yy = int(y0*T + (y1-y0+1)*T*k); d.rectangle([x0*T+8, yy, (x1+1)*T-8, yy+12], fill='#c0402e')
+for y in range(H):
+    for x in range(W):
+        if rows[y][x] == 'd': d.rectangle([x*T+10, y*T+12, x*T+T-10, y*T+T-2], fill='#3a2a1a')
+# 漁船：從上面看的船身（白色、藍色船舷）
+for (x0, y0, x1, y1) in blocks('B'):
+    d.rounded_rectangle([x0*T+2, y0*T+6, (x1+1)*T-2, (y1+1)*T-6], radius=16, fill='#f2f2ec', outline='#2f5a8a', width=4)
+    d.rectangle([x0*T+14, y0*T+14, x0*T+30, (y1+1)*T-14], fill='#c0402e')
 # 小貨車：白色車頭＋藍色車斗（從上面看）
 for (x0, y0, x1, y1) in blocks('V'):
     d.rectangle([x0*T+4, y0*T+4, (x1+1)*T-4, (y1+1)*T-2], fill='#5a7fa8', outline='#2f3e50', width=3)

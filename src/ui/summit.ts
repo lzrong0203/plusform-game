@@ -1,0 +1,116 @@
+// 山頂：阿明第二場打完以後（v0.5，docs/design/v05_設計.md 第 5 節「轉」）。字在 scripts.json 的 ming2_story，這裡只演畫面：
+// look 鏡頭移到山頂、一團小風在轉 → catch 阿明衝過去把打開的好紙傘罩下去，小風哭、打雷 → release 阿明自己把傘拿起來放走 → back 鏡頭回主角。
+// 「減少動態」時不轉、不閃、不飛，直接擺到結果。
+import Phaser from 'phaser';
+import { reducedMotion } from '../input';
+import { session } from '../session';
+import { sfx } from '../sfx';
+import { drawSwirl } from './page';
+
+const tween = (scene: Phaser.Scene, cfg: Phaser.Types.Tweens.TweenBuilderConfig) =>
+  new Promise<void>((r) => scene.tweens.add({ ...cfg, onComplete: () => r() }));
+const wait = (scene: Phaser.Scene, ms: number) => new Promise<void>((r) => scene.time.delayedCall(ms, r));
+
+/**
+ * 海邊（v0.5 結尾）：燈塔門口，警鐘的繩子上纏著一小團風，一下一下拉繩子。bell：鐘那一格。
+ * 回傳的物件留在畫面上（v0.5 停在這裡），換地圖時跟著場景清掉。
+ */
+export async function bellWind(scene: Phaser.Scene, T: number, bell: [number, number]) {
+  const x = bell[0] * T + T / 2, y = bell[1] * T + T * 0.35;
+  const c = scene.add.container(x - T * 0.1, y).setDepth(y + T);
+  const g = scene.add.graphics();
+  drawSwirl(g, 2, 1.6, { color: 0xdfe9f5 });
+  c.add(g);
+  const cam = scene.cameras.main;
+  cam.stopFollow();
+  cam.pan(x, y + cam.worldView.height * 0.12, reducedMotion() ? 1 : 700, 'Sine.easeInOut');
+  if (reducedMotion()) { await wait(scene, 50); return c; }
+  scene.tweens.add({ targets: c, angle: -360, duration: 2600, repeat: -1 });
+  c.setScale(0);
+  await wait(scene, 500);
+  await tween(scene, { targets: c, scale: 1, duration: 360, ease: 'Back.out' });
+  // 拉繩子：往下一拉、鐘響一聲，兩次
+  for (let k = 0; k < 2; k++) {
+    await tween(scene, { targets: c, y: y + T * 0.35, duration: 220, ease: 'Quad.in' });
+    sfx(scene, 'alarm');
+    await tween(scene, { targets: c, y, duration: 320, ease: 'Sine.out' });
+  }
+  return c;
+}
+
+export class SummitScene {
+  private wind?: Phaser.GameObjects.Container;
+  private umbrella?: Phaser.GameObjects.Image;
+  private shake?: Phaser.Tweens.Tween;
+
+  constructor(private scene: Phaser.Scene, private T: number) {}
+
+  /** 鏡頭移到山頂那團小風（at：格子座標），小風冒出來在轉 */
+  async look(at: [number, number]) {
+    const s = this.scene, T = this.T, cam = s.cameras.main;
+    const x = at[0] * T, y = at[1] * T;
+    cam.stopFollow();
+    cam.pan(x, y + cam.worldView.height * 0.15, reducedMotion() ? 1 : 800, 'Sine.easeInOut');
+    const c = s.add.container(x, y).setDepth(y + T);
+    const g = s.add.graphics();
+    drawSwirl(g, 2, 1.7, { color: 0xdfe9f5 });
+    c.add(g);
+    this.wind = c;
+    if (reducedMotion()) { await wait(s, 50); return; }
+    s.tweens.add({ targets: c, angle: -360, duration: 2600, repeat: -1 });
+    c.setScale(0);
+    await wait(s, 650);
+    await tween(s, { targets: c, scale: 1, duration: 380, ease: 'Back.out' });
+  }
+
+  /** 阿明衝過去，把打開的好紙傘從上面罩下去；小風在傘下發抖、哭，天上打雷
+   *（第一版用收起來的傘，掉下來只是立在小風旁邊，看不出「罩住」） */
+  async catch(ming: Phaser.GameObjects.Image) {
+    const s = this.scene, T = this.T, w = this.wind;
+    if (!w) return;
+    await tween(s, { targets: ming, x: w.x - T * 1.1, y: w.y + T * 0.9, duration: reducedMotion() ? 1 : 520, ease: 'Quad.in',
+      onUpdate: () => ming.setDepth(ming.y) });
+    const key = session.tex('umbrella_open');
+    const u = s.add.image(w.x, w.y - T * 2.5, s.textures.exists(key) ? key : '__WHITE').setOrigin(0.5, 0.72).setDepth(w.depth + 2);
+    u.setScale((T * 2.2) / u.width);
+    this.umbrella = u;
+    sfx(s, 'throw');
+    // 傘面蓋到小風上：傘面的下緣差不多到小風底下
+    await tween(s, { targets: u, y: w.y, duration: reducedMotion() ? 1 : 340, ease: 'Quad.in' });
+    await tween(s, { targets: w, scale: 0.55, duration: reducedMotion() ? 1 : 200 });
+    if (reducedMotion()) return;
+    this.shake = s.tweens.add({ targets: [w, u], x: '+=3', duration: 60, yoyo: true, repeat: -1 });
+    // 打雷：畫面一白、晃一下，兩次
+    for (let k = 0; k < 2; k++) {
+      await wait(s, 260);
+      s.cameras.main.flash(140, 255, 255, 255);
+      s.cameras.main.shake(220, 0.006);
+      sfx(s, 'hitStrong');
+    }
+  }
+
+  /** 阿明把傘拿起來：小風一溜煙往上飛走 */
+  async release() {
+    const s = this.scene, T = this.T, w = this.wind, u = this.umbrella;
+    this.shake?.stop();
+    if (!w || !u) return;
+    sfx(s, 'calm');
+    if (reducedMotion()) { w.destroy(); u.destroy(); this.wind = this.umbrella = undefined; return; }
+    await tween(s, { targets: u, y: u.y - T * 1.2, x: u.x - T * 0.5, angle: -18, duration: 300, ease: 'Back.out' });
+    await tween(s, { targets: w, scale: 1.1, duration: 180, ease: 'Back.out' });
+    void tween(s, { targets: w, x: w.x + T * 3, y: w.y - T * 4, alpha: 0, duration: 900, ease: 'Sine.in', onComplete: () => w.destroy() });
+    await wait(s, 700);
+    await tween(s, { targets: u, alpha: 0, duration: 300, onComplete: () => u.destroy() });
+    this.wind = this.umbrella = undefined;
+  }
+
+  /** 阿明走回小平台（home：格子），鏡頭回主角 */
+  async back(ming: Phaser.GameObjects.Image, home: [number, number], hero: Phaser.GameObjects.Image) {
+    const s = this.scene, T = this.T, cam = s.cameras.main;
+    const ms = reducedMotion() ? 1 : 520;
+    await tween(s, { targets: ming, x: home[0] * T + T / 2, y: home[1] * T + T - 4, duration: ms, onUpdate: () => ming.setDepth(ming.y) });
+    cam.pan(hero.x, hero.y - 30, reducedMotion() ? 1 : 700, 'Sine.easeInOut');
+    await wait(s, reducedMotion() ? 20 : 720);
+    cam.startFollow(hero, true, 0.2, 0.2, 0, 30);
+  }
+}

@@ -1,0 +1,33 @@
+{
+ "file": "music/v05/bgm_sea_5.wav",
+ "track": "bgm_sea",
+ "measure": {
+  "key_wander": 0.133,
+  "out_scale": 0.302,
+  "key_clarity": 0.721,
+  "key": "Dm",
+  "CE": 7.658,
+  "CU": 8.084,
+  "PC": 5.667,
+  "PQ": 8.151,
+  "line": "MUSIC_WEIRD_OK game：調性飄 0.13、不在調上 0.30、PQ 8.15（Dm）"
+ },
+ "gemini": {
+  "fits_brief": 2,
+  "mood_match": 3,
+  "loopable_steady": 2,
+  "sound_quality": 3,
+  "appeal": 3,
+  "has_vocals": true,
+  "sounds_like": "Chrono Cross",
+  "issues": [
+   "0:00–0:18 前奏過長且直接混入海浪海鷗環境音效",
+   "1:04–1:38 出現明顯人聲哼唱與吟唱（違反禁止人聲規定）",
+   "2:24–2:45 再次出現強烈人聲吟唱",
+   "2:50–3:02 結尾自然淡出，無法無縫循環"
+  ],
+  "verdict": "reject",
+  "one_line": "嚴重違反禁止人聲吟唱的規範，且內嵌環境音效與淡出結尾皆不符合遊戲循環背景音樂需求。",
+  "_model": "gemini-3.8-flash"
+ }
+}

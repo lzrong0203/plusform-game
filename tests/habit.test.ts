@@ -83,7 +83,7 @@ describe('柿餅仔：曬太陽', () => {
     const hp0 = foe.hp;
     resolveTurn(st, { kind: 'move', index: curl }, steady(), {});
     expect(foe.hp).toBeGreaterThan(hp0);
-    expect(habitLabel(st.habit, false, name)).toContain('每回合補血');
+    expect(habitLabel(st.habit, false, name), '牌子上寫怎麼對付牠').toBe('曬太陽補血：淋濕就不補');
     const splash = activeMon(st.player).moves.findIndex((m) => m.id === 'splash');
     const ev = resolveTurn(st, { kind: 'move', index: splash }, steady(), {});
     expect(msgs(ev).join()).toContain('曬不乾');

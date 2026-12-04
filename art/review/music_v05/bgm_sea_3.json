@@ -1,0 +1,30 @@
+{
+ "file": "music/v05/bgm_sea_3.wav",
+ "track": "bgm_sea",
+ "measure": {
+  "key_wander": 0.1,
+  "out_scale": 0.26,
+  "key_clarity": 0.859,
+  "key": "A",
+  "CE": 7.572,
+  "CU": 7.783,
+  "PC": 5.538,
+  "PQ": 7.843,
+  "line": "MUSIC_WEIRD_OK game：調性飄 0.10、不在調上 0.26、PQ 7.84（A）"
+ },
+ "gemini": {
+  "fits_brief": 5,
+  "mood_match": 5,
+  "loopable_steady": 4,
+  "sound_quality": 5,
+  "appeal": 5,
+  "has_vocals": false,
+  "sounds_like": "Chicory: A Colorful Tale",
+  "issues": [
+   "2:44–2:51 結尾有自然殘響衰退，若需無縫循環需微調切分點"
+  ],
+  "verdict": "keep",
+  "one_line": "樂器配器與風雨欲來的惆悵懸疑感完全契合需求，音質溫暖且非常適合探索氛圍。",
+  "_model": "gemini-3.8-flash"
+ }
+}

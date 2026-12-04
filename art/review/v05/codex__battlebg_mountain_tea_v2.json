@@ -1,0 +1,36 @@
+{
+ "source": "codex",
+ "file": "v05/codex/battlebg_mountain_tea_v2.png",
+ "asset": "battlebg",
+ "style": "ehon",
+ "body": "battlebg_mountain_tea",
+ "auto": [],
+ "gemini": {
+  "matches_brief": 5,
+  "style_fit": 5,
+  "game_ready": 5,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "完美符合颱風前茶園與落花氛圍，下層角色站位平整乾淨，繪本水彩質感與構圖皆屬上乘。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 5,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "前景空地略偏暖灰褐色，與指定的冷灰色有落差。",
+   "近景茶叢逐葉描繪，密集的黃綠葉尖削弱了深綠色塊的整體感。"
+  ],
+  "verdict": "maybe",
+  "one_line": "斜飛的桐花與層疊灰雲帶出颱風前的風勢，兩側對戰站位清楚，微調地面色溫與茶叢細節即可採用。"
+ }
+}

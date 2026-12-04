@@ -1,0 +1,41 @@
+{
+ "source": "gemini",
+ "file": "v05/gemini/battlebg_sea_harbor.png",
+ "asset": "battlebg",
+ "style": "ehon",
+ "body": "battlebg_sea_harbor",
+ "auto": [],
+ "gemini": {
+  "matches_brief": 2,
+  "style_fit": 5,
+  "game_ready": 1,
+  "appeal": 4,
+  "originality_risk": "medium",
+  "resembles": "精靈寶可夢（左側生物具伊布家族特徵）",
+  "has_text_or_logo": false,
+  "defects": [
+   "畫面中直接畫入兩隻怪獸，違反背景資產禁止包含任何生物的要求",
+   "怪獸直接印死在背景層，無法作為通用戰鬥背景圖層使用",
+   "左側生物造型過度借鑑寶可夢伊布進化系列"
+  ],
+  "verdict": "reject",
+  "one_line": "颱風前夕的台灣海岸氛圍與水彩風格極佳，但違規畫入兩隻生物導致無法作為戰鬥背景資產。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 2,
+  "style_fit": 4,
+  "game_ready": 1,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "左右站位各畫入一隻生物，連腳下陰影都留在背景裡。",
+   "前景偏亮，筆直的板縫讓地面更像水泥鋪面，缺少濕沙與平岩的質感。",
+   "左上方大片捲雲明暗變化明顯，資訊框預留區不夠平靜。"
+  ],
+  "verdict": "reject",
+  "one_line": "紅帶燈塔、消波塊與迎風彎曲的木麻黃畫出了颱風前的漁港，但兩隻生物已占住戰鬥站位，無法直接當作背景。"
+ }
+}

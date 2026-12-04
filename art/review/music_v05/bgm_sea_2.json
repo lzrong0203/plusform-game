@@ -1,0 +1,32 @@
+{
+ "file": "music/v05/bgm_sea_2.wav",
+ "track": "bgm_sea",
+ "measure": {
+  "key_wander": 0.0,
+  "out_scale": 0.261,
+  "key_clarity": 0.877,
+  "key": "A#",
+  "CE": 7.671,
+  "CU": 7.918,
+  "PC": 5.474,
+  "PQ": 7.958,
+  "line": "MUSIC_WEIRD_OK game：調性飄 0.00、不在調上 0.26、PQ 7.96（A#）"
+ },
+ "gemini": {
+  "fits_brief": 2,
+  "mood_match": 2,
+  "loopable_steady": 3,
+  "sound_quality": 5,
+  "appeal": 4,
+  "has_vocals": false,
+  "sounds_like": "Stardew Valley OST",
+  "issues": [
+   "2:50–2:56 曲末有常規收尾減速，無法無縫循環",
+   "配器以長笛木管為主奏，缺失指定的鐵琴鐘琴警鐘動機與簧風琴長音",
+   "調性偏向溫馨大調，缺乏颱風前夕的微緊張與惆悵氛圍"
+  ],
+  "verdict": "reject",
+  "one_line": "演奏與音質極佳但氛圍太過晴朗悠閒，偏離颱風前夕的緊張惆悵感且帶有收尾音。",
+  "_model": "gemini-3.8-flash"
+ }
+}

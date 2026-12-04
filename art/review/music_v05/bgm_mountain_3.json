@@ -1,0 +1,30 @@
+{
+ "file": "music/v05/bgm_mountain_3.wav",
+ "track": "bgm_mountain",
+ "measure": {
+  "key_wander": 0.033,
+  "out_scale": 0.295,
+  "key_clarity": 0.832,
+  "key": "Fm",
+  "CE": 7.757,
+  "CU": 8.085,
+  "PC": 5.691,
+  "PQ": 8.198,
+  "line": "MUSIC_WEIRD_OK game：調性飄 0.03、不在調上 0.29、PQ 8.20（Fm）"
+ },
+ "gemini": {
+  "fits_brief": 5,
+  "mood_match": 5,
+  "loopable_steady": 4,
+  "sound_quality": 5,
+  "appeal": 5,
+  "has_vocals": false,
+  "sounds_like": "原神輕策莊探索背景音樂",
+  "issues": [
+   "2:50–2:58 結尾帶有自然收束與殘響衰減，需修剪後才能無縫循環"
+  ],
+  "verdict": "keep",
+  "one_line": "配器與台灣茶園意境高度契合，旋律清新優美且留白適度，修整結尾即可直接進遊戲使用。",
+  "_model": "gemini-3.8-flash"
+ }
+}
