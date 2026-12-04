@@ -1,0 +1,28 @@
+{
+ "images": {
+  "battlebg_bamboo": "assets/game/battlebg_bamboo.webp",
+  "battlebg_field": "assets/game/battlebg_field.webp",
+  "battlebg_temple": "assets/game/battlebg_temple.webp",
+  "cat_back": "assets/game/cat_back.webp",
+  "cat_battle_back": "assets/game/cat_battle_back.webp",
+  "cat_battle_front": "assets/game/cat_battle_front.webp",
+  "cat_front": "assets/game/cat_front.webp",
+  "cat_side": "assets/game/cat_side.webp",
+  "hero_back": "assets/game/hero_back.webp",
+  "hero_front": "assets/game/hero_front.webp",
+  "hero_side": "assets/game/hero_side.webp",
+  "kite_front": "assets/game/kite_front.webp",
+  "map_bamboo": "assets/game/map_bamboo.webp",
+  "map_temple": "assets/game/map_temple.webp",
+  "map_village": "assets/game/map_village.webp",
+  "npc_grandma": "assets/game/npc_grandma.webp",
+  "npc_keeper": "assets/game/npc_keeper.webp",
+  "npc_ming": "assets/game/npc_ming.webp",
+  "npc_uncle": "assets/game/npc_uncle.webp",
+  "peanut_front": "assets/game/peanut_front.webp",
+  "stone_lion_front": "assets/game/stone_lion_front.webp",
+  "wanglai_front": "assets/game/wanglai_front.webp",
+  "wax_apple_front": "assets/game/wax_apple_front.webp"
+ },
+ "audio": {}
+}

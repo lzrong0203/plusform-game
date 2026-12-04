@@ -47,6 +47,21 @@ MIT（見 LICENSE），作者 lzrong0203（不會寫程式 plusForm），由 Cla
 
 手機的方向鍵、A／B 鍵、轉橫提示的圖形是手寫的 SVG（index.html）。
 
+### v01（2026-12-04，畫風定案：繪本風・Codex 畫）
+
+| 遊戲裡的檔案（public/assets/game/） | 素材 | 生成工具 | 原始候選圖 | 提示詞 | 誰挑的 | 盲審分數（Gemini／Codex） |
+|---|---|---|---|---|---|---|
+| map_bamboo.png | 地圖 | Codex（codex exec 內建生圖工具），風格參考圖是畫風實測選中的 Codex 主角與地圖 | plusform-game-media/art/v01/codex/map_bamboo.png | art/prompts/v01/map_bamboo_body.txt＋_style_ehon.txt（Codex 實際送出的完整提示：art/prompts/v01/codex/） | Claude（照三道檢核挑；畫風由 Steve 挑） | 5.00／3.25 |
+| map_temple.png | 地圖 | Codex（codex exec 內建生圖工具），風格參考圖是畫風實測選中的 Codex 主角與地圖 | plusform-game-media/art/v01/codex/map_temple.png | art/prompts/v01/map_temple_body.txt＋_style_ehon.txt（Codex 實際送出的完整提示：art/prompts/v01/codex/） | Claude（照三道檢核挑；畫風由 Steve 挑） | 4.00／3.25 |
+| battlebg_bamboo.png | 戰鬥背景 | Codex（codex exec 內建生圖工具），風格參考圖是畫風實測選中的 Codex 主角與地圖 | plusform-game-media/art/v01/codex/battlebg_bamboo.png | art/prompts/v01/battlebg_bamboo_body.txt＋_style_ehon.txt（Codex 實際送出的完整提示：art/prompts/v01/codex/） | Claude（照三道檢核挑；畫風由 Steve 挑） | 5.00／5.00 |
+| battlebg_temple.png | 戰鬥背景 | Codex（codex exec 內建生圖工具），風格參考圖是畫風實測選中的 Codex 主角與地圖 | plusform-game-media/art/v01/codex/battlebg_temple.png | art/prompts/v01/battlebg_temple_body.txt＋_style_ehon.txt（Codex 實際送出的完整提示：art/prompts/v01/codex/） | Claude（照三道檢核挑；畫風由 Steve 挑） | 5.00／4.50 |
+| wax_apple_front.png | 島獸 | Codex（codex exec 內建生圖工具），風格參考圖是畫風實測選中的 Codex 主角與地圖 | plusform-game-media/art/v01/codex/mon_wax_apple.png | art/prompts/v01/mon_wax_apple_body.txt＋_style_ehon.txt（Codex 實際送出的完整提示：art/prompts/v01/codex/） | Claude（照三道檢核挑；畫風由 Steve 挑） | 4.00／4.25 |
+| kite_front.png | 島獸 | Codex（codex exec 內建生圖工具），風格參考圖是畫風實測選中的 Codex 主角與地圖 | plusform-game-media/art/v01/codex/mon_kite.png | art/prompts/v01/mon_kite_body.txt＋_style_ehon.txt（Codex 實際送出的完整提示：art/prompts/v01/codex/） | Claude（照三道檢核挑；畫風由 Steve 挑） | 4.00／4.25 |
+| peanut_front.png | 島獸 | Codex（codex exec 內建生圖工具），風格參考圖是畫風實測選中的 Codex 主角與地圖 | plusform-game-media/art/v01/codex/mon_peanut.png | art/prompts/v01/mon_peanut_body.txt＋_style_ehon.txt（Codex 實際送出的完整提示：art/prompts/v01/codex/） | Claude（照三道檢核挑；畫風由 Steve 挑） | 4.00／4.25 |
+| stone_lion_front.png | 島獸 | Codex（codex exec 內建生圖工具），風格參考圖是畫風實測選中的 Codex 主角與地圖 | plusform-game-media/art/v01/codex/mon_stone_lion.png | art/prompts/v01/mon_stone_lion_body.txt＋_style_ehon.txt（Codex 實際送出的完整提示：art/prompts/v01/codex/） | Claude（照三道檢核挑；畫風由 Steve 挑） | 4.00／4.50 |
+| npc_grandma.png、npc_uncle.png、npc_ming.png、npc_keeper.png | 村民四人（一張切開） | Codex（codex exec 內建生圖工具），風格參考圖是畫風實測選中的 Codex 主角與地圖 | plusform-game-media/art/v01/codex/npcs.png | art/prompts/v01/npcs_body.txt＋_style_ehon.txt（Codex 實際送出的完整提示：art/prompts/v01/codex/） | Claude（照三道檢核挑；畫風由 Steve 挑） | 4.00／4.25 |
+| map_village.png、battlebg_field.png、hero_*.png、cat_*.png、wanglai_front.png | 村子地圖、田野戰鬥背景、主角、橘貓、旺來仔 | 同 styletest 的「繪本風・Codex 畫」那套（直接沿用） | 見上一節 | 見上一節 | Steve 選畫風 | 見上一節 |
+
 ## 字型
 
 | 檔案 | 字型 | 授權 | 來源 |

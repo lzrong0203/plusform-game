@@ -5,7 +5,20 @@ export interface TileDef { name: string; walk: boolean; encounter?: boolean }
 
 export interface EncounterEntry { monster: string; minLevel: number; maxLevel: number; weight: number }
 
-export interface Interaction { x: number; y: number; text: string[] }
+/** 對著某一格按確認：直接說幾句話，或跑一個腳本 */
+export interface Interaction { x: number; y: number; text?: string[]; script?: string }
+
+/** 走出地圖邊界的某一段就換地圖：side 那一邊、第 from–to 格（左右邊是列、上下邊是行），到 map 的 (x,y)，位移照原本的差距 */
+export interface ExitDef { side: Dir; from: number; to: number; map: string; x: number; y: number }
+
+/** 站在地圖上的人或島獸。trainer：看到主角就來挑戰（sight 格內、面向那一邊）。moved：某個旗標設了以後換位置 */
+export interface NpcDef {
+  id: string; sprite: string; x: number; y: number; facing: Dir;
+  script?: string; trainer?: string; sight?: number;
+  /** 在地圖上顯示的高度（px），沒寫就跟主角差不多 */
+  height?: number;
+  moved?: { flag: string; x: number; y: number; facing: Dir };
+}
 
 export interface MapDef {
   id: string;
@@ -18,7 +31,40 @@ export interface MapDef {
   spawn: { x: number; y: number; facing: Dir };
   encounters?: { rate: number; table: EncounterEntry[] };
   interactions?: Interaction[];
-  art: Record<string, string>;
+  exits?: ExitDef[];
+  /** 走到沒有出口的邊界時說的話 */
+  edgeText?: string[];
+  npcs?: NpcDef[];
+  bgm?: string;
+  art: { map: string; battlebg: string };
+}
+
+/** 旗標決定村民現在站哪裡 */
+export function npcPlace(n: NpcDef, flags: Record<string, boolean>): { x: number; y: number; facing: Dir } {
+  return n.moved && flags[n.moved.flag] ? n.moved : n;
+}
+
+/** 走出邊界的這一格有沒有出口；有的話算出到新地圖的哪一格 */
+export function exitAt(m: MapDef, x: number, y: number, dir: Dir): { map: string; x: number; y: number; facing: Dir } | null {
+  for (const e of m.exits ?? []) {
+    if (e.side !== dir) continue;
+    const along = dir === 'left' || dir === 'right' ? y : x;
+    if (along < e.from || along > e.to) continue;
+    const off = along - e.from;
+    return dir === 'left' || dir === 'right' ? { map: e.map, x: e.x, y: e.y + off, facing: dir } : { map: e.map, x: e.x + off, y: e.y, facing: dir };
+  }
+  return null;
+}
+
+/** 訓練師看不看得到主角：同一列或同一行、在牠面向的那一邊、sight 格以內、中間沒有擋住的格子 */
+export function trainerSees(m: MapDef, at: { x: number; y: number; facing: Dir }, sight: number, px: number, py: number): boolean {
+  const d = DIRS[at.facing];
+  for (let k = 1; k <= sight; k++) {
+    const x = at.x + d.dx * k, y = at.y + d.dy * k;
+    if (!isWalkable(m, x, y)) return false;
+    if (x === px && y === py) return true;
+  }
+  return false;
 }
 
 export const DIRS: Record<Dir, { dx: number; dy: number }> = {
@@ -38,6 +84,15 @@ export function validateMap(m: MapDef): string[] {
   if (!isWalkable(m, m.spawn.x, m.spawn.y)) errs.push(`${m.id}：出生點 (${m.spawn.x},${m.spawn.y}) 不能走`);
   for (const it of m.interactions ?? []) {
     if (!inBounds(m, it.x, it.y)) errs.push(`${m.id}：互動點 (${it.x},${it.y}) 在地圖外`);
+    if (!it.text && !it.script) errs.push(`${m.id}：互動點 (${it.x},${it.y}) 沒有話也沒有腳本`);
+  }
+  for (const e of m.exits ?? []) {
+    const len = e.side === 'left' || e.side === 'right' ? m.height : m.width;
+    if (e.from > e.to || e.from < 0 || e.to >= len) errs.push(`${m.id}：出口 ${e.side} ${e.from}–${e.to} 範圍不對`);
+  }
+  for (const n of m.npcs ?? []) {
+    if (!inBounds(m, n.x, n.y)) errs.push(`${m.id}：${n.id} 站在地圖外`);
+    if (!n.script && !n.trainer) errs.push(`${m.id}：${n.id} 沒有腳本也不是訓練師`);
   }
   if (m.encounters) {
     if (!(m.encounters.rate > 0 && m.encounters.rate <= 1)) errs.push(`${m.id}：遇敵率要在 0–1`);
@@ -62,10 +117,10 @@ export function isEncounterTile(m: MapDef, x: number, y: number): boolean {
 }
 
 /** 從 (x,y) 往 dir 走一格的結果：能走就是新座標，不能走就停在原地（只轉向）。走出地圖邊界回傳 exit。 */
-export function step(m: MapDef, x: number, y: number, dir: Dir): { x: number; y: number; moved: boolean; exit?: Dir } {
+export function step(m: MapDef, x: number, y: number, dir: Dir, occupied?: (x: number, y: number) => boolean): { x: number; y: number; moved: boolean; exit?: Dir } {
   const nx = x + DIRS[dir].dx, ny = y + DIRS[dir].dy;
   if (!inBounds(m, nx, ny)) return { x, y, moved: false, exit: dir };
-  if (!isWalkable(m, nx, ny)) return { x, y, moved: false };
+  if (!isWalkable(m, nx, ny) || occupied?.(nx, ny)) return { x, y, moved: false };
   return { x: nx, y: ny, moved: true };
 }
 
@@ -87,8 +142,8 @@ export function reachable(m: MapDef, sx: number, sy: number): Set<string> {
   return seen;
 }
 
-/** 最短路徑（自動試玩用）：回傳方向序列，走不到回傳 null */
-export function findPath(m: MapDef, sx: number, sy: number, tx: number, ty: number): Dir[] | null {
+/** 最短路徑（自動試玩用）：回傳方向序列，走不到回傳 null。blocked 可以把村民站的格子也算成擋住 */
+export function findPath(m: MapDef, sx: number, sy: number, tx: number, ty: number, blocked?: (x: number, y: number) => boolean): Dir[] | null {
   const prev = new Map<string, [string, Dir]>();
   const start = `${sx},${sy}`, goal = `${tx},${ty}`;
   const q: [number, number][] = [[sx, sy]];
@@ -98,7 +153,7 @@ export function findPath(m: MapDef, sx: number, sy: number, tx: number, ty: numb
     if (`${x},${y}` === goal) break;
     for (const [dir, d] of Object.entries(DIRS) as [Dir, { dx: number; dy: number }][]) {
       const nx = x + d.dx, ny = y + d.dy, k = `${nx},${ny}`;
-      if (!seen.has(k) && isWalkable(m, nx, ny)) { seen.add(k); prev.set(k, [`${x},${y}`, dir]); q.push([nx, ny]); }
+      if (!seen.has(k) && isWalkable(m, nx, ny) && !blocked?.(nx, ny)) { seen.add(k); prev.set(k, [`${x},${y}`, dir]); q.push([nx, ny]); }
     }
   }
   if (!seen.has(goal)) return null;

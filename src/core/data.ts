@@ -3,6 +3,8 @@ import typesJson from '../data/types.json';
 import movesJson from '../data/moves.json';
 import monstersJson from '../data/monsters.json';
 import itemsJson from '../data/items.json';
+import trainersJson from '../data/trainers.json';
+import scriptsJson from '../data/scripts.json';
 
 export type StatKey = 'hp' | 'atk' | 'def' | 'spd';
 export type StageKey = 'atk' | 'def' | 'spd' | 'acc';
@@ -35,12 +37,36 @@ export type ItemDef =
   | { id: string; name: string; kind: 'capture'; bonus: number; price: number; text: string }
   | { id: string; name: string; kind: 'heal'; amount: number; price: number; text: string };
 
+export interface TrainerDef {
+  id: string; name: string;
+  /** 劇情戰（守護獸）：不能收服、不能逃 */
+  guardian?: boolean;
+  party: { species: string; level: number }[];
+  money: number; flag: string;
+  intro: string[]; lose: string[];
+  bgm?: string;
+}
+
+/** 腳本步驟（見 src/data/scripts.json 的說明） */
+export type ScriptStep =
+  | { say: string[] }
+  | { heal: true }
+  | { shop: string[] }
+  | { battle: string; win?: string }
+  | { give: string; n?: number; quiet?: boolean }
+  | { money: number }
+  | { flag: string }
+  | { if: string; then?: string; else?: string }
+  | { ending: true };
+
 export interface GameData {
   types: Map<string, TypeDef>;
   chart: Record<string, Record<string, number>>;
   moves: Map<string, MoveDef>;
   species: Map<string, SpeciesDef>;
   items: Map<string, ItemDef>;
+  trainers: Map<string, TrainerDef>;
+  scripts: Record<string, ScriptStep[]>;
 }
 
 function byId<T extends { id: string }>(list: T[], what: string): Map<string, T> {
@@ -73,6 +99,23 @@ export function validate(d: GameData): string[] {
     for (const [, mv] of s.learnset) if (!d.moves.has(mv)) errs.push(`怪獸 ${s.id} 要學的招式不存在：${mv}`);
     if (s.evolve && !d.species.has(s.evolve.into)) errs.push(`怪獸 ${s.id} 的進化目標不存在：${s.evolve.into}`);
   }
+  for (const t of d.trainers.values()) {
+    if (!t.party.length) errs.push(`訓練師 ${t.id} 沒有島獸`);
+    for (const p of t.party) {
+      if (!d.species.has(p.species)) errs.push(`訓練師 ${t.id} 的島獸不存在：${p.species}`);
+      if (!(p.level >= 1 && p.level <= 50)) errs.push(`訓練師 ${t.id} 的 ${p.species} 等級要在 1–50`);
+    }
+  }
+  for (const [id, steps] of Object.entries(d.scripts)) {
+    if (!Array.isArray(steps)) continue;
+    for (const st of steps) {
+      const ref = (k: string | undefined) => { if (k && !d.scripts[k]) errs.push(`腳本 ${id} 要接的腳本不存在：${k}`); };
+      if ('shop' in st) for (const it of st.shop) if (!d.items.has(it)) errs.push(`腳本 ${id} 商店賣的道具不存在：${it}`);
+      if ('give' in st && !d.items.has(st.give)) errs.push(`腳本 ${id} 要給的道具不存在：${st.give}`);
+      if ('battle' in st) { if (!d.trainers.has(st.battle)) errs.push(`腳本 ${id} 的訓練師不存在：${st.battle}`); ref(st.win); }
+      if ('if' in st) { ref(st.then); ref(st.else); }
+    }
+  }
   return errs;
 }
 
@@ -83,6 +126,8 @@ export function loadData(): GameData {
     moves: byId(movesJson.moves as MoveDef[], '招式'),
     species: byId(monstersJson.monsters as SpeciesDef[], '怪獸'),
     items: byId(itemsJson.items as ItemDef[], '道具'),
+    trainers: byId(trainersJson.trainers as TrainerDef[], '訓練師'),
+    scripts: Object.fromEntries(Object.entries(scriptsJson.scripts).filter(([k]) => !k.startsWith('_'))) as Record<string, ScriptStep[]>,
   };
   const errs = validate(d);
   if (errs.length) throw new Error('遊戲資料有錯：\n' + errs.join('\n'));

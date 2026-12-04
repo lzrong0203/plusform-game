@@ -1,0 +1,53 @@
+{
+ "source": "codex",
+ "file": "v01/codex/npcs.png",
+ "asset": "npcs",
+ "style": "ehon",
+ "body": "npcs",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v01/codex/npcs.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    1672,
+    941
+   ],
+   "bg_dev": 0.7,
+   "fg_frac": 0.407,
+   "parts": 4
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "頭身比例略高於原設定之四頭身",
+   "阿伯左手結構略顯模糊"
+  ],
+  "verdict": "keep",
+  "one_line": "角色特徵明確且具在地感，白底乾淨利於切圖。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 5,
+  "game_ready": 3,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "阿伯與廟公約五至六頭身，身形比指定的四頭身修長。",
+   "白底帶有淡淡的紙紋，去背時需留意掃帚邊緣的細竹絲。"
+  ],
+  "verdict": "maybe",
+  "one_line": "竹扇、茶杯、紅紙傘和竹掃帚讓四人一眼可辨，調整阿伯與廟公的頭身比例後，縮成地圖角色時也能看清表情。"
+ }
+}

@@ -1,0 +1,94 @@
+// 標題畫面：插畫＋遊戲名＋「繼續／新遊戲」。新遊戲會蓋掉舊存檔，先問一次。
+import Phaser from 'phaser';
+import { music } from '../audio';
+import { takePressed } from '../input';
+import { hasSave, session, startSession } from '../session';
+import { textStyle } from '../theme';
+import { DESIGN_H, DESIGN_W, DialogBox, Menu, uiOffset } from '../ui/widgets';
+
+export class TitleScene extends Phaser.Scene {
+  private menu: Menu | null = null;
+  private dialog!: DialogBox;
+  private bg!: Phaser.GameObjects.Image;
+  private ui!: Phaser.GameObjects.Container;
+
+  constructor() {
+    super('title');
+  }
+
+  create() {
+    const t = session.theme;
+    const key = this.textures.exists(session.tex('title')) ? session.tex('title') : session.tex('map_village');
+    this.bg = this.add.image(0, 0, key).setOrigin(0.5);
+    const shade = this.add.rectangle(0, 0, 10, 10, 0x000000, 0.18).setOrigin(0);
+    this.ui = this.add.container(0, 0).setScrollFactor(0);
+    const title = this.add.text(DESIGN_W / 2, 150, '颱風假', { ...textStyle(t, 86, '#fff8ea'), stroke: '#3a2a1c', strokeThickness: 10 }).setOrigin(0.5);
+    const tag = this.add.text(DESIGN_W / 2 + 170, 104, '暫定名稱', { ...textStyle(t, 18, '#3a2a1c'), backgroundColor: '#f2c14e', padding: { x: 8, y: 4 } }).setOrigin(0.5);
+    const sub = this.add.text(DESIGN_W / 2, 232, '颱風來之前，把島獸找回家', { ...textStyle(t, 26, '#fff8ea'), stroke: '#3a2a1c', strokeThickness: 6 }).setOrigin(0.5);
+    const foot = this.add.text(DESIGN_W / 2, DESIGN_H - 26, 'v0.1 製作中　不會寫程式 plusForm', { ...textStyle(t, 16, '#fff8ea'), stroke: '#3a2a1c', strokeThickness: 4 }).setOrigin(0.5);
+    this.ui.add([title, tag, sub, foot]);
+    this.dialog = new DialogBox(this, t);
+    const layout = () => {
+      const { width: W, height: H } = this.scale;
+      const k = Math.max(W / this.bg.width, H / this.bg.height);
+      this.bg.setPosition(W / 2, H / 2).setScale(k);
+      shade.setSize(W, H);
+      const o = uiOffset(this);
+      this.ui.setPosition(o.x, o.y);
+      this.dialog.relayout();
+      this.menu?.relayout();
+    };
+    layout();
+    this.scale.on('resize', layout);
+    this.events.once('shutdown', () => this.scale.off('resize', layout));
+    this.openMenu();
+    music.play(this, 'bgm_title');
+    this.events.once('shutdown', () => takePressed());
+  }
+
+  private openMenu() {
+    const saved = hasSave();
+    const items = saved ? [{ label: '繼續' }, { label: '新遊戲' }] : [{ label: '開始' }];
+    const m = new Menu(this, session.theme, items, { x: DESIGN_W / 2 - 170, y: 330, w: 340, h: saved ? 150 : 84 }, 1);
+    m.onSelect = async (i) => {
+      if (saved && i === 1) {
+        this.menu?.setVisible(false);
+        const sure = await this.confirm(['開新遊戲會蓋掉原本的存檔，確定嗎？']);
+        if (!sure) { this.menu?.setVisible(true); return; }
+        startSession(true);
+      } else if (!saved) startSession(true);
+      this.go();
+    };
+    this.menu = m;
+  }
+
+  private confirm(lines: string[]): Promise<boolean> {
+    return new Promise((resolve) => {
+      this.dialog.show(lines).then(() => {
+        const m = new Menu(this, session.theme, [{ label: '確定' }, { label: '不要' }], { x: DESIGN_W / 2 - 150, y: 330, w: 300, h: 130 }, 1);
+        m.setIndex(1);
+        const prev = this.menu;
+        this.menu = m;
+        m.onSelect = (i) => { m.destroy(); this.menu = prev; resolve(i === 0); };
+        m.onCancel = () => { m.destroy(); this.menu = prev; resolve(false); };
+      });
+    });
+  }
+
+  private go() {
+    this.menu?.destroy();
+    this.menu = null;
+    this.cameras.main.fadeOut(300, 0, 0, 0);
+    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('overworld'));
+  }
+
+  update(_t: number, dt: number) {
+    const keys = takePressed();
+    if (this.dialog.isOpen) { this.dialog.handle(keys); this.dialog.update(dt); return; }
+    this.menu?.handle(keys);
+  }
+
+  snapshot() {
+    return { title: true, dialog: this.dialog.isOpen ? this.dialog.currentText : null, menu: this.menu?.index ?? null };
+  }
+}

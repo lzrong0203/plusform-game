@@ -1,0 +1,142 @@
+{
+ "id": "bamboo_path",
+ "name": "竹林小路",
+ "width": 27,
+ "height": 18,
+ "tileSize": 48,
+ "legend": {
+  ".": {
+   "name": "草地",
+   "walk": true
+  },
+  ",": {
+   "name": "草叢",
+   "walk": true,
+   "encounter": true
+  },
+  "=": {
+   "name": "泥土路",
+   "walk": true
+  },
+  "B": {
+   "name": "竹橋",
+   "walk": true
+  },
+  "~": {
+   "name": "溪",
+   "walk": false
+  },
+  "K": {
+   "name": "竹林",
+   "walk": false
+  },
+  "r": {
+   "name": "石頭",
+   "walk": false
+  }
+ },
+ "rows": [
+  "KKKKKKKKKKKKKKKKK~~KKKKKKKK",
+  "KKKKKKKKKKKKKKKKK~~KKKKKKKK",
+  "KKKKKKK..........~~........",
+  "KKKKKKK.....=====BB========",
+  "............==...~~.,,r,,.K",
+  "==============...~~.,,,,,.K",
+  "==============...~~.,,,,,.K",
+  "K......rrrr...,,,~~.,,,,,.K",
+  "K.,,,,,,,,....,,,~~.......K",
+  "K.,,,,,,,,....,,,~~....KKKK",
+  "K.,,,,,,,,....,,,~~.KKKKKKK",
+  "K.......KK....,,,~~.KKKKKKK",
+  "K......KKKK..r...~~KKKKKKKK",
+  "K......KKKK......~~KKKKKKKK",
+  "KKKKKKKKKKKKKKKKK~~KKKKKKKK",
+  "KKKKKKKKKKKKKKKKK~~KKKKKKKK",
+  "KKKKKKKKKKKKKKKKK~~KKKKKKKK",
+  "KKKKKKKKKKKKKKKKK~~KKKKKKKK"
+ ],
+ "spawn": {
+  "x": 1,
+  "y": 5,
+  "facing": "right"
+ },
+ "encounters": {
+  "rate": 0.13,
+  "table": [
+   {
+    "monster": "wax_apple",
+    "minLevel": 5,
+    "maxLevel": 7,
+    "weight": 3
+   },
+   {
+    "monster": "kite",
+    "minLevel": 5,
+    "maxLevel": 7,
+    "weight": 3
+   },
+   {
+    "monster": "peanut",
+    "minLevel": 5,
+    "maxLevel": 6,
+    "weight": 2
+   },
+   {
+    "monster": "wanglai",
+    "minLevel": 6,
+    "maxLevel": 7,
+    "weight": 1
+   }
+  ]
+ },
+ "exits": [
+  {
+   "side": "left",
+   "from": 5,
+   "to": 6,
+   "map": "village_road",
+   "x": 26,
+   "y": 6
+  },
+  {
+   "side": "right",
+   "from": 3,
+   "to": 3,
+   "map": "temple_square",
+   "x": 0,
+   "y": 3
+  }
+ ],
+ "npcs": [
+  {
+   "id": "ming",
+   "sprite": "npc_ming",
+   "x": 16,
+   "y": 3,
+   "facing": "left",
+   "trainer": "ming",
+   "sight": 4,
+   "moved": {
+    "flag": "beat_ming",
+    "x": 16,
+    "y": 2,
+    "facing": "down"
+   },
+   "script": "ming_after"
+  }
+ ],
+ "interactions": [
+  {
+   "x": 8,
+   "y": 7,
+   "text": [
+    "大石頭上長滿了青苔。"
+   ]
+  }
+ ],
+ "art": {
+  "map": "map_bamboo",
+  "battlebg": "battlebg_bamboo"
+ },
+ "bgm": "bgm_route"
+}

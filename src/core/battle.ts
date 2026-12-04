@@ -15,6 +15,8 @@ export interface Fighter {
 
 export interface BattleState {
   wild: boolean;
+  /** 訓練師或守護獸（野生的沒有） */
+  foe?: { name: string; guardian?: boolean };
   player: Fighter;
   enemy: Fighter;
   turn: number;
@@ -50,11 +52,12 @@ const STATUS_NAME: Record<StatusId, string> = { burn: '曬傷', soaked: '濕透'
 
 const freshStages = (): Record<StageKey, number> => ({ atk: 0, def: 0, spd: 0, acc: 0 });
 
-export function startBattle(playerParty: Mon[], enemyParty: Mon[], wild: boolean): BattleState {
+export function startBattle(playerParty: Mon[], enemyParty: Mon[], wild: boolean, foe?: BattleState['foe']): BattleState {
   const first = playerParty.findIndex((m) => m.hp > 0);
   if (first < 0) throw new Error('隊伍裡沒有能上場的島獸');
   return {
     wild,
+    foe,
     player: { party: playerParty, active: first, stages: freshStages(), dizzy: 0 },
     enemy: { party: enemyParty, active: 0, stages: freshStages(), dizzy: 0 },
     turn: 0,
@@ -65,6 +68,13 @@ export function startBattle(playerParty: Mon[], enemyParty: Mon[], wild: boolean
 }
 
 export const activeMon = (f: Fighter) => f.party[f.active];
+
+/** 訊息裡怎麼稱呼敵方的島獸：野生的／阿明的／（守護獸直接叫名字） */
+function foeLabel(st: BattleState) {
+  if (st.wild) return '野生的';
+  if (st.foe?.guardian) return '';
+  return st.foe ? `${st.foe.name}的` : '對方的';
+}
 const other = (s: Side): Side => (s === 'player' ? 'enemy' : 'player');
 
 /** 能力階段倍率：+1 = 1.5 倍、-1 = 2/3 倍，最多 ±6 */
@@ -263,7 +273,7 @@ function checkFaints(st: BattleState, ev: BattleEvent[], d: GameData): void {
   const em = activeMon(st.enemy);
   if (em.hp <= 0 && !ev.some((e) => e.t === 'faint' && e.side === 'enemy')) {
     ev.push({ t: 'faint', side: 'enemy' });
-    ev.push({ t: 'msg', text: `${st.wild ? '野生的' : '對方的'}${displayName(em, d)}倒下了！` });
+    ev.push({ t: 'msg', text: `${foeLabel(st)}${displayName(em, d)}倒下了！` });
     const alive = st.participants.map((u) => st.player.party.find((m) => m.uid === u)!).filter((m) => m && m.hp > 0);
     const total = expReward(em, d);
     const each = Math.max(1, Math.floor(total / Math.max(1, alive.length)));
@@ -286,7 +296,7 @@ function checkFaints(st: BattleState, ev: BattleEvent[], d: GameData): void {
     st.enemy.stages = freshStages();
     st.enemy.dizzy = 0;
     ev.push({ t: 'switch', side: 'enemy', index: next });
-    ev.push({ t: 'msg', text: `對方派出了${displayName(activeMon(st.enemy), d)}！` });
+    ev.push({ t: 'msg', text: `${st.foe?.name ?? '對方'}派出了${displayName(activeMon(st.enemy), d)}！` });
   }
   const pm = activeMon(st.player);
   if (pm.hp <= 0 && !ev.some((e) => e.t === 'faint' && e.side === 'player')) {
@@ -331,7 +341,7 @@ export function resolveTurn(st: BattleState, action: Action, rng: Rng, bag: Reco
   // 1. 不是出招的選擇先處理（換人、道具、逃跑都比出招早）
   if (action.kind === 'run') {
     if (!st.wild) {
-      ev.push({ t: 'msg', text: '這是對戰，不能逃跑！' });
+      ev.push({ t: 'msg', text: st.foe?.guardian ? `${st.foe.name}擋住了路，逃不掉！` : '這是對戰，不能逃跑！' });
       return ev;
     }
     st.runAttempts += 1;
@@ -352,7 +362,7 @@ export function resolveTurn(st: BattleState, action: Action, rng: Rng, bag: Reco
     bag[action.itemId] -= 1;
     if (item.kind === 'capture') {
       if (!st.wild) {
-        ev.push({ t: 'msg', text: '別人的島獸不能收服！' });
+        ev.push({ t: 'msg', text: st.foe?.guardian ? `${st.foe.name}不肯躲進傘裡！` : '別人的島獸不能收服！' });
       } else {
         const target = activeMon(st.enemy);
         const r = captureRoll(target, item.bonus, rng, d);

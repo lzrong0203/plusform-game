@@ -1,17 +1,216 @@
 {
  "_說明": "招式。power 0 是不造成傷害的招式；accuracy 是命中率（%）；pp 是可以用幾次（休息就會補滿）；effect 見 src/core/battle.ts 的 applyEffect。",
  "moves": [
-  {"id": "bump", "name": "撞一下", "type": "plain", "power": 40, "accuracy": 100, "pp": 30, "text": "用身體撞過去。"},
-  {"id": "glare", "name": "瞪你喔", "type": "plain", "power": 0, "accuracy": 100, "pp": 25, "effect": {"kind": "stat", "target": "foe", "stat": "atk", "delta": -1}, "text": "狠狠瞪對方一眼，讓對方攻擊下降。"},
-  {"id": "curl", "name": "縮成一團", "type": "plain", "power": 0, "accuracy": 100, "pp": 25, "effect": {"kind": "stat", "target": "self", "stat": "def", "delta": 1}, "text": "縮起來，防禦上升。"},
-  {"id": "cat_punch", "name": "貓貓拳", "type": "plain", "power": 50, "accuracy": 95, "pp": 25, "text": "左右連打，其實是在玩。"},
-  {"id": "groom", "name": "理毛", "type": "plain", "power": 0, "accuracy": 100, "pp": 10, "effect": {"kind": "heal", "target": "self", "fraction": 0.4}, "text": "舔一舔毛，恢復一些體力。"},
-  {"id": "pine_headbutt", "name": "鳳梨頭槌", "type": "sun", "power": 50, "accuracy": 100, "pp": 25, "text": "用刺刺的葉子頭槌過去。"},
-  {"id": "sour_squirt", "name": "酸甜噴汁", "type": "sun", "power": 40, "accuracy": 100, "pp": 25, "effect": {"kind": "stat", "target": "foe", "stat": "acc", "delta": -1, "chance": 30}, "text": "噴出酸甜的汁，可能讓對方睜不開眼。"},
-  {"id": "scorch", "name": "大太陽", "type": "sun", "power": 65, "accuracy": 95, "pp": 15, "effect": {"kind": "status", "target": "foe", "status": "burn", "chance": 20}, "text": "把熱氣全部曬過去，可能讓對方曬傷。"},
-  {"id": "splash", "name": "潑水", "type": "rain", "power": 40, "accuracy": 100, "pp": 25, "effect": {"kind": "status", "target": "foe", "status": "soaked", "chance": 20}, "text": "整桶水潑過去，可能讓對方濕透。"},
-  {"id": "afternoon_rain", "name": "西北雨", "type": "rain", "power": 70, "accuracy": 90, "pp": 15, "text": "突然下起大雨。"},
-  {"id": "gust", "name": "一陣風", "type": "wind", "power": 40, "accuracy": 100, "pp": 25, "effect": {"kind": "dizzy", "target": "foe", "chance": 10}, "text": "吹過去一陣風，可能讓對方頭暈。"},
-  {"id": "mountain_wind", "name": "落山風", "type": "wind", "power": 75, "accuracy": 85, "pp": 10, "text": "從山上灌下來的強風。"}
+  {
+   "id": "bump",
+   "name": "撞一下",
+   "type": "plain",
+   "power": 40,
+   "accuracy": 100,
+   "pp": 30,
+   "text": "用身體撞過去。"
+  },
+  {
+   "id": "glare",
+   "name": "瞪你喔",
+   "type": "plain",
+   "power": 0,
+   "accuracy": 100,
+   "pp": 25,
+   "effect": {
+    "kind": "stat",
+    "target": "foe",
+    "stat": "atk",
+    "delta": -1
+   },
+   "text": "狠狠瞪對方一眼，讓對方攻擊下降。"
+  },
+  {
+   "id": "curl",
+   "name": "縮成一團",
+   "type": "plain",
+   "power": 0,
+   "accuracy": 100,
+   "pp": 25,
+   "effect": {
+    "kind": "stat",
+    "target": "self",
+    "stat": "def",
+    "delta": 1
+   },
+   "text": "縮起來，防禦上升。"
+  },
+  {
+   "id": "cat_punch",
+   "name": "貓貓拳",
+   "type": "plain",
+   "power": 50,
+   "accuracy": 95,
+   "pp": 25,
+   "text": "左右連打，其實是在玩。"
+  },
+  {
+   "id": "groom",
+   "name": "理毛",
+   "type": "plain",
+   "power": 0,
+   "accuracy": 100,
+   "pp": 10,
+   "effect": {
+    "kind": "heal",
+    "target": "self",
+    "fraction": 0.4
+   },
+   "text": "舔一舔毛，恢復一些體力。"
+  },
+  {
+   "id": "pine_headbutt",
+   "name": "鳳梨頭槌",
+   "type": "sun",
+   "power": 50,
+   "accuracy": 100,
+   "pp": 25,
+   "text": "用刺刺的葉子頭槌過去。"
+  },
+  {
+   "id": "sour_squirt",
+   "name": "酸甜噴汁",
+   "type": "sun",
+   "power": 40,
+   "accuracy": 100,
+   "pp": 25,
+   "effect": {
+    "kind": "stat",
+    "target": "foe",
+    "stat": "acc",
+    "delta": -1,
+    "chance": 30
+   },
+   "text": "噴出酸甜的汁，可能讓對方睜不開眼。"
+  },
+  {
+   "id": "scorch",
+   "name": "大太陽",
+   "type": "sun",
+   "power": 65,
+   "accuracy": 95,
+   "pp": 15,
+   "effect": {
+    "kind": "status",
+    "target": "foe",
+    "status": "burn",
+    "chance": 20
+   },
+   "text": "把熱氣全部曬過去，可能讓對方曬傷。"
+  },
+  {
+   "id": "splash",
+   "name": "潑水",
+   "type": "rain",
+   "power": 40,
+   "accuracy": 100,
+   "pp": 25,
+   "effect": {
+    "kind": "status",
+    "target": "foe",
+    "status": "soaked",
+    "chance": 20
+   },
+   "text": "整桶水潑過去，可能讓對方濕透。"
+  },
+  {
+   "id": "afternoon_rain",
+   "name": "西北雨",
+   "type": "rain",
+   "power": 70,
+   "accuracy": 90,
+   "pp": 15,
+   "text": "突然下起大雨。"
+  },
+  {
+   "id": "gust",
+   "name": "一陣風",
+   "type": "wind",
+   "power": 40,
+   "accuracy": 100,
+   "pp": 25,
+   "effect": {
+    "kind": "dizzy",
+    "target": "foe",
+    "chance": 10
+   },
+   "text": "吹過去一陣風，可能讓對方頭暈。"
+  },
+  {
+   "id": "mountain_wind",
+   "name": "落山風",
+   "type": "wind",
+   "power": 75,
+   "accuracy": 85,
+   "pp": 10,
+   "text": "從山上灌下來的強風。"
+  },
+  {
+   "id": "juicy",
+   "name": "滿滿汁液",
+   "type": "rain",
+   "power": 0,
+   "accuracy": 100,
+   "pp": 10,
+   "effect": {
+    "kind": "heal",
+    "target": "self",
+    "fraction": 0.35
+   },
+   "text": "喝一口自己的汁，恢復一些體力。"
+  },
+  {
+   "id": "tangle",
+   "name": "纏線",
+   "type": "wind",
+   "power": 0,
+   "accuracy": 95,
+   "pp": 20,
+   "effect": {
+    "kind": "stat",
+    "target": "foe",
+    "stat": "spd",
+    "delta": -1
+   },
+   "text": "用風箏線把對方纏住，讓對方速度下降。"
+  },
+  {
+   "id": "roll",
+   "name": "滾來滾去",
+   "type": "plain",
+   "power": 55,
+   "accuracy": 95,
+   "pp": 20,
+   "text": "縮成一顆滾過去。"
+  },
+  {
+   "id": "stone_bash",
+   "name": "石頭頭槌",
+   "type": "plain",
+   "power": 65,
+   "accuracy": 90,
+   "pp": 15,
+   "text": "用石頭做的頭用力撞過去。"
+  },
+  {
+   "id": "guard",
+   "name": "顧廟口",
+   "type": "plain",
+   "power": 0,
+   "accuracy": 100,
+   "pp": 10,
+   "effect": {
+    "kind": "stat",
+    "target": "self",
+    "stat": "def",
+    "delta": 2
+   },
+   "text": "穩穩站好，防禦大幅上升。"
+  }
  ]
 }

@@ -1,0 +1,51 @@
+{
+ "source": "codex",
+ "file": "v01/codex/mon_wax_apple.png",
+ "asset": "monster",
+ "style": "ehon",
+ "body": "mon_wax_apple",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v01/codex/mon_wax_apple.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    1254,
+    1254
+   ],
+   "bg_dev": 0.6,
+   "fg_frac": 0.401,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "蓮霧造型生動且水彩手繪質感優秀，去背後即可直接使用。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "角色約占畫高九成，超過指定的八成。",
+   "白底帶淡淡紙紋，去背時容易漏掉底部近白的水滴邊緣。",
+   "果皮紅色偏鮮豔，與設定的日曬褪色感有落差。"
+  ],
+  "verdict": "maybe",
+  "one_line": "鐘形果身一眼就能認出是蓮霧，雙手貼頰的姿態也很討喜，去背時需保留底部垂掛的水滴。"
+ }
+}

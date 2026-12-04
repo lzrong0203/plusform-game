@@ -1,10 +1,16 @@
-// 地圖：一格一格走、撞牆、草叢遇敵、對著東西按確認會說話。人物是紙偶式：一張圖，走路時上下彈、左右搖。
+// 地圖：一格一格走、撞牆、草叢遇敵、對著人或東西按確認會說話（跑腳本）、走到邊界換地圖、訓練師看到你會走過來挑戰。
+// 人物是紙偶式：一張圖，走路時上下彈、左右搖。按取消（X／Esc／B）打開選單：隊伍、背包、存檔、音樂。
 import Phaser from 'phaser';
-import { DIRS, interactionAt, isEncounterTile, step, type Dir } from '../core/map';
+import { music } from '../audio';
+import { data } from '../core/data';
 import { markSeen, rollEncounter } from '../core/game';
-import { heldDir, isTouch, reducedMotion, takePressed } from '../input';
-import { saveGame, session } from '../session';
-import { DialogBox } from '../ui/widgets';
+import { DIRS, exitAt, findPath, interactionAt, isEncounterTile, npcPlace, step, trainerSees, type Dir, type NpcDef } from '../core/map';
+import { displayName, maxHp } from '../core/monster';
+import { runScript, type ScriptHost } from '../core/script';
+import { heldDir, reducedMotion, takePressed } from '../input';
+import { MAPS, saveGame, session } from '../session';
+import { InfoPanel, MenuStack, partyItem, partyItems } from '../ui/menus';
+import { bottomBand, DialogBox } from '../ui/widgets';
 
 const STEP_MS = 170;
 
@@ -20,10 +26,31 @@ interface Walker {
   baseY: number;
 }
 
+interface Npc {
+  def: NpcDef;
+  sprite: Phaser.GameObjects.Image;
+  shadow: Phaser.GameObjects.Ellipse;
+  x: number;
+  y: number;
+  facing: Dir;
+}
+
+export interface OverworldData {
+  /** 一進來先說的話（例如收服、打輸） */
+  message?: string[];
+  /** 打贏訓練師之後接著跑的腳本 */
+  afterScript?: string;
+  /** 從別張地圖走過來（顯示地名） */
+  arrive?: boolean;
+}
+
 export class OverworldScene extends Phaser.Scene {
   private hero!: Walker;
   private cat!: Walker;
+  private npcs: Npc[] = [];
   private dialog!: DialogBox;
+  private menus!: MenuStack;
+  private panels: InfoPanel[] = [];
   private busy = false;
   private stepsSinceSave = 0;
 
@@ -31,40 +58,53 @@ export class OverworldScene extends Phaser.Scene {
     super('overworld');
   }
 
-  create(data: { message?: string[] } = {}) {
+  create(d: OverworldData = {}) {
     const m = session.map;
-    this.busy = false;
-    this.add.image(0, 0, session.tex('map')).setOrigin(0).setDepth(0);
-    // 畫面比地圖寬（手機橫放）時，四邊補上鏡像的地圖：邊緣是樹林和路，接起來很自然，不會留黑邊
-    const mw = m.width * m.tileSize, mh = m.height * m.tileSize;
-    this.add.image(0, 0, session.tex('map')).setOrigin(1, 0).setFlipX(true).setDepth(0);
-    this.add.image(mw, 0, session.tex('map')).setOrigin(0, 0).setFlipX(true).setDepth(0);
-    this.add.image(0, 0, session.tex('map')).setOrigin(0, 1).setFlipY(true).setDepth(0);
-    this.add.image(0, mh, session.tex('map')).setOrigin(0, 0).setFlipY(true).setDepth(0);
-    if (session.debugGrid) this.drawGrid();
+    const T = m.tileSize;
     const g = session.game;
+    this.busy = false;
+    this.npcs = [];
+    this.panels = [];
+    const mapKey = session.tex(m.art.map);
+    this.add.image(0, 0, mapKey).setOrigin(0).setDepth(0);
+    // 畫面比地圖寬（手機橫放）時，四邊補上鏡像的地圖：邊緣是樹林和路，接起來很自然，不會留黑邊
+    const mw = m.width * T, mh = m.height * T;
+    this.add.image(0, 0, mapKey).setOrigin(1, 0).setFlipX(true).setDepth(0);
+    this.add.image(mw, 0, mapKey).setOrigin(0, 0).setFlipX(true).setDepth(0);
+    this.add.image(0, 0, mapKey).setOrigin(0, 1).setFlipY(true).setDepth(0);
+    this.add.image(0, mh, mapKey).setOrigin(0, 0).setFlipY(true).setDepth(0);
+    if (session.debugGrid) this.drawGrid();
+
+    for (const def of m.npcs ?? []) this.npcs.push(this.makeNpc(def));
     this.hero = this.makeWalker('hero', g.x, g.y, g.facing);
-    // 橘貓跟在後面一格
+    // 橘貓跟在後面一格（那格不能走就疊在主角腳邊）
     const back = DIRS[g.facing];
     const cx = g.x - back.dx, cy = g.y - back.dy;
-    const catOk = m.legend[m.rows[cy]?.[cx]]?.walk;
+    const catOk = m.legend[m.rows[cy]?.[cx]]?.walk && !this.occupied(cx, cy);
     this.cat = this.makeWalker('cat', catOk ? cx : g.x, catOk ? cy : g.y, g.facing);
+
     this.cameras.main.startFollow(this.hero.sprite, true, 0.2, 0.2, 0, 30);
     this.cameras.main.setRoundPixels(session.set.pixelArt);
     this.dialog = new DialogBox(this, session.theme);
+    this.menus = new MenuStack(this, session.theme);
     this.layout();
     this.scale.on('resize', this.layout, this);
-    this.events.once('shutdown', () => this.scale.off('resize', this.layout, this));
+    this.events.once('shutdown', () => {
+      this.scale.off('resize', this.layout, this);
+      this.menus.closeAll();
+      takePressed();
+    });
     if (!reducedMotion()) this.cameras.main.fadeIn(250, 0, 0, 0);
-    const msg = data.message ?? (session.game.flags.introSeen ? null : ['颱風要來了，島上的守護小獸被一陣怪風吹散了。', '「阿橘，我們去田邊看看有沒有島獸躲在草叢裡。」', isTouch() ? '（左下的方向鍵走路，右下的 A 確認、B 取消。走進深色的草叢會遇到野生島獸。）' : '（方向鍵走路，Z 或空白鍵確認。走進深色的草叢會遇到野生島獸。）']);
-    if (msg) {
-      this.busy = true;
-      this.dialog.show(msg).then(() => { this.busy = false; session.game.flags.introSeen = true; saveGame(); });
-    }
-    this.events.once('shutdown', () => takePressed());
+    music.play(this, m.bgm);
+
+    if (d.arrive) this.banner(m.name);
+    if (d.afterScript) void this.run(d.afterScript, d.message);
+    else if (d.message) void this.sayThenFree(d.message);
+    else if (!g.flags.introSeen) void this.run('intro');
   }
 
-  /** 畫布比地圖寬（手機橫放）時，讓地圖置中，兩邊留森林色；不然鏡頭跟著主角捲動。 */
+  // ---------- 版面 ----------
+  /** 畫布比地圖寬（手機橫放）時，讓地圖置中；不然鏡頭跟著主角捲動。 */
   private layout() {
     const m = session.map, T = m.tileSize;
     const mw = m.width * T, mh = m.height * T;
@@ -72,8 +112,18 @@ export class OverworldScene extends Phaser.Scene {
     const bx = mw < W ? (mw - W) / 2 : 0, by = mh < H ? (mh - H) / 2 : 0;
     this.cameras.main.setBounds(bx, by, Math.max(mw, W), Math.max(mh, H));
     this.dialog.relayout();
+    this.menus.relayout();
+    for (const p of this.panels) p.relayout();
   }
 
+  /** 換地圖時左上角顯示地名，一下子就收起來 */
+  private banner(name: string) {
+    const p = new InfoPanel(this, session.theme, { x: 16, y: 16, w: 48 + name.length * 26, h: 56 }).set(name);
+    this.panels.push(p);
+    this.time.delayedCall(1800, () => { p.destroy(); this.panels = this.panels.filter((x) => x !== p); });
+  }
+
+  // ---------- 人物 ----------
   private makeWalker(prefix: 'hero' | 'cat', tx: number, ty: number, facing: Dir): Walker {
     const T = session.map.tileSize;
     const shadow = this.add.ellipse(0, 0, prefix === 'hero' ? 34 : 30, 10, 0x000000, 0.18);
@@ -82,6 +132,25 @@ export class OverworldScene extends Phaser.Scene {
     this.place(w, tx * T + T / 2, ty * T + T - 4);
     this.applyFacing(w);
     return w;
+  }
+
+  private makeNpc(def: NpcDef): Npc {
+    const T = session.map.tileSize;
+    const at = npcPlace(def, session.game.flags);
+    const want = session.tex(def.sprite);
+    const key = this.textures.exists(want) ? want : session.tex('hero_front');
+    const sprite = this.add.image(at.x * T + T / 2, at.y * T + T - 4, key).setOrigin(0.5, 1);
+    // 村民的圖存成 2 倍，縮一半；用別的圖（例如島獸）當村民時照 height 縮
+    sprite.setScale(def.height ? def.height / sprite.height : session.set.hiDpi ? 0.5 : 1);
+    if (key !== want) sprite.setTint(0xa0a0ff); // 圖還沒做好：先用藍色的主角代替
+    const shadow = this.add.ellipse(sprite.x, sprite.y - 2, 34, 10, 0x000000, 0.18);
+    sprite.setDepth(sprite.y);
+    shadow.setDepth(sprite.y - 1);
+    return { def, sprite, shadow, x: at.x, y: at.y, facing: at.facing };
+  }
+
+  private occupied(x: number, y: number) {
+    return this.npcs.some((n) => n.x === x && n.y === y);
   }
 
   private place(w: Walker, x: number, y: number) {
@@ -100,7 +169,7 @@ export class OverworldScene extends Phaser.Scene {
     w.sprite.setFlipX(w.facing === 'left');
   }
 
-  private walk(w: Walker, tx: number, ty: number, facing: Dir) {
+  private walk(w: Walker, tx: number, ty: number, facing: Dir, done?: () => void) {
     const T = session.map.tileSize;
     w.facing = facing;
     this.applyFacing(w);
@@ -114,48 +183,65 @@ export class OverworldScene extends Phaser.Scene {
         const p = tw.getValue() ?? 0;
         this.place(w, from.x + (to.x - from.x) * p, from.y + (to.y - from.y) * p);
       },
-      onComplete: () => { w.moving = false; },
+      onComplete: () => { w.moving = false; done?.(); },
     });
   }
 
+  private turnHero(dir: Dir) {
+    this.hero.facing = dir;
+    this.applyFacing(this.hero);
+    session.game.facing = dir;
+  }
+
+  // ---------- 每一格 ----------
   update(_t: number, dt: number) {
     const keys = takePressed();
     this.animate(this.hero, dt);
     this.animate(this.cat, dt);
+    session.game.playSeconds += dt / 1000;
     if (this.dialog.isOpen) {
       this.dialog.handle(keys);
       this.dialog.update(dt);
       return;
     }
+    if (this.menus.open) { this.menus.handle(keys); return; }
     if (this.busy || this.hero.moving) return;
-    if (keys.includes('confirm')) {
-      const d = DIRS[this.hero.facing];
-      const it = interactionAt(session.map, this.hero.tx + d.dx, this.hero.ty + d.dy);
-      if (it) {
-        this.busy = true;
-        this.dialog.show(it.text).then(() => (this.busy = false));
-        return;
-      }
-    }
+    if (keys.includes('cancel')) { void this.pauseMenu(); return; }
+    if (keys.includes('confirm') && this.interact()) return;
     const dir = heldDir();
     if (dir) this.tryStep(dir);
   }
 
+  /** 對著前面那格按確認：村民、訓練師、東西。有東西可以互動回傳 true。 */
+  private interact(): boolean {
+    const d = DIRS[this.hero.facing];
+    const x = this.hero.tx + d.dx, y = this.hero.ty + d.dy;
+    const npc = this.npcs.find((n) => n.x === x && n.y === y);
+    if (npc) {
+      const tr = npc.def.trainer ? data().trainers.get(npc.def.trainer) : undefined;
+      if (tr && !session.game.flags[tr.flag]) { void this.challenge(npc); return true; }
+      if (npc.def.script) { void this.run(npc.def.script); return true; }
+    }
+    const it = interactionAt(session.map, x, y);
+    if (it?.script) { void this.run(it.script); return true; }
+    if (it?.text) { void this.sayThenFree(it.text); return true; }
+    return false;
+  }
+
   private tryStep(dir: Dir) {
     const m = session.map;
-    const r = step(m, this.hero.tx, this.hero.ty, dir);
+    const r = step(m, this.hero.tx, this.hero.ty, dir, (x, y) => this.occupied(x, y));
     if (!r.moved) {
-      this.hero.facing = dir;
-      this.applyFacing(this.hero);
-      session.game.facing = dir;
+      this.turnHero(dir);
       if (r.exit) {
-        this.busy = true;
-        this.dialog.show(['再過去的路還沒做好。', '（畫風實測只有這一張地圖）']).then(() => (this.busy = false));
+        const e = exitAt(m, this.hero.tx, this.hero.ty, dir);
+        if (e) this.warp(e);
+        else if (m.edgeText) void this.sayThenFree(m.edgeText);
       }
       return;
     }
     const prevX = this.hero.tx, prevY = this.hero.ty;
-    this.walk(this.hero, r.x, r.y, dir);
+    this.walk(this.hero, r.x, r.y, dir, () => this.afterStep(r.x, r.y));
     // 貓走到主角剛剛的位置
     if (this.cat.tx !== prevX || this.cat.ty !== prevY) {
       const cdir: Dir = prevX > this.cat.tx ? 'right' : prevX < this.cat.tx ? 'left' : prevY > this.cat.ty ? 'down' : 'up';
@@ -164,35 +250,231 @@ export class OverworldScene extends Phaser.Scene {
     const g = session.game;
     g.x = r.x; g.y = r.y; g.facing = dir;
     if (++this.stepsSinceSave >= 8) { this.stepsSinceSave = 0; saveGame(); }
-    if (isEncounterTile(m, r.x, r.y) && m.encounters && session.encounters &&
+  }
+
+  /** 走完一格：先看有沒有訓練師看到你，再看草叢遇敵 */
+  private afterStep(x: number, y: number) {
+    if (this.busy) return;
+    const m = session.map;
+    for (const n of this.npcs) {
+      const tr = n.def.trainer ? data().trainers.get(n.def.trainer) : undefined;
+      if (!tr || session.game.flags[tr.flag]) continue;
+      if (trainerSees(m, n, n.def.sight ?? 3, x, y)) { void this.challenge(n, true); return; }
+    }
+    if (isEncounterTile(m, x, y) && m.encounters && session.encounters &&
         (session.forceEncounter || session.rng.chance(m.encounters.rate))) {
       session.forceEncounter = false;
-      this.time.delayedCall(STEP_MS, () => this.startBattle());
+      this.startWild();
     }
   }
 
-  private startBattle() {
+  // ---------- 換地圖 ----------
+  private warp(e: { map: string; x: number; y: number; facing: Dir }) {
+    if (!MAPS[e.map]) return;
+    this.busy = true;
+    const g = session.game;
+    g.map = e.map; g.x = e.x; g.y = e.y; g.facing = e.facing;
+    saveGame();
+    const go = () => this.scene.restart({ arrive: true } satisfies OverworldData);
+    if (reducedMotion()) go();
+    else { this.cameras.main.fadeOut(220, 0, 0, 0); this.cameras.main.once('camerafadeoutcomplete', go); }
+  }
+
+  // ---------- 腳本與說話 ----------
+  private async sayThenFree(lines: string[]) {
+    this.busy = true;
+    await this.dialog.show(lines);
+    this.busy = false;
+  }
+
+  private async run(id: string, pre?: string[]) {
+    this.busy = true;
+    if (pre) await this.dialog.show(pre);
+    const r = await runScript(id, this.host());
+    if (r === 'done') { this.busy = false; saveGame(); }
+  }
+
+  private host(): ScriptHost {
+    const g = session.game;
+    return {
+      game: g,
+      say: (lines) => this.dialog.show(lines),
+      shop: (items) => this.shop(items),
+      battle: (id, win) => { void this.trainerBattle(id, win); },
+      healed: () => { g.lastHeal = { map: g.map, x: g.x, y: g.y, facing: g.facing }; },
+      ending: () => this.ending(),
+    };
+  }
+
+  /** 訓練師：（看到你的話先冒驚嘆號、走過來）說開場白，然後開打 */
+  private async challenge(n: Npc, spotted = false) {
+    this.busy = true;
+    const T = session.map.tileSize;
+    if (spotted) {
+      const mark = this.add.text(n.sprite.x, n.sprite.y - n.sprite.displayHeight - 6, '！', {
+        fontFamily: 'Huninn, sans-serif', fontSize: '34px', color: '#d2553f', stroke: '#ffffff', strokeThickness: 6,
+      }).setOrigin(0.5, 1).setDepth(5000);
+      await new Promise((r) => this.time.delayedCall(650, r));
+      mark.destroy();
+      // 走到主角面前
+      const d = DIRS[n.facing];
+      for (let k = 0; k < 10; k++) {
+        const nx = n.x + d.dx, ny = n.y + d.dy;
+        if (nx === this.hero.tx && ny === this.hero.ty) break;
+        n.x = nx; n.y = ny;
+        await new Promise<void>((r) => this.tweens.add({
+          targets: n.sprite, x: nx * T + T / 2, y: ny * T + T - 4, duration: reducedMotion() ? 1 : STEP_MS * 1.3,
+          onUpdate: () => { n.sprite.setDepth(n.sprite.y); n.shadow.setPosition(n.sprite.x, n.sprite.y - 2); },
+          onComplete: () => r(),
+        }));
+      }
+      const opposite: Record<Dir, Dir> = { up: 'down', down: 'up', left: 'right', right: 'left' };
+      this.turnHero(opposite[n.facing]);
+    }
+    await this.trainerBattle(n.def.trainer!, n.def.script);
+  }
+
+  private async trainerBattle(id: string, after?: string) {
+    this.busy = true;
+    const tr = data().trainers.get(id)!;
+    await this.dialog.show(tr.intro);
+    saveGame();
+    this.transition(() => this.scene.start('battle', { trainer: id, after }));
+  }
+
+  private startWild() {
     const m = session.map;
     this.busy = true;
     const enemy = rollEncounter(m.encounters!.table, session.rng);
     markSeen(session.game, enemy.species);
     saveGame();
-    const go = () => this.scene.start('battle', { enemy });
+    this.transition(() => this.scene.start('battle', { enemy }));
+  }
+
+  /** 進戰鬥的閃兩下＋變黑（減少動態時只變黑） */
+  private transition(go: () => void) {
     if (reducedMotion()) {
       this.cameras.main.fadeOut(200, 0, 0, 0);
       this.cameras.main.once('camerafadeoutcomplete', go);
-    } else {
+      return;
+    }
+    this.cameras.main.flash(120, 255, 255, 255);
+    this.time.delayedCall(140, () => {
       this.cameras.main.flash(120, 255, 255, 255);
-      this.time.delayedCall(140, () => {
-        this.cameras.main.flash(120, 255, 255, 255);
-        this.time.delayedCall(160, () => {
-          this.cameras.main.fadeOut(220, 0, 0, 0);
-          this.cameras.main.once('camerafadeoutcomplete', go);
-        });
+      this.time.delayedCall(160, () => {
+        this.cameras.main.fadeOut(220, 0, 0, 0);
+        this.cameras.main.once('camerafadeoutcomplete', go);
       });
+    });
+  }
+
+  private async ending() {
+    session.game.flags.demoEnd = true;
+    saveGame();
+    await this.dialog.show(['── v0.1 到這裡 ──', '謝謝你試玩！', '颱風還沒到，海邊和山上的島獸還在等你。下一版見！', '（可以繼續在這三個地方逛、收服島獸。）']);
+  }
+
+  // ---------- 選單 ----------
+  private async pauseMenu() {
+    this.busy = true;
+    const g = session.game;
+    const info = () => `${session.map.name}　${g.money} 元`;
+    const panel = new InfoPanel(this, session.theme, { x: 16, y: 16, w: 300, h: 56 }).set(info());
+    this.panels.push(panel);
+    let last = 0;
+    for (;;) {
+      const b = bottomBand(this);
+      const i = await this.menus.ask([{ label: '隊伍' }, { label: '背包' }, { label: '存檔' }, { label: music.muted ? '音樂：關' : '音樂：開' }, { label: '關閉' }],
+        { x: b.right - 260, y: 84, w: 260, h: 330 }, 1, last);
+      if (i !== null) last = i;
+      if (i === 0) await this.partyScreen();
+      else if (i === 1) await this.bagScreen();
+      else if (i === 2) { saveGame(); await this.dialog.show(['存好了。']); }
+      else if (i === 3) music.setMuted(this, !music.muted);
+      else break;
+      panel.set(info());
+    }
+    panel.destroy();
+    this.panels = this.panels.filter((p) => p !== panel);
+    this.busy = false;
+  }
+
+  /** 列表放在下方（觸控時避開兩邊按鈕），高度看有幾項 */
+  private listRect(n: number) {
+    const b = bottomBand(this);
+    const h = Math.min(450, 40 + n * 96);
+    return { x: b.left, y: 640 - 16 - h, w: b.right - b.left, h };
+  }
+
+  private async partyScreen() {
+    const g = session.game;
+    const d = data();
+    let last = 0;
+    for (;;) {
+      const i = await this.menus.ask(partyItems(g), this.listRect(g.party.length), 1, Math.min(last, g.party.length - 1));
+      if (i === null) return;
+      last = i;
+      const m = g.party[i];
+      const b = bottomBand(this);
+      const j = await this.menus.ask([{ label: '看介紹' }, { label: '換到第一個', disabled: i === 0 }, { label: '返回' }], { x: b.right - 260, y: 40, w: 260, h: 220 });
+      if (j === 0) {
+        await this.dialog.show([`${displayName(m)}　Lv${m.level}　體力 ${m.hp}/${maxHp(m)}`, d.species.get(m.species)!.dex,
+          `會的招：${m.moves.map((s) => d.moves.get(s.id)!.name).join('、')}`]);
+      }
+      if (j === 1) { g.party.splice(i, 1); g.party.unshift(m); }
     }
   }
 
+  private async bagScreen() {
+    const g = session.game;
+    const d = data();
+    let last = 0;
+    for (;;) {
+      const ids = Object.keys(g.bag).filter((k) => g.bag[k] > 0 && d.items.has(k));
+      if (!ids.length) { await this.dialog.show(['背包是空的。']); return; }
+      const i = await this.menus.ask(ids.map((id) => ({ label: `${d.items.get(id)!.name}　×${g.bag[id]}`, sub: d.items.get(id)!.text })), this.listRect(ids.length), 1, Math.min(last, ids.length - 1));
+      if (i === null) return;
+      last = i;
+      const it = d.items.get(ids[i])!;
+      if (it.kind !== 'heal') { await this.dialog.show(['紙傘要在跟野生島獸打的時候撐開。']); continue; }
+      const j = await this.menus.ask(g.party.map((m) => partyItem(m)), this.listRect(g.party.length));
+      if (j === null) continue;
+      const m = g.party[j];
+      if (m.hp <= 0) { await this.dialog.show([`${displayName(m)}累倒了，回阿嬤家休息才會好。`]); continue; }
+      if (m.hp >= maxHp(m)) { await this.dialog.show([`${displayName(m)}的體力是滿的。`]); continue; }
+      const before = m.hp;
+      m.hp = Math.min(maxHp(m), m.hp + it.amount);
+      g.bag[it.id] -= 1;
+      await this.dialog.show([`${displayName(m)}喝了${it.name}，恢復了 ${m.hp - before} 點體力。`]);
+    }
+  }
+
+  private async shop(items: string[]) {
+    const g = session.game;
+    const d = data();
+    const panel = new InfoPanel(this, session.theme, { x: 16, y: 16, w: 240, h: 56 });
+    this.panels.push(panel);
+    let last = 0;
+    for (;;) {
+      panel.set(`錢包：${g.money} 元`);
+      const list = items.map((id) => {
+        const it = d.items.get(id)!;
+        return { label: `${it.name}　${it.price} 元`, sub: `${it.text}（背包裡 ${g.bag[id] ?? 0} 個）` };
+      });
+      const i = await this.menus.ask([...list, { label: '不買了' }], this.listRect(list.length + 1), 1, last);
+      if (i === null || i === items.length) break;
+      last = i;
+      const it = d.items.get(items[i])!;
+      if (g.money < it.price) { await this.dialog.show(['錢不夠喔。']); continue; }
+      g.money -= it.price;
+      g.bag[it.id] = (g.bag[it.id] ?? 0) + 1;
+      await this.dialog.show([`買了${it.name}。`]);
+    }
+    panel.destroy();
+    this.panels = this.panels.filter((x) => x !== panel);
+  }
+
+  // ---------- 動畫 ----------
   /** 紙偶式走路：上下彈、左右搖。「減少動態」時只平移，不彈不搖。 */
   private animate(w: Walker, dt: number) {
     const s = session.set.hiDpi ? 0.5 : 1;
@@ -221,15 +503,22 @@ export class OverworldScene extends Phaser.Scene {
     }));
   }
 
-  /** 自動試玩用 */
+  // ---------- 自動試玩用 ----------
+  /** 從主角現在的位置走到 (x,y) 的方向序列（避開村民） */
+  pathTo(x: number, y: number) {
+    return findPath(session.map, this.hero.tx, this.hero.ty, x, y, (a, b) => this.occupied(a, b));
+  }
+
   dialogRect() {
     return this.dialog.screenRect;
   }
 
   snapshot() {
     return {
-      x: this.hero.tx, y: this.hero.ty, facing: this.hero.facing, moving: this.hero.moving,
+      map: session.game.map, x: this.hero.tx, y: this.hero.ty, facing: this.hero.facing, moving: this.hero.moving,
       cat: { x: this.cat.tx, y: this.cat.ty }, dialog: this.dialog.isOpen ? this.dialog.currentText : null, busy: this.busy,
+      menu: this.menus.open ? this.menus.top!.index : null, money: session.game.money,
+      npcs: this.npcs.map((n) => ({ id: n.def.id, x: n.x, y: n.y })),
     };
   }
 }

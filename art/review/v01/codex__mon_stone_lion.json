@@ -1,0 +1,51 @@
+{
+ "source": "codex",
+ "file": "v01/codex/mon_stone_lion.png",
+ "asset": "monster",
+ "style": "ehon",
+ "body": "mon_stone_lion",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v01/codex/mon_stone_lion.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    1254,
+    1254
+   ],
+   "bg_dev": 0.7,
+   "fg_frac": 0.606,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "造型生動且完全切合廟宇石獅幼獸設定，繪本筆觸與材質感皆十分到位。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 5,
+  "game_ready": 4,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "角色約占畫面高度九成，超出指定的八成，左右留白也偏窄。",
+   "白底隱約可見紙紋，去背時需保留鬃毛邊緣的淡色筆觸。",
+   "石身亮面偏金黃，淺灰花崗岩的底色較弱。"
+  ],
+  "verdict": "maybe",
+  "one_line": "咬著石球的笑臉和厚實前掌兼具頑皮與力量感，略增留白、調回淺灰石色後很適合作為戰鬥立繪。"
+ }
+}

@@ -23,6 +23,8 @@ export interface GameState {
   /** 圖鑑：見過、收服過 */
   seen: string[];
   caught: string[];
+  /** 最後休息的地方：打輸了回到這裡 */
+  lastHeal?: { map: string; x: number; y: number; facing: Dir };
 }
 
 export function newGame(startMap: MapDef, rng: Rng = makeRng(Date.now())): GameState {
@@ -31,7 +33,7 @@ export function newGame(startMap: MapDef, rng: Rng = makeRng(Date.now())): GameS
     version: SAVE_VERSION,
     party: [cat],
     storage: [],
-    bag: { paper_umbrella: 5, herb_tea: 3 },
+    bag: { herb_tea: 3 },
     money: 500,
     map: startMap.id,
     x: startMap.spawn.x,

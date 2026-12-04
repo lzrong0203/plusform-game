@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import village from '../src/data/maps/village_road.json';
+import { MAPS } from '../src/core/world';
 import { findPath, interactionAt, isEncounterTile, reachable, step, validateMap, DIRS, type MapDef } from '../src/core/map';
 import { addCaught, load, MAX_PARTY, newGame, rollEncounter, save, SAVE_KEY, type Storage } from '../src/core/game';
 import { createMon } from '../src/core/monster';
 import { makeRng } from '../src/core/rng';
 import { data } from '../src/core/data';
 
-const maps = [village as MapDef];
+const maps = Object.values(MAPS);
 
 describe('地圖', () => {
   for (const m of maps) {
@@ -47,7 +48,8 @@ describe('地圖', () => {
     expect(findPath(m, 7, 7, 5, 10)).toBeNull(); // 稻田走不進去
   });
   it('互動點', () => {
-    expect(interactionAt(m, 6, 5)?.text[0]).toContain('柑仔店');
+    expect(interactionAt(m, 6, 5)?.script).toBe('shop_village');
+    expect(interactionAt(m, 9, 5)?.text?.length).toBeGreaterThan(0);
     expect(interactionAt(m, 7, 7)).toBeUndefined();
   });
 });
@@ -59,10 +61,10 @@ function memStore(): Storage & { data: Record<string, string> } {
 
 describe('進度與存檔', () => {
   const m = village as MapDef;
-  it('新遊戲：帶著橘貓、有紙傘', () => {
+  it('新遊戲：帶著橘貓（紙傘由阿嬤在開場給）', () => {
     const g = newGame(m, makeRng(1));
     expect(g.party[0].species).toBe('orange_cat');
-    expect(g.bag.paper_umbrella).toBeGreaterThan(0);
+    expect(g.bag.paper_umbrella ?? 0).toBe(0);
     expect([g.x, g.y]).toEqual([m.spawn.x, m.spawn.y]);
   });
   it('存了讀得回來', () => {

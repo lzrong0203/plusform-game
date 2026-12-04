@@ -3,15 +3,25 @@ import { initInput, isTouch, testInput, type Key } from './input';
 import { BootScene } from './scenes/Boot';
 import { OverworldScene } from './scenes/Overworld';
 import { BattleScene } from './scenes/Battle';
+import { expForLevel, gainExp, restore } from './core/monster';
+import { TitleScene } from './scenes/Title';
 import { saveGame, session, startSession, type ArtSet } from './session';
 
 const params = new URLSearchParams(location.search);
 
 async function boot() {
-  const manifest = await (await fetch('./assets/styletest/manifest.json')).json() as { sets: ArtSet[] };
-  session.sets = manifest.sets;
-  const want = params.get('set') ?? localStorage.getItem('plusform-art-set') ?? manifest.sets[0].key;
-  session.set = manifest.sets.find((s) => s.key === want) ?? manifest.sets[0];
+  const gm = await (await fetch('./assets/game/manifest.json')).json() as { images: Record<string, string>; audio: Record<string, string> };
+  const main: ArtSet = { key: 'game', label: '繪本風・Codex 畫（正式版）', style: 'ehon', source: 'codex', pixelArt: false, hiDpi: true, files: gm.images };
+  session.sets = [main];
+  session.audio = gm.audio;
+  // 畫風實測的四套（12/04 定案前的比較）：網址加 ?styletest=1 才載入，影片要對照時用
+  if (params.has('styletest') || (params.get('set') ?? '').match(/^(ehon|pixel)-/)) {
+    const st = await (await fetch('./assets/styletest/manifest.json')).json() as { sets: ArtSet[] };
+    const rename: Record<string, string> = { map: 'map_village', battlebg: 'battlebg_field' };
+    for (const s of st.sets) session.sets.push({ ...s, files: Object.fromEntries(Object.entries(s.files).map(([k, v]) => [rename[k] ?? k, v])) });
+  }
+  const want = params.get('set') ?? 'game';
+  session.set = session.sets.find((s) => s.key === want) ?? main;
   startSession();
 
   // 字型先載好，不然 Phaser 會先用系統字型畫字
@@ -29,7 +39,7 @@ async function boot() {
     // EXPAND：960×640 這塊一定看得到，畫面比較寬（手機橫放）就往兩邊多畫，不留黑邊
     scale: { mode: Phaser.Scale.EXPAND, autoCenter: Phaser.Scale.CENTER_BOTH },
     render: { antialias: true, roundPixels: false },
-    scene: [BootScene, OverworldScene, BattleScene],
+    scene: [BootScene, TitleScene, OverworldScene, BattleScene],
   });
   // 畫布可以拿到焦點（鍵盤操作時看得到外框）
   game.events.once(Phaser.Core.Events.READY, () => {
@@ -116,10 +126,15 @@ function setupShell() {
 
 function buildSetPicker(game: Phaser.Game) {
   const box = document.getElementById('sets')!;
+  // 只有一套（正式版）就不用切換鈕
+  if (session.sets.length < 2) {
+    box.hidden = true;
+    document.querySelector('.bar h1')!.textContent = '颱風假（暫定名稱）';
+    return;
+  }
   const buttons: HTMLButtonElement[] = [];
   const select = (s: ArtSet, focus = false) => {
     session.set = s;
-    localStorage.setItem('plusform-art-set', s.key);
     for (const b of buttons) {
       const on = b.dataset.key === s.key;
       b.setAttribute('aria-checked', String(on));
@@ -131,7 +146,7 @@ function buildSetPicker(game: Phaser.Game) {
     history.replaceState(null, '', url);
     // 重新開目前的場景，素材和介面一起換
     saveGame();
-    for (const key of ['overworld', 'battle']) {
+    for (const key of ['title', 'overworld', 'battle']) {
       const sc = game.scene.getScene(key);
       if (sc && sc.scene.isActive()) sc.scene.restart(key === 'battle' ? { enemy: (sc as BattleScene)['enemy'] } : {});
     }
@@ -142,7 +157,8 @@ function buildSetPicker(game: Phaser.Game) {
     b.textContent = s.label;
     b.dataset.key = s.key;
     b.setAttribute('role', 'radio');
-    b.addEventListener('click', () => select(s));
+    // 用滑鼠或手指點完，焦點回到遊戲畫面，方向鍵才是走路（不然方向鍵會一直換畫風）
+    b.addEventListener('click', (e) => { select(s); if (e.detail > 0) game.canvas.focus(); });
     b.addEventListener('keydown', (e) => {
       const i = session.sets.indexOf(s);
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); select(session.sets[(i + 1) % session.sets.length], true); }
@@ -171,6 +187,25 @@ function exposeTestHooks(game: Phaser.Game) {
     release: (k: Key) => testInput.release(k),
     tap: (k: Key) => { testInput.press(k); setTimeout(() => testInput.release(k), 30); },
     forceEncounter: () => { session.forceEncounter = true; },
+    pathTo: (x: number, y: number) => (active() as unknown as { pathTo?: (x: number, y: number) => unknown })?.pathTo?.(x, y) ?? null,
+    /** 把隊伍升到 level 級、補滿（測頭目戰用） */
+    boost: (level: number) => {
+      for (const m of session.game.party) {
+        if (m.level < level) gainExp(m, expForLevel(level) - m.exp);
+        restore(m);
+      }
+    },
+    /** 隊伍體力剩 1（測打輸） */
+    weaken: () => { for (const m of session.game.party) m.hp = 1; },
+    /** 直接傳送到某張地圖（存檔也跟著改） */
+    warp: (map: string, x: number, y: number) => {
+      const g = session.game;
+      g.map = map; g.x = x; g.y = y; g.facing = 'down';
+      saveGame();
+      const sc = active();
+      if (sc?.scene.key === 'overworld') sc.scene.restart();
+      else sc?.scene.start('overworld');
+    },
     game: () => JSON.parse(JSON.stringify(session.game)),
     set: () => session.set.key,
     // 對話框在畫布上的位置（遊戲座標），自動試玩檢查有沒有被觸控按鈕蓋住

@@ -1,0 +1,68 @@
+{
+ "source": "codex",
+ "file": "v01/codex/map_bamboo.png",
+ "asset": "map",
+ "style": "ehon",
+ "body": "map_bamboo",
+ "auto": [
+  {
+   "kind": "map",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v01/codex/map_bamboo.png",
+   "pass": false,
+   "reasons": [
+    "16 格錯位（可走／不可走看反、旁邊也沒有那類東西）：(22,4) 該是石頭卻像草地、(24,6) 該是草叢卻像竹林、(8,7) 該是石頭卻像草地、(16,7) 該是草叢卻像竹林、(20,7) 該是草叢卻像竹林、(23,7) 該是草叢卻像竹林"
+   ],
+   "tile_match": 0.916,
+   "edge_flips": 14,
+   "hard_flips": 16,
+   "hard": [
+    "22,4:石頭->草地",
+    "24,6:草叢->竹林",
+    "8,7:石頭->草地",
+    "16,7:草叢->竹林",
+    "20,7:草叢->竹林",
+    "23,7:草叢->竹林",
+    "24,7:草叢->竹林",
+    "9,9:草叢->竹林",
+    "16,9:草叢->竹林",
+    "13,10:草地->竹林",
+    "13,11:草地->竹林",
+    "16,11:草叢->竹林",
+    "19,13:竹林->草叢",
+    "5,14:竹林->草叢",
+    "12,14:竹林->草叢",
+    "16,15:竹林->草叢"
+   ]
+  }
+ ],
+ "gemini": {
+  "matches_brief": 5,
+  "style_fit": 5,
+  "game_ready": 5,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "精準還原地圖規劃藍圖的每個物件與路徑，手繪水彩光影溫暖且細節生動，可直接投入遊戲使用。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 3,
+  "style_fit": 4,
+  "game_ready": 2,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "左側土路入口偏上約一格，轉彎處偏左，上方橫向路段也比配置圖窄。",
+   "竹橋沿水流方向過寬，橋面超出一格。",
+   "左側高草叢與三顆並排的石頭都偏上，下方單顆石頭偏上約兩格。",
+   "底邊竹林向上延伸，占用了配置圖中的可行走草地。"
+  ],
+  "verdict": "reject",
+  "one_line": "竹林的斑駁日光很有繪本感，但道路、石頭與竹林邊界錯位，無法直接對齊遊戲的碰撞格線。"
+ }
+}

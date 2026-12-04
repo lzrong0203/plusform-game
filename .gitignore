@@ -18,3 +18,4 @@ playwright-report/
 # 本機工作設定（內部流程、路徑），不公開
 CLAUDE.md
 .claude/
+__pycache__/

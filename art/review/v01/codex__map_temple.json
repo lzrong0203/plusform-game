@@ -1,0 +1,54 @@
+{
+ "source": "codex",
+ "file": "v01/codex/map_temple.png",
+ "asset": "map",
+ "style": "ehon",
+ "body": "map_temple",
+ "auto": [
+  {
+   "kind": "map",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v01/codex/map_temple.png",
+   "pass": true,
+   "reasons": [],
+   "tile_match": 0.943,
+   "edge_flips": 13,
+   "hard_flips": 1,
+   "hard": [
+    "20,5:廟埕石板->廟"
+   ]
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "角落木長凳數量與配置形式與規劃圖略有簡化差異"
+  ],
+  "verdict": "keep",
+  "one_line": "精確重現版面規劃且水彩繪本質感優異，光影氛圍到位可直接採用。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 3,
+  "style_fit": 4,
+  "game_ready": 2,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "廣場左界偏左，上下邊界都偏高，鋪面格數也多於配置圖的橫 15 格、縱 10 格。",
+   "廟身偏寬，廟門與兩座石臺都偏左、偏高。",
+   "左右兩組長椅都比指定位置高約一格半。",
+   "左側入口畫成平坦石板路，階梯高低差不清楚。",
+   "陽光明亮，颱風前雲層漸厚的氣氛偏弱。"
+  ],
+  "verdict": "reject",
+  "one_line": "石獅與空石臺清楚好認，廣場格線和主要物件卻與配置圖錯位，無法直接用作遊戲地圖。"
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "_說明": "訓練師與守護獸。party 是派出的島獸與等級；guardian 為 true 是劇情戰（不能收服、不能逃）；money 是贏了拿到的錢；flag 是贏了會設的旗標。intro 是開打前說的話，lose 是被打敗時說的話。",
+ "trainers": [
+  {
+   "id": "ming",
+   "name": "阿明",
+   "party": [
+    {
+     "species": "peanut",
+     "level": 6
+    },
+    {
+     "species": "wax_apple",
+     "level": 7
+    }
+   ],
+   "money": 150,
+   "flag": "beat_ming",
+   "intro": [
+    "阿明：「喂！你也在找島獸喔？」",
+    "阿明：「這座橋是我先顧的！要過去，先跟我比一場！」"
+   ],
+   "lose": [
+    "阿明：「哇，你的貓好強……」",
+    "阿明：「好啦好啦，讓你過。廟埕那邊好像有怪怪的東西在跑，小心喔。」"
+   ],
+   "bgm": "bgm_battle"
+  },
+  {
+   "id": "lion",
+   "name": "石獅仔",
+   "guardian": true,
+   "party": [
+    {
+     "species": "stone_lion",
+     "level": 9
+    }
+   ],
+   "money": 0,
+   "flag": "beat_lion",
+   "intro": [
+    "石獅仔瞪著你，嘴裡的石球咕嚕咕嚕轉。",
+    "牠被怪風吹得暈頭轉向，看到人就想撞！"
+   ],
+   "lose": [
+    "石獅仔慢慢冷靜下來了……"
+   ],
+   "bgm": "bgm_boss"
+  }
+ ]
+}

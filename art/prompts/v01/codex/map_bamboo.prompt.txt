@@ -1,0 +1,16 @@
+Use your image generation tool. Generate exactly one image (landscape 3:2) and save it in the current directory as map_bamboo.png. Do not write or run any code, do not crop or edit the image afterwards; just generate it and save it.
+The attached image is a reference; follow the instructions below about how to use it.
+
+Paint a complete top-down game map for an ORIGINAL Taiwanese countryside monster-collecting RPG, seen from a high three-quarter overhead angle like a classic top-down RPG (we look down on the ground).
+The FIRST attached image is the layout plan. Follow it EXACTLY: same positions, sizes and shapes for every element, same framing, nothing moved, nothing added that would block the open paths. Repaint the flat color-block plan as a finished, detailed illustration. The SECOND attached image is only a style reference (another map from the same game).
+Legend of the plan:
+- Striped green areas: dense groves of tall green bamboo seen from above (bundles of bamboo stalks and leafy tops), impassable.
+- Tan bands: a packed dirt footpath. It enters from the left edge, turns up, and leaves the map on the right edge near the top.
+- Blue vertical strip: a clear shallow stream with pebbles, flowing from top to bottom. The brown block across it near the top: a narrow bridge made of lashed bamboo poles, exactly one tile wide.
+- Dark green textured patches: tall wild grass thickets, clearly taller and darker than the lawn.
+- Plain light green: short grass lawn with a few small flowers.
+- Grey round spots: mossy boulders.
+Everything must line up with the plan so the map can be used as a game background. Daytime, dappled sunlight through bamboo, before a typhoon (bamboo leaves blowing). No people, no animals, no buildings, no text.
+
+Art style: warm hand-painted children's picture-book illustration. Gouache and watercolor on textured paper, visible paper grain and soft brush strokes, gentle colored-pencil linework in dark warm brown (not black), soft afternoon light, slightly muted sun-faded palette (rice-paddy greens, straw yellow, sky blue, brick red, tin-roof grey). Cozy, gentle and a little humorous. Original design, not based on any existing game, anime or franchise. No text, no letters, no numbers, no logos, no signature, no watermark.
+Consistency: this picture belongs to the same game as the attached style-reference image(s). Match their painting style exactly: the same gouache-and-watercolor rendering, the same warm dark-brown colored-pencil outlines, the same paper texture, palette, lighting and level of detail. Do not copy their content.

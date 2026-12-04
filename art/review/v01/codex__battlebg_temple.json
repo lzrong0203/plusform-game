@@ -1,0 +1,37 @@
+{
+ "source": "codex",
+ "file": "v01/codex/battlebg_temple.png",
+ "asset": "battlebg",
+ "style": "ehon",
+ "body": "battlebg_temple",
+ "auto": [],
+ "gemini": {
+  "matches_brief": 5,
+  "style_fit": 5,
+  "game_ready": 5,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "石台上的線香煙霧缺乏明確的香爐本體"
+  ],
+  "verdict": "keep",
+  "one_line": "完美契合需求與繪本風格，廟埕戰鬥空間開闊且颱風前夕的氛圍營造極佳。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 5,
+  "game_ready": 4,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "右側石座正對敵方站位，石座上緣容易與小型角色的輪廓重疊。"
+  ],
+  "verdict": "keep",
+  "one_line": "暖陽下的紅瓦廟埕配上壓低的烏雲與飄動的香煙，風雨將至的氣氛鮮明，前景也留足了對戰空間。"
+ }
+}

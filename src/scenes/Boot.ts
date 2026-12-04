@@ -1,4 +1,4 @@
-// 載入所有素材（畫風實測：四套都先載入，切換時不用再等）。
+// 載入素材：正式版的圖和音樂；有開畫風實測（?styletest=1）才多載另外三套。
 import Phaser from 'phaser';
 import { session } from '../session';
 
@@ -16,8 +16,10 @@ export class BootScene extends Phaser.Scene {
     });
     this.load.on('complete', () => label.destroy());
     for (const s of session.sets) {
-      for (const [name, path] of Object.entries(s.files)) this.load.image(`${s.key}:${name}`, path);
+      for (const [name, path] of Object.entries(s.files)) this.load.image(s.key === 'game' ? name : `${s.key}:${name}`, path);
     }
+    for (const [name, path] of Object.entries(session.audio)) this.load.audio(name, path);
+    this.load.on('loaderror', (f: { key: string }) => console.warn('素材載入失敗', f.key));
   }
 
   create() {
@@ -26,7 +28,7 @@ export class BootScene extends Phaser.Scene {
       for (const name of Object.keys(s.files)) this.textures.get(`${s.key}:${name}`).setFilter(Phaser.Textures.FilterMode.NEAREST);
     }
     makeUmbrella(this);
-    this.scene.start('overworld');
+    this.scene.start(new URLSearchParams(location.search).has('skiptitle') ? 'overworld' : 'title');
   }
 }
 

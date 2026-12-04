@@ -1,0 +1,52 @@
+{
+ "source": "codex",
+ "file": "v01/codex/mon_peanut.png",
+ "asset": "monster",
+ "style": "ehon",
+ "body": "mon_peanut",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v01/codex/mon_peanut.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    1254,
+    1254
+   ],
+   "bg_dev": 0.6,
+   "fg_frac": 0.357,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "造型與繪本水彩風格高度契合需求，去背乾淨且具備溫暖討喜的角色特質。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "從捲芽到腳底約占畫高 92%，超過指定的八成。",
+   "白底帶有淡紙紋，並非純白。",
+   "殼色偏金橙，比指定的米褐色鮮亮。",
+   "兩隻小手與殼紋同色，縮成戰鬥尺寸時容易看不清。"
+  ],
+  "verdict": "maybe",
+  "one_line": "收腰的花生輪廓一眼可辨，閉眼微笑配上捲芽很討喜，略提高手部對比就能讓戰鬥小圖更清楚。"
+ }
+}

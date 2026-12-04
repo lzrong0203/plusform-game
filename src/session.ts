@@ -1,10 +1,11 @@
 // 這次遊玩的共用狀態：進度、亂數、目前用哪一套素材。場景之間透過這裡溝通。
-import village from './data/maps/village_road.json';
 import { load, newGame, save, type GameState } from './core/game';
 import type { MapDef } from './core/map';
 import { makeRng, type Rng } from './core/rng';
+import { MAPS, START_MAP } from './core/world';
 import { THEMES, type Theme } from './theme';
 
+/** 一套素材。正式版是 key 'game'（繪本風・Codex 畫，12/04 Steve 選的）；畫風實測的其他三套用 ?styletest=1 才載入。 */
 export interface ArtSet {
   key: string;
   label: string;
@@ -15,7 +16,7 @@ export interface ArtSet {
   files: Record<string, string>;
 }
 
-export const MAPS: Record<string, MapDef> = { [village.id]: village as MapDef };
+export { MAPS };
 
 const params = new URLSearchParams(location.search);
 const seedParam = params.get('seed');
@@ -25,6 +26,7 @@ export const session = {
   rng: makeRng(seedParam ? Number(seedParam) : Date.now() & 0x7fffffff) as Rng,
   sets: [] as ArtSet[],
   set: null as unknown as ArtSet,
+  audio: {} as Record<string, string>,
   /** 自動試玩可以關掉遇敵（?encounters=0） */
   encounters: params.get('encounters') !== '0',
   /** 自動試玩可以讓下一步必定遇敵 */
@@ -36,19 +38,23 @@ export const session = {
   get map(): MapDef {
     return MAPS[this.game.map];
   },
+  /** 素材的 key：正式版直接用名字；畫風實測的套有那張圖就用那套的 */
   tex(name: string): string {
-    return `${this.set.key}:${name}`;
+    const s = this.set;
+    return s && s.key !== 'game' && s.files[name] ? `${s.key}:${name}` : name;
   },
 };
 
-const storage = (() => {
+export const storage = (() => {
   try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); return localStorage; } catch { return null; }
 })();
 
-export function startSession() {
-  const fresh = params.get('new') === '1';
-  session.game = (!fresh && storage && load(storage)) || newGame(MAPS[village.id], session.rng);
-  if (!MAPS[session.game.map]) session.game = newGame(MAPS[village.id], session.rng);
+export const hasSave = () => !!(storage && load(storage));
+
+/** 讀存檔（沒有或 ?new=1 就開新遊戲） */
+export function startSession(fresh = params.get('new') === '1') {
+  session.game = (!fresh && storage && load(storage)) || newGame(MAPS[START_MAP], session.rng);
+  if (!MAPS[session.game.map]) session.game = newGame(MAPS[START_MAP], session.rng);
 }
 
 export function saveGame() {

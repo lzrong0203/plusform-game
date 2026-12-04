@@ -5,8 +5,11 @@ import {
   type Action, type BattleEvent, type BattleState, type Side,
 } from '../core/battle';
 import { data } from '../core/data';
-import { addCaught } from '../core/game';
-import { displayName, expForLevel, maxHp, restore, type Mon } from '../core/monster';
+import { music } from '../audio';
+import { addCaught, markSeen } from '../core/game';
+import { createMon, displayName, expForLevel, maxHp, replaceMove, restore, type Mon } from '../core/monster';
+import { MAPS, START_MAP } from '../core/world';
+import type { OverworldData } from './Overworld';
 import { reducedMotion, takePressed } from '../input';
 import { saveGame, session } from '../session';
 import { drawPanel, textStyle, type Theme } from '../theme';
@@ -27,14 +30,16 @@ interface InfoBox {
 export class BattleScene extends Phaser.Scene {
   private st!: BattleState;
   private enemy!: Mon;
+  private enemies: Mon[] = [];
   private dialog!: DialogBox;
   private menu: Menu | null = null;
   private prompt!: Phaser.GameObjects.Text;
   private promptPanel!: Phaser.GameObjects.Graphics;
+  private promptW = 400;
   private sprites: Record<Side, Phaser.GameObjects.Image> = {} as never;
   private home: Record<Side, { x: number; y: number }> = { player: { x: 250, y: 470 }, enemy: { x: 720, y: 352 } };
   private boxes: Record<Side, InfoBox> = {} as never;
-  private phase: 'intro' | 'command' | 'anim' | 'done' = 'intro';
+  private phase: 'intro' | 'command' | 'learn' | 'anim' | 'done' = 'intro';
   private theme!: Theme;
   private bg!: Phaser.GameObjects.Image;
   /** 目前選單是哪一個（轉螢幕時照原樣重開一次，位置才會對） */
@@ -44,8 +49,16 @@ export class BattleScene extends Phaser.Scene {
     super('battle');
   }
 
-  init(d: { enemy: Mon }) {
-    this.enemy = d.enemy;
+  /** 訓練師戰：訓練師 id、打贏後要跑的腳本 */
+  private trainer: string | undefined;
+  private after: string | undefined;
+
+  init(d: { enemy?: Mon; trainer?: string; after?: string }) {
+    this.trainer = d.trainer;
+    this.after = d.after;
+    const tr = d.trainer ? data().trainers.get(d.trainer) : undefined;
+    this.enemies = tr ? tr.party.map((p) => createMon(p.species, p.level, session.rng)) : [d.enemy!];
+    this.enemy = this.enemies[0];
     this.menu = null;
     this.reopenMenu = null;
     this.phase = 'intro';
@@ -55,8 +68,11 @@ export class BattleScene extends Phaser.Scene {
     const t = (this.theme = session.theme);
     const hi = session.set.hiDpi ? 0.5 : 1;
     // 背景撐滿整個畫布（手機橫放比較寬），底部對齊；角色與介面放在中間 960×640 這塊
-    this.bg = this.add.image(DESIGN_W / 2, DESIGN_H, session.tex('battlebg')).setOrigin(0.5, 1);
-    this.st = startBattle(session.game.party, [this.enemy], true);
+    this.bg = this.add.image(DESIGN_W / 2, DESIGN_H, session.tex(session.map.art.battlebg)).setOrigin(0.5, 1);
+    const tr = this.trainer ? data().trainers.get(this.trainer) : undefined;
+    this.st = startBattle(session.game.party, this.enemies, !tr, tr ? { name: tr.name, guardian: tr.guardian } : undefined);
+    for (const e of this.enemies) markSeen(session.game, e.species);
+    music.play(this, tr?.bgm ?? 'bgm_battle');
 
     // 地上的影子
     this.add.ellipse(this.home.enemy.x, this.home.enemy.y - 6, 220, 40, 0x000000, 0.18);
@@ -86,7 +102,9 @@ export class BattleScene extends Phaser.Scene {
       this.tweens.add({ targets: this.sprites.player, x: this.home.player.x, duration: 600, ease: 'Cubic.out' });
     }
     this.time.delayedCall(rm ? 50 : 650, async () => {
-      await this.dialog.show([`野生的${displayName(this.enemy)}跳出來了！`, `上吧，${displayName(activeMon(this.st.player))}！`], MSG_AUTO);
+      const foe = this.st.foe;
+      const first = !foe ? `野生的${displayName(this.enemy)}跳出來了！` : foe.guardian ? `${displayName(this.enemy)}撲過來了！` : `${foe.name}派出了${displayName(this.enemy)}！`;
+      await this.dialog.show([first, `上吧，${displayName(activeMon(this.st.player))}！`], MSG_AUTO);
       this.commandMenu();
     });
     this.events.once('shutdown', () => takePressed());
@@ -105,15 +123,17 @@ export class BattleScene extends Phaser.Scene {
     const b = bottomBand(this);
     this.promptPanel.clear();
     drawPanel(this.promptPanel, this.theme, b.left, 470, b.right - b.left, 154);
-    this.prompt.setPosition(b.left + 28, 494).setWordWrapWidth(Math.max(160, b.right - b.left - 384 - 56), true);
+    this.prompt.setPosition(b.left + 28, 494);
+    this.promptW = Math.max(160, b.right - b.left - 384 - 56);
+    this.fitPrompt();
     const pb = this.boxes.player;
     if (pb) { pb.rect.x = b.right - pb.rect.w; this.placeBox('player'); }
     if (this.menu && this.reopenMenu) this.reopenMenu();
   }
 
   private monTex(m: Mon, view: 'front' | 'back') {
-    if (m.species === 'orange_cat') return session.tex(view === 'back' ? 'cat_battle_back' : 'cat_battle_front');
-    return session.tex(data().species.get(m.species)!.art[view]);
+    const k = session.tex(data().species.get(m.species)!.art[view]);
+    return this.textures.exists(k) ? k : session.tex('wanglai_front'); // 圖還沒做好先借用
   }
 
   private makeBox(side: Side, rect: { x: number; y: number; w: number; h: number }): InfoBox {
@@ -187,6 +207,18 @@ export class BattleScene extends Phaser.Scene {
   private showPrompt(text: string) {
     this.promptPanel.setVisible(true);
     this.prompt.setVisible(true).setText(text);
+    this.fitPrompt();
+  }
+
+  /** 提示放不下一行時先縮小字（最多縮到 78%），還是放不下才換行；免得只剩一個問號掉到第二行 */
+  private fitPrompt() {
+    const w = this.promptW;
+    this.prompt.setScale(1).setWordWrapWidth(null);
+    const nat = this.prompt.width;
+    if (nat > w) {
+      const k = Math.max(0.78, w / nat);
+      this.prompt.setScale(k).setWordWrapWidth(w / k, true);
+    }
   }
 
   private hidePrompt() {
@@ -248,8 +280,9 @@ export class BattleScene extends Phaser.Scene {
     const items = ids.map((id) => {
       const it = d.items.get(id)!;
       let sub = `剩 ${bag[id]} 個`;
-      if (it.kind === 'capture') sub += `　收服機會約 ${Math.round(captureChance(this.enemy, it.bonus) * 100)}%`;
-      return { label: it.name, sub };
+      const wild = this.st.wild;
+      if (it.kind === 'capture') sub += wild ? `　收服機會約 ${Math.round(captureChance(activeMon(this.st.enemy), it.bonus) * 100)}%` : '　這場不能用';
+      return { label: it.name, sub, disabled: it.kind === 'capture' && !wild };
     });
     this.reopenMenu = () => this.itemMenu();
     const m = new Menu(this, this.theme, items, this.wideRect());
@@ -355,10 +388,16 @@ export class BattleScene extends Phaser.Scene {
           await this.playThrow(e.shakes, e.success);
           break;
         case 'exp':
-        case 'levelup':
           this.boxes.player.shownHp = activeMon(this.st.player).hp;
           this.refreshBox('player');
           break;
+        case 'levelup': {
+          this.boxes.player.shownHp = activeMon(this.st.player).hp;
+          this.refreshBox('player');
+          const m = this.st.player.party.find((x) => x.uid === e.uid);
+          if (m) for (const mv of e.result.pending) await this.learnMove(m, mv);
+          break;
+        }
         case 'stat':
         case 'status':
         case 'miss':
@@ -366,6 +405,27 @@ export class BattleScene extends Phaser.Scene {
           break;
       }
     }
+  }
+
+  /** 招式滿四個了：問要忘掉哪一招，或不學 */
+  private async learnMove(m: Mon, moveId: string) {
+    const d = data();
+    const name = d.moves.get(moveId)!.name;
+    await this.dialog.show([`${displayName(m)}想學${name}，可是已經會四招了。`, '要忘掉哪一招？'], 0);
+    const pick = await new Promise<number | null>((resolve) => {
+      const items = [...m.moves.map((s) => ({ label: d.moves.get(s.id)!.name, sub: `${d.types.get(d.moves.get(s.id)!.type)!.name}　威力 ${d.moves.get(s.id)!.power || '—'}` })), { label: `不學${name}` }];
+      const menu = new Menu(this, this.theme, items, this.wideRect(), 2);
+      this.setMenu(menu);
+      this.phase = 'learn';
+      menu.onSelect = (i) => resolve(i < m.moves.length ? i : null);
+      menu.onCancel = () => resolve(null);
+    });
+    this.setMenu(null);
+    this.phase = 'anim';
+    if (pick === null) { await this.dialog.show([`${displayName(m)}沒有學${name}。`], MSG_AUTO); return; }
+    const old = d.moves.get(m.moves[pick].id)!.name;
+    replaceMove(m, pick, moveId);
+    await this.dialog.show([`${displayName(m)}忘掉了${old}，學會了${name}！`], MSG_AUTO);
   }
 
   private animateHp(side: Side, to: number) {
@@ -422,21 +482,28 @@ export class BattleScene extends Phaser.Scene {
   private async finish() {
     this.phase = 'done';
     const g = session.game;
-    let message: string[] | undefined;
+    const tr = this.trainer ? data().trainers.get(this.trainer) : undefined;
+    const out: OverworldData = {};
     if (this.st.result === 'caught') {
       const where = addCaught(g, this.enemy);
-      message = [where === 'party' ? `${displayName(this.enemy)}加入隊伍了！` : `${displayName(this.enemy)}被送到島獸之家了。`];
+      out.message = [where === 'party' ? `${displayName(this.enemy)}加入隊伍了！` : `${displayName(this.enemy)}被送到島獸之家了。`];
+    } else if (this.st.result === 'win' && tr) {
+      g.flags[tr.flag] = true;
+      const lines = [...tr.lose];
+      if (tr.money) { g.money += tr.money; lines.push(`得到了 ${tr.money} 元！`); }
+      await this.dialog.show(lines, 0);
+      out.afterScript = this.after;
     } else if (this.st.result === 'lose') {
       for (const m of g.party) restore(m);
-      const map = session.map;
-      g.x = map.spawn.x; g.y = map.spawn.y; g.facing = map.spawn.facing;
-      message = ['你抱著受傷的島獸跑回家，好好休息了一下。', '大家都恢復精神了。'];
+      const home = g.lastHeal ?? { map: START_MAP, ...MAPS[START_MAP].spawn };
+      g.map = home.map; g.x = home.x; g.y = home.y; g.facing = home.facing;
+      out.message = ['眼前一片黑……', '醒來的時候，大家已經回到休息的地方，體力都恢復了。'];
     }
     saveGame();
-    if (reducedMotion()) this.scene.start('overworld', { message });
+    if (reducedMotion()) this.scene.start('overworld', out);
     else {
       this.cameras.main.fadeOut(350, 0, 0, 0);
-      this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('overworld', { message }));
+      this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('overworld', out));
     }
   }
 
@@ -447,7 +514,7 @@ export class BattleScene extends Phaser.Scene {
       this.dialog.update(dt);
       return;
     }
-    if (this.phase === 'command' && this.menu) this.menu.handle(keys);
+    if ((this.phase === 'command' || this.phase === 'learn') && this.menu) this.menu.handle(keys);
   }
 
   /** 自動試玩用 */

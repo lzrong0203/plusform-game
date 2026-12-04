@@ -1,0 +1,13 @@
+{
+ "_說明": "v0.1 素材用哪張候選圖（~/Projects/plusform-game-media/art/v01/<source>/）。畫風 12/04 Steve 選繪本風・Codex 畫，這輪全部由 Codex 畫、拿畫風實測選中的圖當風格參考。挑選理由寫在 art/review/v01/picks.md。",
+ "source": "codex",
+ "maps": { "map_bamboo": "map_bamboo.png", "map_temple": "map_temple.png" },
+ "battlebg": { "battlebg_bamboo": "battlebg_bamboo.png", "battlebg_temple": "battlebg_temple.png" },
+ "monsters": {
+  "wax_apple_front": ["mon_wax_apple.png", 190],
+  "kite_front": ["mon_kite.png", 210],
+  "peanut_front": ["mon_peanut.png", 190],
+  "stone_lion_front": ["mon_stone_lion.png", 230]
+ },
+ "npcs": { "file": "npcs.png", "names": ["npc_grandma", "npc_uncle", "npc_ming", "npc_keeper"], "height": 100 }
+}

@@ -1,0 +1,136 @@
+{
+ "id": "temple_square",
+ "name": "廟埕",
+ "width": 27,
+ "height": 18,
+ "tileSize": 48,
+ "legend": {
+  ".": {
+   "name": "草地",
+   "walk": true
+  },
+  "=": {
+   "name": "石階路",
+   "walk": true
+  },
+  "P": {
+   "name": "廟埕石板",
+   "walk": true
+  },
+  "T": {
+   "name": "樹",
+   "walk": false
+  },
+  "M": {
+   "name": "廟",
+   "walk": false
+  },
+  "D": {
+   "name": "廟門",
+   "walk": false
+  },
+  "L": {
+   "name": "石獅座",
+   "walk": false
+  },
+  "b": {
+   "name": "長椅",
+   "walk": false
+  }
+ },
+ "rows": [
+  "TTTTTTTTMMMMMMMMMMTTTTTTTTT",
+  "TTTT....MMMMMMMMMM.TTTTTTTT",
+  "TTTT....MMMMMMMMMM.TTTTTTTT",
+  "========MMMMMMMMMM.TTTTTTTT",
+  "TTTT====MMMMMDMMMM.TTTTTTTT",
+  "TTTTTPPPPPLPPPPPLPPPPTTTTTT",
+  "TTTTTPPPPPPPPPPPPPPPP.TTTTT",
+  "TTTTTPPPPPPPPPPPPPPPP.TTTTT",
+  "TTTTTPPPPPPPPPPPPPPPP.TTTTT",
+  "TTTTTPPPPPPPPPPPPPPPP.TTTTT",
+  "TTTTTPPPPPPPPPPPPPPPP.TTTTT",
+  "TTTTTPPPPPPPPPPPPPPPP.TTTTT",
+  "TTTTTPbbPPPPPPPPPPbbP.TTTTT",
+  "TTTTTPbbPPPPPPPPPPbbP.TTTTT",
+  "TTTTTPPPPPPPPPPPPPPPP.TTTTT",
+  "TTTTT................TTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTT"
+ ],
+ "spawn": {
+  "x": 1,
+  "y": 3,
+  "facing": "right"
+ },
+ "exits": [
+  {
+   "side": "left",
+   "from": 3,
+   "to": 3,
+   "map": "bamboo_path",
+   "x": 26,
+   "y": 3
+  }
+ ],
+ "npcs": [
+  {
+   "id": "keeper",
+   "sprite": "npc_keeper",
+   "x": 12,
+   "y": 6,
+   "facing": "down",
+   "script": "keeper"
+  },
+  {
+   "id": "lion",
+   "sprite": "stone_lion_front",
+   "x": 13,
+   "y": 9,
+   "facing": "down",
+   "script": "lion",
+   "moved": {
+    "flag": "beat_lion",
+    "x": 16,
+    "y": 5,
+    "facing": "down"
+   },
+   "height": 78
+  }
+ ],
+ "interactions": [
+  {
+   "x": 13,
+   "y": 4,
+   "text": [
+    "廟門關著，門上的彩繪很漂亮。",
+    "門縫裡飄出淡淡的香味。"
+   ]
+  },
+  {
+   "x": 10,
+   "y": 5,
+   "text": [
+    "左邊的石獅子，嘴裡含著一顆石球。"
+   ]
+  },
+  {
+   "x": 16,
+   "y": 5,
+   "script": "pedestal"
+  },
+  {
+   "x": 12,
+   "y": 4,
+   "text": [
+    "廟門關著，門上的彩繪很漂亮。",
+    "門縫裡飄出淡淡的香味。"
+   ]
+  }
+ ],
+ "art": {
+  "map": "map_temple",
+  "battlebg": "battlebg_temple"
+ },
+ "bgm": "bgm_temple"
+}

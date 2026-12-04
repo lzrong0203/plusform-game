@@ -1,0 +1,123 @@
+import { describe, expect, it } from 'vitest';
+import { data } from '../src/core/data';
+import { newGame } from '../src/core/game';
+import { exitAt, npcPlace, trainerSees, type MapDef } from '../src/core/map';
+import { maxHp } from '../src/core/monster';
+import { makeRng } from '../src/core/rng';
+import { runScript, type ScriptHost } from '../src/core/script';
+import { MAPS, START_MAP, validateWorld } from '../src/core/world';
+
+describe('整個世界', () => {
+  it('地圖之間對得上（出口、落腳點、村民、腳本、訓練師）', () => {
+    expect(validateWorld(data())).toEqual([]);
+  });
+  it('每張地圖都走得到另一張（沒有孤島）', () => {
+    const seen = new Set([START_MAP]);
+    const q = [START_MAP];
+    while (q.length) for (const e of MAPS[q.shift()!].exits ?? []) if (!seen.has(e.map)) { seen.add(e.map); q.push(e.map); }
+    expect([...seen].sort()).toEqual(Object.keys(MAPS).sort());
+  });
+  it('出口換算落腳點：同一段出口的位移照原本的差距', () => {
+    const v = MAPS.village_road;
+    expect(exitAt(v, 26, 6, 'right')).toEqual({ map: 'bamboo_path', x: 0, y: 5, facing: 'right' });
+    expect(exitAt(v, 26, 7, 'right')).toEqual({ map: 'bamboo_path', x: 0, y: 6, facing: 'right' });
+    expect(exitAt(v, 26, 8, 'right')).toBeNull();
+    expect(exitAt(v, 26, 6, 'down')).toBeNull();
+  });
+  it('來回走得回原處', () => {
+    for (const m of Object.values(MAPS)) for (const e of m.exits ?? []) {
+      const to = MAPS[e.map];
+      const back = (to.exits ?? []).find((b) => b.map === m.id);
+      expect(back, `${m.id} → ${e.map} 要有回來的路`).toBeTruthy();
+    }
+  });
+});
+
+describe('訓練師的視線', () => {
+  const m = MAPS.bamboo_path as MapDef;
+  const ming = m.npcs!.find((n) => n.id === 'ming')!;
+  it('面向那一邊、視線內看得到', () => {
+    expect(trainerSees(m, ming, ming.sight!, ming.x - 1, ming.y)).toBe(true);
+    expect(trainerSees(m, ming, ming.sight!, ming.x - ming.sight!, ming.y)).toBe(true);
+  });
+  it('超過距離、背後、不同列都看不到', () => {
+    expect(trainerSees(m, ming, ming.sight!, ming.x - ming.sight! - 1, ming.y)).toBe(false);
+    expect(trainerSees(m, ming, ming.sight!, ming.x + 1, ming.y)).toBe(false);
+    expect(trainerSees(m, ming, ming.sight!, ming.x - 1, ming.y + 1)).toBe(false);
+  });
+  it('打贏以後讓開，橋走得過去', () => {
+    expect(npcPlace(ming, {})).toMatchObject({ x: ming.x, y: ming.y });
+    expect(npcPlace(ming, { beat_ming: true })).toMatchObject({ x: ming.moved!.x, y: ming.moved!.y });
+  });
+});
+
+/** 假的畫面：記下說了什麼、開了什麼 */
+function fakeHost() {
+  const g = newGame(MAPS[START_MAP], makeRng(1));
+  const log: string[] = [];
+  const host: ScriptHost & { battles: [string, string | undefined][]; healedAt: number; ended: boolean } = {
+    game: g,
+    battles: [],
+    healedAt: 0,
+    ended: false,
+    say: async (lines) => { log.push(...lines); },
+    shop: async (items) => { log.push(`shop:${items.join(',')}`); },
+    battle(id, win) { this.battles.push([id, win]); },
+    healed() { this.healedAt += 1; },
+    ending: async () => { host.ended = true; },
+  };
+  return { g, log, host };
+}
+
+describe('腳本', () => {
+  it('開場：阿嬤給紙傘、設旗標', async () => {
+    const { g, host } = fakeHost();
+    expect(await runScript('intro', host)).toBe('done');
+    expect(g.bag.paper_umbrella).toBeGreaterThan(0);
+    expect(g.flags.introSeen).toBe(true);
+  });
+  it('阿嬤會補體力、記下休息點', async () => {
+    const { g, host } = fakeHost();
+    g.party[0].hp = 1;
+    await runScript('grandma', host);
+    expect(g.party[0].hp).toBe(maxHp(g.party[0]));
+    expect(host.healedAt).toBe(1);
+  });
+  it('阿嬤的話跟著進度變', async () => {
+    const a = fakeHost(); await runScript('grandma', a.host);
+    const b = fakeHost(); b.g.flags.beat_ming = true; await runScript('grandma', b.host);
+    const c = fakeHost(); c.g.flags.beat_ming = true; c.g.flags.beat_lion = true; await runScript('grandma', c.host);
+    expect(a.log.join()).not.toEqual(b.log.join());
+    expect(b.log.join()).not.toEqual(c.log.join());
+  });
+  it('石獅仔：開打就停，打贏的腳本給獎勵並走到結尾', async () => {
+    const { g, host } = fakeHost();
+    expect(await runScript('lion', host)).toBe('battle');
+    expect(host.battles).toEqual([['lion', 'lion_after']]);
+    g.flags.beat_lion = true;
+    expect(await runScript('lion_after', host)).toBe('done');
+    expect(g.bag.good_umbrella).toBeGreaterThan(0);
+    expect(host.ended).toBe(true);
+    // 打完再找牠只會說話，不會再打
+    host.battles.length = 0;
+    expect(await runScript('lion', host)).toBe('done');
+    expect(host.battles).toEqual([]);
+  });
+  it('每個腳本都跑得完（不會繞圈、不會找不到東西）', async () => {
+    for (const id of Object.keys(data().scripts)) {
+      for (const flags of [{}, { beat_ming: true }, { beat_ming: true, beat_lion: true }]) {
+        const { g, host } = fakeHost();
+        Object.assign(g.flags, flags);
+        await expect(runScript(id, host)).resolves.toMatch(/done|battle/);
+      }
+    }
+  });
+});
+
+describe('訓練師資料', () => {
+  it('每個訓練師都有人站在地圖上，或由腳本叫出來', () => {
+    const onMap = new Set(Object.values(MAPS).flatMap((m) => (m.npcs ?? []).map((n) => n.trainer)));
+    const inScript = new Set(Object.values(data().scripts).flat().flatMap((s) => ('battle' in s ? [s.battle] : [])));
+    for (const id of data().trainers.keys()) expect(onMap.has(id) || inScript.has(id), id).toBe(true);
+  });
+});

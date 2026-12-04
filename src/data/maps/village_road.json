@@ -1,6 +1,6 @@
 {
  "id": "village_road",
- "name": "田邊小路（畫風實測）",
+ "name": "溪埔村",
  "width": 27,
  "height": 18,
  "tileSize": 48,
@@ -80,8 +80,8 @@
   "TTTTTTTTT~~TTTTTTTTTTTTTTTT"
  ],
  "spawn": {
-  "x": 7,
-  "y": 7,
+  "x": 23,
+  "y": 6,
   "facing": "down"
  },
  "encounters": {
@@ -91,7 +91,13 @@
     "monster": "wanglai",
     "minLevel": 3,
     "maxLevel": 5,
-    "weight": 1
+    "weight": 3
+   },
+   {
+    "monster": "peanut",
+    "minLevel": 3,
+    "maxLevel": 5,
+    "weight": 2
    }
   ]
  },
@@ -99,26 +105,20 @@
   {
    "x": 6,
    "y": 5,
-   "text": [
-    "柑仔店的鐵門拉下來了，上面貼著一張紙：",
-    "「颱風要來，今天提早休息。」"
-   ]
+   "script": "shop_village"
   },
   {
    "x": 9,
    "y": 5,
    "text": [
     "招牌被風吹得有點歪。",
-    "上面寫著：「阿嬤的柑仔店　彈珠汽水有冰」"
+    "上面寫著：「溪埔村　往東：竹林小路、廟埕」"
    ]
   },
   {
    "x": 23,
    "y": 5,
-   "text": [
-    "鐵皮屋裡傳來電視的聲音：",
-    "「……颱風預計明天傍晚登陸……」"
-   ]
+   "script": "grandma_home"
   },
   {
    "x": 12,
@@ -136,7 +136,40 @@
   }
  ],
  "art": {
-  "ehon": "maps/village_road_ehon.png",
-  "pixel": "maps/village_road_pixel.png"
- }
+  "map": "map_village",
+  "battlebg": "battlebg_field"
+ },
+ "exits": [
+  {
+   "side": "right",
+   "from": 6,
+   "to": 7,
+   "map": "bamboo_path",
+   "x": 0,
+   "y": 5
+  }
+ ],
+ "edgeText": [
+  "往鎮上的橋颱風天封起來了。",
+  "「阿橘，我們先往竹林那邊找找看。」"
+ ],
+ "npcs": [
+  {
+   "id": "grandma",
+   "sprite": "npc_grandma",
+   "x": 24,
+   "y": 6,
+   "facing": "left",
+   "script": "grandma"
+  },
+  {
+   "id": "uncle",
+   "sprite": "npc_uncle",
+   "x": 13,
+   "y": 5,
+   "facing": "down",
+   "script": "uncle"
+  }
+ ],
+ "bgm": "bgm_village"
 }

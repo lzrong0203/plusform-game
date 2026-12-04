@@ -1,0 +1,7 @@
+Character lineup for the villagers of an ORIGINAL Taiwanese countryside RPG. The attached image is only a style reference (the hero of the same game): match its rendering, proportions (about 4 heads tall, chibi-ish but not exaggerated) and level of detail.
+Show exactly four characters side by side in one row, each full body, standing, front view facing the viewer, same scale, evenly spaced with clear white space between them, not overlapping:
+1) Grandma: a cheerful elderly Taiwanese grandmother, short permed curly grey hair, round glasses, a flowery short-sleeve blouse, loose dark trousers, plastic slippers, holding a round bamboo hand fan.
+2) Old uncle: a relaxed elderly man, slightly bald with grey hair at the sides, plain white sleeveless undershirt, baggy shorts, flip-flops, holding a small cup of tea.
+3) Neighbor kid: a lively 9-year-old boy, buzz cut, striped T-shirt, shorts, sneakers with a plaster on one knee, holding a folded red paper umbrella like a sword, confident grin.
+4) Temple keeper: a kind middle-aged man with a short grey beard, plain grey collared shirt and dark trousers, cloth shoes, holding a bamboo broom.
+Background: pure solid flat white (#FFFFFF), no ground, no cast shadow, no labels, no text.

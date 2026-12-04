@@ -204,6 +204,13 @@ export class Menu {
     return this;
   }
 
+  /** 游標移到第 i 個 */
+  setIndex(i: number) {
+    this.index = Math.max(0, Math.min(this.items.length - 1, i));
+    this.refresh();
+    return this;
+  }
+
   get visible() {
     return this.container.visible;
   }

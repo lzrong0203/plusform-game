@@ -4,9 +4,10 @@
    兩家都審，是為了不讓「自己畫自己評」；同一張圖兩家的分數並列。
 3. Claude 自己看：summary 只是幫忙排序，入選與理由寫進 art/review/<round>/picks.md 與 ATTRIBUTION。
 
-用法：.venv/bin/python tools/art_review.py <round>   例：styletest
-  候選圖在 ~/Projects/plusform-game-media/art/<round>/{gemini,codex}/<素材>_<畫風>[_n].png
-  素材的提示在 art/prompts/<round>/<素材>_body.txt，畫風在 _style_<畫風>.txt
+用法：.venv/bin/python tools/art_review.py <round>   例：styletest、v01
+  畫風實測：~/Projects/plusform-game-media/art/styletest/{gemini,codex}/<素材>_<畫風>[_n].png，提示在 art/prompts/styletest/<素材>_body.txt
+  定案以後（v01 起，畫風固定繪本風）：<round>/codex/<種類>_<名字>.png（map_bamboo、mon_kite、npcs…），提示在 art/prompts/<round>/<檔名>_body.txt
+  畫風在 _style_<畫風>.txt；地圖對照的格子 JSON 用 art.map 等於檔名的那張，配置參考圖是 <round>/<地圖 id>_guide.png
   結果：art/review/<round>/<來源>__<檔名>.json（每張一份，已審過的不重審），art/review/<round>/summary.md
 """
 import json, os, re, subprocess, sys, tempfile, concurrent.futures as cf
@@ -24,24 +25,38 @@ KIND = {
     'cat': ('a companion-animal turnaround sheet with exactly three views (front, side, back); the views will be cut apart and used as a paper-doll sprite', 3),
     'map': ('a full top-down game map background that must follow the attached layout plan (the SECOND attached image) tile for tile', 0),
     'battlebg': ('a battle-screen background painting (side view) with an open, uncluttered lower area where two creatures stand', 0),
+    'npcs': ('a character sheet with four different villagers standing side by side, each in full-body front view; each will be cut out and used as a small map sprite', 4),
 }
+PREFIX = {'map': 'map', 'battlebg': 'battlebg', 'mon': 'monster', 'npcs': 'npcs'}
 
 
-def parse(name):
-    m = re.match(r'([a-z]+)_(ehon|pixel)(?:_([a-z0-9]+))?\.png$', name)
-    return (m.group(1), m.group(2)) if m and m.group(1) in KIND else (None, None)
+def parse(name, rnd='styletest'):
+    """回傳（素材種類、畫風、提示檔名）"""
+    if rnd == 'styletest':
+        m = re.match(r'([a-z]+)_(ehon|pixel)(?:_([a-z0-9]+))?\.png$', name)
+        return (m.group(1), m.group(2), m.group(1)) if m and m.group(1) in KIND else (None, None, None)
+    m = re.match(r'(map|battlebg|mon|npcs)(?:_([a-z_]+?))?(?:_v\d+)?\.png$', name)
+    if not m: return (None, None, None)
+    return PREFIX[m.group(1)], 'ehon', name[:-4].split('_v')[0]
 
 
-def prompt_for(rnd, asset, style):
+def map_json(stem, rnd):
+    if rnd == 'styletest': return ROOT / 'src/data/maps/village_road.json'
+    for f in (ROOT / 'src/data/maps').glob('*.json'):
+        if json.loads(f.read_text()).get('art', {}).get('map') == stem: return f
+    raise SystemExit(f'找不到 art.map 是 {stem} 的地圖 JSON')
+
+
+def prompt_for(rnd, asset, style, body=None):
     P = ROOT / 'art/prompts' / rnd
-    brief = (P / f'{asset}_body.txt').read_text().strip()
+    brief = (P / f'{body or asset}_body.txt').read_text().strip()
     style_txt = (P / f'_style_{style}.txt').read_text().strip()
     extra = 'The second attached image is the flat color-block layout plan; check that every element is in the same place and size.' if asset == 'map' else ''
     r = (ROOT / 'art/review/rubric.md').read_text()
     return r.replace('{KIND}', KIND[asset][0]).replace('{STYLE}', style_txt).replace('{BRIEF}', brief).replace('{EXTRA}', extra)
 
 
-def auto(path, asset, style, rnd):
+def auto(path, asset, style, rnd, body=None):
     import io, contextlib
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
@@ -49,7 +64,9 @@ def auto(path, asset, style, rnd):
             art_check.check_sprite(str(path), KIND[asset][1])
             if style == 'pixel': art_check.check_pixel(str(path))
         elif asset == 'map':
-            art_check.check_map(str(path), str(ROOT / 'src/data/maps/village_road.json'), str(MEDIA / rnd / 'check' / (path.stem + f'.{path.parent.name}.overlay.png')))
+            art_check.check_map(str(path), str(map_json(body or path.stem, rnd)), str(MEDIA / rnd / 'check' / (path.stem + f'.{path.parent.name}.overlay.png')))
+        elif asset == 'npcs':
+            art_check.check_sprite(str(path), KIND[asset][1])
         elif style == 'pixel':
             art_check.check_pixel(str(path))
     return [json.loads(l[10:]) for l in buf.getvalue().splitlines() if l.startswith('ART_CHECK ')]
@@ -97,22 +114,24 @@ def score(rv):
 def main(rnd):
     outdir = ROOT / 'art/review' / rnd; outdir.mkdir(parents=True, exist_ok=True)
     (MEDIA / rnd / 'check').mkdir(parents=True, exist_ok=True)
-    guide = MEDIA / rnd / 'village_road_guide.png'
+    def guide(rec):
+        if rnd == 'styletest': return MEDIA / rnd / 'village_road_guide.png'
+        return MEDIA / rnd / (map_json(rec['body'], rnd).stem + '_guide.png')
     jobs = []
     for src in ('gemini', 'codex'):
-        for p in sorted((MEDIA / rnd / src).glob('*.png')):
-            asset, style = parse(p.name)
+        for p in sorted((MEDIA / rnd / src).glob('*.png')) if (MEDIA / rnd / src).exists() else []:
+            asset, style, body = parse(p.name, rnd)
             if not asset: continue
-            jobs.append((src, p, asset, style))
+            jobs.append((src, p, asset, style, body))
     results = {}
-    for src, p, asset, style in jobs:
+    for src, p, asset, style, body in jobs:
         f = outdir / f'{src}__{p.stem}.json'
-        results[f] = json.loads(f.read_text()) if f.exists() else {'source': src, 'file': str(p.relative_to(MEDIA)), 'asset': asset, 'style': style}
-        if 'auto' not in results[f]: results[f]['auto'] = auto(p, asset, style, rnd)
+        results[f] = json.loads(f.read_text()) if f.exists() else {'source': src, 'file': str(p.relative_to(MEDIA)), 'asset': asset, 'style': style, 'body': body}
+        if 'auto' not in results[f]: results[f]['auto'] = auto(p, asset, style, rnd, body)
 
     def run(which, f, rec):
-        imgs = [MEDIA / rec['file']] + ([guide] if rec['asset'] == 'map' else [])
-        pr = prompt_for(rnd, rec['asset'], rec['style'])
+        imgs = [MEDIA / rec['file']] + ([guide(rec)] if rec['asset'] == 'map' else [])
+        pr = prompt_for(rnd, rec['asset'], rec['style'], rec.get('body'))
         return which, f, (gemini_review if which == 'gemini' else codex_review)(pr, imgs)
 
     todo = [(w, f, r) for f, r in results.items() for w in ('gemini', 'codex') if score(r.get(w)) is None]
@@ -153,7 +172,7 @@ def main(rnd):
                 if v.get('originality_risk') in ('medium', 'high'): flags.append(f"{w[0].upper()}:像{v.get('resembles') or '現有作品'}({v['originality_risk']})")
             g, c = r.get('gemini') or {}, r.get('codex') or {}
             one = (g.get('one_line') or '') + (' ／ ' + c['one_line'] if c.get('one_line') else '')
-            lines.append(f"| {r['style']} {Path(r['file']).stem} | {r['source']} | {aok} | {score(g) or '—'} | {score(c) or '—'} | {g.get('verdict', '—')} | {c.get('verdict', '—')} | {'、'.join(flags) or ''} | {one.replace('|', '／')[:160]} |")
+            lines.append(f"| {Path(r['file']).stem if rnd != 'styletest' else r['style'] + ' ' + Path(r['file']).stem} | {r['source']} | {aok} | {score(g) or '—'} | {score(c) or '—'} | {g.get('verdict', '—')} | {c.get('verdict', '—')} | {'、'.join(flags) or ''} | {one.replace('|', '／')[:160]} |")
         lines.append('')
     (outdir / 'summary.md').write_text('\n'.join(lines), encoding='utf-8')
     print('SUMMARY', outdir / 'summary.md')
