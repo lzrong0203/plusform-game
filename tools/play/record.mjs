@@ -1,7 +1,8 @@
 // 里程碑錄影：自動玩一輪 v0.1（標題 → 開場 → 阿嬤 → 柑仔店 → 草叢收服 → 竹林被阿明攔 → 廟埕 → 石獅仔 → 結尾），
 // 用一般人看得懂的速度（對話停留讀得完、走路按住方向鍵連續走）。
 // 用法：node tools/play/record.mjs <網址，例 http://localhost:5189/> <輸出資料夾> [寬 高]
-// 輸出 <輸出資料夾>/raw.webm（Playwright 錄的畫面，沒有聲音）與 log.json（每一段開始的秒數，剪片用）。
+// 輸出 <輸出資料夾>/raw.webm（Playwright 錄的畫面，沒有聲音）與 log.json（每一段開始的秒數，剪片用；bgm 是每首配樂開始的秒數）。
+// 接著跑 tools/play/finish_recording.py 合上配樂、轉成 16:9 與直式 mp4。
 // 為了讓影片不要太長，打阿明和石獅仔之前用測試掛鉤把隊伍等級拉高（boost），log 裡會記下來。
 import { chromium } from '@playwright/test';
 import fs from 'node:fs';
@@ -18,6 +19,19 @@ p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 const t0 = Date.now();
 const log = [];
 const mark = (what) => { log.push({ t: +((Date.now() - t0) / 1000).toFixed(1), what }); console.log(log.at(-1).t, what); };
+// 每 0.1 秒記一次現在放哪首配樂（Playwright 錄影沒有聲音，錄完照這份時間表把配樂合進去：tools/play/finish_recording.py）
+const bgm = [];
+let polling = true;
+const poller = (async () => {
+  let last = null;
+  while (polling) {
+    try {
+      const k = await p.evaluate(() => window.__pf?.bgm?.() ?? '');
+      if (k !== last) { bgm.push({ t: +((Date.now() - t0) / 1000).toFixed(2), key: k }); last = k; }
+    } catch { /* 換頁中 */ }
+    await new Promise((r) => setTimeout(r, 100));
+  }
+})();
 
 const pf = (f, ...a) => p.evaluate(([f, a]) => window.__pf?.[f]?.(...a), [f, a]);
 const snap = () => pf('snapshot');
@@ -34,6 +48,14 @@ async function read(pause = 1100) {
     await tap('confirm');
     await wait(150);
   }
+}
+
+/** 戰鬥結束回到地圖：等對話框出現再讀（換場景後對話要過一下才出來） */
+async function readNext(pause) {
+  await until(async () => (await snap())?.dialog, 8000).catch(() => {});
+  const s = await snap();
+  if (s?.dialog) log.push({ t: +((Date.now() - t0) / 1000).toFixed(1), what: `　對話：${s.dialog.slice(0, 30)}` });
+  await read(pause);
 }
 
 const D = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
@@ -71,6 +93,11 @@ async function useMove(i) {
   if (i % 2) await tap('right');
   if (i >= 2) await tap('down');
   await wait(350); await tap('confirm');
+}
+/** 道具選單的順序跟背包一樣（數量 > 0 的）：照名字找第幾項 */
+async function itemIndex(id) {
+  const bag = (await pf('game')).bag;
+  return Object.keys(bag).filter((k) => bag[k] > 0).indexOf(id);
 }
 async function useItem(i) {
   await tap('right'); await wait(250); await tap('confirm'); await wait(600);
@@ -112,9 +139,9 @@ await goTo(12, 8);
 await pf('forceEncounter');
 await hold('down', 1);
 await scene('battle');
-await fight(async (turn) => (turn === 0 ? useMove(2) : useItem(1))); // 先貓拳削血，再撐小紙傘（背包第 2 項）
+await fight(async (turn) => (turn === 0 ? useMove(0) : useItem(await itemIndex('paper_umbrella')))); // 先撞一下削血，再撐小紙傘
 await scene('overworld');
-await read();
+await readNext();
 
 mark('走出村子，到竹林小路');
 await goTo(26, 7);
@@ -131,9 +158,9 @@ await until(async () => (await snap()).dialog);
 await read();
 await scene('battle');
 mark('對戰阿明');
-await fight(async () => useMove(2));
+await fight(async () => useMove(0));
 await scene('overworld');
-await read();
+await readNext();
 
 mark('過橋到廟埕');
 await goTo(26, 3);
@@ -149,16 +176,18 @@ log.push({ t: +((Date.now() - t0) / 1000).toFixed(1), what: '（測試捷徑：�
 mark('石獅仔頭目戰');
 await goTo(13, 8); await face('down'); await wait(300); await tap('confirm'); await read();
 await scene('battle');
-await fight(async () => useMove(2));
+await fight(async () => useMove(0));
 await scene('overworld');
 mark('結尾');
-await read(1500);
+await readNext(1500);
 await wait(2500);
 mark('結束');
 
+polling = false;
+await poller;
 const video = p.video();
 await ctx.close();
 await browser.close();
 fs.renameSync(await video.path(), path.join(out, 'raw.webm'));
-fs.writeFileSync(path.join(out, 'log.json'), JSON.stringify({ url, size: [+W, +H], errors, log }, null, 1));
+fs.writeFileSync(path.join(out, 'log.json'), JSON.stringify({ url, size: [+W, +H], errors, log, bgm }, null, 1));
 console.log('RECORD_OK', path.join(out, 'raw.webm'), 'errors', errors.length);

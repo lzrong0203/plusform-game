@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { initInput, isTouch, testInput, type Key } from './input';
 import { BootScene } from './scenes/Boot';
+import { music } from './audio';
 import { OverworldScene } from './scenes/Overworld';
 import { BattleScene } from './scenes/Battle';
 import { expForLevel, gainExp, restore } from './core/monster';
@@ -206,6 +207,8 @@ function exposeTestHooks(game: Phaser.Game) {
     },
     /** 隊伍體力剩 1（測打輸） */
     weaken: () => { for (const m of session.game.party) m.hp = 1; },
+    /** 現在放哪首（錄影時拿來配音樂） */
+    bgm: () => music.playing,
     /** 直接傳送到某張地圖（存檔也跟著改） */
     warp: (map: string, x: number, y: number) => {
       const g = session.game;

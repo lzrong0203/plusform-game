@@ -193,7 +193,12 @@ test('村子：標題、開場、阿嬤補血、柑仔店、草叢收服、存�
       if (turn < 1) {
         await tap(page, 'confirm'); await page.waitForTimeout(80); await tap(page, 'confirm');
       } else {
-        await tap(page, 'right'); await tap(page, 'confirm'); await page.waitForTimeout(80); await tap(page, 'confirm'); // 道具 → 小紙傘
+        // 道具 → 小紙傘（選單順序跟背包一樣，照名字找第幾項）
+        const bag = (await game(page)).bag;
+        const idx = Object.keys(bag).filter((k) => bag[k] > 0).indexOf('paper_umbrella');
+        await tap(page, 'right'); await tap(page, 'confirm'); await page.waitForTimeout(80);
+        for (let k = 0; k < idx; k++) await tap(page, 'down');
+        await tap(page, 'confirm');
       }
     }
     await waitScene(page, 'overworld');
@@ -443,6 +448,19 @@ const alphaOf = (c: string) => { const m = c.match(/rgba?\(([^)]+)\)/); const v 
 
 test.describe('手機橫放（844×390）', () => {
   test.use({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
+
+  test('對話：點地圖（不是對話框）也能翻下一句', async ({ page }) => {
+    await page.goto('/?new=1&skiptitle=1&seed=3');
+    await waitScene(page, 'overworld');
+    await page.locator('.start button').click().catch(() => {}); // 「開始玩」遮罩（有的話）
+    await waitDialog(page, '颱風');
+    const first = (await snap(page)).dialog;
+    for (let i = 0; i < 3 && (await snap(page)).dialog === first; i++) {
+      await page.touchscreen.tap(420, 90); // 畫面上方的地圖
+      await page.waitForTimeout(250);
+    }
+    expect((await snap(page)).dialog, '換到下一句').not.toBe(first);
+  });
 
   test('撐滿螢幕、控制鍵半透明、用螢幕上的按鍵從標題玩到走路', async ({ page }) => {
     await page.goto('/?new=1&seed=11');

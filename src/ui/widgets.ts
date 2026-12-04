@@ -1,6 +1,7 @@
 // 對話框與選單：兩種畫風共用，外觀照 Theme。鍵盤、觸控、滑鼠都能操作。
 import Phaser from 'phaser';
 import { announce } from './announce';
+import { isTouch } from '../input';
 import type { Key } from '../input';
 import { reducedMotion } from '../input';
 import { drawPanel, textStyle, type Theme } from '../theme';
@@ -41,6 +42,9 @@ export class DialogBox {
   private g: Phaser.GameObjects.Graphics;
   private txt: Phaser.GameObjects.Text;
   private more: Phaser.GameObjects.Text;
+  private hint: Phaser.GameObjects.Text;
+  /** 玩家自己翻過幾句對話（全部對話框一起算）：翻過幾句就知道怎麼翻了，提示不再出現 */
+  private static advanced = 0;
   private lines: string[] = [];
   private full = '';
   private shown = 0;
@@ -58,9 +62,11 @@ export class DialogBox {
     this.g = scene.add.graphics();
     this.txt = scene.add.text(0, 0, '', { ...textStyle(theme), wordWrap: { width: 100, useAdvancedWrap: true } });
     this.more = scene.add.text(0, 0, '▼', textStyle(theme, theme.smallSize));
-    this.container = scene.add.container(0, 0, [this.g, this.txt, this.more]).setDepth(1000).setVisible(false);
+    this.hint = scene.add.text(0, 0, isTouch() ? '點一下繼續' : '按 Z 或空白鍵繼續', textStyle(theme, theme.smallSize)).setOrigin(1, 0).setAlpha(0.75).setVisible(false);
+    this.container = scene.add.container(0, 0, [this.g, this.txt, this.more, this.hint]).setDepth(1000).setVisible(false);
     if (!reducedMotion()) scene.tweens.add({ targets: this.more, alpha: 0.2, duration: 450, yoyo: true, repeat: -1 });
-    this.zone = scene.add.zone(0, 0, 10, 10).setOrigin(0).setInteractive();
+    // 對話開著時，點畫面任何地方都能翻（不只對話框）；關掉時不擋其他東西
+    this.zone = scene.add.zone(0, 0, 10, 10).setOrigin(0);
     this.zone.on('pointerdown', () => this.isOpen && this.handle(['confirm']));
     this.container.add(this.zone);
     this.container.setScrollFactor(0, 0, true);
@@ -77,7 +83,10 @@ export class DialogBox {
     drawPanel(this.g, this.theme, r.x, r.y, r.w, r.h);
     this.txt.setPosition(r.x + 28, r.y + 24).setWordWrapWidth(r.w - 70, true);
     this.more.setPosition(r.x + r.w - 40, r.y + r.h - 40);
-    this.zone.setPosition(r.x, r.y).setSize(r.w, r.h);
+    this.hint.setPosition(r.x + r.w - 52, r.y + r.h - 40);
+    const { width: W, height: H } = this.scene.scale;
+    this.zone.setPosition(-o.x, -o.y).setSize(W, H);
+    if (this.zone.input) this.zone.input.hitArea.setSize(W, H);
   }
 
   get isOpen() {
@@ -98,6 +107,7 @@ export class DialogBox {
     this.lines = [...lines];
     this.autoMs = autoMs;
     this.container.setVisible(true);
+    this.zone.setInteractive();
     this.next();
     return new Promise((r) => (this.resolve = r));
   }
@@ -106,6 +116,7 @@ export class DialogBox {
     const line = this.lines.shift();
     if (line === undefined) {
       this.container.setVisible(false);
+      this.zone.disableInteractive();
       const r = this.resolve;
       this.resolve = null;
       r?.();
@@ -118,15 +129,23 @@ export class DialogBox {
     this.waited = 0;
     this.txt.setText(line.slice(0, this.shown));
     this.more.setVisible(this.shown >= line.length);
+    this.syncHint();
+  }
+
+  /** 前三句（玩家還沒自己翻過三次）在 ▼ 旁邊提示怎麼翻 */
+  private syncHint() {
+    this.hint.setVisible(this.autoMs === 0 && this.shown >= this.full.length && DialogBox.advanced < 3);
   }
 
   handle(keys: Key[]) {
     if (!this.isOpen) return;
     if (keys.includes('confirm') || keys.includes('cancel')) {
+      if (this.autoMs === 0 && this.shown >= this.full.length) DialogBox.advanced++;
       if (this.shown < this.full.length) {
         this.shown = this.full.length;
         this.txt.setText(this.full);
         this.more.setVisible(true);
+        this.syncHint();
       } else this.next();
     }
   }
@@ -138,7 +157,7 @@ export class DialogBox {
       const step = 28;
       while (this.acc >= step && this.shown < this.full.length) { this.acc -= step; this.shown++; }
       this.txt.setText(this.full.slice(0, this.shown));
-      if (this.shown >= this.full.length) this.more.setVisible(true);
+      if (this.shown >= this.full.length) { this.more.setVisible(true); this.syncHint(); }
     } else if (this.autoMs > 0) {
       this.waited += dt;
       if (this.waited >= this.autoMs) this.next();
