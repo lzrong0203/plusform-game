@@ -1,4 +1,5 @@
-// 里程碑錄影：自動玩一輪（v0.2：標題 → 開場怪風 → 阿嬤 → 撿第一張作業 → 柑仔店 → 草叢收服 → 竹林粉筆字、被阿明攔、撿第二張作業 → 廟埕粉筆字 → 石獅仔、第三張作業 → 結尾 → 選單看作業），
+// 里程碑錄影：自動玩一輪（v0.2：標題 → 開場怪風 → 阿嬤 → 撿第一張作業 → 柑仔店 → 草叢收服 → 竹林粉筆字、被阿明攔、撿第二張作業 → 廟埕粉筆字 → 石獅仔、第三張作業；
+// v0.5 接著：颱風前一晚 → 第二天的村子 → 阿伯載上山 → 坍方、山泉、茶米仔 → 阿明第二場、山頂、第四張作業 → 下山、阿伯問要去哪 → 漁港：警鐘、竹竿、燈塔門口 → 選單看作業），
 // 用一般人看得懂的速度（對話停留讀得完、走路按住方向鍵連續走）。
 // 用法：node tools/play/record.mjs <網址，例 http://localhost:5189/> <輸出資料夾> [寬 高] [phone]
 //   加 phone：照手機橫拿錄（例 844 390 phone），有觸控鍵、手機版面的字，給 AI 試玩員評手機清晰度用（v0.2 盲測：電腦版面縮小會誤判字太小）
@@ -93,15 +94,35 @@ async function hold(dir, n) {
   try { await until(async () => { const s = await snap(); return (s.x === tx && s.y === ty) || s.busy || s.dialog; }, 15000); } finally { await pf('release', dir); }
   await until(async () => !(await snap()).moving);
 }
-async function goTo(x, y) {
+/** 走到 (x,y)。路上踩到草叢遇到野生島獸（v0.5 山上、海邊的路會經過草叢）：打完再重新找路 */
+async function goTo(x, y, tries = 0) {
   const route = await pf('pathTo', x, y);
   if (!route) throw new Error(`走不到 (${x},${y})`);
   for (let i = 0; i < route.length;) {
     let j = i; while (j < route.length && route[j] === route[i]) j++;
     await hold(route[i], j - i);
+    if ((await pf('scene')) === 'battle' && tries < 6) {
+      log.push({ t: +((Date.now() - t0) / 1000).toFixed(1), what: '　路上遇到野生島獸' });
+      await fight(async () => useMove(0));
+      await scene('overworld');
+      await readNext();
+      return goTo(x, y, tries + 1);
+    }
     i = j;
   }
 }
+/** 一直讀對話、等過場，直到 pred 成立而且地圖空下來（中場、山頂這種一長串的劇情） */
+async function readAll(pred, ms = 180000, pause = 1300) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    await read(pause);
+    const s = await snap();
+    if ((await pf('scene')) === 'overworld' && s && !s.dialog && !s.busy && s.menu === null && (await pred())) return;
+    await wait(150);
+  }
+  throw new Error('等太久：' + pred);
+}
+const flag = async (k) => !!(await pf('game')).flags[k];
 async function face(dir) { await tap(dir); await until(async () => !(await snap()).moving); }
 async function scene(name, ms = 20000) { await until(async () => (await pf('scene')) === name, ms); }
 
@@ -226,14 +247,97 @@ await goTo(13, 8); await face('down'); await wait(300); await tap('confirm'); aw
 await scene('battle');
 await fight(async () => useMove(0));
 await scene('overworld');
-mark('石獅仔吐出第三張作業、廟公講風颱仔、結尾');
+mark('石獅仔吐出第三張作業、三張作業並排');
 await readNext(1500);
+mark('中場：颱風前一晚（鹹粥、電視、窗外的小風）');
+await readAll(async () => (await flag('day2')) && (await snap()).map === 'village_road');
 await wait(1500);
-mark('選單：作業 3/3');
+
+mark('第二天：村子在準備颱風（阿嬤釘窗戶、長椅綁繩子）');
+await goTo(21, 6); await face('left'); await wait(300); await tap('confirm'); await read(1500);
+await goTo(13, 6); await wait(600); await face('up'); await wait(300); await tap('confirm');
+mark('坐阿伯的小貨車上山');
+await readAll(async () => (await snap()).map === 'mountain_tea', 30000);
+await wait(1500);
+await pf('boost', 14);
+log.push({ t: +((Date.now() - t0) / 1000).toFixed(1), what: '（測試捷徑：隊伍等級拉到 14）' });
+
+mark('山上茶園：坍方');
+await goTo(11, 23); await face('up'); await wait(300); await tap('confirm'); await read(1300);
+if (!(await flag('rockfall_cleared'))) {
+  mark('工寮的土豆仔借我們幫忙');
+  await goTo(7, 27); await face('left'); await wait(300); await tap('confirm'); await read(1300);
+  await goTo(11, 23); await face('up'); await wait(300); await tap('confirm');
+}
+mark('地圖上幫忙：推開坍方');
+await readAll(() => flag('rockfall_cleared'), 60000);
+await wait(800);
+
+mark('山泉乾了');
+await goTo(3, 8); await face('up'); await wait(300); await tap('confirm');
+await readAll(() => flag('spring_on'), 60000);
+await wait(800);
+
+mark('泉水流出來，茶米仔出來了（睡著的時候撐傘）');
+await goTo(3, 9);
+await pf('forceEncounter', 'tea_bud', 11);
+await hold('down', 1);
+await scene('battle');
+await fight(async () => {
+  const bag = (await pf('game')).bag;
+  return useItem(await itemIndex(bag.paper_umbrella > 0 ? 'paper_umbrella' : 'good_umbrella'));
+});
+await scene('overworld');
+await readNext();
+await pf('boost', 18);
+log.push({ t: +((Date.now() - t0) / 1000).toFixed(1), what: '（測試捷徑：隊伍等級拉到 18）' });
+
+mark('山頂前的窄路：阿明第二場');
+await goTo(11, 10);
+await hold('up', 1);
+await until(async () => (await pf('scene')) === 'battle' || (await snap())?.dialog, 10000);
+await read();
+await scene('battle');
+await fight(async () => useMove(0));
+await scene('overworld');
+mark('阿明用傘罩住小風、又放走；爸爸的事');
+await readAll(() => flag('ming2_told'), 120000, 1500);
+await wait(800);
+
+mark('山頂：第四張作業（一大一小兩個漩渦）');
+await goTo(14, 2);
+await readAll(() => flag('page4'), 90000, 1600);
+await wait(1200);
+
+mark('下山，阿伯問要去哪');
+await goTo(11, 28); await face('down'); await wait(300); await tap('confirm');
+await readAll(async () => (await snap()).map === 'village_road', 30000);
+await wait(800);
+await goTo(13, 6); await face('up'); await wait(300); await tap('confirm');
+await until(async () => { const s = await snap(); if (s?.menuItems) return true; if (s?.dialog) { await wait(1400); await tap('confirm'); } return false; }, 30000);
+await wait(1500); await tap('confirm');
+await readAll(async () => (await snap()).map === 'sea_harbor', 30000);
+
+mark('海邊漁港：警鐘自己一直響');
+await wait(2500);
+await goTo(6, 8); await face('left'); await wait(300); await tap('confirm'); await read(1400);
+await pf('boost', 18);
+mark('堤防上倒下的竹竿');
+await goTo(24, 13); await face('up'); await wait(300); await tap('confirm');
+await readAll(() => flag('poles_up'), 60000);
+await wait(800);
+
+mark('燈塔門口：纏在警鐘上的小風（v0.5 結尾）');
+await goTo(26, 4); await face('up'); await wait(300); await tap('confirm');
+await readAll(() => flag('sea_door'), 90000, 1700);
+await wait(1500);
+
+mark('選單：作業 4/4');
 await tap('cancel'); await until(async () => (await snap()).menu === 0); await wait(900);
 await tap('down'); await wait(250); await tap('down'); await wait(500); await tap('confirm');
 await until(async () => (await snap()).menu !== null); await wait(900);
-await tap('down'); await wait(250); await tap('down'); await wait(500); await tap('confirm');
+for (let k = 0; k < 3; k++) { await tap('down'); await wait(250); }
+await wait(500); await tap('confirm');
 await until(async () => (await snap()).page, 8000);
 await read(2200);
 await wait(400); await tap('cancel'); await wait(400); await tap('cancel');
