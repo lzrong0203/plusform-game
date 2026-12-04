@@ -75,6 +75,27 @@
    ],
    "bgm": "bgm_battle",
    "art": "trainer_ming"
+  },
+  {
+   "id": "fengtai",
+   "name": "風颱仔",
+   "guardian": true,
+   "party": [
+    {
+     "species": "fengtai",
+     "level": 17
+    }
+   ],
+   "money": 0,
+   "flag": "calm_fengtai",
+   "intro": [
+    "風颱仔縮在陽台角落，越轉越快。",
+    "它好害怕，風一陣一陣往外推！"
+   ],
+   "lose": [
+    "風颱仔在傘裡縮成小小一團，輕輕地轉著。"
+   ],
+   "bgm": "bgm_boss"
   }
  ]
 }

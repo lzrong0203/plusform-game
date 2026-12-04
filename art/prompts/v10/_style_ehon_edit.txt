@@ -1,0 +1,2 @@
+Art style: keep exactly the painting style, colours, outline and paper texture of the attached picture (gouache and watercolor on textured paper, soft brush strokes, subtle warm dark-brown pencil edges). Original design. No text, no letters, no numbers, no logos, no signature, no watermark.
+Background: pure solid flat white (#FFFFFF) all around, exactly like the attached picture, no ground, no shadow, no frame.

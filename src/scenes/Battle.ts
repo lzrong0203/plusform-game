@@ -61,6 +61,9 @@ export class BattleScene extends Phaser.Scene {
   private calmPulse = false;
   /** 野生的島獸害怕時的發抖（冷靜、收服、打倒就停） */
   private tremble: Phaser.Tweens.Tween | null = null;
+  /** 風颱仔那一場（v1.0）：它一直轉；撐開擋風的傘 */
+  private spinTw: Phaser.Tweens.Tween | null = null;
+  private shield?: Phaser.GameObjects.Image;
   /** 資訊框顯示的是隊伍裡第幾隻：戰鬥核心會先算完整個回合，畫面要等播到「換人」才換名字和血條 */
   private shown: Record<Side, number> = { player: 0, enemy: 0 };
 
@@ -89,6 +92,8 @@ export class BattleScene extends Phaser.Scene {
     this.daze = undefined;
     this.tremble = null;
     this.calmPulse = false;
+    this.spinTw = null;
+    this.shield = undefined;
   }
 
   create() {
@@ -154,7 +159,8 @@ export class BattleScene extends Phaser.Scene {
     });
     this.events.once('shutdown', () => takePressed());
     this.inputGraceUntil = this.game.loop.time + 300; // 不用 this.time.now：場景重開時還停在上一場
-    if (tr?.guardian) this.startDaze();
+    if (this.isSpin()) this.startSpin();
+    else if (tr?.guardian) this.startDaze();
   }
 
   /** 鏡頭往回捲，讓設計區塊在畫布正中間；背景放大到蓋滿整個畫布。 */
@@ -338,15 +344,21 @@ export class BattleScene extends Phaser.Scene {
       }
     }
     const itemSub = best > 0 ? `撐傘約 ${Math.round(best * 100)}%` : undefined;
-    const m = new Menu(this, this.theme, [{ label: '招式' }, { label: '道具', sub: itemSub }, { label: '隊伍' }, { label: '逃跑' }], { x: b.right - 384, y: BAND.y, w: 384, h: BAND.h });
+    // 風颱仔那一場：「逃跑」那格換成傘鍵（Codex 審查：玩家會照習慣進「道具」；空背包也要能過關）
+    const spin = this.st.habit?.id === 'spin' ? this.st.habit : null;
+    const last = !spin ? { label: '逃跑' }
+      : spin.calm ? { label: '讓牠躲', sub: '牠想躲進傘裡' }
+      : { label: '擋風', sub: spin.guard ? '傘撐著' : spin.gustNext ? '大風要來了！' : '先撐著等風' };
+    const m = new Menu(this, this.theme, [{ label: '招式' }, { label: '道具', sub: itemSub }, { label: '隊伍' }, last], { x: b.right - 384, y: BAND.y, w: 384, h: BAND.h });
     m.onSelect = (i) => {
       if (i === 0) this.moveMenu();
       else if (i === 1) this.itemMenu();
       else if (i === 2) this.partyMenu(false);
-      else this.act({ kind: 'run' });
+      else this.act(spin ? { kind: 'umbrella' } : { kind: 'run' });
     };
     this.setMenu(m);
-    if (this.calmPulse) { this.calmPulse = false; m.pulse(1); }
+    if (this.calmPulse) { this.calmPulse = false; m.pulse(spin ? 3 : 1); }
+    else if (spin && spin.gustNext && !spin.guard) m.pulse(3);
   }
 
   private moveMenu() {
@@ -391,9 +403,11 @@ export class BattleScene extends Phaser.Scene {
     const me = activeMon(this.st.player);
     const full = me.hp >= maxHp(me);
     const wild = this.st.wild;
+    const spin = this.st.habit?.id === 'spin' ? this.st.habit : null;
     const items = ids.map((id) => {
       const it = d.items.get(id)!;
       let sub = `剩 ${bag[id]} 個`;
+      if (it.kind === 'capture' && spin) return { label: it.name, sub: spin.calm ? '讓牠躲進來（不會用掉）' : '拿來擋風（不會用掉）', disabled: false };
       if (it.kind === 'capture') sub += wild ? `　收服機會約 ${Math.round(captureChance(activeMon(this.st.enemy), it.bonus, data(), habitCatchMul(this.st.habit)) * 100)}%` : '　這場不能用';
       // 體力滿的時候補品反灰：12/04 v0.2.1 錄影裡喝了一瓶「恢復了 0 點體力」，白白浪費一回合和一瓶
       if (it.kind === 'heal' && full) sub += '　體力是滿的';
@@ -494,6 +508,134 @@ export class BattleScene extends Phaser.Scene {
     if (reducedMotion()) { g.destroy(); return; }
     this.tweens.killTweensOf(g);
     this.tweens.add({ targets: g, alpha: 0, scale: 1.6, duration: 700, ease: 'Quad.out', onComplete: () => g.destroy() });
+  }
+
+  // ---------- 風颱仔（v1.0，docs/design/v10_設計.md 第 4 節） ----------
+  private isSpin() { return this.st.habit?.id === 'spin'; }
+
+  /** 它整隻就是一團風，一直逆時針轉（跟作業上的漩渦、地圖上的小風同一個方向）。轉圈繞著身體中間：原點從腳底改到中間，位置跟著往上移。 */
+  private startSpin() {
+    const s = this.sprites.enemy;
+    s.setOrigin(0.5, 0.5);
+    s.y = this.home.enemy.y - s.displayHeight / 2;
+    if (reducedMotion()) return;
+    this.spinTw = this.tweens.add({ targets: s, angle: -360, duration: 2600, repeat: -1 });
+  }
+
+  /** 換表情（圖還沒做好就不換） */
+  private spinFace(face: 'front' | 'wide' | 'calm') {
+    const k = session.tex(`fengtai_${face}`);
+    if (this.textures.exists(k)) this.sprites.enemy.setTexture(k);
+  }
+
+  /** 擋風：一把打開的傘擋在我方島獸前面，斜斜對著風來的方向 */
+  private async raiseShield() {
+    sfx(this, 'open');
+    if (this.shield) return;
+    const t = this.umbrellaTex(true);
+    const k = 200 / this.textures.getFrame(t.key).width;
+    const x = this.home.player.x + 150, y = this.home.player.y - 160;
+    const u = this.add.image(x, y, t.key).setOrigin(0.5, 0.42).setDepth(700).setAngle(-24);
+    this.shield = u;
+    if (reducedMotion()) { u.setScale(k * t.squash, k); return; }
+    u.setScale(k * 0.2, k);
+    await this.tweenTo({ targets: u, scaleX: k * t.squash, duration: 240, ease: 'Back.out' });
+  }
+
+  private dropShield() {
+    const u = this.shield;
+    if (!u) return;
+    this.shield = undefined;
+    if (reducedMotion()) { u.destroy(); return; }
+    this.tweens.add({ targets: u, scaleX: u.scaleX * 0.2, alpha: 0, duration: 260, ease: 'Quad.in', onComplete: () => u.destroy() });
+  }
+
+  /** 大風：一排白色的風從它那邊掃過來。擋住了：風打在傘上停下來，它睜大眼睛看著傘；沒擋住：整個畫面被吹得晃 */
+  private async playGust(blocked: boolean) {
+    const rm = reducedMotion();
+    sfx(this, 'gust');
+    if (this.spinTw) this.spinTw.timeScale = 1;
+    const en = this.sprites.enemy;
+    const stopX = blocked && this.shield ? this.shield.x + 60 : this.home.player.x - 260;
+    if (!rm) {
+      for (let i = 0; i < 9; i++) {
+        const len = 110 + (i % 3) * 50;
+        const y0 = en.y - 90 + i * 24;
+        const g = this.add.graphics().setDepth(690);
+        g.lineStyle(i % 2 ? 6 : 9, 0xffffff, 0.85).beginPath().moveTo(0, 0).lineTo(len, -len * 0.12).strokePath();
+        g.setPosition(en.x - 60, y0);
+        this.tweens.add({
+          targets: g, x: stopX + (blocked ? 0 : -len), y: y0 + 150, alpha: blocked ? 0.15 : 0, delay: i * 45, duration: 430, ease: 'Quad.in',
+          onComplete: () => g.destroy(),
+        });
+      }
+      await this.wait(380);
+    }
+    if (blocked) {
+      if (this.shield && !rm) await this.tweenTo({ targets: this.shield, angle: -8, duration: 90, yoyo: true, repeat: 2, ease: 'Sine.inOut' });
+      this.spinFace('wide');
+      if (!rm) {
+        const s0 = en.scaleX;
+        await this.tweenTo({ targets: en, scale: s0 * 1.08, duration: 200, yoyo: true, ease: 'Sine.out' });
+      }
+      this.time.delayedCall(1400, () => { if (!this.st.habit?.calm) this.spinFace('front'); });
+      this.dropShield();
+      return;
+    }
+    if (!rm) {
+      this.cameras.main.shake(260, 0.01);
+      const p = this.sprites.player;
+      await this.tweenTo({ targets: p, x: p.x - 34, duration: 140, yoyo: true, ease: 'Quad.out' });
+    }
+  }
+
+  /** 放心了：慢慢停下來（停在正的角度）、換成笑眼，輕輕上下飄 */
+  private async playSettle() {
+    sfx(this, 'calm');
+    this.calmPulse = true;
+    this.dropShield();
+    const en = this.sprites.enemy;
+    const tw = this.spinTw;
+    this.spinTw = null;
+    if (tw) {
+      tw.stop();
+      const a = en.angle; // -180..180
+      const to = a <= 0 ? -360 : 0; // 繼續往逆時針轉到正
+      en.setAngle(a <= 0 ? a : a - 360);
+      await this.tweenTo({ targets: en, angle: to, duration: 1100, ease: 'Cubic.out' });
+    }
+    en.setAngle(0);
+    this.spinFace('calm');
+    if (!reducedMotion()) this.tweens.add({ targets: en, y: en.y - 8, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+  }
+
+  /** 讓牠躲：傘在我方這邊撐開，它自己飄過來、縮進傘裡；傘收起來、冒幾點亮光（不擲骰、不探頭猶豫） */
+  private async playHide() {
+    const rm = reducedMotion();
+    const en = this.sprites.enemy;
+    this.tweens.killTweensOf(en);
+    const openT = this.umbrellaTex(true), closedT = this.umbrellaTex(false);
+    const k = 230 / this.textures.getFrame(openT.key).width;
+    const ux = this.home.player.x + 190, uy = this.home.player.y - 190;
+    const u = this.add.image(ux, uy, openT.key).setOrigin(0.5, 0.42).setDepth(700).setScale(k * openT.squash, k);
+    sfx(this, 'open');
+    if (rm) { en.setVisible(false); u.setTexture(closedT.key).setScale(k * closedT.squash, k); sfx(this, 'caught'); return; }
+    u.setScale(k * 0.2, k);
+    await this.tweenTo({ targets: u, scaleX: k * openT.squash, duration: 240, ease: 'Back.out' });
+    await this.wait(300);
+    const s0 = en.scaleX;
+    await this.tweenTo({ targets: en, x: ux, y: uy + 40, scale: s0 * 0.35, duration: 1100, ease: 'Sine.inOut' });
+    await this.tweenTo({ targets: en, y: uy + 20, scale: 0, alpha: 0, duration: 320, ease: 'Back.in' });
+    en.setVisible(false);
+    await this.tweenTo({ targets: u, scaleX: k * 0.25, duration: 180, ease: 'Quad.in' });
+    u.setTexture(closedT.key).setScale(k * closedT.squash, k);
+    sfx(this, 'caught');
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const dot = this.add.circle(ux, uy, 5, 0xffe9a8).setDepth(701);
+      this.tweens.add({ targets: dot, x: ux + Math.cos(a) * 70, y: uy + Math.sin(a) * 50, alpha: 0, duration: 420, ease: 'Quad.out', onComplete: () => dot.destroy() });
+    }
+    await this.tweenTo({ targets: u, scale: u.scaleY * 1.12, duration: 150, yoyo: true });
   }
 
   /** 打到時從身體中間噴出一圈小點（減少動態時不叫這個） */
@@ -604,6 +746,7 @@ export class BattleScene extends Phaser.Scene {
           break;
         }
         case 'throw': {
+          if (this.isSpin()) { await this.playHide(); break; }
           const was = this.tremble !== null;
           this.stopTremble();
           await this.playThrow(e.shakes, e.success);
@@ -614,6 +757,7 @@ export class BattleScene extends Phaser.Scene {
         case 'charge': {
           // 頭目蓄力：原地抖幾下，讓玩家注意到下一句預告
           sfx(this, 'charge');
+          if (this.spinTw) this.spinTw.timeScale = 2.6; // 越轉越快
           if (rm) break;
           const s = this.sprites[e.side];
           await this.tweenTo({ targets: s, x: s.x + 6, duration: 50, yoyo: true, repeat: 4, ease: 'Sine.inOut' });
@@ -623,6 +767,15 @@ export class BattleScene extends Phaser.Scene {
           sfx(this, 'calm');
           this.calmPulse = true;
           this.stopTremble();
+          break;
+        case 'guard':
+          await this.raiseShield();
+          break;
+        case 'gust':
+          await this.playGust(e.blocked);
+          break;
+        case 'settle':
+          await this.playSettle();
           break;
         case 'exp':
           this.boxes.player.shownHp = activeMon(this.st.player).hp;
@@ -837,6 +990,8 @@ export class BattleScene extends Phaser.Scene {
       menu: this.menu ? this.menu.index : null,
       sfx: sfxLog.slice(-10),
       daze: !!this.daze,
+      shield: !!this.shield,
+      spinning: !!this.spinTw && this.spinTw.isPlaying(),
       habit: this.habitText(),
       enemyShown: this.sprites.enemy.visible && this.sprites.enemy.alpha > 0.5,
       menuItems: this.menu ? this.menu.entries : null,

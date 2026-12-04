@@ -17,10 +17,10 @@ const fight = (foe: string, level = 12, me = 'orange_cat') =>
   startBattle([createMon(me, level)], [createMon(foe, level)], true);
 
 describe('習性的資料', () => {
-  it('六隻新島獸都有習性，資料檢查過得了', () => {
+  it('六隻新島獸和風颱仔都有習性，資料檢查過得了', () => {
     expect(validate(d)).toEqual([]);
     const withHabit = [...d.species.values()].filter((s) => s.habit).map((s) => `${s.id}:${s.habit}`);
-    expect(withHabit).toEqual(['tea_bud:sleepy', 'tung:drift', 'persimmon:sunbath', 'tetrapod:sturdy', 'casuarina:mimic', 'agar:tide']);
+    expect(withHabit).toEqual(['tea_bud:sleepy', 'tung:drift', 'persimmon:sunbath', 'tetrapod:sturdy', 'casuarina:mimic', 'agar:tide', 'fengtai:spin']);
   });
   it('沒有習性的島獸不受影響', () => {
     expect(fight('wanglai').habit).toBeNull();

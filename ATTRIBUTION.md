@@ -188,6 +188,16 @@ v0.5 盲測 Codex 說程式畫的色塊「太像圖示」，跟水彩地圖落�
 - 設計與參數：Claude（Claude Code）。試聽：gemini-3.1-pro-preview 三輪盲聽（docs/research/sfx_review_v03/）。採用哪一版：Claude 依試聽結果決定，等 Steve 手機試玩時再確認。
 - 每一版的 WAV 和接起來的試聽檔都留在 plusform-game-media/sfx/（被淘汰的也留）。
 
+### v10 最後一場：風颱仔（2026-12-05，Codex、Gemini 各畫）
+
+從颱風身上掉下來的一團小風，最後一場的對手。提示詞明講不要做成有臉的雲、龍捲風漏斗、幽靈或任何現有作品裡的天氣怪獸，要是一團打開的風之漩渦，只有兩個點的眼睛。風格參考圖是 v0.1 的蓮霧仔。全部候選圖（含沒選上的 Gemini 兩張）在 plusform-game-media/art/v10/，三道檢核在 art/review/v10/summary.md，挑選理由在 art/picks/v10.json。處理：tools/process_v10.py（整隻是風：越白越透明、被圍住的中心留一層亮霧，不用一般去背）。
+
+| 遊戲裡的檔案（public/assets/game/） | 素材 | 生成工具 | 原始候選圖（plusform-game-media/art/v10/） | 提示詞 | 誰挑的 | 盲審分數（Gemini／Codex） |
+|---|---|---|---|---|---|---|
+| fengtai_front | 風颱仔（害怕、一直轉） | Codex（codex exec 內建生圖工具），風格參考圖是 v0.1 的蓮霧仔 | codex/mon_fengtai.png | art/prompts/v10/mon_fengtai_body.txt＋_style_ehon.txt | Claude（盲審＋貼到戰鬥背景上比） | 4.0／4.0 |
+
+沒選上：gemini/mon_fengtai_1.png（3.0／3.75，中心像實心的球）、gemini/mon_fengtai_2.png（3.25／3.75，畫成龍捲風漏斗）。
+
 ## 字型
 
 | 檔案 | 字型 | 授權 | 來源 |

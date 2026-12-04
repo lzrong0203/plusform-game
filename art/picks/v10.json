@@ -1,0 +1,16 @@
+{
+ "_說明": "v1.0 挑圖。三道檢核：Gemini、Codex 盲審（art/review/v10/summary.md）＋ Claude 貼到戰鬥背景上看。picked_by 是誰挑的。",
+ "wisps": {
+  "fengtai": {
+   "height": 230,
+   "gain": 6,
+   "haze": 0.82,
+   "_why_cut": "整隻是一團風：一般去背中間會是一塊不透明白底，像有臉的白蛋；全透明又在海邊背景上看不清眼睛。試了 3 組，選中心留一層亮霧的。",
+   "frames": {
+    "fengtai_front": {"source": "codex", "file": "mon_fengtai.png", "picked_by": "Claude", "why": "兩家盲審都最高（4.0／4.0）；開放的風之漩渦，跟遊戲裡程式畫的小風、作業上的漩渦最像。Gemini 第 2 張是龍捲風漏斗（提示詞明講不要），第 1 張中心像實心的球。"},
+    "fengtai_wide": {"source": "PENDING", "file": "", "picked_by": "", "why": "擋住大風時睜大眼"},
+    "fengtai_calm": {"source": "PENDING", "file": "", "picked_by": "", "why": "放心了：笑眼、風帶鬆開"}
+   }
+  }
+ }
+}

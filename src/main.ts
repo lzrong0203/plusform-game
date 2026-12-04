@@ -238,6 +238,8 @@ function exposeTestHooks(game: Phaser.Game) {
       if (sc?.scene.key === 'overworld') sc.scene.restart();
       else sc?.scene.start('overworld');
     },
+    /** 直接開一場訓練師／頭目戰（測 v1.0 風颱仔用；打完回到原本的地圖） */
+    fight: (trainer: string) => { active()?.scene.start('battle', { trainer }); return true; },
     game: () => JSON.parse(JSON.stringify(session.game)),
     /** 設劇情旗標（測天色倒數這種跟進度有關的畫面；下次換地圖或重開場景才看得到） */
     flag: (k: string, v = true) => { session.game.flags[k] = v; },

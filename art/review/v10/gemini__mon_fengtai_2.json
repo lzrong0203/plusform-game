@@ -1,0 +1,54 @@
+{
+ "source": "gemini",
+ "file": "v10/gemini/mon_fengtai_2.png",
+ "asset": "monster",
+ "style": "ehon",
+ "body": "mon_fengtai",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v10/gemini/mon_fengtai_2.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2048,
+    2048
+   ],
+   "bg_dev": 0.7,
+   "fg_frac": 0.345,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 3,
+  "style_fit": 4,
+  "game_ready": 3,
+  "appeal": 3,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "形體略偏向直立龍捲風漏斗狀",
+   "中心帶有輕微實體面部感"
+  ],
+  "verdict": "maybe",
+  "one_line": "手繪質感與細節配件符合需求，僅動態造形略偏傳統龍捲風。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 3,
+  "style_fit": 5,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "下半部收成尖長的漏斗，整體輪廓偏向直立龍捲風。",
+   "風眼像鼓起的圓臉，兩眼呈橢圓形，臉頰多了兩塊藍灰色圓斑，朝左的視線不明顯。",
+   "縮到手機尺寸時，外側淡色風絲容易融入白底，逆時針旋向也難以辨認。"
+  ],
+  "verdict": "maybe",
+  "one_line": "水彩紙紋和捲入風中的童畫很討喜，縮短漏斗狀尾端、拉開風帶間距，會讓側躺的小風旋更好辨認。"
+ }
+}

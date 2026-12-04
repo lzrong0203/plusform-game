@@ -2,7 +2,7 @@
 import { data, type GameData, type MoveDef, type StageKey, type StatusId } from './data';
 import { displayName, gainExp, maxHp, stats, type LevelUpResult, type Mon } from './monster';
 import type { Rng } from './rng';
-import { habitCatchMul, initHabit, TIDE_EVERY, type HabitState } from './habit';
+import { GUST_FRACTION, habitCatchMul, initHabit, SPIN_BLOCKS, TIDE_EVERY, type HabitState } from './habit';
 
 export type Side = 'player' | 'enemy';
 
@@ -39,7 +39,9 @@ export type Action =
   | { kind: 'move'; index: number }
   | { kind: 'item'; itemId: string; targetIndex?: number }
   | { kind: 'switch'; index: number }
-  | { kind: 'run' };
+  | { kind: 'run' }
+  /** 風颱仔那一場的傘鍵（不用背包裡的傘）：還在怕 → 擋風；放心了 → 讓牠躲 */
+  | { kind: 'umbrella' };
 
 export type BattleEvent =
   | { t: 'msg'; text: string }
@@ -56,6 +58,10 @@ export type BattleEvent =
   | { t: 'charge'; side: Side; moveId: string }
   /** 野生的島獸冷靜下來了：可以撐傘（畫面把「道具」亮一下） */
   | { t: 'calm' }
+  /** 風颱仔：撐傘擋風（guard）、大風（gust，blocked 有沒有擋住）、放心了（settle） */
+  | { t: 'guard' }
+  | { t: 'gust'; blocked: boolean }
+  | { t: 'settle' }
   | { t: 'exp'; uid: string; amount: number }
   | { t: 'levelup'; uid: string; result: LevelUpResult }
   | { t: 'end'; result: NonNullable<BattleState['result']> };
@@ -139,7 +145,9 @@ export function speedOf(st: BattleState, side: Side, d: GameData = data()): numb
 
 function applyDamage(st: BattleState, side: Side, amount: number, ev: BattleEvent[], eff: number, crit: boolean, d: GameData) {
   const m = activeMon(st[side]);
-  const dealt = Math.min(m.hp, amount);
+  // 風颱仔不會被打倒：體力最少留 1，掉到一半以下就放心（會心一擊、曬傷也不會直接判贏：Codex 審查）
+  const floor = side === 'enemy' && st.habit?.id === 'spin' ? 1 : 0;
+  const dealt = Math.max(0, Math.min(m.hp - floor, amount));
   m.hp -= dealt;
   ev.push({ t: 'damage', side, amount: dealt, hp: m.hp, maxHp: maxHp(m, d), eff, crit });
   const h = st.habit;
@@ -147,6 +155,44 @@ function applyDamage(st: BattleState, side: Side, amount: number, ev: BattleEven
     h.asleep = false;
     ev.push({ t: 'msg', text: `${displayName(m, d)}被打醒了！` });
   }
+  if (side === 'enemy' && h?.id === 'spin' && !h.calm && !h.tired && m.hp * 2 <= maxHp(m, d)) {
+    h.tired = true;
+    // 打不倒：至少要擋過一陣風才會放心（v1.0 平衡模擬：晴屬性打頭陣第 2 回合就打到一半，玩家一次大風都沒看到）
+    if ((h.blocked ?? 0) >= 1) settle(st, ev, d);
+    else ev.push({ t: 'msg', text: `${displayName(m, d)}轉慢了一點，眼睛一直往傘那邊看。` });
+  }
+}
+
+/** 風颱仔放心了：不轉了、不攻擊，傘鍵變「讓牠躲」 */
+function settle(st: BattleState, ev: BattleEvent[], d: GameData) {
+  const h = st.habit!;
+  h.calm = true; h.gustNext = false; h.guard = false;
+  ev.push({ t: 'settle' });
+  ev.push({ t: 'msg', text: `${displayName(activeMon(st.enemy), d)}不轉了，慢慢飄到傘旁邊，眨了眨眼睛。` });
+}
+
+/** 大風：傘撐著就擋住（擋到兩陣就放心）；沒撐，全隊各扣最大體力 1/5（後排的最少留 1，不會在後面倒下） */
+function gust(st: BattleState, ev: BattleEvent[], d: GameData) {
+  const h = st.habit!;
+  const name = displayName(activeMon(st.enemy), d);
+  h.gustNext = false;
+  ev.push({ t: 'msg', text: `${name}捲起了一陣大風！` });
+  if (h.guard) {
+    h.guard = false;
+    h.blocked = (h.blocked ?? 0) + 1;
+    ev.push({ t: 'gust', blocked: true });
+    ev.push({ t: 'msg', text: `大風被傘擋住了！${name}盯著傘，眼睛睜得好大。` });
+    if (h.blocked >= SPIN_BLOCKS || h.tired) settle(st, ev, d);
+    return;
+  }
+  ev.push({ t: 'gust', blocked: false });
+  const me = activeMon(st.player);
+  for (const m of st.player.party) {
+    if (m === me || m.hp <= 0) continue;
+    m.hp = Math.max(1, m.hp - Math.max(1, Math.floor(maxHp(m, d) * GUST_FRACTION)));
+  }
+  applyDamage(st, 'player', Math.max(1, Math.floor(maxHp(me, d) * GUST_FRACTION)), ev, 1, false, d);
+  if (st.player.party.length > 1) ev.push({ t: 'msg', text: '隊伍裡的大家也被吹得東倒西歪。' });
 }
 
 function changeStage(st: BattleState, side: Side, stat: StageKey, delta: number, ev: BattleEvent[], d: GameData) {
@@ -211,6 +257,10 @@ function useMove(st: BattleState, side: Side, index: number, rng: Rng, ev: Battl
   const m = activeMon(f);
   const name = displayName(m, d);
   const h = side === 'enemy' ? st.habit : null;
+  if (h?.id === 'spin') {
+    if (h.calm) { ev.push({ t: 'msg', text: `${name}停在傘旁邊，等你。` }); return; }
+    if (h.gustNext) { gust(st, ev, d); return; }
+  }
   if (h?.id === 'sleepy' && h.asleep) {
     ev.push({ t: 'msg', text: `${name}睡得頭一點一點……` });
     return;
@@ -437,6 +487,24 @@ export function resolveTurn(st: BattleState, action: Action, rng: Rng, bag: Reco
     ev.push({ t: 'msg', text: '逃不掉！' });
   } else if (action.kind === 'switch') {
     doSwitch(st, action.index, ev, d);
+  } else if (action.kind === 'umbrella' || (action.kind === 'item' && st.habit?.id === 'spin' && d.items.get(action.itemId)?.kind === 'capture')) {
+    // 風颱仔那一場：傘鍵（背包裡的傘拿來用也一樣，不會用掉：Codex 審查，玩家會照習慣進「道具」）
+    const h = st.habit;
+    if (h?.id !== 'spin') throw new Error('這一場不能用傘鍵');
+    const target = activeMon(st.enemy);
+    if (h.calm) {
+      st.result = 'win';
+      ev.push({ t: 'msg', text: '撐開小紙傘。' });
+      ev.push({ t: 'throw', itemId: 'paper_umbrella', shakes: 3, success: true });
+      ev.push({ t: 'msg', text: `${displayName(target, d)}自己飄進傘裡，縮成小小一團。` });
+      ev.push({ t: 'end', result: 'win' });
+      return ev;
+    }
+    if (!h.guard) {
+      h.guard = true;
+      ev.push({ t: 'guard' });
+      ev.push({ t: 'msg', text: h.gustNext ? '撐開小紙傘，擋在大家前面！' : '先把小紙傘撐開，等風來。' });
+    } else ev.push({ t: 'msg', text: '小紙傘一直撐著。' });
   } else if (action.kind === 'item') {
     const item = d.items.get(action.itemId);
     if (!item || !(bag[action.itemId] > 0)) throw new Error(`背包裡沒有 ${action.itemId}`);
@@ -560,6 +628,14 @@ function habitEndOfTurn(st: BattleState, action: Action, ev: BattleEvent[], d: G
       }
       break;
     case 'sleepy':
+      break;
+    case 'spin':
+      // 第 1 回合結束就預告，第 2 回合第一陣大風；之後每兩回合一陣。預告只在這裡算，打多重都不會跳過（Codex 審查）
+      if (!h.calm && !h.gustNext && st.turn % 2 === 1) {
+        h.gustNext = true;
+        ev.push({ t: 'charge', side: 'enemy', moveId: 'gust' });
+        ev.push({ t: 'msg', text: `${name}越轉越快……下一回合會捲起大風！` });
+      }
       break;
   }
 }

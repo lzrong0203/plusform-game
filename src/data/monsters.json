@@ -466,6 +466,41 @@
     "front": "agar_front",
     "back": "agar_front"
    }
+  },
+  {
+   "id": "fengtai",
+   "name": "風颱仔",
+   "type": "wind",
+   "habit": "spin",
+   "base": {
+    "hp": 130,
+    "atk": 30,
+    "def": 52,
+    "spd": 50
+   },
+   "catchRate": 0,
+   "baseExp": 0,
+   "scared": "越轉越快，停不下來",
+   "home": "風颱仔是從颱風身上掉下來的一團小風。",
+   "learnset": [
+    [
+     1,
+     "gust"
+    ],
+    [
+     1,
+     "tangle"
+    ],
+    [
+     12,
+     "sand_whip"
+    ]
+   ],
+   "dex": "從颱風身上掉下來的一小團風。轉的方向跟颱風一樣，倒反轉。作業上的漩渦，都是它畫的。",
+   "art": {
+    "front": "fengtai_front",
+    "back": "fengtai_front"
+   }
   }
  ]
 }

@@ -2,7 +2,7 @@
 // 只在牠是對方的時候有作用（安撫戰的對象）；我方收服之後就是一般的島獸。
 // 狀態一直寫在牠的體力條旁邊（label），手機上不用記上一頁的預告。純邏輯，不碰畫面。
 
-export const HABITS = ['sleepy', 'drift', 'sunbath', 'sturdy', 'mimic', 'tide'] as const;
+export const HABITS = ['sleepy', 'drift', 'sunbath', 'sturdy', 'mimic', 'tide', 'spin'] as const;
 export type HabitId = (typeof HABITS)[number];
 
 export interface HabitState {
@@ -18,7 +18,22 @@ export interface HabitState {
   /** tide：退潮中；ebb 數到第幾回合 */
   low?: boolean;
   ebb?: number;
+  /** spin（v1.0 風颱仔，docs/design/v10_設計.md 第 4 節）：下一回合會捲起大風（已經預告了） */
+  gustNext?: boolean;
+  /** spin：傘撐著，下一陣大風會被擋住 */
+  guard?: boolean;
+  /** spin：擋過幾陣風 */
+  blocked?: number;
+  /** spin：放心了（擋過三陣；或體力掉到一半以下、又擋過至少一陣）：不攻擊、按「讓牠躲」一定成功 */
+  calm?: boolean;
+  /** spin：體力掉到一半以下了（還沒擋過風的話，會一直看著傘） */
+  tired?: boolean;
 }
+
+/** 風颱仔：擋過幾陣風就放心（打到一半以下的話，擋一陣就夠） */
+export const SPIN_BLOCKS = 3;
+/** 大風：全隊各扣最大體力的幾分之一 */
+export const GUST_FRACTION = 1 / 5;
 
 /** 飄走前有幾回合 */
 export const DRIFT_TURNS = 4;
@@ -33,6 +48,7 @@ export function initHabit(id: HabitId | undefined): HabitState | null {
     case 'sturdy': return { id, wobble: false };
     case 'mimic': return { id, copy: null };
     case 'tide': return { id, low: false, ebb: 0 };
+    case 'spin': return { id, gustNext: false, guard: false, blocked: 0, calm: false, tired: false };
     default: return null;
   }
 }
@@ -55,5 +71,11 @@ export function habitLabel(h: HabitState | null, soaked: boolean, moveName: (id:
     case 'sturdy': return h.wobble ? '晃了：這回合打得動' : '硬梆梆：傷害減半';
     case 'mimic': return h.copy ? `下一招學你：${moveName(h.copy)}` : '學不會：下回合不會動';
     case 'tide': return h.low ? '退潮：願意躲進傘下' : `漲潮：再 ${TIDE_EVERY - (h.ebb ?? 0)} 回合退潮`;
+    case 'spin': {
+      if (h.calm) return '放心了：按「讓牠躲」';
+      const now = h.gustNext ? '這回合有大風' : h.tired ? '轉慢了' : '慢慢轉';
+      const need = h.tired ? 1 : SPIN_BLOCKS;
+      return `${now}｜已擋 ${Math.min(h.blocked ?? 0, need)}/${need}${h.guard ? '｜傘撐著' : ''}`;
+    }
   }
 }

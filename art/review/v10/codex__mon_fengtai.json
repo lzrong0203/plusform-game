@@ -1,0 +1,54 @@
+{
+ "source": "codex",
+ "file": "v10/codex/mon_fengtai.png",
+ "asset": "monster",
+ "style": "ehon",
+ "body": "mon_fengtai",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v10/codex/mon_fengtai.png",
+   "pass": false,
+   "reasons": [
+    "主體有 3 塊，預期 1 塊（多了可能是多畫了東西或字）"
+   ],
+   "size": [
+    1254,
+    1254
+   ],
+   "bg_dev": 0.8,
+   "fg_frac": 0.319,
+   "parts": 3
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "造型與繪本風格契合，水彩質感與細節俱佳，去背即可使用。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 3,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "風帶近乎正對鏡頭，朝左的四分之三側面感偏弱。",
+   "幾道風帶的尖端朝向不同，縮小後難以辨認逆時針旋向。",
+   "外緣細風絲與白底色差小，去背時容易斷裂。",
+   "風帶輪廓多為淡赭色，與指定的深暖棕色鉛筆線有落差。"
+  ],
+  "verdict": "maybe",
+  "one_line": "偏左的兩點眼睛和捲進風裡的童畫很討喜，收整風帶尖端、加深外緣後，手機上會更容易看清旋向。"
+ }
+}
