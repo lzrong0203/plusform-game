@@ -8,6 +8,7 @@ import { reducedMotion } from '../input';
 import { sfx } from '../sfx';
 import { drawSwirl } from './page';
 import { RES, viewSize } from './view';
+import TV_FRAME from './tv_frame.json';
 
 const NIGHT = 0x0f1a33;
 const WARM = 0xffd89a;
@@ -57,44 +58,54 @@ export class NightScene {
   async tv() {
     const s = this.scene;
     const { width } = viewSize(s);
-    const W = 340, H = 222;
+    // 手繪的電視框（v1.3；v1.1.5 盲測 Gemini：扁平色塊跟手繪的畫面不搭）：螢幕挖空，新聞畫在洞後面。圖沒載到就照舊畫木框
+    const art = s.textures.exists('tv_frame') ? s.textures.getFrame('tv_frame') : null;
+    const W = art ? 380 : 340, H = art ? Math.round(380 * art.height / art.width) : 222;
+    const scr = art
+      ? { x: -W / 2 + TV_FRAME.screen.x * W, y: -H / 2 + TV_FRAME.screen.y * H, w: TV_FRAME.screen.w * W, h: TV_FRAME.screen.h * H }
+      : { x: -(W - 36) / 2, y: -H / 2 + 14, w: W - 36, h: H - 40 };
+    const cx = scr.x + scr.w / 2, cy = scr.y + scr.h / 2;
     const c = s.add.container(width / 2, 24 + H / 2).setScrollFactor(0).setDepth(9000);
     this.tvBox = c;
     const g = s.add.graphics();
-    g.fillStyle(0x000000, 0.25).fillRoundedRect(-W / 2 + 4, -H / 2 + 6, W, H, 18);
-    g.fillStyle(0x6b4a2f, 1).fillRoundedRect(-W / 2, -H / 2, W, H, 18);
-    g.lineStyle(3, 0x3f2a1a, 1).strokeRoundedRect(-W / 2, -H / 2, W, H, 18);
-    const sw = W - 36, sh = H - 40;
-    g.fillStyle(0x1d3a5f, 1).fillRoundedRect(-sw / 2, -H / 2 + 14, sw, sh, 10);
+    if (art) {
+      // 螢幕底色畫大一點，邊緣藏在電視框底下
+      g.fillStyle(0x1d3a5f, 1).fillRect(scr.x - 4, scr.y - 4, scr.w + 8, scr.h + 8);
+    } else {
+      g.fillStyle(0x000000, 0.25).fillRoundedRect(-W / 2 + 4, -H / 2 + 6, W, H, 18);
+      g.fillStyle(0x6b4a2f, 1).fillRoundedRect(-W / 2, -H / 2, W, H, 18);
+      g.lineStyle(3, 0x3f2a1a, 1).strokeRoundedRect(-W / 2, -H / 2, W, H, 18);
+      g.fillStyle(0x1d3a5f, 1).fillRoundedRect(scr.x, scr.y, scr.w, scr.h, 10);
+    }
     // 台灣：簡化的輪廓（照經緯度描十幾個點，不是精確的地圖），村子在西邊平原一個小紅點
     // （v1.1.3 盲測 Codex：原本一顆綠色橢圓，很難認成台灣）
     const TW: [number, number][] = [[12, -37], [22, -31], [19, -21], [13, -9], [10, 4], [4, 19], [-3, 37], [-8, 28],
       [-16, 22], [-20, 11], [-19, 0], [-13, -13], [-4, -26], [4, -34]];
-    const ix = -sw * 0.28, iy = -10;
+    const ix = cx - scr.w * 0.28, iy = cy - 4;
     g.fillStyle(0x5a8a4a, 1).fillPoints(TW.map(([x, y]) => new Phaser.Math.Vector2(ix + x, iy + y)), true);
     g.lineStyle(2, 0x8fc27a, 1).strokePoints(TW.map(([x, y]) => new Phaser.Math.Vector2(ix + x, iy + y)), true);
     g.fillStyle(0xe0503c, 1).fillCircle(ix - 9, iy + 3, 3.5);
     c.add(g);
     // 螢幕上方固定一句（跑馬燈會跑走，瞄一眼的玩家要看得到）
-    c.add(s.add.text(0, -H / 2 + 22, '明天傍晚可能登陸', {
+    c.add(s.add.text(cx, scr.y + 8, '明天傍晚可能登陸', {
       fontFamily: 'Huninn, sans-serif', fontSize: '18px', color: '#ffffff', resolution: RES * 2,
     }).setOrigin(0.5, 0));
     // 颱風：白色螺旋，慢慢往島靠近、一直逆時針轉
-    const storm = s.add.container(sw * 0.22, -14);
+    const storm = s.add.container(cx + scr.w * 0.22, cy - 8);
     const sg = s.add.graphics();
     drawSwirl(sg, 3, 1.4, { color: 0xf3f6fa, eyes: false });
     storm.add(sg);
     c.add(storm);
-    // 跑馬燈
-    // 跑馬燈：字 19px（第一版 15px，手機截圖幾乎看不清）
-    const tick = H / 2 - 32;
-    const band = s.add.rectangle(0, tick + 12, sw, 28, 0xb8342a);
+    // 跑馬燈：字 19px（第一版 15px，手機截圖幾乎看不清），貼著螢幕下緣
+    const bandY = scr.y + scr.h - 16;
+    const band = s.add.rectangle(cx, bandY, scr.w + 8, 28, 0xb8342a);
     // 兩段接在一起捲，紅帶上一直有字（v1.1.3 盲測 Codex：截到的兩張，一張只露幾個字、一張整條空白）
-    const text = s.add.text(-sw / 2 + 8, tick + 12, '颱風警報　明天停班停課　門窗要關好　'.repeat(2), {
+    const text = s.add.text(scr.x + 8, bandY, '颱風警報　明天停班停課　門窗要關好　'.repeat(2), {
       fontFamily: 'Huninn, sans-serif', fontSize: '19px', color: '#ffffff', resolution: RES * 2,
     }).setOrigin(0, 0.5);
-    const maskG = s.make.graphics({}, false).fillRect(-sw / 2, tick - 2, sw, 28);
+    const maskG = s.make.graphics({}, false).fillRect(scr.x, bandY - 14, scr.w, 28);
     c.add([band, text]);
+    if (art) c.add(s.add.image(0, 0, 'tv_frame').setDisplaySize(W, H));
     // 遮罩用畫面座標：跟著容器的位置
     const place = () => maskG.setPosition(c.x, c.y);
     place();
@@ -102,7 +113,7 @@ export class NightScene {
     c.once(Phaser.GameObjects.Events.DESTROY, () => maskG.destroy());
     if (reducedMotion()) return;
     s.tweens.add({ targets: storm, angle: -360, duration: SPIN_MS, repeat: -1 });
-    s.tweens.add({ targets: storm, x: sw * 0.05, duration: 6000, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    s.tweens.add({ targets: storm, x: cx + scr.w * 0.05, duration: 6000, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     const x0 = text.x;
     s.tweens.add({ targets: text, x: x0 - text.width / 2, duration: 7000, repeat: -1, onRepeat: () => text.setX(x0) });
     c.setY(-H);

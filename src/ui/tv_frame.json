@@ -1,0 +1,10 @@
+{
+ "_說明": "電視框（public/assets/game/tv_frame）螢幕挖空的位置，0–1 是佔整張圖的比例。tools/process_v12.py 產生",
+ "source": "v12/tv/codex/tv_frame_1.png",
+ "screen": {
+  "x": 0.0818,
+  "y": 0.1172,
+  "w": 0.66,
+  "h": 0.6977
+ }
+}

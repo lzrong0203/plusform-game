@@ -319,6 +319,16 @@ Steve 截圖：主角站在電線桿上、貼在大樹上。地圖是一整張�
 | occ_sea_harbor_casuarina_top、casuarina_left、casuarina_right、casuarina_bottom | map_sea |
 | occ_bamboo_path_bamboo_middle | map_bamboo |
 
+### v12 颱風前一晚的電視（2026-12-05，Codex、Gemini 各畫兩張）
+
+v1.1.5 盲測 Gemini：電視是扁平色塊，跟手繪的畫面不搭。只畫電視外殼，螢幕要求是一整塊純黑，遊戲把螢幕挖空、新聞（台灣輪廓、颱風、「明天傍晚可能登陸」、跑馬燈）照舊用程式畫在洞後面，字不是生圖畫的。參考圖是標題插畫（v01/codex/title.png）和颱風夜插畫（v10/ill/codex/ill_night_1.png），只學畫法。處理：tools/process_v12.py（去白底、找最大一塊暗色當螢幕挖空、裁邊、寬 760），螢幕位置寫在 src/ui/tv_frame.json。
+
+| 遊戲裡的檔案（public/assets/game/） | 素材 | 生成工具 | 原始候選圖（plusform-game-media/art/v12/tv/） | 提示詞 | 誰挑的 | 程式檢查（螢幕佔電視／像長方形） |
+|---|---|---|---|---|---|---|
+| tv_frame | 木頭外殼的老電視（颱風前一晚的新聞） | Codex（codex exec 內建生圖工具） | codex/tv_frame_1.png | art/prompts/v12/tv_frame_body.txt＋_style_object.txt（Codex 實際送出的完整提示：codex/tv_frame_1.prompt.txt） | Claude（程式檢查＋四張並排看＋放進遊戲裡用手機尺寸截圖看） | 50%／99% |
+
+沒選上：codex/tv_frame_2.png（50%／96%，螢幕邊鼓起來）、gemini/tv_frame_1.png（43%／92%，電視有點斜，看得到上面）、gemini/tv_frame_2.png（48%／92%，螢幕比較窄，邊鼓起來）。挑的理由：正面、螢幕最寬最方正（新聞放得下），鉛筆線和紙紋最接近標題插畫。
+
 ## 字型
 
 | 檔案 | 字型 | 授權 | 來源 |
