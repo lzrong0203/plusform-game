@@ -1069,6 +1069,33 @@ test.describe('手機橫放（844×390）', () => {
   });
 });
 
+/** 最長的幾句對話：字打完以後沒有超出對話框 */
+async function longLinesFit(page: Page) {
+  await page.goto('/?new=1&seed=13&nostart=1&skiptitle=1');
+  await waitScene(page, 'overworld');
+  await waitIntro(page);
+  await clearDialog(page);
+  const longest = [
+    // v1.1 Codex review：640×360 上這句排成三行剛好滿寬，畫面又換一次行，多一行空白、「衝」掉到框外
+    '阿明：「風是一陣一陣的。看到紙片飛起來就是要來了，先躲到旁邊，等它過了再衝！」',
+    '廟公：「說不定就是早上那陣怪風。海邊和山上也有小獸被吹走，這些帶著路上用。」',
+    '廟公：「這個漩渦……老一輩的人說，大風颱來之前，會先掉一陣『風颱仔』下來。」',
+    '謝謝你試玩！颱風還沒到，海邊和山上的島獸還在等你。下一版見！',
+    '這個瀏覽器不讓網頁存資料（可能是無痕模式，或儲存空間滿了）。可以繼續玩，但關掉網頁進度就不見了。',
+  ];
+  for (const line of longest) {
+    // say 只在地圖空著的時候才接（劇情中插話會卡住劇情），接到為止
+    await expect.poll(() => pf(page, 'say', [line])).toBe(true);
+    await waitDialog(page, line.slice(0, 4));
+    await tap(page, 'confirm'); // 先顯示完整句子
+    await page.waitForTimeout(200);
+    const r = await page.evaluate(() => (window as any).__pf.dialogRect());
+    expect(r.text.y + r.text.h, `「${line.slice(0, 8)}…」沒有超出對話框下緣`).toBeLessThanOrEqual(r.y + r.h - 8);
+    expect(r.text.x + r.text.w, `「${line.slice(0, 8)}…」沒有超出對話框右緣`).toBeLessThanOrEqual(r.x + r.w);
+    await clearDialog(page);
+  }
+}
+
 test.describe('小手機橫放（667×375）', () => {
   test.use({ viewport: { width: 667, height: 375 }, isMobile: true, hasTouch: true });
   test('對話框避開兩邊的按鈕', async ({ page }) => {
@@ -1084,29 +1111,12 @@ test.describe('小手機橫放（667×375）', () => {
     expect((box.x + box.w) * k, '對話框右邊在 B 鍵左邊').toBeLessThan(b.x);
   });
 
-  test('最長的幾句對話放大字以後還排得進對話框', async ({ page }) => {
-    await page.goto('/?new=1&seed=13&nostart=1&skiptitle=1');
-    await waitScene(page, 'overworld');
-    await waitIntro(page);
-    await clearDialog(page);
-    const longest = [
-      '廟公：「說不定就是早上那陣怪風。海邊和山上也有小獸被吹走，這些帶著路上用。」',
-      '廟公：「這個漩渦……老一輩的人說，大風颱來之前，會先掉一陣『風颱仔』下來。」',
-      '謝謝你試玩！颱風還沒到，海邊和山上的島獸還在等你。下一版見！',
-      '這個瀏覽器不讓網頁存資料（可能是無痕模式，或儲存空間滿了）。可以繼續玩，但關掉網頁進度就不見了。',
-    ];
-    for (const line of longest) {
-      // say 只在地圖空著的時候才接（劇情中插話會卡住劇情），接到為止
-      await expect.poll(() => pf(page, 'say', [line])).toBe(true);
-      await waitDialog(page, line.slice(0, 4));
-      await tap(page, 'confirm'); // 先顯示完整句子
-      await page.waitForTimeout(200);
-      const r = await page.evaluate(() => (window as any).__pf.dialogRect());
-      expect(r.text.y + r.text.h, `「${line.slice(0, 8)}…」沒有超出對話框下緣`).toBeLessThanOrEqual(r.y + r.h - 8);
-      expect(r.text.x + r.text.w, `「${line.slice(0, 8)}…」沒有超出對話框右緣`).toBeLessThanOrEqual(r.x + r.w);
-      await clearDialog(page);
-    }
-  });
+  test('最長的幾句對話放大字以後還排得進對話框', async ({ page }) => { await longLinesFit(page); });
+});
+
+test.describe('最小的手機橫放（640×360）', () => {
+  test.use({ viewport: { width: 640, height: 360 }, isMobile: true, hasTouch: true });
+  test('最長的幾句對話排得進對話框', async ({ page }) => { await longLinesFit(page); });
 });
 
 test.describe('手機拿直的（390×844）', () => {
@@ -1461,4 +1471,20 @@ test('說話聲：開場依序念、阿嬤台語版、選單切換', async ({ pa
   await waitFree(page);
   expect(await pf(page, 'say', ['阿嬤把昨晚剩的鹹粥熱了：「累了吧？趁熱吃。」'])).toBe(true);
   await expect.poll(() => pf<string>(page, 'voice'), { timeout: 10000 }).toBe('vo_grandma_06_taigi');
+});
+
+// v1.1 Codex review：?voice=false、?voice=2 以前會被當成開；只認 1、taigi、0
+test('說話聲：看不懂的網址參數當作沒寫', async ({ page }) => {
+  await page.goto('/?new=1&seed=5&skiptitle=1&voice=false');
+  await waitScene(page, 'overworld');
+  expect(await page.evaluate(() => localStorage.getItem('plusform-voice'))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem('plusform-voice-joined'))).toBeNull();
+  await page.locator('.start button').click({ timeout: 3000 }).catch(() => {});
+  await waitIntro(page);
+  await clearDialog(page);
+  await waitFree(page);
+  await tap(page, 'cancel');
+  await expect.poll(async () => (await snap(page)).menu).toBe(0);
+  const items = (await snap(page)).menuItems!.map((x) => x.label);
+  expect(items.some((l) => l.startsWith('說話聲'))).toBe(false);
 });

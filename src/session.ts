@@ -1,6 +1,6 @@
 // 這次遊玩的共用狀態：進度、亂數、目前用哪一套素材。場景之間透過這裡溝通。
 import { load, newGame, save, type GameState } from './core/game';
-import type { MapDef } from './core/map';
+import { safeSpot, type MapDef } from './core/map';
 import { makeRng, type Rng } from './core/rng';
 import { MAPS, START_MAP } from './core/world';
 import { fitTheme, THEMES, type Theme } from './theme';
@@ -60,6 +60,9 @@ export const savedFlags = (): Record<string, boolean> => (storage && load(storag
 export function startSession(fresh = params.get('new') === '1') {
   session.game = (!fresh && storage && load(storage)) || newGame(MAPS[START_MAP], session.rng);
   if (!MAPS[session.game.map]) session.game = newGame(MAPS[START_MAP], session.rng);
+  // 舊版存的位置在新版地圖上變成牆：搬到旁邊走得出去的格子（下次自動存檔就存新的位置）
+  const g = session.game, s = safeSpot(MAPS[g.map], g.x, g.y, g.flags);
+  g.x = s.x; g.y = s.y;
 }
 
 /** 存檔。瀏覽器不讓網頁存資料（部分無痕模式、空間滿了）時回傳 false，不丟例外，遊戲照常進行。 */

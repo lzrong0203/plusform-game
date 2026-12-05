@@ -46,7 +46,7 @@ import { weatherFor } from '../core/weather';
 import { startRain } from '../ui/rain';
 import { rustle } from '../ui/rustle';
 import { voice } from '../voice';
-import { goal, toReturn } from '../core/goal';
+import { goal, missingPages, toReturn } from '../core/goal';
 
 const STEP_MS = 170;
 /** 走路四格的順序：跨步、併攏、另一腳跨步、併攏（每走一格換兩格，v1.1） */
@@ -201,13 +201,19 @@ export class OverworldScene extends Phaser.Scene {
     this.add.image(0, mh, mapKey).setOrigin(0, 0).setFlipY(true).setDepth(0).setDisplaySize(mw, mh);
     this.propsDrawn = new Set();
     this.syncProps();
-    // 前景：切下來的電線桿、樹冠不畫出來，只當遮罩（像素風的畫風實測用另一張地圖，不套）
+    // 前景：切下來的電線桿、樹冠不畫出來，只當遮罩。只有用正式版的地圖底圖才套（畫風實測那幾套的地圖是另外畫的，切下來的對不上）
     for (const mask of this.occ.values()) { mask.bitmapMask?.destroy(); mask.destroy(); }
     this.occ = new Map();
-    if (!session.set.pixelArt) {
+    if (this.officialMap) {
+      // 瀏覽器沒有 WebGL、退回 Canvas：Canvas 不畫遮罩，改成把切下來的前景直接畫在上面，深度跟物件的底邊一樣（v1.1 Codex review）
+      const canvas = this.game.renderer.type === Phaser.CANVAS;
       for (const o of m.occluders ?? []) {
         const key = session.tex(o.art);
         if (!this.textures.exists(key)) continue;
+        if (canvas) {
+          this.add.image(o.x * T, o.y * T, DIM_BG ? dimmedKey(this, key) : key).setOrigin(0).setDisplaySize(o.w * T, o.h * T).setDepth(o.base * T);
+          continue;
+        }
         const src = this.make.image({ x: o.x * T, y: o.y * T, key }, false).setOrigin(0).setDisplaySize(o.w * T, o.h * T);
         const mask = src.createBitmapMask();
         mask.invertAlpha = true;
@@ -281,6 +287,8 @@ export class OverworldScene extends Phaser.Scene {
       this.sendoff = undefined;
       this.card?.dispose();
       this.menus.closeAll();
+      // 說話聲是整個遊戲共用的聲音：講到一半換場景（開戰）不會自己停（v1.1 Codex review）
+      voice.stop();
       takePressed();
       setActionLabel(null);
     });
@@ -325,6 +333,8 @@ export class OverworldScene extends Phaser.Scene {
     this.dialog.relayout();
     this.menus.relayout();
     for (const p of this.panels) p.relayout();
+    // 鏡頭的可視範圍要等下一格才更新
+    this.time.delayedCall(60, () => this.dialog.recheckTop());
   }
 
   /** 換地圖時左上角顯示地名，一下子就收起來 */
@@ -472,10 +482,18 @@ export class OverworldScene extends Phaser.Scene {
   /** 這個方向、這一格的圖。走路的圖（_w1–_w3）只有正式素材有，畫風實測那幾套沒有就用站姿 */
   private walkerKey(w: Walker) {
     const view = w.facing === 'up' ? 'back' : w.facing === 'down' ? 'front' : 'side';
-    const base = session.tex(`${w.prefix}_${view}`);
+    const name = `${w.prefix}_${view}`, base = session.tex(name);
     if (w.frame === 0) return base;
-    const k = session.tex(`${w.prefix}_${view}_w${w.frame}`);
+    const k = session.tex(`${name}_w${w.frame}`);
+    // 站姿是這套自己的、走路圖卻是正式版的：不要混（像素站姿跟水彩走路圖大小差一倍，v1.1 Codex review）
+    if ((base !== name) !== (k !== `${name}_w${w.frame}`)) return base;
     return this.textures.exists(k) ? k : base;
+  }
+
+  /** 地圖底圖是正式版那張（颱風準備的貼圖、前景都是從它切下來的） */
+  private get officialMap() {
+    const n = session.map.art.map;
+    return session.tex(n) === n && !session.set.pixelArt;
   }
 
   /** 描邊版第一次用到才畫，走到一半才畫會頓一下：建人物時先把每個方向、每一格都畫好 */
@@ -767,7 +785,7 @@ export class OverworldScene extends Phaser.Scene {
     for (const p of session.map.props ?? []) {
       if (!g.flags[p.flag] || this.propsDrawn.has(p)) continue;
       this.propsDrawn.add(p);
-      drawProp(this, p, T, session.tex(data().species.get('kite')?.art.front ?? ''), p.art && !(p.artBox && session.set.pixelArt) ? session.tex(p.art) : undefined, textStyle(session.theme, 20, '#5a2e14'));
+      drawProp(this, p, T, session.tex(data().species.get('kite')?.art.front ?? ''), p.art && !(p.artBox && !this.officialMap) ? session.tex(p.art) : undefined, textStyle(session.theme, 20, '#5a2e14'));
     }
   }
 
@@ -1226,11 +1244,11 @@ export class OverworldScene extends Phaser.Scene {
     const panel = new InfoPanel(this, session.theme, { x: 16, y: 16, w: 300, h: 56 }).set(info());
     this.panels.push(panel);
     // 放下手機回來，一打開選單就知道上次在做什麼（v1.0 盲測 Codex）；要還的東西也列在這裡
-    const lines = [goal(g, session.map.id), toReturn(g)].filter((l): l is string => !!l);
+    const lines = [goal(g, session.map.id), missingPages(g), toReturn(g)].filter((l): l is string => !!l);
     const b0 = bottomBand(this);
     const note = lines.length ? new NotePanel(this, session.theme, 16, 84, Math.min(560, b0.right - 260 - 16 - 16), lines) : null;
     if (note) this.panels.push(note);
-    let last = 0;
+    let last = 0, first = true;
     for (;;) {
       const b = bottomBand(this);
       const got = [...data().pages.values()].filter((p) => g.flags[p.id]).length;
@@ -1238,7 +1256,8 @@ export class OverworldScene extends Phaser.Scene {
       const items = [{ label: '隊伍' }, { label: '背包' }, { label: `作業　${got}/${data().pages.size}` }, { label: '存檔' }, { label: music.muted ? '音樂：關' : '音樂：開' }];
       if (voice.offered) items.push({ label: voice.mode === 'off' ? '說話聲：關' : voice.mode === 'taigi' ? '說話聲：開（阿嬤台語）' : '說話聲：開' });
       items.push({ label: '關閉' });
-      const i = await this.menus.ask(items, { x: b.right - 260, y: 84, w: 260, h: voice.offered ? 440 : 390 }, 1, last);
+      const i = await this.menus.ask(items, { x: b.right - 260, y: 84, w: 260, h: voice.offered ? 440 : 390 }, 1, last, first ? lines.join('。') : '');
+      first = false;
       if (i !== null) last = i;
       if (i === 0) await this.partyScreen();
       else if (i === 1) await this.bagScreen();
@@ -1377,6 +1396,8 @@ export class OverworldScene extends Phaser.Scene {
   /** 對話框放上方嗎：主角或面前那格（說話的對象、在看的東西）會被下方的框蓋住，而且上方的框不會蓋到，就放上方。
    *  主角不在畫面裡（鏡頭移去看別的地方）就照舊放下方。 */
   private dialogOnTop() {
+    // 選單、商店、作業紙開著（存檔結果、看作業的話）：上方是錢包、作業紙，對話框放回下方（v1.1 Codex review）
+    if (this.pageOpen || this.menus.open || this.panels.length) return false;
     const cam = this.cameras.main, v = cam.worldView, vs = viewSize(this), o = uiOffset(this), T = session.map.tileSize;
     const sy = (wy: number) => (wy - v.y) / v.height * vs.height;
     const hb = this.hero.sprite.getBounds();
