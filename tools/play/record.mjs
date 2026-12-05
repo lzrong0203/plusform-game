@@ -131,7 +131,8 @@ async function hold(dir, n) {
   const s0 = await snap();
   const tx = s0.x + D[dir][0] * n, ty = s0.y + D[dir][1] * n;
   await pf('press', dir);
-  try { await until(async () => { const s = await snap(); return (s.x === tx && s.y === ty) || s.busy || s.dialog; }, 15000); } finally { await pf('release', dir); }
+  // 走不到（被陣風推回、被人擋住）不要整支錄影停掉：放開鍵回去，goTo 看位置不對會重新找路（v1.1.2 錄影在燈塔頂樓走道停過）
+  try { await until(async () => { const s = await snap(); return (s.x === tx && s.y === ty) || s.busy || s.dialog; }, 15000).catch(() => {}); } finally { await pf('release', dir); }
   await until(async () => !(await snap()).moving);
 }
 /** 走到 (x,y)。路上踩到草叢遇到野生島獸（v0.5 山上、海邊的路會經過草叢）：打完再重新找路 */
