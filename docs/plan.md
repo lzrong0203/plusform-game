@@ -126,4 +126,4 @@ v0.2.1 盲測（docs/research/playtest_v02_摘要.md）：故事兩位都從 3 �
 8. 合進 main、打 v1.1 tag、上線 ✅（12/05 10:55，完整自動試玩 54 項全過）
 9. Codex 獨立 code review（v1.0→v1.1）：15 條都成立，全修（docs/research/code_review_v11_codex.md）；自動試玩 56 項全過，v1.1.1 上線 ✅
 10. 選單裡看作業時，作業紙蓋住左邊一半的「接下來」（字切一半，看起來亂）→ 看作業、隊伍、背包時先收起「接下來」✅（v1.1-dev，下一版一起上線）
-11. 錄影合進音效和說話聲 ✅（src/audiolog.ts、record.mjs、finish_recording.py）；試錄開場一小段確認 ⬜；確認後錄一支 ?voice=1 的完整試玩，給 Gemini 聽說話聲和打字搭不搭 ⬜
+11. 錄影合進音效和說話聲 ✅（src/audiolog.ts、record.mjs、finish_recording.py）；試錄開場一小段確認 ✅（對時 5 毫秒內）；?voice=1 的完整試玩 ✅（v1.1.1_說話聲試做_到颱風夜，11 句都念完）；給 Gemini 聽說話聲和打字搭不搭 ✅（建議關掉；成立的兩點：字 0.8 秒出完、聲音要 8 秒，阿嬤不像七十歲。docs/research/voice_listen_v11.md）；旁白音效改成不開說話聲也響 ✅；要不要繼續做說話聲等 Steve（game_voice 列了 A–D）

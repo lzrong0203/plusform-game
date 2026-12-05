@@ -78,13 +78,16 @@ export const voice = {
   },
   /** 現在在講哪一句（自動試玩用） */
   get playing() { return currentKey; },
-  /** 對話框換到這一句：前一句還沒講完就停掉，這句有聲音就講、有音效就響 */
+  /**
+   * 對話框換到這一句：前一句還沒講完就停掉，這句有音效就響、有聲音（說話聲開著時）就講。
+   * 旁白音效（停電、碗筷、收音機、電話）不管說話聲開不開都響：Steve 要的是旁白有音效，說話聲才是試做（12/05）
+   */
   line(scene: Phaser.Scene, text: string) {
     stopNow();
-    if (mode === 'off') return;
     const v = LINES[text];
     if (!v) return;
     if (v.sfx) stopSfx = sfx(scene, v.sfx, v.sfxVol ?? 0.8);
+    if (mode === 'off') return;
     const vo = pick(v);
     if (!vo) return;
     const key = `vo_${vo}`;
