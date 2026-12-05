@@ -220,7 +220,11 @@ export function openPage(scene: Phaser.Scene, _theme: Theme, p: PageDef) {
     // 第五張是一筆一筆畫出來的（上面另外演），不跳
     sw.setAlpha(0);
     scene.tweens.add({ targets: sw, alpha: 1, delay: 450, duration: 700 });
-    if (p.swirl !== 5) scene.tweens.add({ targets: sw, scale: 1.6, delay: 1150, duration: 260, yoyo: true, hold: 180, ease: 'Sine.out' });
+    // 放大多少看漩渦右邊離紙邊還有多遠：第四張是一大一小兩個，右邊伸到約 43，放 1.6 倍會畫出紙外（Codex review v1.1.14）
+    const reach = p.swirl === 4 ? 43 : [13, 18, 26][p.swirl - 1] ?? 26;
+    const room = picW * (1 - p.swirlAt[0]) + pad - 6;
+    const k = Math.max(1.1, Math.min(1.6, room / reach));
+    if (p.swirl !== 5) scene.tweens.add({ targets: sw, scale: k, delay: 1150, duration: 260, yoyo: true, hold: 180, ease: 'Sine.out' });
   }
   const close = () => { scene.scale.off(Phaser.Scale.Events.RESIZE, relayout); c.destroy(); dim.destroy(); };
   return Object.assign(close, { drawn });

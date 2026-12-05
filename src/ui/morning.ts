@@ -98,7 +98,8 @@ export async function leafSwirl(scene: Phaser.Scene, x: number, y: number, T: nu
  * m：已經跑回來的那隻（partner_back 剛好是旺來仔），沒有就從主角身上的傘冒出來。
  * 鏡頭先移到兩個人中間（阿伯在榕樹下，離阿嬤家有一段），旺來仔一蹦一蹦跑到阿伯腳邊、蹭兩下。回傳那隻，留在阿伯旁邊。
  */
-export async function runToOwner(scene: Phaser.Scene, key: string, m: Phaser.GameObjects.Image | null, hero: { x: number; y: number }, owner: { x: number; y: number }, T: number) {
+export async function runToOwner(scene: Phaser.Scene, key: string, m: Phaser.GameObjects.Image | null, hero: { x: number; y: number }, owner: { x: number; y: number }, T: number,
+  onImage?: (m: Phaser.GameObjects.Image) => void) {
   const rm = reducedMotion();
   const cam = scene.cameras.main;
   cam.stopFollow();
@@ -107,8 +108,10 @@ export async function runToOwner(scene: Phaser.Scene, key: string, m: Phaser.Gam
     m = scene.add.image(hero.x, hero.y, key).setOrigin(0.5, 1);
     const s = (T * 0.95) / m.height;
     m.setScale(rm ? s : 0).setDepth(hero.y + 1);
+    onImage?.(m);
     if (!rm) { sfx(scene, 'open', 0.6); await tween(scene, { targets: m, scale: s, y: hero.y + 4, duration: 320, ease: 'Back.out' }); }
   }
+  if (m) onImage?.(m);
   const side = owner.x < hero.x ? 1 : -1; // 停在阿伯靠主角那一邊
   const at = { x: owner.x + side * T * 0.8, y: owner.y };
   if (rm) { m.setPosition(at.x, at.y).setDepth(at.y); await new Promise<void>((r) => scene.time.delayedCall(30, r)); return m; }

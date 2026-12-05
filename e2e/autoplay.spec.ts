@@ -287,6 +287,16 @@ test('村子：標題、開場、阿嬤補血、柑仔店、草叢收服、存�
   expect(after.resumeNote, '繼續進來顯示接下來').toBeTruthy();
   await tap(page, 'cancel');
   await expect.poll(async () => (await snap(page)).resumeNote, { timeout: 5000 }).toBeNull();
+  // 再繼續一次、提示還在的時候換地圖：新地圖不帶舊的「接下來」（Codex review v1.1.14）
+  await page.goto('/?seed=1');
+  await waitScene(page, 'title');
+  await expect.poll(async () => (await snap(page)).menu).toBe(0);
+  await tap(page, 'confirm');
+  await waitScene(page, 'overworld');
+  expect((await snap(page)).resumeNote).toBeTruthy();
+  await pf(page, 'warp', 'bamboo_path', 2, 5);
+  await expect.poll(async () => (await snap(page)).map).toBe('bamboo_path');
+  expect((await snap(page)).resumeNote, '換地圖後不留舊提示').toBeNull();
 });
 
 test('竹林小路：走出村子、阿明看到你就來挑戰、打贏才讓路', async ({ page }) => {
