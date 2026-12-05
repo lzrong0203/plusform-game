@@ -30,6 +30,8 @@ export class BootScene extends Phaser.Scene {
     const paint = (p: number) => bar.clear().fillStyle(0xe0d0a8).fillRoundedRect(cx - bw / 2, by, bw, 12, 6)
       .fillStyle(0xd99a2b).fillRoundedRect(cx - bw / 2, by, Math.max(12, bw * p), 12, 6);
     paint(0);
+    // 上面這些畫進第一格以後才讓畫布出現（之前是一整片黑，見 style.css 的 prepaint）
+    this.game.events.once(Phaser.Core.Events.POST_RENDER, () => document.documentElement.classList.remove('prepaint'));
     this.load.on('progress', paint);
     this.load.on('complete', () => label.destroy());
     // 正式版的大圖（地圖、戰鬥背景、插畫、作業頁、前景）等用到才載（src/ui/lazy.ts：iPhone 一次全載會被 Safari 關掉重開）

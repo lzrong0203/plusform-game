@@ -169,6 +169,9 @@ html.booting .pad, html.booting .menu-btn { visibility: hidden; }
    （v1.1.8 錄影第 1.2 秒還是深色底加按鍵；手機網路慢時這段更久）。Boot 場景 create() 時拿掉 */
 html.booting, html.booting body, html.booting #game { background: #f1e6cc; }
 html.booting .help { visibility: hidden; }
+/* 畫布剛插進網頁、還沒畫第一格時是一整片黑（WebGL 不透明的畫布）：先藏起來，Boot 畫完第一格（米色載入畫面）才拿掉 prepaint
+   （v1.1.9 錄影第 1.9–2.3 秒：米色 → 黑 → 米色） */
+html.prepaint #game canvas { opacity: 0; }
 .dpad .cross { fill: rgba(16, 22, 19, 0.32); stroke: rgba(255, 255, 255, 0.55); stroke-width: 1.6; }
 .dpad .hl { fill: rgba(255, 255, 255, 0.34); opacity: 0; }
 .dpad .hl.on { opacity: 1; }
