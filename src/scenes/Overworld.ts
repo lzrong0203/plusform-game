@@ -381,11 +381,14 @@ export class OverworldScene extends Phaser.Scene {
     const b = bottomBand(this);
     const n = new NotePanel(this, session.theme, 16, 16, Math.min(560, b.right - 260 - 32), [`接下來：${line}`]);
     this.panels.push(n);
-    const drop = () => { if (!this.panels.includes(n)) return; n.destroy(); this.panels = this.panels.filter((x) => x !== n); };
+    this.resumeText = line;
+    const drop = () => { if (!this.panels.includes(n)) return; n.destroy(); this.panels = this.panels.filter((x) => x !== n); this.resumeText = null; };
     this.dropResumeNote = drop;
     this.time.delayedCall(5000, drop);
   }
   private dropResumeNote?: () => void;
+  /** 測試用：左上角「接下來」現在寫什麼（收起來是 null） */
+  private resumeText: string | null = null;
 
   /** 換地圖時左上角顯示地名，一下子就收起來 */
   private banner(name: string) {
@@ -1669,7 +1672,7 @@ export class OverworldScene extends Phaser.Scene {
 
   snapshot() {
     return {
-      map: session.game.map, x: this.hero.tx, y: this.hero.ty, facing: this.hero.facing, moving: this.hero.moving,
+      map: session.game.map, x: this.hero.tx, y: this.hero.ty, facing: this.hero.facing, moving: this.hero.moving, resumeNote: this.resumeText,
       cat: { x: this.cat.tx, y: this.cat.ty }, heroTex: this.hero.sprite.texture.key, heroFrame: this.hero.frame, catFrame: this.cat.frame,
       // 前景：主角現在被哪一塊擋住（遮罩的來源圖），沒有就是 null
       heroBehind: ((this.hero.sprite.mask as Phaser.Display.Masks.BitmapMask | null)?.bitmapMask as Phaser.GameObjects.Image | undefined)?.texture.key ?? null, mapTex: this.mapTex, dialog: this.dialog.isOpen ? this.dialog.currentText : null, busy: this.busy,

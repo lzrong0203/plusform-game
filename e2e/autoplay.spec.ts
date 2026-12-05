@@ -3,7 +3,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 type Snap = {
-  map?: string; x: number; y: number; dialog: string | null; busy?: boolean; menu?: number | null; money?: number;
+  map?: string; x: number; y: number; dialog: string | null; busy?: boolean; menu?: number | null; money?: number; resumeNote?: string | null;
   npcs?: { id: string; x: number; y: number }[];
   phase?: string; result?: string | null; enemy?: { hp: number; max?: number; species: string }; player?: { hp: number; max?: number; species: string }; sfx?: string[]; daze?: boolean; enemyShown?: boolean; rustles?: number; habit?: string | null; obstacles?: Record<string, boolean>; act?: string | null;
   /** 最近冒過的頭上符號，例 'cat:heart'（v0.2 阿橘的反應） */
@@ -236,6 +236,9 @@ test('村子：標題、開場、阿嬤補血、柑仔店、草叢收服、存�
       if (ph === 'left') break;
       if (ph === 'done') { await tap(page, 'confirm'); continue; }
       if (ph === 'learn') { await tap(page, 'cancel'); continue; }
+      // 第一次收服：對手體力掉到一半以下，名字框下面提示撐傘（v1.1.13 盲測 Codex 圖 4）
+      const sb = await snap(page);
+      if (sb.enemy?.max && sb.enemy.hp > 0 && sb.enemy.hp * 2 <= sb.enemy.max) expect(sb.habit, '對手累了：提示從道具撐傘').toContain('牠累了');
       if (turn < 1) {
         await tap(page, 'confirm'); await page.waitForTimeout(80); await tap(page, 'confirm');
       } else {
@@ -280,6 +283,10 @@ test('村子：標題、開場、阿嬤補血、柑仔店、草叢收服、存�
   const after = await snap(page);
   expect([after.map, after.x, after.y]).toEqual([before.map, before.x, before.y]);
   expect((await game(page)).party).toHaveLength(2);
+  // 「繼續」進來：左上角顯示「接下來」（v1.1.13 盲測 Codex：放下手機回來想不起要去哪），打開選單就收掉
+  expect(after.resumeNote, '繼續進來顯示接下來').toBeTruthy();
+  await tap(page, 'cancel');
+  await expect.poll(async () => (await snap(page)).resumeNote, { timeout: 5000 }).toBeNull();
 });
 
 test('竹林小路：走出村子、阿明看到你就來挑戰、打贏才讓路', async ({ page }) => {
