@@ -35,7 +35,7 @@ import { makeBubble, setActionLabel, showBubble } from '../ui/hints';
 import { kidLine, makePaper, openPage, openPagesRow } from '../ui/page';
 import { leafSwirl, pageFall, partnerBack } from '../ui/morning';
 import { StoryCard } from '../ui/card';
-import { areaImages, loadOnly } from '../ui/lazy';
+import { areaImages, ensureImages, loadOnly } from '../ui/lazy';
 import { playWind } from '../ui/wind';
 import { announce } from '../ui/announce';
 import { rgbOf, windWipe } from '../ui/transition';
@@ -1149,6 +1149,7 @@ export class OverworldScene extends Phaser.Scene {
     this.cutsceneOn = id;
     if (id === 'night') {
       this.nightShow = new NightScene(this, T);
+      void ensureImages(this, ['tv_frame']); // 天黑的時候先載電視框，下一段就要用
       // 「阿伯也端著碗過來」：天黑時阿伯在榕樹下淡掉，燈亮了出現在主角旁邊；主角轉身面向街
       // （v1.0 盲測 Codex：寫「大家坐在門口吃」，畫面上阿伯一個人站在榕樹下、主角背對著街）
       const uncle = this.npcs.find((n) => n.def.id === 'uncle');
@@ -1166,7 +1167,7 @@ export class OverworldScene extends Phaser.Scene {
         if (still) { uncle.sprite.setAlpha(1); uncle.shadow.setAlpha(1); }
         else await new Promise<void>((r) => this.tweens.add({ targets: [uncle.sprite, uncle.shadow], alpha: 1, duration: 500, onComplete: () => r() }));
       }
-    } else if (id === 'tv') await this.nightShow?.tv();
+    } else if (id === 'tv') { await ensureImages(this, ['tv_frame']); await this.nightShow?.tv(); } // 載不到就畫木頭框
     else if (id === 'swirl') await this.nightShow?.peek(NIGHT_WIND);
     else if (id === 'chase') await this.nightShow?.chase(this.cat.sprite, NIGHT_DOOR);
     else if (id.startsWith('card_')) {
@@ -1190,8 +1191,9 @@ export class OverworldScene extends Phaser.Scene {
     } else if (id === 'storm') {
       this.nightShow = new NightScene(this, T);
       await this.nightShow.storm(NIGHT_WINDOW, session.map.width * T, session.map.height * T);
-    } else if (id === 'radio') await this.nightShow?.radio(this.card?.pointAt(0.855, 0.22));
-    else if (id === 'phone') await this.nightShow?.phone(NIGHT_DOOR, this.card?.pointAt(0.065, 0.33));
+    // 插畫上的收音機、電話：傳「怎麼算位置」，畫面大小變了重新算（12/05 Codex review）
+    } else if (id === 'radio') await this.nightShow?.radio(this.card?.shown ? () => this.card?.pointAt(0.855, 0.22) : null);
+    else if (id === 'phone') await this.nightShow?.phone(NIGHT_DOOR, this.card?.shown ? () => this.card?.pointAt(0.065, 0.33) : null);
     else {
       const ming = this.npcs.find((n) => n.def.id === 'ming');
       if (id === 'summit_look') { this.summitShow = new SummitScene(this, T); await this.summitShow.look(SUMMIT_WIND); }

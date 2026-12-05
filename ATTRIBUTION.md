@@ -181,6 +181,8 @@ v0.5 盲測 Codex 說程式畫的色塊「太像圖示」，跟水彩地圖落�
 - map_sea_harbor.webp 的色塊暫用版（2026-12-05 上午）：已換成上面 Codex 畫的正式版；配置圖留著當參考（plusform-game-media/art/v05/sea_harbor_guide.png）。
 - 燈塔門口纏在警鐘上的小風、警鐘頭上的「噹～」（2026-12-05）：src/ui/summit.ts、src/scenes/Overworld.ts 用程式畫。
 - 音效 alarm（漁港的警鐘，銅鐘噹兩下）：src/sfx.ts 程式合成。
+- map_mountain_tea、map_sea_harbor 的高草叢調色（2026-12-05，v1.3）：tools/grade_maps.py 從上面的 Codex 原圖重新縮，只把會遇到島獸的草叢格子（名字有「草」的）調亮到樹林和地面的中間、偏黃一點，只動綠色像素、格子邊緣羽化。量測與理由：docs/research/readability/terrain_contrast.py、docs/devlog.md 12/05 傍晚。村子、竹林試過不調。由 Claude 決定（對照圖＋手機尺寸截圖）。
+- 中場電視裡的新聞（台灣輪廓、颱風、標題、跑馬燈）：還是 src/ui/night.ts 用程式畫；外殼從 v1.3 起換成上面 v12 的手繪電視框。
 
 ## 音效（v0.3）
 
@@ -318,6 +320,16 @@ Steve 截圖：主角站在電線桿上、貼在大樹上。地圖是一整張�
 | occ_mountain_tea_forest_topleft、forest_topright | map_mountain |
 | occ_sea_harbor_casuarina_top、casuarina_left、casuarina_right、casuarina_bottom | map_sea |
 | occ_bamboo_path_bamboo_middle | map_bamboo |
+
+### v12 颱風前一晚的電視（2026-12-05，Codex、Gemini 各畫兩張）
+
+v1.1.5 盲測 Gemini：電視是扁平色塊，跟手繪的畫面不搭。只畫電視外殼，螢幕要求是一整塊純黑，遊戲把螢幕挖空、新聞（台灣輪廓、颱風、「明天傍晚可能登陸」、跑馬燈）照舊用程式畫在洞後面，字不是生圖畫的。參考圖是標題插畫（v01/codex/title.png）和颱風夜插畫（v10/ill/codex/ill_night_1.png），只學畫法。處理：tools/process_v12.py（去白底、找最大一塊暗色當螢幕挖空、裁邊、寬 760），螢幕位置寫在 src/ui/tv_frame.json。
+
+| 遊戲裡的檔案（public/assets/game/） | 素材 | 生成工具 | 原始候選圖（plusform-game-media/art/v12/tv/） | 提示詞 | 誰挑的 | 程式檢查（螢幕佔電視／像長方形） |
+|---|---|---|---|---|---|---|
+| tv_frame | 木頭外殼的老電視（颱風前一晚的新聞） | Codex（codex exec 內建生圖工具） | codex/tv_frame_1.png | art/prompts/v12/tv_frame_body.txt＋_style_object.txt（Codex 實際送出的完整提示：codex/tv_frame_1.prompt.txt） | Claude（程式檢查＋四張並排看＋放進遊戲裡用手機尺寸截圖看） | 50%／99% |
+
+沒選上：codex/tv_frame_2.png（50%／96%，螢幕邊鼓起來）、gemini/tv_frame_1.png（43%／92%，電視有點斜，看得到上面）、gemini/tv_frame_2.png（48%／92%，螢幕比較窄，邊鼓起來）。挑的理由：正面、螢幕最寬最方正（新聞放得下），鉛筆線和紙紋最接近標題插畫。
 
 ## 字型
 

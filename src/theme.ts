@@ -9,6 +9,8 @@ export interface Theme {
   textDim: string;
   /** 選單第二行的小字（剩幾個、收服機會）：比 textDim 深，做決定時要看得清楚 */
   textSub: string;
+  /** 選單小字「很有效」：綠色，跟 textSub 一樣在面板上對比 4.5:1 以上 */
+  textGood: string;
   panel: number;
   panelAlpha: number;
   border: number;
@@ -32,8 +34,9 @@ export const THEMES: Record<'ehon' | 'pixel', Theme> = {
     text: '#3b2a1c',
     textDim: '#8a7560',
     textSub: '#5c4632',
+    textGood: '#2f6b2a',
     panel: 0xfbf3e2,
-    panelAlpha: 0.97,
+    panelAlpha: 1, // 原本 0.97：兩個框疊在一起時，後面框的字會透出來（12/05 換上場選單後面透出「橘貓 Lv5 0/20」）
     border: 0x6b4a2a,
     borderWidth: 3,
     radius: 16,
@@ -52,6 +55,7 @@ export const THEMES: Record<'ehon' | 'pixel', Theme> = {
     text: '#ffffff',
     textDim: '#9aa6c4',
     textSub: '#c9d3ec',
+    textGood: '#8fe39a',
     panel: 0x1f2a4a,
     panelAlpha: 1,
     border: 0xffffff,

@@ -386,6 +386,15 @@ export function captureChance(target: Mon, bonus: number, d: GameData = data(), 
   return Math.min(1, a / 255);
 }
 
+/** 這場戰鬥撐這把傘的收服機會：選單上寫的跟真的擲骰用同一套（第一次收服加倍、習性）。
+ *  12/05 Codex review：原本只有擲骰乘了 FIRST_CATCH_MUL，選單寫 25%、實際約 50% */
+export function battleCatchBonus(st: BattleState, bonus: number): number {
+  return bonus * (st.firstCatch ? FIRST_CATCH_MUL : 1);
+}
+export function battleCaptureChance(st: BattleState, bonus: number, d: GameData = data()): number {
+  return captureChance(activeMon(st.enemy), battleCatchBonus(st, bonus), d, habitCatchMul(st.habit));
+}
+
 export function expReward(defeated: Mon, d: GameData = data()): number {
   const s = d.species.get(defeated.species)!;
   return Math.max(1, Math.floor((s.baseExp * defeated.level) / 6));
@@ -520,7 +529,7 @@ export function resolveTurn(st: BattleState, action: Action, rng: Rng, bag: Reco
         ev.push({ t: 'msg', text: st.foe?.guardian ? `${st.foe.name}不肯躲進傘裡！` : '別人的島獸不能收服！' });
       } else {
         const target = activeMon(st.enemy);
-        const r = captureRoll(target, item.bonus * (st.firstCatch ? FIRST_CATCH_MUL : 1), rng, d, habitCatchMul(st.habit));
+        const r = captureRoll(target, battleCatchBonus(st, item.bonus), rng, d, habitCatchMul(st.habit));
         ev.push({ t: 'msg', text: `撐開了${item.name}！` });
         ev.push({ t: 'throw', itemId: item.id, shakes: r.shakes, success: r.success });
         if (r.success) {
