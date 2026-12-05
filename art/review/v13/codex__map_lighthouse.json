@@ -1,0 +1,59 @@
+{
+ "source": "codex",
+ "file": "v13/codex/map_lighthouse.png",
+ "asset": "map",
+ "style": "ehon",
+ "body": "map_lighthouse",
+ "auto": [
+  {
+   "kind": "map",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v13/codex/map_lighthouse.png",
+   "pass": true,
+   "reasons": [],
+   "tile_match": 0.905,
+   "edge_flips": 10,
+   "hard_flips": 9,
+   "hard": [
+    "4,1:塔牆->地板",
+    "5,1:燈的機器->地板",
+    "6,2:燈的機器->樓梯",
+    "14,2:燈的機器->樓梯",
+    "4,10:塔牆->地板",
+    "5,14:桌子->樓梯",
+    "4,20:塔牆->地板",
+    "19,27:塔外->地板",
+    "16,28:塔牆->地板"
+   ]
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "完美吻合配置圖且繪本手繪質感細緻，光影與地板易讀性皆表現出色。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 3,
+  "style_fit": 5,
+  "game_ready": 2,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "底層入口畫成約兩格寬，配置圖只留一格。",
+   "頂層右側木椅斜放後約占兩格寬，超出原定的一格。",
+   "中層靠牆矮櫃偏短，左端比配置圖向右縮了近一格。",
+   "中層桌旁的橙黃燈光偏亮，會削弱黃色雨衣角色與地板的對比。"
+  ],
+  "verdict": "reject",
+  "one_line": "斑駁白牆與風雨中的海面很有繪本韻味，但入口和家具占格有誤，無法直接套用現有碰撞格線。"
+ }
+}

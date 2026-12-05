@@ -331,6 +331,16 @@ v1.1.5 盲測 Gemini：電視是扁平色塊，跟手繪的畫面不搭。只畫
 
 沒選上：codex/tv_frame_2.png（50%／96%，螢幕邊鼓起來）、gemini/tv_frame_1.png（43%／92%，電視有點斜，看得到上面）、gemini/tv_frame_2.png（48%／92%，螢幕比較窄，邊鼓起來）。挑的理由：正面、螢幕最寬最方正（新聞放得下），鉛筆線和紙紋最接近標題插畫。
 
+### v13 燈塔裡重畫（2026-12-06，Codex 畫、Gemini 照著畫 2 倍）
+
+v1.1.7 盲測 Gemini：「燈塔內部的場景繪製相對平庸，方正的結構看起來不如村莊和茶園那樣自然、具有手繪溫度」，建議「增加一些光影變化或斑駁的牆面紋理」。燈塔的碰撞格子當初是照 v10 那張圖調的，所以這次把 v10 那張（ref/lighthouse_now.png）當版面參考，要求每樣東西位置不動、只重畫；村子地圖（v02/gemini/map_village_2x_2.png，ref/village_style.png）當畫風參考。審查用的配置圖從現在的格子重畫（lighthouse_guide.png）。三道檢核在 art/review/v13/summary.md，挑選理由在 art/picks/v13.json，處理：tools/process_v13.py。格子只改一格：櫃子左邊 (7,11) 牆上掛著繩子、浮球、雨衣，改成不能走（tools/maps/lighthouse.py）。
+
+| 遊戲裡的檔案（public/assets/game/） | 素材 | 生成工具 | 原始候選圖（plusform-game-media/art/v13/） | 提示詞 | 誰挑的 | 盲審分數（Gemini／Codex） |
+|---|---|---|---|---|---|---|
+| map_lighthouse | 燈塔裡地圖（21×31 格，三層樓） | 先 Codex（codex exec 內建生圖工具，1024×1536），參考圖是 v10 的燈塔地圖和村子地圖；再 Gemini（Nano Banana Pro，4K）照 Codex 那張畫 2 倍 | gemini_2x/map_lighthouse_2xb_2.png（Codex 原圖：codex/map_lighthouse.png） | Codex：art/prompts/v13/map_lighthouse_body.txt＋_style_ehon.txt（完整提示：codex/map_lighthouse.prompt.txt）；Gemini 2 倍：art/prompts/v13/map_lighthouse_2x_b_body.txt（完整提示：gemini_2x/map_lighthouse_2xb.json） | Claude（盲審＋程式檢查＋貼能走的格子看＋手機尺寸跟舊圖並排截圖） | Codex 原圖 4.0／3.5；2 倍版程式對格 91.5%（所有候選最高） |
+
+沒選上：gemini/map_lighthouse_1.png（4.0／3.25，頂樓地板上畫了繩子、油壺）、gemini/map_lighthouse_2.png（4.0／3.25，頂樓的水壺、中間那層地板上的雨衣和繩子）：角色會穿過去。Gemini 照 Codex 畫 2 倍的第一批：gemini_2x/map_lighthouse_2x_1.png（地板上每隔一段一條直線，像把格子畫進去了，地板偏紫）、map_lighthouse_2x_2.png（地板變橘棕、左邊樓梯改了）；第二批 map_lighthouse_2xb_1.png（地板偏暗偏紫）。
+
 ## 字型
 
 | 檔案 | 字型 | 授權 | 來源 |
