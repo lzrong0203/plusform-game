@@ -1,3 +1,4 @@
+import { ambience, AMBIENCE, ambienceWav, measureAmbience } from './ambience';
 import Phaser from 'phaser';
 import { initInput, isTouch, testInput, type Key } from './input';
 import { BootScene } from './scenes/Boot';
@@ -284,10 +285,18 @@ function exposeTestHooks(game: Phaser.Game) {
     sfxCheck: async () => Object.fromEntries(await Promise.all(SFX_NAMES.map(async (n) => [n, await measureSfx(n)] as const))),
     sfxWav: (n: Sfx) => sfxWav(n),
     sfxNames: () => SFX_NAMES,
+    ambience: () => ambience.name,
+    ambCheck: async () => Object.fromEntries(await Promise.all((Object.keys(AMBIENCE) as (keyof typeof AMBIENCE)[]).map(async (n) => [n, await measureAmbience(n)] as const))),
+    ambWav: (n: keyof typeof AMBIENCE) => ambienceWav(n),
     /** 截圖用：目前場景的動畫和計時器放慢（0.1 = 十分之一速），抓得到 80 毫秒的閃白 */
     slow: (k: number) => { const sc = active(); if (sc) { sc.tweens.timeScale = k; sc.time.timeScale = k; } },
     /** 目前選單框的位置（設計座標），沒有選單是 null */
-    menuRect: () => (active() as unknown as { menu?: { box: { x: number; y: number; w: number; h: number } } | null })?.menu?.box ?? null,
+    // 戰鬥的選單（menu）或地圖最上層的選單（menus.top）（Codex review v1.1.12 第 11 點：地圖選單開著也回 null）
+    menuRect: () => {
+      type Box = { box: { x: number; y: number; w: number; h: number } };
+      const sc = active() as unknown as { menu?: Box | null; menus?: { top?: Box } };
+      return sc?.menu?.box ?? sc?.menus?.top?.box ?? null;
+    },
     dialogRect: () => {
       const sc = active() as unknown as { dialogRect?: () => { x: number; y: number; w: number; h: number } };
       return { ...(sc?.dialogRect?.() ?? { x: 0, y: 0, w: 0, h: 0 }), canvasW: game.scale.width / RES };

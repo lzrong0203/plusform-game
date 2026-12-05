@@ -155,4 +155,19 @@ describe('颱風倒數（天色）', () => {
     expect(village.rain ?? 0).toBe(0);
     expect(weatherFor({}, 'sea_harbor').rain ?? 0, '第一天不下').toBe(0);
   });
+  it('風雨的環境音：畫面上下雨的地方就聽得到雨（v1.1.11 盲測 Gemini：燈塔頂只聽到配樂）', async () => {
+    const { ambienceFor, weatherFor } = await import('../src/core/weather');
+    expect(ambienceFor({}, 'sea_harbor'), '第一天的海邊安靜').toBe('none');
+    expect(ambienceFor({ day2: true }, 'sea_harbor')).toBe('drizzle');
+    expect(ambienceFor({ day2: true }, 'village_road'), '第二天的村子還沒下雨').toBe('none');
+    expect(ambienceFor({ day2: true }, 'lighthouse'), '燈塔裡隔著牆聽').toBe('indoor');
+    expect(ambienceFor({ day2: true, calm_fengtai: true }, 'lighthouse'), '打贏以後在陽台送它回去：最大').toBe('storm');
+    expect(ambienceFor({ day2: true, sent_off: true }, 'village_road'), '送它回去以後走回家').toBe('rain');
+    expect(ambienceFor({ day2: true, sent_off: true, storm_night: true }, 'village_road'), '隔天早上雨停了').toBe('none');
+    // 地圖上有雨絲的，一定有雨聲
+    for (const [f, m] of [[{ day2: true }, 'sea_harbor'], [{ day2: true, sent_off: true }, 'village_road']] as const) {
+      expect(weatherFor(f, m).rain ?? 0).toBeGreaterThan(0);
+      expect(ambienceFor(f, m)).not.toBe('none');
+    }
+  });
 });

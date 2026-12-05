@@ -61,6 +61,13 @@ export function habitCatchMul(h: HabitState | null): number {
   return 1;
 }
 
+/** 風颱仔那一場的「擋風」格：要擋幾陣（打到一半以下、轉慢了只要一陣）、已經擋了幾陣。放心了就全滿 */
+export function spinBlocks(h: HabitState | null): { filled: number; of: number } | null {
+  if (h?.id !== 'spin') return null;
+  const of = h.tired && !h.calm && !(h.blocked ?? 0) ? 1 : SPIN_BLOCKS;
+  return { filled: h.calm ? of : Math.min(h.blocked ?? 0, of), of };
+}
+
 /** 體力條旁邊的字。soaked：牠現在是不是濕透；moveName：把招式 id 換成名字 */
 export function habitLabel(h: HabitState | null, soaked: boolean, moveName: (id: string) => string): string | null {
   if (!h) return null;
@@ -73,12 +80,12 @@ export function habitLabel(h: HabitState | null, soaked: boolean, moveName: (id:
     case 'tide': return h.low ? '退潮：願意躲進傘下' : `漲潮：再 ${TIDE_EVERY - (h.ebb ?? 0)} 回合退潮`;
     case 'spin': {
       if (h.calm) return '放心了：按「讓牠躲」';
-      const now = h.gustNext ? '大風要來了' : h.tired ? '轉慢了' : '慢慢轉';
-      const need = h.tired ? 1 : SPIN_BLOCKS;
-      // 擋過幾陣：v1.0 盲測「已擋 1/3」跟風勢、傘擠在一排 → v1.1 改圓點、傘撐著寫在傘鍵上；
-      // v1.1.3 盲測 Codex：「三個圓圈在記什麼」要用猜的 → 寫成「已擋風 1／3」
-      const b = Math.min(h.blocked ?? 0, need);
-      return `${now}｜已擋風 ${b}／${need}`;
+      // 擋過幾陣不寫在這裡：體力框裡的體力條換成「擋風」三格（spinBlocks）。
+      // 歷史：v1.0「已擋 1/3」跟風勢擠在一排 → v1.1 圓點 → v1.1.3「三個圓圈在記什麼」→ 寫成「已擋風 1／3」
+      // → v1.1.11 盲測 Codex：小字在滿格的綠色體力條下面，最醒目的是體力條；這場不是要打倒牠
+      // 傘已經撐著：這回合可以出招，傘會一直撐到下一陣大風（Codex review v1.1.12 第 6 點：牌子還叫玩家再撐一次）
+      if (h.guard) return h.gustNext ? '傘撐著：這回合可以出招' : '傘撐著：等大風來';
+      return h.gustNext ? '大風要來了！撐傘擋住' : h.tired ? '轉慢了：再擋一陣就好' : '慢慢轉：先撐傘等大風';
     }
   }
 }

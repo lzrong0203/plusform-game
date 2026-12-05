@@ -649,6 +649,7 @@ test('燈塔裡：小風帶路、阿明追上來、陣風往回推、陽台上�
   type Tower = { guide: number | null; guideGone: boolean | null; gusts: number; pushes: number; warning: boolean };
   const tower = async () => ((await snap(page)) as unknown as { tower: Tower | null }).tower!;
   expect((await tower()).guide, '小風在一樓樓梯口').toBe(0);
+  expect(await pf(page, 'ambience'), '燈塔裡：隔著牆的風雨聲').toBe('indoor');
   // 一樓 → 二樓：小風往上飛一段
   await goTo(page, 13, 22);
   await expect.poll(async () => (await tower()).guide).toBe(1);
@@ -689,6 +690,7 @@ test('燈塔裡：小風帶路、阿明追上來、陣風往回推、陽台上�
     return sc === 'battle' && s?.phase === 'command';
   }, { timeout: 30000, intervals: [100] }).toBe(true);
   expect(said.some((x) => x.startsWith('battle:') && x.includes('欄杆角落')), '小風縮在角落那句在戰鬥裡講').toBe(true);
+  expect(await pf(page, 'ambience'), '燈塔頂：狂風暴雨的聲音').toBe('storm');
   expect(said.some((x) => x.startsWith('overworld:') && x.includes('欄杆角落')), '地圖上不先講').toBe(false);
   // 最後一場：每回合都按傘鍵（主指令右下那格）。擋三陣就放心，再按一次讓牠躲
   const labels: string[] = [];
@@ -704,21 +706,30 @@ test('燈塔裡：小風帶路、阿明追上來、陣風往回推、陽台上�
   expect(labels).toContain('讓牠躲');
   await expect.poll(async () => { const s = await snap(page); if (s?.dialog) await tap(page, 'confirm'); return (await game(page)).flags.calm_fengtai ?? false; }, { timeout: 30000 }).toBe(true);
   await expect.poll(async () => { const s = await snap(page); if (s?.dialog?.includes('傘撐在陽台上')) return 'sendoff'; if (s?.dialog) await tap(page, 'confirm'); return 'wait'; }, { timeout: 30000 }).toBe('sendoff');
+  expect(await pf(page, 'ambience'), '陽台上送它回去：還是最大的風雨（Codex review v1.1.12：戰後回到燈塔地圖變成隔牆的）').toBe('storm');
   // 送它回去（設計第 5 節）：阿明跑過來一起抓線，按 A 一下放一段，五下放完，傘飛進颱風眼
   type Send = { stage: string; pulls: number; waiting: boolean };
   const send = async () => ((await snap(page)) as unknown as { sendoff: Send | null }).sendoff;
   const pulls: number[] = [], morning: string[] = [];
+  const landed: { page: number[]; cat: number[] }[] = [];
   await expect.poll(async () => {
     const s = await snap(page), so = await send();
     if (so?.waiting) { pulls.push(so.pulls); await tap(page, 'confirm'); return 'pulling'; }
     if ((await pf(page, 'scene')) === 'credits') return 'end';
     if (s?.dialog?.includes('你沒有畫過') && !morning.length) morning.push((s as unknown as { morning: { fallen: boolean } }).morning.fallen ? 'paper' : 'opened');
+    { const mo = (s as unknown as { morning?: { fallen: boolean; pageAt: { x: number; y: number } | null; cat: [number, number] } }).morning;
+      // 紙落地到攤開只有一下子（fallen 只亮一兩格），看落點：落下以後一直記著
+      if (mo?.pageAt && !landed.length) landed.push({ page: [mo.pageAt.x, mo.pageAt.y], cat: mo.cat }); }
     if (s?.dialog) await tap(page, 'confirm');
     return 'wait';
   }, { timeout: 120000, intervals: [150] }).toBe('end');
   expect(pulls, '一下一段，按了五下').toEqual([0, 1, 2, 3, 4]);
   expect((await send())?.stage ?? 'done', '回到阿嬤家以後送別的畫面收掉了').toBe('done');
   expect(morning[0], '攤開最後一張作業時，地上的紙已經收掉').toBe('opened');
+  expect(await pf(page, 'ambience'), '片尾：風雨聲收掉').toBe('none');
+  // 最後一張作業不落在阿橘那一格（v1.1.11 盲測 Codex 圖 36：紙蓋住阿橘的臉）
+  expect(landed.length, '看到紙落在地上').toBe(1);
+  expect(landed[0].page, '紙跟阿橘不同格').not.toEqual(landed[0].cat);
   // 片尾：一段一段往上捲（按 A 捲快一點），捲完回到村子
   type Cred = { credits: boolean; from: string; index: number; of: number; text: string };
   const seen = new Set<string>();
@@ -1306,6 +1317,12 @@ test.describe('看懂度提示（手機橫放）', () => {
     await tap(page, 'right');
     await expect.poll(async () => (await snap(page) as unknown as Snap).act).toBe('找阿嬤');
     await expect(page.locator('#actLabel')).toHaveText('找阿嬤');
+    // 字在 A 的正上方，不在 B 上面（v1.1.11 盲測 Codex：浮在 B 正上方，會猶豫按哪顆）
+    const lab = (await page.locator('#actLabel').boundingBox())!, ka = (await page.locator('.ab .a').boundingBox())!, kb = (await page.locator('.ab .b').boundingBox())!;
+    expect(lab.y + lab.height, '字在 A 上面').toBeLessThanOrEqual(ka.y);
+    expect(lab.x < ka.x + ka.width / 2 && lab.x + lab.width > ka.x + ka.width / 2, '字在 A 正上方（蓋過 A 的中線）').toBe(true);
+    expect(lab.x + lab.width <= kb.x || lab.x >= kb.x + kb.width || lab.y + lab.height <= kb.y - 4, '不疊在 B 的正上方').toBe(true);
+    expect(lab.x + lab.width, '沒有超出畫面右邊').toBeLessThanOrEqual(page.viewportSize()!.width);
     // 走到商店門口：阿嬤太遠，泡泡收起來；商店門浮泡泡、A 鍵寫「買東西」
     await goTo(page, 6, 6);
     await tap(page, 'up');
@@ -1378,6 +1395,19 @@ test('音效：每個都有聲音、不爆音、不拖太長', async ({ page }) 
     expect(m.peak, `${n} 不能爆音`).toBeLessThan(0.98);
     expect(m.seconds, `${n} 不拖太長（含餘音和殘響）`).toBeLessThan(2.5);
   }
+});
+
+// v1.1.12：風雨的環境音也是程式合成。要聽得到、不爆音；燈塔頂最大，其他依序小（實際比配樂小幾 dB 量在 src/ambience.ts）
+test('風雨的環境音：每個強度都有聲音、不爆音，燈塔頂最大', async ({ page }) => {
+  await newGame(page, 1);
+  const r = (await pf(page, 'ambCheck')) as Record<string, { peak: number; rms: number }>;
+  expect(Object.keys(r).sort()).toEqual(['drizzle', 'indoor', 'rain', 'storm']);
+  for (const [n, m] of Object.entries(r)) {
+    expect(m.rms, `${n} 要有聲音`).toBeGreaterThan(0.005);
+    expect(m.peak, `${n} 不能爆音`).toBeLessThan(0.6);
+  }
+  // 只比最大的那個：雨是高頻，RMS 小但耳朵聽起來比較大（量 LUFS 才準，量法寫在 src/ambience.ts）
+  for (const n of ['drizzle', 'indoor', 'rain']) expect(r.storm.rms, `燈塔頂比 ${n} 大`).toBeGreaterThan(r[n].rms);
 });
 
 test('打到的時候有音效（記錄下來的音效名稱）', async ({ page }) => {

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { data } from '../src/core/data';
 import { activeMon, resolveTurn, startBattle, type BattleEvent } from '../src/core/battle';
-import { habitLabel } from '../src/core/habit';
+import { habitLabel, spinBlocks } from '../src/core/habit';
 import { createMon, maxHp } from '../src/core/monster';
 import { makeRng } from '../src/core/rng';
 
@@ -50,7 +50,8 @@ describe('風颱仔：越捲越大', () => {
     expect((ev2.find((e) => e.t === 'gust') as { blocked: boolean }).blocked).toBe(true);
     expect(me.hp).toBe(hp1);
     expect(st.habit!.blocked).toBe(1);
-    expect(label(st)).toContain('已擋風 1／3');
+    expect(spinBlocks(st.habit), '擋風格亮一格').toEqual({ filled: 1, of: 3 });
+    expect(label(st), '牌子不再寫次數（在擋風格上）').not.toContain('／');
   });
 
   it('擋三陣就放心：不攻擊，按傘鍵一定成功（贏）', () => {
@@ -59,6 +60,7 @@ describe('風颱仔：越捲越大', () => {
     expect(st.habit!.blocked).toBe(3);
     expect(st.habit!.calm).toBe(true);
     expect(label(st)).toContain('讓牠躲');
+    expect(spinBlocks(st.habit), '放心了：三格全滿').toEqual({ filled: 3, of: 3 });
     const hp = activeMon(st.player).hp;
     const ev = resolveTurn(st, { kind: 'move', index: GLARE }, rng, {});
     expect(ev.some((e) => e.t === 'gust')).toBe(false);
@@ -74,7 +76,9 @@ describe('風颱仔：越捲越大', () => {
     for (let t = 0; t < 10 && !st.habit!.tired; t++) saw += msgs(resolveTurn(st, { kind: 'move', index: PUNCH }, rng, {}));
     expect(saw).toContain('往傘那邊看');
     expect(st.habit!.calm).toBe(false);
-    expect(label(st)).toMatch(/已擋風 0／1$/);
+    // 同時大風要來：牌子先寫比較急的那個
+    expect(label(st)).toMatch(st.habit!.gustNext ? /大風要來了/ : /轉慢了/);
+    expect(spinBlocks(st.habit), '轉慢了：只要再擋一陣').toEqual({ filled: 0, of: 1 });
     for (let t = 0; t < 6; t++) resolveTurn(st, { kind: 'move', index: PUNCH }, rng, {});
     expect(activeMon(st.enemy).hp).toBeGreaterThanOrEqual(1);
     expect(st.result).toBe(null);
@@ -91,7 +95,32 @@ describe('風颱仔：越捲越大', () => {
     expect(st.habit!.guard).toBe(true);
   });
 
-  it('不能逃', () => {
+  it('擋風格照事件的順序亮：擋住那一陣之後才亮、放心了全滿（Codex review v1.1.12：畫面先讀到回合結束的狀態，大風還沒吹就亮滿）', () => {
+    const { st, rng } = setup(3);
+    const order: string[] = [];
+    for (let t = 1; t <= 6 && !st.habit!.calm; t++) {
+      for (const e of resolveTurn(st, { kind: 'umbrella' }, rng, {})) {
+        if (e.t === 'gust') order.push(`gust:${e.blocked}`);
+        if (e.t === 'settle') order.push('settle');
+        if (e.t === 'blocks') order.push(`blocks:${e.filled}/${e.of}`);
+      }
+    }
+    expect(order).toEqual(['gust:true', 'blocks:1/3', 'gust:true', 'blocks:2/3', 'gust:true', 'blocks:3/3', 'settle', 'blocks:3/3']);
+  });
+
+  it('先打到一半（轉慢了）：擋風格變一格；擋住一陣就全滿', () => {
+    const { st, rng } = setup(4, [['orange_cat', 40]]);
+    const seen: string[] = [];
+    for (let t = 0; t < 12 && !st.habit!.calm; t++) {
+      const act = st.habit!.tired && st.habit!.gustNext ? { kind: 'umbrella' as const } : { kind: 'move' as const, index: st.habit!.tired ? GLARE : PUNCH };
+      for (const e of resolveTurn(st, act, rng, {})) if (e.t === 'blocks') seen.push(`${e.filled}/${e.of}`);
+    }
+    expect(st.habit!.calm).toBe(true);
+    expect(seen[0], '轉慢了：只要擋一陣').toBe('0/1');
+    expect(seen.at(-1), '放心了：全滿').toBe('3/3');
+  });
+
+    it('不能逃', () => {
     const { st, rng } = setup(6);
     const ev = resolveTurn(st, { kind: 'run' }, rng, {});
     expect(msgs(ev)).toContain('逃不掉');

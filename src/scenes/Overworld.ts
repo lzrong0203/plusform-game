@@ -43,7 +43,8 @@ import { sfx, sfxLog } from '../sfx';
 import { VERSION } from '../version';
 import { CloudShadows } from '../ui/clouds';
 import { showEmote, type Emote } from '../ui/emote';
-import { weatherFor } from '../core/weather';
+import { ambienceFor, weatherFor } from '../core/weather';
+import { ambience } from '../ambience';
 import { startRain } from '../ui/rain';
 import { rustle } from '../ui/rustle';
 import { voice } from '../voice';
@@ -164,6 +165,8 @@ export class OverworldScene extends Phaser.Scene {
   private pageOpen: string | null = null;
   /** 隔天早上從天上飄下來的那張紙（攤開就收掉） */
   private fallen?: Phaser.GameObjects.Image;
+  /** 最後一張作業落在哪一格（測試用：不能跟阿橘同一格） */
+  private pageAt: { x: number; y: number } | null = null;
   /** v1.1 前景：每塊一個反過來的遮罩（人物在物件後面時，蓋到的部分不畫；地圖、雲影、夜色照常） */
   private occ = new Map<Occluder, Phaser.Display.Masks.BitmapMask>();
   /** 插畫卡（送它回去、颱風夜、隔天早上） */
@@ -328,6 +331,7 @@ export class OverworldScene extends Phaser.Scene {
     // 送它回去以後到颱風夜結束：送別的配樂接著放（回到村子不換回白天的村子曲）
     const g0 = session.game.flags;
     music.play(this, g0.sent_off && !g0.storm_night ? 'bgm_sendoff' : m.bgm);
+    ambience.set(this, ambienceFor(g0, m.id));
     music.prefetch(this, 'bgm_battle');
 
     if (d.arrive) this.banner(m.name);
@@ -1107,7 +1111,7 @@ export class OverworldScene extends Phaser.Scene {
       healed: () => { g.lastHeal = { map: g.map, x: g.x, y: g.y, facing: g.facing }; },
       emote: (who, icon) => this.emote(who, icon as Emote),
       page: (id, lines) => this.showPage(id, lines),
-      help: (kind, by) => this.help(kind, by),
+      help: (kind, by, line) => this.help(kind, by, line),
       goto: (map, x, y, facing, then) => { if (then) g.pending = then; this.warp({ map, x, y, facing }); },
       cutscene: (id) => {
         this.cutsceneLog = [...this.cutsceneLog, id].slice(-20);
@@ -1174,8 +1178,12 @@ export class OverworldScene extends Phaser.Scene {
       if (id === 'card_close') await this.card?.close();
       else await this.card?.open(`ill_${id.slice(5)}`);
     } else if (id === 'page_fall') {
-      const T = session.map.tileSize, d = DIRS[this.hero.facing];
-      this.fallen = await pageFall(this, (this.hero.tx + d.dx) * T + T / 2, (this.hero.ty + d.dy) * T + T * 0.7);
+      // 落在主角面前；阿橘剛好站在那一格就換一格（v1.1.11 盲測 Codex 圖 36：紙蓋住阿橘整張臉）。先面對的方向，再往下（靠鏡頭）、左、右
+      const T = session.map.tileSize, hx = this.hero.tx, hy = this.hero.ty;
+      const order: Dir[] = [this.hero.facing, 'down', 'left', 'right', 'up'];
+      const free = order.map((k) => DIRS[k]).find((d) => isWalkable(session.map, hx + d.dx, hy + d.dy) && !(hx + d.dx === this.cat.tx && hy + d.dy === this.cat.ty)) ?? DIRS[this.hero.facing];
+      this.fallen = await pageFall(this, (hx + free.dx) * T + T / 2, (hy + free.dy) * T + T * 0.7);
+      this.pageAt = { x: hx + free.dx, y: hy + free.dy };
     } else if (id === 'partner_back') {
       // 隊伍裡最常上場的那隻：用經驗值最多的代表（阿橘本來就在旁邊，不算）。只看隊伍：剛抓到就送去島獸之家的不算（v1.0 Codex review）
       const g = session.game;
@@ -1222,7 +1230,7 @@ export class OverworldScene extends Phaser.Scene {
    * 地圖上幫忙：找最近一個還沒清掉、種類對的障礙，演島獸（或主角和阿橘）把它清掉。
    * 山泉流出來以後，旁邊的高草叢晃一晃：裡面開始有島獸了。
    */
-  private async help(kind: string, by: string) {
+  private async help(kind: string, by: string, line?: string) {
     const T = session.map.tileSize;
     const hx = this.hero.sprite.x, hy = this.hero.sprite.y;
     const v = this.obstacles.filter((o) => o.ob.kind === kind && !o.cleared)
@@ -1236,7 +1244,7 @@ export class OverworldScene extends Phaser.Scene {
     const root = document.documentElement;
     root.classList.add('busy');
     try {
-      await playHelp(this, v, by, { hero: { x: hx, y: hy }, monKey, sweat: () => { void this.emote('cat', 'sweat'); } }, T);
+      await playHelp(this, v, by, { hero: { x: hx, y: hy }, monKey, sweat: () => { void this.emote('cat', 'sweat'); }, cat: { x: this.cat.sprite.x, y: this.cat.sprite.y }, canStand: (x, y) => isWalkable(session.map, Math.floor(x / T), Math.floor(y / T)), say: line ? () => this.dialog.show([line]) : undefined }, T);
     } finally {
       // 水冒出來、草叢動一動之後才亮回來
       this.time.delayedCall(kind === 'spring' ? 900 : 200, () => root.classList.remove('busy'));
@@ -1624,7 +1632,7 @@ export class OverworldScene extends Phaser.Scene {
       menu: this.menus.open ? this.menus.top!.index : null, menuItems: this.menus.open ? this.menus.top!.entries : null, money: session.game.money, sfx: sfxLog.slice(-10),
       npcs: this.npcs.map((n) => ({ id: n.def.id, x: n.x, y: n.y, bubble: n.bubble.visible })),
       sendoff: this.sendoff ? { stage: this.sendoff.stage, pulls: this.sendoff.pulls, waiting: this.sendoff.waiting } : null,
-      morning: { fallen: !!this.fallen?.active, partner: this.partner?.active ? this.partnerSpecies : null },
+      morning: { fallen: !!this.fallen?.active, partner: this.partner?.active ? this.partnerSpecies : null, pageAt: this.pageAt, cat: [this.cat.tx, this.cat.ty] },
       card: this.card?.shown ?? null,
       tower: this.gusts || this.guide ? { guide: this.guide?.index ?? null, guideGone: this.guide?.gone ?? null, gusts: this.gusts?.count ?? 0, pushes: this.gusts?.pushes ?? 0, warning: this.gusts?.warning ?? false } : null,
       spots: this.spotBubbles.filter((b) => b.g.visible).map((b) => `${b.x},${b.y}`),

@@ -21,7 +21,9 @@ import { COMPACT, flatCamera, viewSize } from '../ui/view';
 import { areaImages, loadOnly } from '../ui/lazy';
 import { startRain, stopRain } from '../ui/rain';
 import { showEmote } from '../ui/emote';
-import { habitLabel } from '../core/habit';
+import { habitLabel, spinBlocks } from '../core/habit';
+import { announce } from '../ui/announce';
+import { ambience } from '../ambience';
 
 const MSG_AUTO = 1100;
 
@@ -34,6 +36,9 @@ interface InfoBox {
   shownHp: number;
   rect: { x: number; y: number; w: number; h: number };
 }
+
+/** 小紙傘的橘色（擋風格亮起來的顏色） */
+const UMBRELLA = 0xe07b39;
 
 export class BattleScene extends Phaser.Scene {
   private inputGraceUntil = 0;
@@ -55,6 +60,8 @@ export class BattleScene extends Phaser.Scene {
   private habitTag?: { g: Phaser.GameObjects.Graphics; text: Phaser.GameObjects.Text };
   /** 最終戰上次顯示的已擋風次數：變多時小牌子跳一下 */
   private shownBlocked = 0;
+  /** 畫面上的擋風格（風颱仔那一場）：開場照狀態，之後只在播到 blocks 事件時改 */
+  private blocksShown: { filled: number; of: number } | null = null;
   private phase: 'intro' | 'command' | 'learn' | 'anim' | 'done' = 'intro';
   private theme!: Theme;
   private bg!: Phaser.GameObjects.Image;
@@ -93,6 +100,7 @@ export class BattleScene extends Phaser.Scene {
     // （v0.5 習性牌子第一版就是這樣：第一場正常，第二場進不了戰鬥）
     this.habitTag = undefined;
     this.shownBlocked = 0;
+    this.blocksShown = null;
     this.daze = undefined;
     this.tremble = null;
     this.calmPulse = false;
@@ -114,8 +122,11 @@ export class BattleScene extends Phaser.Scene {
     const tr = this.trainer ? data().trainers.get(this.trainer) : undefined;
     this.st = startBattle(session.game.party, this.enemies, !tr, tr ? { name: tr.name, guardian: tr.guardian } : undefined);
     this.st.firstCatch = !tr && session.game.party.length === 1 && session.game.storage.length === 0;
+    this.blocksShown = spinBlocks(this.st.habit);
     for (const e of this.enemies) markSeen(session.game, e.species);
     music.play(this, tr?.bgm ?? 'bgm_battle');
+    // 燈塔頂：狂風暴雨（v1.1.11 盲測 Gemini 963 秒：聽起來只有配樂）。其他戰鬥接著地圖上的
+    if (this.st.habit?.id === 'spin') ambience.set(this, 'storm');
 
     // 地上的影子
     this.add.ellipse(this.home.enemy.x, this.home.enemy.y - 6, 220, 40, 0x000000, 0.18);
@@ -258,15 +269,20 @@ export class BattleScene extends Phaser.Scene {
       b.name.setData('tag', tag);
     }
     (b.name.getData('tag') as Phaser.GameObjects.Text).setText(type.name).setPosition(tagX + 17, b.rect.y + 29);
-    // 體力條
-    b.bar.fillStyle(t.hpBack, 1).fillRect(bx, by, bw, bh);
-    const col = ratio > 0.5 ? t.hpGood : ratio > 0.2 ? t.hpMid : t.hpLow;
-    b.bar.fillStyle(col, 1).fillRect(bx, by, bw * ratio, bh);
-    b.bar.lineStyle(2, t.border, 1).strokeRect(bx, by, bw, bh);
+    // 體力條。風颱仔那一場換成「擋風」格：這場不是要打倒牠（v1.1.11 盲測 Codex 圖 31、32：滿格的綠條最醒目，縮進傘裡了還是滿格）
+    const blocks = side === 'enemy' ? this.blocksShown : null;
+    if (blocks) this.drawBlocks(b.bar, blocks, bx, by, bw, bh);
+    else {
+      b.bar.fillStyle(t.hpBack, 1).fillRect(bx, by, bw, bh);
+      const col = ratio > 0.5 ? t.hpGood : ratio > 0.2 ? t.hpMid : t.hpLow;
+      b.bar.fillStyle(col, 1).fillRect(bx, by, bw * ratio, bh);
+      b.bar.lineStyle(2, t.border, 1).strokeRect(bx, by, bw, bh);
+    }
     if (!b.name.getData('hp')) {
       const hp = this.add.text(b.rect.x + 22, by - 7, '體力', textStyle(t, t.smallSize - 2, t.textDim)).setDepth(802);
       b.name.setData('hp', hp);
     }
+    (b.name.getData('hp') as Phaser.GameObjects.Text).setText(blocks ? '擋風' : '體力');
     if (b.hpText) b.hpText.setText(`${Math.round(b.shownHp)} / ${mx}`);
     if (b.exp) {
       const lo = expForLevel(m.level), hi = expForLevel(m.level + 1);
@@ -274,6 +290,24 @@ export class BattleScene extends Phaser.Scene {
       b.exp.clear().fillStyle(t.hpBack, 1).fillRect(b.rect.x + 22, b.rect.y + b.rect.h - 13, b.rect.w - 44, 5);
       b.exp.fillStyle(0x5aa0e0, 1).fillRect(b.rect.x + 22, b.rect.y + b.rect.h - 13, (b.rect.w - 44) * r, 5);
     }
+  }
+
+  /** 擋風格：擋住一陣亮一格（傘的橘色），新亮的那格外面擴散一圈 */
+  private drawBlocks(g: Phaser.GameObjects.Graphics, k: { filled: number; of: number }, bx: number, by: number, bw: number, bh: number) {
+    const t = this.theme, gap = 10, h = bh + 6, y = by - 3;
+    const w = (bw - gap * (k.of - 1)) / k.of;
+    for (let i = 0; i < k.of; i++) {
+      const x = bx + i * (w + gap), on = i < k.filled;
+      g.fillStyle(on ? UMBRELLA : t.hpBack, 1).fillRoundedRect(x, y, w, h, 5);
+      g.lineStyle(2, t.border, 1).strokeRoundedRect(x, y, w, h, 5);
+    }
+    if (k.filled > this.shownBlocked && k.filled <= k.of && !reducedMotion()) {
+      const i = k.filled - 1, cx = bx + i * (w + gap) + w / 2, cy = y + h / 2;
+      const ring = this.add.graphics().setDepth(803).setPosition(cx, cy);
+      ring.lineStyle(3, UMBRELLA, 1).strokeRoundedRect(-w / 2, -h / 2, w, h, 5);
+      this.tweens.add({ targets: ring, scale: 1.5, alpha: 0, duration: 520, ease: 'Quad.out', onComplete: () => ring.destroy() });
+    }
+    this.shownBlocked = k.filled;
   }
 
   /** 習性的小牌子：對方體力框正下方（Codex 審查：預告一翻頁就得靠記憶，狀態要一直留在體力條旁） */
@@ -289,17 +323,10 @@ export class BattleScene extends Phaser.Scene {
     }
     const { g, text } = this.habitTag;
     const r = this.boxes.enemy.rect;
-    // 最終戰的進度（已擋風 1／3）用一般字級，擋住一次就跳一下（v1.1.5 盲測 Codex：體力還是滿的，小字的進度一眼看不出來）
+    // 最終戰的牌子用一般字級（寫現在該做什麼）；擋了幾陣畫在體力框的擋風格（drawBlocks）
     const spin = this.st.habit?.id === 'spin' ? this.st.habit : null;
     text.setFontSize(spin ? t.fontSize : t.smallSize);
     text.setText(label).setVisible(true);
-    const blocked = spin?.blocked ?? 0;
-    if (blocked > this.shownBlocked && !reducedMotion()) {
-      this.tweens.killTweensOf(text);
-      text.setScale(1);
-      this.tweens.add({ targets: text, scale: 1.18, duration: 160, yoyo: true, repeat: 1, ease: 'Sine.inOut' });
-    }
-    this.shownBlocked = blocked;
     const w = text.width + 32, h = t.smallSize + 18, y = r.y + r.h + 6;
     g.clear().setVisible(true);
     drawPanel(g, t, r.x, y, w, h);
@@ -840,6 +867,14 @@ export class BattleScene extends Phaser.Scene {
         case 'settle':
           await this.playSettle();
           break;
+        case 'blocks': {
+          // 擋住的那一刻亮一格、轉慢了變一格、放心了全滿；螢幕閱讀器也唸（Codex review v1.1.12 第 5 點）
+          const was = this.blocksShown;
+          this.blocksShown = { filled: e.filled, of: e.of };
+          this.refreshBox('enemy');
+          if (!was || was.filled !== e.filled || was.of !== e.of) announce(`擋風 ${e.filled}／${e.of}`);
+          break;
+        }
         case 'exp':
           this.boxes.player.shownHp = activeMon(this.st.player).hp;
           this.refreshBox('player');
@@ -1068,6 +1103,8 @@ export class BattleScene extends Phaser.Scene {
       shield: !!this.shield,
       spinning: !!this.spinTw && this.spinTw.isPlaying(),
       habit: this.habitText(),
+      blocks: spinBlocks(this.st.habit),
+      blocksShown: this.blocksShown,
       enemyShown: this.sprites.enemy.visible && this.sprites.enemy.alpha > 0.5,
       menuItems: this.menu ? this.menu.entries : null,
       prompt: this.prompt.visible ? this.prompt.text : null,

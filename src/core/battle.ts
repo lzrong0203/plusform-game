@@ -2,7 +2,7 @@
 import { data, type GameData, type MoveDef, type StageKey, type StatusId } from './data';
 import { displayName, gainExp, maxHp, stats, type LevelUpResult, type Mon } from './monster';
 import type { Rng } from './rng';
-import { GUST_FRACTION, habitCatchMul, initHabit, SPIN_BLOCKS, TIDE_EVERY, type HabitState } from './habit';
+import { GUST_FRACTION, habitCatchMul, initHabit, SPIN_BLOCKS, spinBlocks, TIDE_EVERY, type HabitState } from './habit';
 
 export type Side = 'player' | 'enemy';
 
@@ -65,6 +65,8 @@ export type BattleEvent =
   | { t: 'guard' }
   | { t: 'gust'; blocked: boolean }
   | { t: 'settle' }
+  /** 擋風格變了（擋住一陣、轉慢了、放心了）：畫面播到這裡才更新，不要先讀回合結束的狀態 */
+  | { t: 'blocks'; filled: number; of: number }
   | { t: 'exp'; uid: string; amount: number }
   | { t: 'levelup'; uid: string; result: LevelUpResult }
   | { t: 'end'; result: NonNullable<BattleState['result']> };
@@ -165,7 +167,10 @@ function applyDamage(st: BattleState, side: Side, amount: number, ev: BattleEven
     h.tired = true;
     // 打不倒：至少要擋過一陣風才會放心（v1.0 平衡模擬：晴屬性打頭陣第 2 回合就打到一半，玩家一次大風都沒看到）
     if ((h.blocked ?? 0) >= 1) settle(st, ev, d);
-    else ev.push({ t: 'msg', text: `${displayName(m, d)}轉慢了一點，眼睛一直往傘那邊看。` });
+    else {
+      ev.push({ t: 'blocks', ...spinBlocks(h)! });
+      ev.push({ t: 'msg', text: `${displayName(m, d)}轉慢了一點，眼睛一直往傘那邊看。` });
+    }
   }
 }
 
@@ -174,6 +179,7 @@ function settle(st: BattleState, ev: BattleEvent[], d: GameData) {
   const h = st.habit!;
   h.calm = true; h.gustNext = false; h.guard = false;
   ev.push({ t: 'settle' });
+  ev.push({ t: 'blocks', ...spinBlocks(h)! });
   ev.push({ t: 'msg', text: `${displayName(activeMon(st.enemy), d)}不轉了，慢慢飄到傘旁邊，眨了眨眼睛。` });
 }
 
@@ -187,6 +193,7 @@ function gust(st: BattleState, ev: BattleEvent[], d: GameData) {
     h.guard = false;
     h.blocked = (h.blocked ?? 0) + 1;
     ev.push({ t: 'gust', blocked: true });
+    ev.push({ t: 'blocks', ...spinBlocks(h)! });
     ev.push({ t: 'msg', text: `大風被傘擋住了！${name}盯著傘，眼睛睜得好大。` });
     if (h.blocked >= SPIN_BLOCKS || h.tired) settle(st, ev, d);
     return;

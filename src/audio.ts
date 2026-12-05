@@ -4,6 +4,7 @@
 // 手機瀏覽器要使用者先點一下才能出聲，Phaser 會在第一次點擊時自動解鎖。
 import Phaser from 'phaser';
 import { session } from './session';
+import { ambience } from './ambience';
 
 const KEY = 'plusform-muted';
 let current: Phaser.Sound.BaseSound | null = null;
@@ -70,6 +71,7 @@ function download(scene: Phaser.Scene, key: string, then?: () => void) {
 
 // 靜音記在記憶體；瀏覽器肯讓網頁存資料的話也記下來，下次打開還原
 let mutedNow = (() => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } })();
+ambience.mute(mutedNow);
 
 export const music = {
   get muted() {
@@ -77,6 +79,7 @@ export const music = {
   },
   setMuted(scene: Phaser.Scene, v: boolean) {
     mutedNow = v;
+    ambience.mute(v);
     try { localStorage.setItem(KEY, v ? '1' : '0'); } catch { /* 無痕模式：只記在這次 */ }
     if (v) current?.pause();
     else if (current) { if (current.isPaused) current.resume(); else if (!current.isPlaying) current.play(); }
@@ -110,6 +113,7 @@ export const music = {
   duck(scene: Phaser.Scene | null, v: boolean) {
     if (ducked === v) return;
     ducked = v;
+    ambience.duck(v);
     const snd = current as Phaser.Sound.WebAudioSound | null;
     if (!snd) return;
     // 講話的場景已經關掉（例如換到戰鬥）：沒有補間可以用，直接設回去（v1.1 Codex review：戰鬥配樂一直只剩四成）

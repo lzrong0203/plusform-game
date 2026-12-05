@@ -3,6 +3,7 @@ Playwright 錄影沒有聲音：照 log.json 的 bgm 時間表（每首配樂開
 換曲時從頭放（跟遊戲一樣：換曲才重頭，同一首接著放）。
 v1.1 起 log.json 有 audioLog 的話，音效、說話聲也照時間合進去（音效用 record.mjs 存的 sfx/<名字>.wav，說話聲用 public 裡的 vo_*.opus），
 音量照遊戲裡的比例（配樂 0.45、說話時配樂再乘 0.4、說話聲 0.9、音效照各自的倍率），最後整段調到 -16 LUFS。舊的 log 照舊只合配樂。
+v1.1.12 起還有風雨的環境音：audio 裡的 amb:<名字> 是換強度的時間，用 sfx/amb_<名字>.wav 循環接起來，換的地方 0.6 秒交叉淡化；說話時跟配樂一樣壓小（遊戲裡乘 0.5）。
 用法：python3 tools/play/finish_recording.py <錄影資料夾> <輸出檔名開頭，例 ~/Projects/plusform-game-media/recordings/v0.1_全程自動試玩>
 """
 import json, subprocess, sys, tempfile
@@ -39,7 +40,7 @@ def fx_track(rec, events, total, path):
     cache, spans, missing = {}, [], set()
     for i, e in enumerate(events):
         k = e['k']
-        if k.startswith('stop:'): continue
+        if k.startswith(('stop:', 'amb:')): continue
         f = AUDIO / f'{k}.opus' if k.startswith('vo_') else rec / 'sfx' / f'{k}.wav'
         if not f.exists(): missing.add(k); continue
         if k not in cache: cache[k] = decode(f)
@@ -57,6 +58,52 @@ def fx_track(rec, events, total, path):
     return spans, missing
 
 
+AMB_DUCK, AMB_FADE = 0.5, 0.6  # 跟 src/ambience.ts 一樣（GLIDE 0.6 秒）
+
+
+def loop_to(x, n, xf):
+    """把一段聲音循環接到 n 個樣本長，每個接縫交叉淡化 xf 個樣本（陣風的大小接不上會跳一下）"""
+    import numpy as np
+    if n <= len(x): return x[:n].copy()
+    step = len(x) - xf
+    out = np.zeros(n + len(x), dtype=np.float32)
+    up, down = np.linspace(0, 1, xf, dtype=np.float32), np.linspace(1, 0, xf, dtype=np.float32)
+    for k, a in enumerate(range(0, n, step)):
+        seg = x.astype(np.float32).copy()
+        if k > 0: seg[:xf] *= up
+        seg[-xf:] *= down
+        out[a:a + len(x)] += seg
+    return out[:n]
+
+
+def amb_track(rec, events, total, path):
+    """風雨的環境音：每一段照 amb:<名字> 換，段跟段之間交叉淡化。回傳（實際合進去的段數, 找不到 wav 的強度）"""
+    import numpy as np
+    from scipy.io import wavfile
+    n = int((total + 1) * RATE)
+    buf = np.zeros(n, dtype=np.float32)
+    marks = [(e['t'], e['k'][4:]) for e in events if e['k'].startswith('amb:')]
+    if not any(k != 'none' for _, k in marks): return 0, set()
+    cache, f, used, missing = {}, int(AMB_FADE * RATE), 0, set()
+    for i, (t, k) in enumerate(marks):
+        if k == 'none': continue
+        src = rec / 'sfx' / f'amb_{k}.wav'
+        if not src.exists(): missing.add(k); continue
+        if k not in cache: cache[k] = decode(src)
+        x = cache[k]
+        a = max(0, int(t * RATE)); b = min(n, int(marks[i + 1][0] * RATE) + f if i + 1 < len(marks) else n)
+        if b <= a: continue
+        seg = loop_to(x, b - a, RATE)  # 循環接到需要的長度，接縫交叉淡化 1 秒
+        ramp = np.ones(b - a, dtype=np.float32)
+        m = min(f, (b - a) // 2)
+        ramp[:m] = np.linspace(0, 1, m)
+        if i + 1 < len(marks): ramp[-m:] = np.linspace(1, 0, m)
+        buf[a:b] += seg * ramp
+        used += 1
+    wavfile.write(path, RATE, buf)
+    return used, missing
+
+
 def loudness(f):
     r = subprocess.run(['ffmpeg', '-hide_banner', '-i', str(f), '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True)
     lines = [l for l in r.stderr.splitlines() if l.strip().startswith('I:')]
@@ -70,14 +117,22 @@ def mix_audio(rec, log, total, music, d):
     duck = '+'.join(f'between(t,{a:.2f},{b:.2f})' for a, b in spans)
     mf = f'volume={MUSIC_VOL}' + (f",volume='if({duck},{DUCK},1)':eval=frame" if duck else '')
     mix = f'{d}/mix.wav'
-    ff('-i', music, '-i', fx, '-filter_complex', f'[0:a]{mf}[m];[1:a]pan=stereo|c0=c0|c1=c0[f];[m][f]amix=inputs=2:normalize=0:duration=first[a]',
-       '-map', '[a]', '-c:a', 'pcm_f32le', mix)
+    amb = f'{d}/amb.wav'
+    n_amb, amb_missing = amb_track(rec, log.get('audio', []), total, amb)
+    if n_amb:
+        af = f",volume='if({duck},{AMB_DUCK},1)':eval=frame" if duck else ''
+        ff('-i', music, '-i', fx, '-i', amb, '-filter_complex',
+           f'[0:a]{mf}[m];[1:a]pan=stereo|c0=c0|c1=c0[f];[2:a]anull{af},pan=stereo|c0=c0|c1=c0[b];[m][f][b]amix=inputs=3:normalize=0:duration=first[a]',
+           '-map', '[a]', '-c:a', 'pcm_f32le', mix)
+    else:
+        ff('-i', music, '-i', fx, '-filter_complex', f'[0:a]{mf}[m];[1:a]pan=stereo|c0=c0|c1=c0[f];[m][f]amix=inputs=2:normalize=0:duration=first[a]',
+           '-map', '[a]', '-c:a', 'pcm_f32le', mix)
     lufs = loudness(mix)
     final = f'{d}/final.wav'
     ff('-i', mix, '-af', f'volume={TARGET_LUFS - lufs:.2f}dB,alimiter=limit=0.89:level=disabled', '-ar', '48000', final)
     n_vo = sum(1 for e in log.get('audio', []) if e['k'].startswith('vo_'))
-    n_fx = sum(1 for e in log.get('audio', []) if not e['k'].startswith(('vo_', 'stop:')))
-    note = f'音效 {n_fx} 次、說話聲 {n_vo} 句（原本 {lufs:.1f} LUFS，調到 {TARGET_LUFS}）' + (f'；找不到：{"、".join(sorted(missing))}' if missing else '')
+    n_fx = sum(1 for e in log.get('audio', []) if not e['k'].startswith(('vo_', 'stop:', 'amb:')))
+    note = f'音效 {n_fx} 次、說話聲 {n_vo} 句、風雨 {n_amb} 段（原本 {lufs:.1f} LUFS，調到 {TARGET_LUFS}）' + (f'；找不到：{"、".join(sorted(missing))}' if missing else '') + (f'；風雨找不到：{"、".join(sorted(amb_missing))}' if amb_missing else '')
     return final, note
 
 
