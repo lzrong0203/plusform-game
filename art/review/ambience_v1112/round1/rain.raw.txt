@@ -1,0 +1,1 @@
+{"sounds":[{"what":"海浪拍打聲或強風聲","loudness":"大聲"},{"what":"低頻底噪","loudness":"小聲"}],"broken":[{"second":12,"issue":"有極微小的喀喀聲，但不確定是否為自然環境雜訊"}],"variation":"一陣一陣很明顯","first_impression":"角色位於海浪很大的岸邊或颳著強風的懸崖"}

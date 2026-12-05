@@ -1,0 +1,1 @@
+{"sounds":[{"what":"管弦樂器合奏聲","loudness":"大聲"},{"what":"打擊樂器節奏聲","loudness":"中等"}],"broken":[],"variation":"有一點起伏","first_impression":"像是一款奇幻角色扮演遊戲中，玩家在大地圖探索或進入城鎮時會聽到的背景音樂，帶有史詩與冒險的氛圍。"}

@@ -1,0 +1,1 @@
+{"sounds":[{"what":"電視沒訊號的沙沙聲或白噪音","loudness":"很大聲"},{"what":"類似冷風吹過的呼嘯聲","loudness":"中等"}],"broken":[{"second":10,"issue":"有微弱的喀喀聲"},{"second":24,"issue":"聽起來有規律循環的斷層感"}],"variation":"有一點起伏","first_impression":"很像恐怖遊戲裡老舊電視機壞掉發出的雜訊聲，或者是角色處於暴風雪等極端氣候的環境音。"}

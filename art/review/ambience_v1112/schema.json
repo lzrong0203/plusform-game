@@ -1,0 +1,6 @@
+{"type": "object", "properties": {
+  "sounds": {"type": "array", "items": {"type": "object", "properties": {"what": {"type": "string"}, "loudness": {"type": "string"}}, "required": ["what", "loudness"]}},
+  "broken": {"type": "array", "items": {"type": "object", "properties": {"second": {"type": "number"}, "issue": {"type": "string"}}, "required": ["issue"]}},
+  "variation": {"type": "string", "enum": ["平的", "有一點起伏", "一陣一陣很明顯"]},
+  "first_impression": {"type": "string"}
+}, "required": ["sounds", "broken", "variation", "first_impression"]}

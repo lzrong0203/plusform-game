@@ -1137,9 +1137,9 @@
     "cutscene": "partner_back"
    },
    {
-    "if": "has:kite",
-    "then": "morning_kite",
-    "else": "morning_end"
+    "if": "has:wanglai",
+    "then": "morning_wanglai",
+    "else": "morning_kite_check"
    }
   ],
   "morning_kite": [
@@ -1825,6 +1825,60 @@
    },
    {
     "next": "send_off_line"
+   }
+  ],
+  "morning_kite_check": [
+   {
+    "if": "has:kite",
+    "then": "morning_kite",
+    "else": "morning_end"
+   }
+  ],
+  "morning_wanglai": [
+   {
+    "say": [
+     "大榕樹下，阿伯在撿斷掉的樹枝。"
+    ]
+   },
+   {
+    "cutscene": "wanglai_home"
+   },
+   {
+    "if": "wanglai_uncle",
+    "then": "morning_wanglai_knew",
+    "else": "morning_wanglai_new"
+   }
+  ],
+  "morning_wanglai_knew": [
+   {
+    "say": [
+     "阿伯：「旺來仔！颱風過了，你們都平安就好。」",
+     "阿伯：「田裡的鳳梨倒了一大片，要收拾好幾天。」",
+     "阿伯：「牠這麼黏你，就先跟著你吧。有空帶牠回來田裡看看。」"
+    ]
+   },
+   {
+    "cutscene": "wanglai_back"
+   },
+   {
+    "next": "morning_kite_check"
+   }
+  ],
+  "morning_wanglai_new": [
+   {
+    "say": [
+     "阿伯：「欸，這不是我鳳梨田那隻旺來仔嗎？颱風前被風吹到不見，我還以為找不回來了。」",
+     "阿伯：「田裡還在收拾。牠這麼黏你，就先跟著你吧。有空帶牠回來田裡看看。」"
+    ]
+   },
+   {
+    "cutscene": "wanglai_back"
+   },
+   {
+    "flag": "wanglai_uncle"
+   },
+   {
+    "next": "morning_kite_check"
    }
   ]
  }

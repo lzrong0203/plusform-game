@@ -216,9 +216,11 @@ export function openPage(scene: Phaser.Scene, _theme: Theme, p: PageDef) {
     card.setScale(0.9);
     scene.tweens.add({ targets: [c, dim], alpha: 1, duration: 180 });
     scene.tweens.add({ targets: card, scale: 1, duration: 260, ease: 'Back.out' });
-    // 漩渦慢慢浮出來，讓人注意到角落
+    // 漩渦慢慢浮出來，再放大一下又縮回去，讓人注意到角落（v1.1.11 盲測 Gemini 688 秒、Codex 圖 24：手機上看不出漩渦一張比一張大）。
+    // 第五張是一筆一筆畫出來的（上面另外演），不跳
     sw.setAlpha(0);
     scene.tweens.add({ targets: sw, alpha: 1, delay: 450, duration: 700 });
+    if (p.swirl !== 5) scene.tweens.add({ targets: sw, scale: 1.6, delay: 1150, duration: 260, yoyo: true, hold: 180, ease: 'Sine.out' });
   }
   const close = () => { scene.scale.off(Phaser.Scale.Events.RESIZE, relayout); c.destroy(); dim.destroy(); };
   return Object.assign(close, { drawn });

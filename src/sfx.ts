@@ -6,7 +6,7 @@ import Phaser from 'phaser';
 import { music } from './audio';
 
 export type Sfx =
-  | 'hit' | 'hitStrong' | 'hitWeak' | 'miss' | 'faint' | 'heal'
+  | 'hit' | 'hitStrong' | 'hitWeak' | 'hitHeavy' | 'miss' | 'faint' | 'heal'
   | 'throw' | 'open' | 'caught' | 'escape' | 'calm' | 'charge' | 'levelup' | 'peek' | 'encounter'
   | 'rumble' | 'splash' | 'creak' | 'alarm' | 'gust' | 'ring'
   | 'powerOut' | 'bowl' | 'static' | 'pickup';
@@ -53,6 +53,8 @@ const BANK: Record<Sfx, Part[]> = {
   hit: [...pat(0, 0.8), ...wood(300, 0.005, 0.28)],
   // 效果很好／會心一擊：拍大力一點、厚一點，木頭叩兩聲（叩叩）
   hitStrong: [...pat(0, 1, 105), ...wood(330, 0.005, 0.36), ...wood(440, 0.075, 0.3)],
+  // 頭目蓄力的大招打到（v1.1.11 盲測 Gemini 290 秒：石獅仔的大招聽起來太弱）：很低的「咚」＋一團悶悶的低頻、木頭叩兩聲比較低
+  hitHeavy: [...pat(0, 1, 70), noise({ filter: 'lowpass', freq: 220, to: 70, dur: 0.42, vol: 0.85, attack: 0.01 }), ...wood(180, 0.006, 0.4), ...wood(140, 0.09, 0.34)],
   // 效果不好：輕拍紙一下
   hitWeak: [...pat(0, 0.7, 150), noise({ filter: 'bandpass', freq: 2200, q: 1, dur: 0.03, vol: 0.25 })],
   // 沒打中：揮空的「呼」

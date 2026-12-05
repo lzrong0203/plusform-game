@@ -1,0 +1,1 @@
+{"sounds":[{"what":"風聲或海浪聲","loudness":"中等偏大"}],"broken":[{"second":6,"issue":"規律重複得很明顯的循環"}],"variation":"有一點起伏","first_impression":"場景在海邊的海浪聲或是荒野中的大風聲"}

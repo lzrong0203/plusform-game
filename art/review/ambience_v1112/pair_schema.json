@@ -1,0 +1,5 @@
+{"type":"object","properties":{
+ "more_like_storm":{"type":"string","enum":["A","B"]},"storm_why":{"type":"string"},
+ "more_like_static":{"type":"string","enum":["A","B"]},"static_why":{"type":"string"},
+ "nicer_overall":{"type":"string","enum":["A","B"]},"nicer_why":{"type":"string"}},
+ "required":["more_like_storm","storm_why","more_like_static","static_why","nicer_overall","nicer_why"]}

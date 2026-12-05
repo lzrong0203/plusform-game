@@ -60,6 +60,8 @@ export class BattleScene extends Phaser.Scene {
   private habitTag?: { g: Phaser.GameObjects.Graphics; text: Phaser.GameObjects.Text };
   /** 最終戰上次顯示的已擋風次數：變多時小牌子跳一下 */
   private shownBlocked = 0;
+  /** 下一個打到的是蓄力大招（重的聲音） */
+  private heavyNext = false;
   /** 畫面上的擋風格（風颱仔那一場）：開場照狀態，之後只在播到 blocks 事件時改 */
   private blocksShown: { filled: number; of: number } | null = null;
   private phase: 'intro' | 'command' | 'learn' | 'anim' | 'done' = 'intro';
@@ -781,6 +783,8 @@ export class BattleScene extends Phaser.Scene {
           await this.dialog.show([e.text], MSG_AUTO);
           break;
         case 'move': {
+          // 蓄力的大招：打到時用重的聲音、震大一點
+          this.heavyNext = !!data().moves.get(e.moveId)?.charge;
           if (rm) break;
           const s = this.sprites[e.side];
           const dx = e.side === 'player' ? 40 : -40;
@@ -790,14 +794,16 @@ export class BattleScene extends Phaser.Scene {
         case 'damage': {
           // 打擊感（盲測 v0.2.1：沒有特效、閃爍、震動、音效）：閃白、一圈小點噴開、輕輕震一下，效果很好／會心一擊震大一點
           const s = this.sprites[e.side];
-          const strong = e.eff > 1 || e.crit;
-          sfx(this, strong ? 'hitStrong' : e.eff < 1 ? 'hitWeak' : 'hit');
+          const heavy = this.heavyNext && e.side === 'player';
+          this.heavyNext = false;
+          const strong = e.eff > 1 || e.crit || heavy;
+          sfx(this, heavy ? 'hitHeavy' : strong ? 'hitStrong' : e.eff < 1 ? 'hitWeak' : 'hit');
           if (!rm) {
             s.setTintFill(0xffffff);
             this.time.delayedCall(80, () => s.clearTint());
             this.tweens.add({ targets: s, alpha: 0.25, delay: 80, duration: 70, yoyo: true, repeat: 1 });
             this.impact(s, strong);
-            this.cameras.main.shake(strong ? 200 : 110, strong ? 0.008 : 0.0035);
+            this.cameras.main.shake(heavy ? 320 : strong ? 200 : 110, heavy ? 0.012 : strong ? 0.008 : 0.0035);
           }
           await this.animateHp(e.side, e.hp);
           break;

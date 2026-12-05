@@ -33,7 +33,7 @@ import { DIM_BG, OUTLINE, RES, mapZoom, splitCameras, viewSize } from '../ui/vie
 import { dimmedKey, outlinedKey } from '../ui/look';
 import { makeBubble, setActionLabel, showBubble } from '../ui/hints';
 import { kidLine, makePaper, openPage, openPagesRow } from '../ui/page';
-import { leafSwirl, pageFall, partnerBack } from '../ui/morning';
+import { leafSwirl, pageFall, partnerBack, runBack, runToOwner } from '../ui/morning';
 import { StoryCard } from '../ui/card';
 import { areaImages, ensureImages, loadOnly } from '../ui/lazy';
 import { playWind } from '../ui/wind';
@@ -165,6 +165,9 @@ export class OverworldScene extends Phaser.Scene {
   private pageOpen: string | null = null;
   /** 隔天早上從天上飄下來的那張紙（攤開就收掉） */
   private fallen?: Phaser.GameObjects.Image;
+  /** 隔天早上跑去找阿伯的旺來仔、牠從哪裡來（跑回來的那隻就回原位，不然跳回傘裡） */
+  private homeMon?: Phaser.GameObjects.Image;
+  private homeFrom?: { x: number; y: number; stay: boolean };
   /** 最後一張作業落在哪一格（測試用：不能跟阿橘同一格） */
   private pageAt: { x: number; y: number } | null = null;
   /** v1.1 前景：每塊一個反過來的遮罩（人物在物件後面時，蓋到的部分不畫；地圖、雲影、夜色照常） */
@@ -1196,6 +1199,27 @@ export class OverworldScene extends Phaser.Scene {
           await this.emote('cat', 'heart', 1000);
         }
       }
+    } else if (id === 'wanglai_home') {
+      // 旺來仔跑回阿伯身邊（v1.1.11 盲測 Codex：看不到島獸回到主人身邊）。剛好是跑回來的那隻就用牠，不然從傘裡冒出來
+      const uncle = this.npcs.find((n) => n.def.id === 'uncle');
+      const key = session.tex(data().species.get('wanglai')?.art.front ?? '');
+      if (uncle && this.textures.exists(key)) {
+        const mine = this.partnerSpecies === 'wanglai' && this.partner?.active ? this.partner : null;
+        this.homeFrom = mine ? { x: mine.x, y: mine.y, stay: true } : { x: this.hero.sprite.x, y: this.hero.sprite.y, stay: false };
+        this.homeMon = await runToOwner(this, key, mine, this.hero.sprite, uncle.sprite, T);
+        await this.emote('uncle', 'heart', 1000);
+      }
+    } else if (id === 'wanglai_back') {
+      // 阿伯讓牠繼續跟著你：跑回來。原本是跑回來的那隻就站回阿橘旁邊，不然跳回傘裡
+      const m = this.homeMon, from = this.homeFrom;
+      if (m?.active && from) {
+        await runBack(this, m, from, this.hero.sprite);
+        if (!from.stay) {
+          if (reducedMotion()) m.destroy();
+          else await new Promise<void>((r) => this.tweens.add({ targets: m, scale: 0, y: m.y - 10, duration: 260, ease: 'Back.in', onComplete: () => { m.destroy(); r(); } }));
+        }
+      } else this.cameras.main.startFollow(this.hero.sprite, true, 0.2, 0.2, 0, 30);
+      this.homeMon = undefined; this.homeFrom = undefined;
     } else if (id === 'storm') {
       this.nightShow = new NightScene(this, T);
       await this.nightShow.storm(NIGHT_WINDOW, session.map.width * T, session.map.height * T);

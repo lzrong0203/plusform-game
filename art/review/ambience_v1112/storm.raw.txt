@@ -1,0 +1,1 @@
+{"sounds":[{"what":"風聲","loudness":"中等"}],"broken":[{"second":0,"issue":"沒有聽到明顯壞掉的聲音或雜訊"}],"variation":"一陣一陣很明顯","first_impression":"會覺得角色正在高山、雪地或荒野等空曠且風很大的環境裡。"}
