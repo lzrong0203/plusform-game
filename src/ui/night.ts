@@ -33,6 +33,7 @@ function glowTexture(scene: Phaser.Scene) {
 
 export class NightScene {
   private wind?: Phaser.GameObjects.Container;
+  private tvBox?: Phaser.GameObjects.Container;
   private radioBox?: Phaser.GameObjects.Container;
   private radioWave?: Phaser.Tweens.Tween;
 
@@ -58,6 +59,7 @@ export class NightScene {
     const { width } = viewSize(s);
     const W = 340, H = 222;
     const c = s.add.container(width / 2, 24 + H / 2).setScrollFactor(0).setDepth(9000);
+    this.tvBox = c;
     const g = s.add.graphics();
     g.fillStyle(0x000000, 0.25).fillRoundedRect(-W / 2 + 4, -H / 2 + 6, W, H, 18);
     g.fillStyle(0x6b4a2f, 1).fillRoundedRect(-W / 2, -H / 2, W, H, 18);
@@ -196,6 +198,13 @@ export class NightScene {
   /** 窗戶旁邊探出一團小風：跟電視上的颱風一樣逆時針轉 */
   async peek(at: [number, number]) {
     const s = this.scene, T = this.T;
+    // 新聞播完、電視先收上去：小風在窗邊探頭的位置剛好在電視後面（v1.1.5 盲測 Codex：先讀完新聞才知道該找小風；截圖裡小風整個被電視蓋住）
+    const tvBox = this.tvBox;
+    this.tvBox = undefined;
+    if (tvBox) {
+      if (reducedMotion()) tvBox.destroy();
+      else { await tween(s, { targets: tvBox, y: -tvBox.getBounds().height, duration: 320, ease: 'Quad.in' }); tvBox.destroy(); }
+    }
     const c = s.add.container(at[0] * T, at[1] * T).setDepth(at[1] * T + T);
     const g = s.add.graphics();
     drawSwirl(g, 2, 1.3, { color: 0xdfe9f5 });

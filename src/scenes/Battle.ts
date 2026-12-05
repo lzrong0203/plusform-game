@@ -53,6 +53,8 @@ export class BattleScene extends Phaser.Scene {
   private boxes: Record<Side, InfoBox> = {} as never;
   /** 對方的習性狀態（v0.5）：貼在對方體力框下面的小牌子，一直看得到 */
   private habitTag?: { g: Phaser.GameObjects.Graphics; text: Phaser.GameObjects.Text };
+  /** 最終戰上次顯示的已擋風次數：變多時小牌子跳一下 */
+  private shownBlocked = 0;
   private phase: 'intro' | 'command' | 'learn' | 'anim' | 'done' = 'intro';
   private theme!: Theme;
   private bg!: Phaser.GameObjects.Image;
@@ -90,6 +92,7 @@ export class BattleScene extends Phaser.Scene {
     // 場景物件每場戰鬥都是同一個：上一場畫的東西已經被清掉了，留著舊的參照，第二場一 setText 就當掉
     // （v0.5 習性牌子第一版就是這樣：第一場正常，第二場進不了戰鬥）
     this.habitTag = undefined;
+    this.shownBlocked = 0;
     this.daze = undefined;
     this.tremble = null;
     this.calmPulse = false;
@@ -283,7 +286,17 @@ export class BattleScene extends Phaser.Scene {
     }
     const { g, text } = this.habitTag;
     const r = this.boxes.enemy.rect;
+    // 最終戰的進度（已擋風 1／3）用一般字級，擋住一次就跳一下（v1.1.5 盲測 Codex：體力還是滿的，小字的進度一眼看不出來）
+    const spin = this.st.habit?.id === 'spin' ? this.st.habit : null;
+    text.setFontSize(spin ? t.fontSize : t.smallSize);
     text.setText(label).setVisible(true);
+    const blocked = spin?.blocked ?? 0;
+    if (blocked > this.shownBlocked && !reducedMotion()) {
+      this.tweens.killTweensOf(text);
+      text.setScale(1);
+      this.tweens.add({ targets: text, scale: 1.18, duration: 160, yoyo: true, repeat: 1, ease: 'Sine.inOut' });
+    }
+    this.shownBlocked = blocked;
     const w = text.width + 32, h = t.smallSize + 18, y = r.y + r.h + 6;
     g.clear().setVisible(true);
     drawPanel(g, t, r.x, y, w, h);
