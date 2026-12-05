@@ -315,6 +315,8 @@ export class Menu {
   /** 游標移到第 i 個 */
   /** 自動試玩用：每一項的字和能不能選 */
   get entries() { return this.items.map((x) => ({ label: x.label, sub: x.sub ?? '', disabled: !!x.disabled })); }
+  /** 選單框的位置（框太矮會加高、往上移；測試用） */
+  get box() { return { ...this.rect }; }
 
   setIndex(i: number) {
     this.index = Math.max(0, Math.min(this.items.length - 1, i));

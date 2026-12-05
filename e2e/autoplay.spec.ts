@@ -846,9 +846,11 @@ test('招式滿了要學新招：寫出新招的屬性和威力，選一招忘�
   expect(seen, '先講要學的新招多強').toContain('想學一陣風（風　威力 40）');
   const items = (await snap(page)).menuItems!;
   expect(items.map((m) => m.label)).toEqual(['撞一下', '瞪你喔', '貓貓拳', '理毛', '不學一陣風']);
-  expect(items[4].sub, '最後一項寫新招').toBe('新招：風　威力 40');
+  expect(items[4].sub, '最後一項寫新招的屬性和威力').toBe('風　威力 40');
   expect(items[3].sub, '舊招照樣寫屬性和威力').toBe('平　威力 —');
-  await tap(page, 'down'); await tap(page, 'right'); // 理毛（第二排右邊）
+  await tap(page, 'down'); // 理毛（三欄：第二排第一個）
+  const box = (await pf(page, 'menuRect')) as { y: number } | null;
+  if (box) expect(box.y, '選單沒有往上長').toBeGreaterThanOrEqual(440);
   await tap(page, 'confirm');
   await expect.poll(async () => (await snap(page)).dialog ?? '', { timeout: 10000 }).toContain('忘掉了理毛，學會了一陣風');
   await fightToEnd(page);

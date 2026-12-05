@@ -872,9 +872,10 @@ export class BattleScene extends Phaser.Scene {
     const info = `${d.types.get(mv.type)!.name}　威力 ${mv.power || '—'}`;
     await this.dialog.show([`${displayName(m)}想學${name}（${info}），可是已經會四招了。`, '要忘掉哪一招？'], 0);
     const pick = await new Promise<number | null>((resolve) => {
-      const items = [...m.moves.map((s) => ({ label: d.moves.get(s.id)!.name, sub: `${d.types.get(d.moves.get(s.id)!.type)!.name}　威力 ${d.moves.get(s.id)!.power || '—'}` })), { label: `不學${name}`, sub: `新招：${info}` }];
+      const items = [...m.moves.map((s) => ({ label: d.moves.get(s.id)!.name, sub: `${d.types.get(d.moves.get(s.id)!.type)!.name}　威力 ${d.moves.get(s.id)!.power || '—'}` })), { label: `不學${name}`, sub: info }]; // 跟上面四招同一種寫法（「新招：」在最小的手機上會被縮小）
       const build = () => {
-        const menu = new Menu(this, this.theme, items, this.wideRect(), 2);
+        // 三欄：五項排成兩列，框不用往上長、不會蓋到自己這隻的體力框（兩欄要三列，手機上會往上長）
+        const menu = new Menu(this, this.theme, items, this.wideRect(), 3);
         this.setMenu(menu);
         this.phase = 'learn';
         menu.onSelect = (i) => resolve(i < m.moves.length ? i : null);
