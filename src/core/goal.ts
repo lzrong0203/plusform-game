@@ -6,13 +6,17 @@ import type { GameState } from './game';
 export function goal(g: GameState, mapId: string): string | null {
   const f = g.flags;
   if (!f.introSeen) return null;
-  if (!f.page1) return '找被風吹走的作業：阿嬤說有一張飄到左邊去了';
-  if (!f.beat_ming) return '往右邊走，到竹林小路看看';
-  if (!f.page2) return '竹林小路上還有一張作業';
-  if (!f.beat_lion) return '阿明說怪風往廟埕跑了：穿過竹林小路，一直往右走';
-  if (!f.day2) return null;
+  // 先看劇情走到哪一章；第一天漏撿的作業不擋主線，另外列在 missingPages（v1.1 Codex review：漏撿第二張，第二天、破關後都還叫你去竹林）
+  if (!f.day2) {
+    if (!f.beat_ming) return f.page1 ? '往右邊走，到竹林小路看看' : '找被風吹走的作業：阿嬤說有一張飄到左邊去了';
+    if (!f.beat_lion) return f.page2 ? '阿明說怪風往廟埕跑了：穿過竹林小路，一直往右走' : '竹林小路上還有一張作業';
+    return null;
+  }
   if (!f.page4) {
     if (mapId !== 'mountain_tea') return '山上的山泉乾掉了：坐阿伯的小貨車上山（村子的榕樹下）';
+    // 隊伍裡有土豆仔、或跟工寮借到了：回坍方那裡（條件跟 scripts.json 的 rockfall 一樣）
+    const peanut = f.borrowed_peanut || [...g.party, ...g.storage].some((m) => m.species === 'peanut');
+    if (!f.rockfall_cleared && peanut) return '帶著土豆仔回到坍方的地方，讓牠鑽過去';
     if (!f.rockfall_cleared) return '路被坍方堵住了：找會鑽洞的島獸（工寮那邊好像有什麼在動）';
     if (!f.spring_on) return '茶園的山泉乾掉了：到左上方的泉眼看看';
     return '往山頂走';
@@ -25,6 +29,14 @@ export function goal(g: GameState, mapId: string): string | null {
   }
   if (!f.finished) return null;
   return '颱風過去了。可以到處逛逛，找還沒遇過的島獸';
+}
+
+/** 第一天漏撿的作業（劇情已經往下走了才列）：作業 page3、page5 是劇情給的，page4 不撿就去不了漁港 */
+export function missingPages(g: GameState): string | null {
+  const f = g.flags, miss: string[] = [];
+  if (f.beat_ming && !f.page1) miss.push('村子（阿嬤家左邊）');
+  if (f.beat_lion && !f.page2) miss.push('竹林小路');
+  return miss.length ? `還有作業沒撿：${miss.join('、')}` : null;
 }
 
 /** 零用錢：撿到、還沒還的東西（v1.1，docs/design/v11_零用錢.md） */

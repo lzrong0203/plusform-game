@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { goal, toReturn } from '../src/core/goal';
+import { goal, missingPages, toReturn } from '../src/core/goal';
 import { newGame } from '../src/core/game';
 import { makeRng } from '../src/core/rng';
 import { MAPS, START_MAP } from '../src/core/world';
@@ -47,5 +47,26 @@ describe('選單的「接下來」', () => {
       k.flags[f] = true;
     }
     for (const s of all) expect(s.length, s).toBeLessThanOrEqual(44);
+  });
+
+  // v1.1 Codex review：漏撿第一天的作業，主線提示不能停在第一天；借到土豆仔要指回坍方
+  it('漏撿作業不擋主線，另外列出來', () => {
+    const h = newGame(MAPS[START_MAP], makeRng(2));
+    for (const k of ['introSeen', 'beat_ming', 'beat_lion', 'page3']) h.flags[k] = true;
+    expect(missingPages(h)).toBe('還有作業沒撿：村子（阿嬤家左邊）、竹林小路');
+    h.flags.day2 = true;
+    expect(goal(h, 'village_road')).toContain('上山');
+    h.flags.page1 = true;
+    expect(missingPages(h)).toBe('還有作業沒撿：竹林小路');
+    h.flags.finished = true; h.flags.page4 = true; h.flags.calm_fengtai = true;
+    expect(goal(h, 'village_road')).toContain('逛逛');
+  });
+
+  it('借到土豆仔、隊伍裡有土豆仔：指回坍方', () => {
+    const h = newGame(MAPS[START_MAP], makeRng(3));
+    for (const k of ['introSeen', 'page1', 'beat_ming', 'page2', 'beat_lion', 'day2']) h.flags[k] = true;
+    expect(goal(h, 'mountain_tea')).toContain('會鑽洞');
+    h.flags.borrowed_peanut = true;
+    expect(goal(h, 'mountain_tea')).toContain('坍方的地方');
   });
 });

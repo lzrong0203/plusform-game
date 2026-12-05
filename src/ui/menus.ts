@@ -1,11 +1,10 @@
 // 地圖上的選單：暫停選單、隊伍、背包、商店、學新招。都用 widgets 的 Menu 疊起來，按取消一層一層退回。
 import Phaser from 'phaser';
 import { data } from '../core/data';
-import { kinsoku } from '../core/kinsoku';
 import type { GameState } from '../core/game';
 import { displayName, maxHp, type Mon } from '../core/monster';
 import { drawPanel, textStyle, type Theme } from '../theme';
-import { Menu, uiOffset, type MenuItem } from './widgets';
+import { laidOut, Menu, uiOffset, type MenuItem } from './widgets';
 
 type Rect = { x: number; y: number; w: number; h: number };
 
@@ -31,9 +30,9 @@ export class MenuStack {
   }
 
   /** start：游標一開始停在第幾項（回到上一層時停在剛剛選的那項） */
-  ask(items: MenuItem[], rect: Rect, cols = 1, start = 0): Promise<number | null> {
+  ask(items: MenuItem[], rect: Rect, cols = 1, start = 0, intro = ''): Promise<number | null> {
     return new Promise((resolve) => {
-      const m = new Menu(this.scene, this.theme, items, rect, cols);
+      const m = new Menu(this.scene, this.theme, items, rect, cols, intro);
       if (start) m.setIndex(start);
       m.container.setDepth(1100 + this.stack.length * 10);
       const done = (v: number | null) => {
@@ -74,8 +73,10 @@ export class InfoPanel {
 export class NotePanel {
   private c: Phaser.GameObjects.Container;
   constructor(private scene: Phaser.Scene, theme: Theme, x: number, y: number, w: number, lines: string[]) {
+    // 先開自動換行量寬、排好行，再關掉自動換行顯示（不然剛好滿寬的行會多一行空白，見 laidOut）
     const t = scene.add.text(x + 20, y + 14, '', { ...textStyle(theme, theme.smallSize + 2), wordWrap: { width: w - 40, useAdvancedWrap: true } });
-    t.setText(lines.map((l) => kinsoku(l, (r) => t.getWrappedText(r))).join('\n'));
+    const laid = lines.map((l) => laidOut(t, l)).join('\n');
+    t.setWordWrapWidth(null).setText(laid);
     const g = scene.add.graphics();
     drawPanel(g, theme, x, y, w, Math.ceil(t.height) + 28);
     this.c = scene.add.container(0, 0, [g, t]).setDepth(1090).setScrollFactor(0, 0, true);
