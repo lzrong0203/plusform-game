@@ -1259,6 +1259,8 @@ export class OverworldScene extends Phaser.Scene {
       const i = await this.menus.ask(items, { x: b.right - 260, y: 84, w: 260, h: voice.offered ? 440 : 390 }, 1, last, first ? lines.join('。') : '');
       first = false;
       if (i !== null) last = i;
+      // 看隊伍、背包、作業的時候先收起「接下來」：作業紙會蓋住它的左半邊，字切一半很亂（v1.1 錄影）
+      note?.setVisible(i !== 0 && i !== 1 && !(i === 2 && got));
       if (i === 0) await this.partyScreen();
       else if (i === 1) await this.bagScreen();
       else if (i === 2) {
@@ -1271,6 +1273,7 @@ export class OverworldScene extends Phaser.Scene {
       else if (i === 4) music.setMuted(this, !music.muted);
       else if (i === 5 && voice.offered) voice.cycle();
       else break;
+      note?.setVisible(true);
       panel.set(info());
     }
     panel.destroy();
