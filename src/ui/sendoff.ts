@@ -95,6 +95,7 @@ export class SendOff {
     const k = Math.min(W / this.W, H / this.H);
     this.root.setScale(k).setPosition((W - this.W * k) / 2, (H - this.H * k) / 2);
     this.backdrop?.setSize(W, H);
+    this.placePrompt();
     if (this.rain) {
       const old = this.rain;
       stopRain(sc, old);
@@ -103,6 +104,13 @@ export class SendOff {
       this.objs = this.objs.filter((o) => o !== old);
       if (this.rain) this.objs.push(this.rain);
     }
+  }
+
+  /** 放線提示：送別畫面座標的 (W/2, H×0.12)，換成畫面座標 */
+  private placePrompt() {
+    const r = this.root, p = this.prompt;
+    if (!p?.active || !r?.active) return;
+    p.setScale(r.scaleX).setPosition(r.x + (this.W / 2) * r.scaleX, r.y + this.H * 0.12 * r.scaleY);
   }
 
   /** 背景圖上的點 → 畫面座標 */
@@ -231,17 +239,37 @@ export class SendOff {
     const sc = this.scene;
     this.stage = 'line';
     this.tied = true;
-    const label = isTouch() ? '按 A 放線' : '按 Z 或空白鍵放線';
-    const t = sc.add.text(0, 0, label, { fontFamily: 'Huninn, sans-serif', fontSize: '28px', color: '#fff6d8', resolution: RES * 2 }).setOrigin(0.5);
+    // 「點一下」：不是按住、不是連點；下面一排線圈，每放一段少一圈，最後一段寫「放手」
+    // （v1.1.7 盲測 Codex 圖 32、33：兩張隔 26 秒提示都一樣，不知道還要按幾下、哪一下線會脫手）
+    const key = isTouch() ? 'A' : 'Z 或空白鍵';
+    const t = sc.add.text(0, -14, `點一下 ${key} 放線`, { fontFamily: 'Huninn, sans-serif', fontSize: '28px', color: '#fff6d8', resolution: RES * 2 }).setOrigin(0.5);
     const g = sc.add.graphics();
-    g.fillStyle(0x1d2633, 0.8).fillRoundedRect(-t.width / 2 - 18, -t.height / 2 - 8, t.width + 36, t.height + 16, 18);
-    this.prompt = this.add(sc.add.container(this.W / 2, this.H * 0.12, [g, t]), 30);
+    const coils = sc.add.graphics();
+    const paint = () => {
+      const w = Math.max(t.width, PULLS * 30) + 40, top = -14 - t.height / 2 - 8, h = t.height + 50;
+      g.clear().fillStyle(0x1d2633, 0.8).fillRoundedRect(-w / 2, top, w, h, 18);
+      coils.clear();
+      const left = PULLS - this.pulls;
+      for (let i = 0; i < PULLS; i++) {
+        const x = (i - (PULLS - 1) / 2) * 30, y = t.height / 2 + 10;
+        if (i < left) coils.fillStyle(0xf4ecd8, 1).fillCircle(x, y, 9).lineStyle(2, 0xb9a77c, 1).strokeCircle(x, y, 5);
+        else coils.lineStyle(2, 0xf4ecd8, 0.35).strokeCircle(x, y, 9);
+      }
+    };
+    paint();
+    // 放在雨的上面（雨在 DEPTH + 20，整個送別畫面的 root 在雨下面），雨絲不要劃過提示字
+    // 不在 root 裡，位置、大小照 root 的縮放自己算（fit() 也會跟著調）
+    this.prompt = sc.add.container(0, 0, [g, coils, t]).setScrollFactor(0).setDepth(DEPTH + 40);
+    this.objs.push(this.prompt);
+    this.placePrompt();
     if (!reducedMotion()) sc.tweens.add({ targets: this.prompt, alpha: 0.7, duration: 800, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     this.tapZone = this.add(sc.add.zone(0, 0, this.W, this.H).setOrigin(0), 50);
     this.tapZone.setInteractive().on('pointerdown', () => this.pull());
     announce(`你和阿明一起抓著線。按確認鍵，或點一下畫面，放一段線。總共放 ${PULLS} 段。`);
     while (this.pulls < PULLS) {
       if (this.pulls > 0) announce(`傘往上飛了一段。還要放 ${PULLS - this.pulls} 段。`);
+      if (this.pulls === PULLS - 1) t.setText(`最後一段：點一下 ${key} 放手`);
+      paint();
       this.waiting = true;
       await new Promise<void>((r) => { this.resolvePull = r; });
       this.waiting = false;
@@ -324,19 +352,26 @@ export class SendOff {
     if (!g?.active) return;
     g.clear();
     if (!this.tied || !this.umb.visible) return;
-    g.lineStyle(2.5, 0xf4ecd8, 0.95);
     let a = this.hand;
     // 兩個人一起拉：主角手上到阿明手上那段是緊的（線放完、被拉走以後就不畫這段）
     if (this.mingHand && this.stage !== 'far') {
-      g.lineBetween(a.x, a.y, this.mingHand.x, this.mingHand.y);
+      g.lineStyle(2.5, 0xf4ecd8, 0.95).lineBetween(a.x, a.y, this.mingHand.x, this.mingHand.y);
       a = this.mingHand;
     }
     const b = { x: this.umb.x, y: this.umb.y - 4 * this.umb.scale };
-    // 線垂下來一點：越拉越緊
-    const sag = 50 * (1 - this.pulls / PULLS) + 8;
-    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 + sag;
-    const curve = new Phaser.Curves.QuadraticBezier(new Phaser.Math.Vector2(a.x, a.y), new Phaser.Math.Vector2(mx, my), new Phaser.Math.Vector2(b.x, b.y));
-    curve.draw(g, 24);
+    // 線垂下來一點：越拉越緊。被風吹著一直輕輕抖（v1.1.7 盲測 Gemini：一條筆直的白線，看起來像程式畫的）
+    const sag = 50 * (1 - this.pulls / PULLS) + 14;
+    const tt = this.scene.time.now / 1000;
+    const wob = reducedMotion() ? 0 : Math.sin(tt * 5.3) * 7 + Math.sin(tt * 8.7 + 1) * 3;
+    const V = Phaser.Math.Vector2;
+    const p1 = new V(a.x + (b.x - a.x) / 3, a.y + (b.y - a.y) / 3 + sag + wob);
+    const p2 = new V(a.x + (b.x - a.x) * 2 / 3, a.y + (b.y - a.y) * 2 / 3 + sag * 0.55 - wob * 0.8);
+    const curve = new Phaser.Curves.CubicBezier(new V(a.x, a.y), p1, p2, new V(b.x, b.y));
+    // 底下一條淡的影子線，讓線有一點粗細不勻的手感
+    g.lineStyle(4, 0x6b5a3e, 0.25);
+    curve.draw(g, 32);
+    g.lineStyle(2.2, 0xf4ecd8, 0.95);
+    curve.draw(g, 32);
   }
 
   /** 換地圖前收掉（場景重開時也會一起清掉，這裡是保險） */

@@ -3,6 +3,9 @@ import Phaser from 'phaser';
 import { session } from '../session';
 import { flatCamera, RES, viewSize } from '../ui/view';
 import { bootFiles } from '../ui/lazy';
+import { drawSwirl } from '../ui/page';
+import { reducedMotion } from '../input';
+import { GAME_NAME } from '../version';
 
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -11,12 +14,23 @@ export class BootScene extends Phaser.Scene {
 
   preload() {
     flatCamera(this);
+    document.documentElement.classList.add('booting');
     const { width, height } = viewSize(this);
+    // 作業紙的米色底＋遊戲名＋作業角落那種鉛筆小漩渦在轉
+    // （v1.1.7 盲測 Gemini：載入畫面是生硬的純黑底加小字；12/08 Short 上架後，觀眾點進來第一眼就是這個）
+    const cx = width / 2, cy = height / 2;
+    this.add.rectangle(0, 0, width, height, 0xf1e6cc).setOrigin(0);
+    this.add.text(cx, cy - 96, GAME_NAME, { fontFamily: 'Huninn, sans-serif', fontSize: '52px', color: '#4a3a26', resolution: RES }).setOrigin(0.5);
+    const sw = this.add.graphics().setPosition(cx, cy - 8);
+    drawSwirl(sw, 3, 1.1, { color: 0x5f7590 });
+    if (!reducedMotion()) this.tweens.add({ targets: sw, angle: -360, duration: 2400, repeat: -1 });
+    const label = this.add.text(cx, cy + 82, '載入中……', { fontFamily: 'Huninn, sans-serif', fontSize: '22px', color: '#6b5a3e', resolution: RES }).setOrigin(0.5);
     const bar = this.add.graphics();
-    const label = this.add.text(width / 2, height / 2 - 40, '載入中……', { fontFamily: 'Huninn, sans-serif', fontSize: '24px', color: '#f3ecdc', resolution: RES }).setOrigin(0.5);
-    this.load.on('progress', (p: number) => {
-      bar.clear().fillStyle(0xf2c14e).fillRect(width / 2 - 200, height / 2, 400 * p, 12).lineStyle(2, 0xf3ecdc).strokeRect(width / 2 - 200, height / 2, 400, 12);
-    });
+    const bw = 320, by = cy + 44;
+    const paint = (p: number) => bar.clear().fillStyle(0xe0d0a8).fillRoundedRect(cx - bw / 2, by, bw, 12, 6)
+      .fillStyle(0xd99a2b).fillRoundedRect(cx - bw / 2, by, Math.max(12, bw * p), 12, 6);
+    paint(0);
+    this.load.on('progress', paint);
     this.load.on('complete', () => label.destroy());
     // 正式版的大圖（地圖、戰鬥背景、插畫、作業頁、前景）等用到才載（src/ui/lazy.ts：iPhone 一次全載會被 Safari 關掉重開）
     for (const s of session.sets) {
@@ -33,6 +47,7 @@ export class BootScene extends Phaser.Scene {
       for (const name of Object.keys(s.files)) this.textures.get(`${s.key}:${name}`).setFilter(Phaser.Textures.FilterMode.NEAREST);
     }
     makeUmbrella(this);
+    document.documentElement.classList.remove('booting');
     this.scene.start(new URLSearchParams(location.search).has('skiptitle') ? 'overworld' : 'title');
   }
 }

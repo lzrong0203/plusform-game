@@ -163,6 +163,8 @@ html.credits .dpad, html.credits .menu-btn, html.credits .ab .b { visibility: hi
 html.cinema .dpad, html.cinema .menu-btn, html.cinema .ab .b { visibility: hidden; }
 /* 標題：只收方向鍵和 B；右上角「選單」留著（全螢幕、加入主畫面的說明都在裡面；12/05 Codex review） */
 html.on-title .dpad, html.on-title .ab .b { visibility: hidden; }
+/* 載入中：還不能操作，按鍵和選單先不出來（載入畫面是米色紙底，灰色的鍵浮在上面很雜） */
+html.booting .pad, html.booting .menu-btn { visibility: hidden; }
 .dpad .cross { fill: rgba(16, 22, 19, 0.32); stroke: rgba(255, 255, 255, 0.55); stroke-width: 1.6; }
 .dpad .hl { fill: rgba(255, 255, 255, 0.34); opacity: 0; }
 .dpad .hl.on { opacity: 1; }

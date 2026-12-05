@@ -666,5 +666,5 @@ function calmHint(st: BattleState, bag: Record<string, number>, ev: BattleEvent[
   if (!Object.entries(bag).some(([id, n]) => n > 0 && d.items.get(id)?.kind === 'capture')) return;
   st.calmHinted = true;
   ev.push({ t: 'calm' });
-  ev.push({ t: 'msg', text: `${displayName(em, d)}好像沒那麼害怕了。現在撐傘，牠可能會躲進來！` });
+  ev.push({ t: 'msg', text: `${displayName(em, d)}好像沒那麼害怕了。現在從「道具」撐傘，牠可能會躲進來！` });
 }

@@ -69,6 +69,17 @@ export class SummitScene {
 
   constructor(private scene: Phaser.Scene, private T: number) {}
 
+  /** 過場要看的東西（小風、罩著牠的傘）在世界座標的範圍：對話框不要蓋住（v1.1.7 盲測 Codex：「小風在傘下哇一聲哭了」只露出一雙鞋） */
+  focus(): Phaser.Geom.Rectangle | undefined {
+    const w = this.wind;
+    if (!w?.active || !w.visible) return undefined;
+    // 漩渦是程式畫的（Graphics 沒有大小），自己算：drawSwirl 第 2 級半徑 18，放大 1.7 倍，再留一點邊
+    const R = 18 * 1.7 * Math.max(0.55, w.scale) + 10;
+    const r = new Phaser.Geom.Rectangle(w.x - R, w.y - R, R * 2, R * 2);
+    if (this.umbrella?.active) Phaser.Geom.Rectangle.Union(r, this.umbrella.getBounds(), r);
+    return r;
+  }
+
   /** 鏡頭移到山頂那團小風（at：格子座標），小風冒出來在轉 */
   async look(at: [number, number]) {
     const s = this.scene, T = this.T, cam = s.cameras.main;
