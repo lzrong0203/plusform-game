@@ -1,0 +1,70 @@
+{
+ "source": "gemini",
+ "file": "v13/gemini/map_lighthouse_2.png",
+ "asset": "map",
+ "style": "ehon",
+ "body": "map_lighthouse",
+ "auto": [
+  {
+   "kind": "map",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v13/gemini/map_lighthouse_2.png",
+   "pass": false,
+   "reasons": [
+    "15 格錯位（可走／不可走看反、旁邊也沒有那類東西）：(15,1) 該是燈的機器卻像地板、(10,2) 該是地板卻像塔外、(4,3) 該是塔牆卻像地板、(11,4) 該是地板卻像塔牆、(4,10) 該是塔牆卻像地板、(5,14) 該是桌子卻像樓梯"
+   ],
+   "tile_match": 0.868,
+   "edge_flips": 15,
+   "hard_flips": 15,
+   "hard": [
+    "15,1:燈的機器->地板",
+    "10,2:地板->塔外",
+    "4,3:塔牆->地板",
+    "11,4:地板->塔牆",
+    "4,10:塔牆->地板",
+    "5,14:桌子->樓梯",
+    "11,15:地板->塔外",
+    "1,17:塔外->地板",
+    "5,18:地板->燈的機器",
+    "4,20:塔牆->地板",
+    "16,20:塔牆->地板",
+    "14,21:樓梯->燈的機器",
+    "6,22:木箱->地板",
+    "16,28:塔牆->地板",
+    "10,29:地板->塔外"
+   ]
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "繩索與浮標直接置於地板而非掛在牆面",
+   "中央立柱結構與平面規劃圖的雙柱標記略有出入"
+  ],
+  "verdict": "keep",
+  "one_line": "手繪質感溫暖且氛圍到位，佈局高度貼合規劃，微調地板雜物即可直接使用。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 3,
+  "style_fit": 4,
+  "game_ready": 2,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "底層入口明顯寬於配置圖的一格，兩段樓梯的側緣也超出預定格位。",
+   "守塔人房左下的繩圈和浮標攤在可行走的地板上。",
+   "守塔人房牆上的雨衣色黃又亮，手機畫面上容易和黃雨衣主角混淆。",
+   "頂層齒輪和機箱的輪廓線偏黑、偏硬，削弱了色鉛筆的柔和感。"
+  ],
+  "verdict": "maybe",
+  "one_line": "窗外的浪花和桌上的油燈讓燈塔有了風雨將至的氣氛，但入口與樓梯須對齊碰撞格，繩圈和浮標也須移回牆上。"
+ }
+}

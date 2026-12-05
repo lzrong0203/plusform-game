@@ -1,0 +1,74 @@
+{
+ "source": "gemini",
+ "file": "v13/gemini/map_lighthouse_1.png",
+ "asset": "map",
+ "style": "ehon",
+ "body": "map_lighthouse",
+ "auto": [
+  {
+   "kind": "map",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v13/gemini/map_lighthouse_1.png",
+   "pass": false,
+   "reasons": [
+    "19 格錯位（可走／不可走看反、旁邊也沒有那類東西）：(4,1) 該是塔牆卻像地板、(5,1) 該是燈的機器卻像地板、(7,1) 該是燈的機器卻像地板、(8,1) 該是燈的機器卻像地板、(13,8) 該是地板卻像木箱、(20,8) 該是塔外卻像地板"
+   ],
+   "tile_match": 0.866,
+   "edge_flips": 18,
+   "hard_flips": 19,
+   "hard": [
+    "4,1:塔牆->地板",
+    "5,1:燈的機器->地板",
+    "7,1:燈的機器->地板",
+    "8,1:燈的機器->地板",
+    "13,8:地板->木箱",
+    "20,8:塔外->地板",
+    "4,10:塔牆->地板",
+    "9,10:塔牆->地板",
+    "15,10:塔牆->地板",
+    "16,10:塔牆->地板",
+    "5,14:桌子->樓梯",
+    "11,15:地板->塔外",
+    "1,17:塔外->地板",
+    "5,21:木箱->地板",
+    "14,21:樓梯->燈的機器",
+    "6,22:木箱->地板",
+    "20,24:塔外->地板",
+    "16,27:塔牆->地板",
+    "10,29:地板->燈的機器"
+   ]
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "頂層左上角繩索置於走道地面上，未依指示完全掛於牆面",
+   "中層與底層中央立柱與規劃圖的雙圓標示略有差異"
+  ],
+  "verdict": "keep",
+  "one_line": "手繪繪本風格細緻且光影掌握得宜，高度符合網格與美術設定要求。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 3,
+  "style_fit": 4,
+  "game_ready": 2,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "底層入口與頂層陽台門都比配置圖的一格門位寬出一倍以上。",
+   "頂層左側的繩圈與浮標放在可走地板上，應掛回牆面。",
+   "頂層南牆前多了一張長凳，占用配置圖留空的走道。",
+   "頂層兩座機組都比配置圖寬，齒輪的深色硬線也比其他家具搶眼。"
+  ],
+  "verdict": "reject",
+  "one_line": "浪花與桌邊油燈營造出颱風前的靜謐感，但門寬和頂層走道未對齊碰撞格，無法直接上線。"
+ }
+}
