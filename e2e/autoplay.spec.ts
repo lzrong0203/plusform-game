@@ -22,7 +22,18 @@ type Game = { map: string; x: number; y: number; money: number; pending?: string
 
 const pf = <T = unknown>(page: Page, fn: string, ...args: unknown[]) =>
   page.evaluate(([f, a]) => { const h = (window as any).__pf; return h ? h[f as string](...(a as unknown[])) : null; }, [fn, args] as const) as Promise<T>;
-const snap = (page: Page) => pf<Snap>(page, 'snapshot');
+/**
+ * 遊戲畫面的狀態。換場景時大圖用到才載（src/ui/lazy.ts，12/05 iPhone 記憶體），載入的那一下沒有場景在跑、拿到 null：
+ * 等它載完（最多 5 秒）。有場景在跑但沒有 snapshot（標題、片尾）就直接回 null。
+ */
+const snap = async (page: Page): Promise<Snap> => {
+  for (let i = 0; i < 50; i++) {
+    const s = await pf<Snap>(page, 'snapshot');
+    if (s !== null || (await pf(page, 'scene'))) return s;
+    await page.waitForTimeout(100);
+  }
+  return null as unknown as Snap;
+};
 const game = (page: Page) => pf<Game>(page, 'game');
 
 async function waitScene(page: Page, name: string, timeout = 20000) {
@@ -366,7 +377,8 @@ test('廟埕：廟公補血、石獅仔頭目戰、第三張作業、天黑回�
   // 第三張作業之後：三張作業並排（v0.3），漩渦一張一張浮出來，再講一句
   // v0.5：接著天黑回阿嬤家（中場）：天黑、電視、窗邊的小風、阿橘追過去，然後天亮
   let sawRow = false;
-  for (let i = 0; i < 200 && !((await snap(page)).dialog ?? '').includes('天亮了'); i++) {
+  // 換地圖時下一張地圖用到才載（src/ui/lazy.ts），載入的那一下 snap 是 null
+  for (let i = 0; i < 200 && !((await snap(page))?.dialog ?? '').includes('天亮了'); i++) {
     const c = (await snap(page))?.cutscene;
     if (c === 'pages') sawRow = true;
     await tap(page, 'confirm'); await page.waitForTimeout(110);
@@ -1500,4 +1512,46 @@ test('說話聲：看不懂的網址參數、以前記的開關都當作沒寫�
   const ks = (await pf<{ k: string }[]>(page, 'audioEvents')).map((e) => e.k);
   expect(ks, '第二句的碗筷聲也響').toContain('bowl');
   expect(ks.some((k) => k.startsWith('vo_')), '說話聲關著不念').toBe(false);
+});
+
+// 12/05 Steve 用 iPhone Safari 打開「一直閃，還沒按開始」：一開始全載 97 張圖（解開約 250 MB），Safari 關掉分頁自動重開。
+// 大圖改成用到才載（src/ui/lazy.ts）：標題畫面只有小圖；換地圖放掉上一張；打完仗回地圖不用重載
+test('大圖用到才載：標題畫面只載小圖、換地圖放掉上一張、戰鬥跟地圖共用', async ({ page }) => {
+  await page.goto('/?new=1&seed=5');
+  await waitScene(page, 'title');
+  const t0 = await pf<{ mb: number }>(page, 'textureMB');
+  expect(t0.mb, '標題畫面').toBeLessThan(40);
+  expect(await pf<string[]>(page, 'lazyLoaded')).toEqual([]);
+  await page.goto('/?new=1&skiptitle=1&seed=5');
+  await waitScene(page, 'overworld');
+  await waitIntro(page);
+  await clearDialog(page);
+  await waitFree(page);
+  let lazy = await pf<string[]>(page, 'lazyLoaded');
+  expect(lazy).toContain('map_village');
+  expect(lazy).toContain('battlebg_field');
+  expect(lazy.some((k) => k.startsWith('map_') && k !== 'map_village'), '別張地圖還沒載').toBe(false);
+  expect((await pf<{ mb: number }>(page, 'textureMB')).mb, '村子').toBeLessThan(90);
+  // 戰鬥：背景已經在，地圖也留著
+  await goTo(page, 12, 8);
+  await pf(page, 'forceEncounter');
+  await stepIntoGrass(page);
+  await waitScene(page, 'battle');
+  lazy = await pf<string[]>(page, 'lazyLoaded');
+  expect(lazy).toEqual(expect.arrayContaining(['map_village', 'battlebg_field']));
+  await runAway(page);
+  await waitScene(page, 'overworld');
+  await waitFree(page);
+  // 換到山上：村子的地圖、戰鬥背景、前景放掉
+  await warp(page, 'mountain_tea', 11, 28);
+  lazy = await pf<string[]>(page, 'lazyLoaded');
+  expect(lazy).toEqual(expect.arrayContaining(['map_mountain_tea', 'battlebg_mountain_tea']));
+  expect(lazy.filter((k) => (k.includes('village') && !k.startsWith('diary_')) || k === 'battlebg_field'), '村子的地圖、前景、戰鬥背景放掉了（作業頁留著，選單隨時能看）').toEqual([]);
+  expect((await pf<{ mb: number }>(page, 'textureMB')).mb, '山上').toBeLessThan(100);
+  expect((await snap(page)).map).toBe('mountain_tea');
+  // 配樂：解開一首 21–35 MB，快取最多留 3 首（村子、戰鬥、山上都放過了）
+  await expect.poll(() => pf<string>(page, 'bgm'), { timeout: 15000 }).toBe('bgm_mountain');
+  const tracks = await pf<string[]>(page, 'tracks');
+  expect(tracks.length, `配樂快取：${tracks.join('、')}`).toBeLessThanOrEqual(3);
+  expect(tracks).toContain('bgm_mountain');
 });

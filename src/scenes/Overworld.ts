@@ -35,6 +35,7 @@ import { makeBubble, setActionLabel, showBubble } from '../ui/hints';
 import { kidLine, makePaper, openPage, openPagesRow } from '../ui/page';
 import { leafSwirl, pageFall, partnerBack } from '../ui/morning';
 import { StoryCard } from '../ui/card';
+import { areaImages, loadOnly } from '../ui/lazy';
 import { playWind } from '../ui/wind';
 import { announce } from '../ui/announce';
 import { rgbOf, windWipe } from '../ui/transition';
@@ -168,6 +169,11 @@ export class OverworldScene extends Phaser.Scene {
 
   constructor() {
     super('overworld');
+  }
+
+  /** 這一區的大圖（地圖、前景、作業頁…）用到才載，別區的放掉（src/ui/lazy.ts） */
+  preload() {
+    loadOnly(this, areaImages());
   }
 
   create(d: OverworldData = {}) {
@@ -899,7 +905,8 @@ export class OverworldScene extends Phaser.Scene {
     saveGame();
     const go = () => this.scene.restart({ arrive: true } satisfies OverworldData);
     if (reducedMotion()) go();
-    else { this.cameras.main.fadeOut(220, 0, 0, 0); this.cameras.main.once('camerafadeoutcomplete', go); }
+    // 淡出成畫面底色（main.ts 的 #1f2d26）：下一張地圖用到才載（src/ui/lazy.ts），載入的那一下不會從黑色跳成深綠
+    else { this.cameras.main.fadeOut(220, 0x1f, 0x2d, 0x26); this.cameras.main.once('camerafadeoutcomplete', go); }
   }
 
   // ---------- 腳本與說話 ----------

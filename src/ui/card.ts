@@ -5,6 +5,7 @@ import { reducedMotion } from '../input';
 import { session } from '../session';
 import { viewSize } from './view';
 import { setCinema } from './hints';
+import { ensureImages } from './lazy';
 
 const DEPTH = 950;
 
@@ -19,6 +20,7 @@ export class StoryCard {
   /** 打開一張（換另一張時直接蓋過去）。沒有這張圖就跳過 */
   async open(name: string) {
     const s = this.scene, key = session.tex(name);
+    await ensureImages(s, [key]);
     if (!s.textures.exists(key)) return;
     const old = this.img;
     if (!old) setCinema(true);

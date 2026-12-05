@@ -73,7 +73,15 @@ const shooter = phone ? (async () => {
 })() : Promise.resolve();
 
 const pf = (f, ...a) => (stopping ? new Promise(() => {}) : p.evaluate(([f, a]) => window.__pf?.[f]?.(...a), [f, a]));
-const snap = () => pf('snapshot');
+// 換場景時大圖用到才載（src/ui/lazy.ts），載入的那一下沒有場景在跑、拿到 null：等它載完（最多 5 秒）
+const snap = async () => {
+  for (let i = 0; i < 50; i++) {
+    const s = await pf('snapshot');
+    if (s !== null || (await pf('scene'))) return s;
+    await wait(100);
+  }
+  return null;
+};
 const wait = (ms) => (stopping ? new Promise(() => {}) : p.waitForTimeout(ms));
 async function until(fn, ms = 20000) { const end = Date.now() + ms; while (Date.now() < end) { if (await fn()) return true; await wait(40); } throw new Error('等太久：' + fn); }
 async function tap(k, hold = 60) { await pf('press', k); await wait(hold); await pf('release', k); await wait(60); }

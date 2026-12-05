@@ -18,6 +18,7 @@ import { saveGame, session } from '../session';
 import { drawPanel, textStyle, type Theme } from '../theme';
 import { BAND, bottomBand, DESIGN_H, DESIGN_W, DialogBox, Menu, uiOffset } from '../ui/widgets';
 import { COMPACT, flatCamera, viewSize } from '../ui/view';
+import { areaImages, loadOnly } from '../ui/lazy';
 import { startRain, stopRain } from '../ui/rain';
 import { showEmote } from '../ui/emote';
 import { habitCatchMul, habitLabel } from '../core/habit';
@@ -94,6 +95,11 @@ export class BattleScene extends Phaser.Scene {
     this.calmPulse = false;
     this.spinTw = null;
     this.shield = undefined;
+  }
+
+  /** 這一區的大圖（戰鬥背景、地圖等）用到才載；跟地圖留同一組，打完回去不用重載（src/ui/lazy.ts） */
+  preload() {
+    loadOnly(this, areaImages());
   }
 
   create() {

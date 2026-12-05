@@ -13,7 +13,30 @@ let volumeNow = 0.45;
 let ducked = false;
 const DUCK = 0.4;
 
+/**
+ * 解開的曲子很大（48 kHz 立體聲，一首 21–35 MB；11 首全留著約 300 MB）：快取最多留 3 首
+ * （現在這首、剛剛那首、預先下載的），更早的放掉，再用到就重新下載（瀏覽器有快取，很快）。
+ * 12/05 iPhone Safari 一次載完全部的圖就「重複發生問題」；曲子一路累積到片尾也會撐爆（src/ui/lazy.ts）。
+ */
+const KEEP = 3;
+const recent: string[] = [];
+function touch(scene: Phaser.Scene, key: string) {
+  const i = recent.indexOf(key);
+  if (i >= 0) recent.splice(i, 1);
+  recent.push(key);
+  for (let guard = 0; recent.length > KEEP && guard < 10; guard++) {
+    const old = recent.shift()!;
+    if (old === currentKey) { recent.push(old); continue; }
+    scene.game.sound.removeByKey(old);
+    scene.cache.audio.remove(old);
+  }
+}
+
+/** 測試用：快取裡現在有哪幾首 */
+export const cachedTracks = () => [...recent];
+
 function start(scene: Phaser.Scene, key: string) {
+  touch(scene, key);
   current?.stop();
   current?.destroy();
   current = scene.game.sound.add(key, { loop: true, volume: ducked ? volumeNow * DUCK : volumeNow });
@@ -26,7 +49,7 @@ function download(scene: Phaser.Scene, key: string, then?: () => void) {
   const urls = session.audio[key];
   if (!urls) return; // 這首還沒做：安靜
   scene.load.audio(key, urls);
-  scene.load.once(`filecomplete-audio-${key}`, () => then?.());
+  scene.load.once(`filecomplete-audio-${key}`, () => { touch(scene, key); then?.(); });
   if (!scene.load.isLoading()) scene.load.start();
 }
 

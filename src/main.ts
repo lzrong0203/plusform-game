@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { initInput, isTouch, testInput, type Key } from './input';
 import { BootScene } from './scenes/Boot';
-import { music } from './audio';
+import { cachedTracks, music } from './audio';
 import { audioEvents } from './audiolog';
 import { measureSfx, sfxWav, SFX_NAMES, type Sfx } from './sfx';
 import { OverworldScene } from './scenes/Overworld';
@@ -12,6 +12,7 @@ import { TitleScene } from './scenes/Title';
 import { saveGame, session, startSession, type ArtSet } from './session';
 import { RES } from './ui/view';
 import { voice } from './voice';
+import { isLazy } from './ui/lazy';
 
 const params = new URLSearchParams(location.search);
 
@@ -240,6 +241,19 @@ function exposeTestHooks(game: Phaser.Game) {
     voice: () => voice.playing,
     /** 錄影用：上次收過以後放的音效、說話聲（ago：幾秒前），收完清掉 */
     audioEvents: () => { const now = performance.now(); return audioEvents.splice(0).map((e) => ({ ago: (now - e.t) / 1000, k: e.k, v: e.v })); },
+    /** 測試用：現在載著的圖解開後佔多少（MB，寬×高×4）和張數。iPhone Safari 一次全載會被關掉重開（src/ui/lazy.ts） */
+    textureMB: () => {
+      let px = 0, n = 0;
+      for (const k of game.textures.getTextureKeys()) {
+        const src = game.textures.get(k).getSourceImage() as { width?: number; height?: number };
+        if (src?.width && src?.height) { px += src.width * src.height; n++; }
+      }
+      return { mb: Math.round(px * 4 / 1e6), n };
+    },
+    /** 測試用：配樂快取裡留著哪幾首（最多 3 首，src/audio.ts） */
+    tracks: () => cachedTracks(),
+    /** 測試用：現在載著哪些等用到才載的大圖 */
+    lazyLoaded: () => game.textures.getTextureKeys().filter(isLazy).sort(),
     /** 直接傳送到某張地圖（存檔也跟著改） */
     warp: (map: string, x: number, y: number) => {
       const g = session.game;
