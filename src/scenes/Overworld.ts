@@ -27,7 +27,7 @@ import { runScript, type ScriptHost } from '../core/script';
 import { heldDir, reducedMotion, takePressed } from '../input';
 import { MAPS, saveGame, session } from '../session';
 import { textStyle } from '../theme';
-import { InfoPanel, MenuStack, partyItem, partyItems } from '../ui/menus';
+import { InfoPanel, NotePanel, MenuStack, partyItem, partyItems } from '../ui/menus';
 import { BAND, TOP_Y, bottomBand, DialogBox, uiOffset } from '../ui/widgets';
 import { DIM_BG, OUTLINE, RES, mapZoom, splitCameras, viewSize } from '../ui/view';
 import { dimmedKey, outlinedKey } from '../ui/look';
@@ -46,6 +46,7 @@ import { weatherFor } from '../core/weather';
 import { startRain } from '../ui/rain';
 import { rustle } from '../ui/rustle';
 import { voice } from '../voice';
+import { goal, toReturn } from '../core/goal';
 
 const STEP_MS = 170;
 /** 走路四格的順序：跨步、併攏、另一腳跨步、併攏（每走一格換兩格，v1.1） */
@@ -116,7 +117,7 @@ export class OverworldScene extends Phaser.Scene {
   private npcs: Npc[] = [];
   private dialog!: DialogBox;
   private menus!: MenuStack;
-  private panels: InfoPanel[] = [];
+  private panels: { relayout(): void; destroy(): void }[] = [];
   private busy = false;
   private stepsSinceSave = 0;
   private mapTex = '';
@@ -992,7 +993,23 @@ export class OverworldScene extends Phaser.Scene {
     this.cutsceneOn = id;
     if (id === 'night') {
       this.nightShow = new NightScene(this, T);
-      await this.nightShow.start(NIGHT_DOOR, NIGHT_WINDOW, session.map.width * T, session.map.height * T);
+      // 「阿伯也端著碗過來」：天黑時阿伯在榕樹下淡掉，燈亮了出現在主角旁邊；主角轉身面向街
+      // （v1.0 盲測 Codex：寫「大家坐在門口吃」，畫面上阿伯一個人站在榕樹下、主角背對著街）
+      const uncle = this.npcs.find((n) => n.def.id === 'uncle');
+      const still = reducedMotion();
+      const fadeOut = uncle && !still
+        ? new Promise<void>((r) => this.tweens.add({ targets: [uncle.sprite, uncle.shadow], alpha: 0, duration: 600, onComplete: () => r() }))
+        : Promise.resolve();
+      await Promise.all([this.nightShow.start(NIGHT_DOOR, NIGHT_WINDOW, session.map.width * T, session.map.height * T), fadeOut]);
+      this.turnHero('down');
+      if (uncle) {
+        const ux = [this.hero.tx - 1, this.hero.tx - 2].find((x) => isWalkable(session.map, x, this.hero.ty) && !(x === this.cat.tx && this.hero.ty === this.cat.ty)) ?? uncle.x;
+        uncle.x = ux; uncle.y = this.hero.ty;
+        const x = ux * T + T / 2, y = this.hero.ty * T + T - 4;
+        uncle.sprite.setPosition(x, y).setDepth(y); uncle.shadow.setPosition(x, y - 2).setDepth(y - 1);
+        if (still) { uncle.sprite.setAlpha(1); uncle.shadow.setAlpha(1); }
+        else await new Promise<void>((r) => this.tweens.add({ targets: [uncle.sprite, uncle.shadow], alpha: 1, duration: 500, onComplete: () => r() }));
+      }
     } else if (id === 'tv') await this.nightShow?.tv();
     else if (id === 'swirl') await this.nightShow?.peek(NIGHT_WIND);
     else if (id === 'chase') await this.nightShow?.chase(this.cat.sprite, NIGHT_DOOR);
@@ -1208,6 +1225,11 @@ export class OverworldScene extends Phaser.Scene {
     const info = () => `${session.map.name}　${g.money} 元`;
     const panel = new InfoPanel(this, session.theme, { x: 16, y: 16, w: 300, h: 56 }).set(info());
     this.panels.push(panel);
+    // 放下手機回來，一打開選單就知道上次在做什麼（v1.0 盲測 Codex）；要還的東西也列在這裡
+    const lines = [goal(g, session.map.id), toReturn(g)].filter((l): l is string => !!l);
+    const b0 = bottomBand(this);
+    const note = lines.length ? new NotePanel(this, session.theme, 16, 84, Math.min(560, b0.right - 260 - 16 - 16), lines) : null;
+    if (note) this.panels.push(note);
     let last = 0;
     for (;;) {
       const b = bottomBand(this);
@@ -1233,7 +1255,8 @@ export class OverworldScene extends Phaser.Scene {
       panel.set(info());
     }
     panel.destroy();
-    this.panels = this.panels.filter((p) => p !== panel);
+    note?.destroy();
+    this.panels = this.panels.filter((p) => p !== panel && p !== note);
     this.busy = false;
   }
 

@@ -7,6 +7,7 @@ import { reducedMotion } from '../input';
 import { drawPanel, textStyle, type Theme } from '../theme';
 import { COMPACT, viewSize } from './view';
 import { voice } from '../voice';
+import { kinsoku } from '../core/kinsoku';
 
 /** 介面設計尺寸。手機橫放時畫布會比這個寬（Phaser EXPAND），介面放在正中間這塊。 */
 export const DESIGN_W = 960;
@@ -57,6 +58,8 @@ export class DialogBox {
   private static advanced = 0;
   private lines: string[] = [];
   private full = '';
+  /** 畫在框裡的樣子：full 照標點規則先換好行（core/kinsoku.ts）；逐字出現用這個 */
+  private laid = '';
   private shown = 0;
   private acc = 0;
   private resolve: (() => void) | null = null;
@@ -96,6 +99,7 @@ export class DialogBox {
     this.g.clear();
     drawPanel(this.g, this.theme, r.x, r.y, r.w, r.h);
     this.txt.setPosition(r.x + 28, r.y + 24).setWordWrapWidth(r.w - 70, true);
+    if (this.full) { const done = this.shown >= this.laid.length; this.laid = this.layout(this.full); if (done) this.shown = this.laid.length; this.txt.setText(this.laid.slice(0, this.shown)); }
     this.more.setPosition(r.x + r.w - 40, r.y + r.h - 40);
     this.hint.setPosition(r.x + r.w - 52, r.y + r.h - 40);
     const { width: W, height: H } = viewSize(this.scene);
@@ -117,6 +121,8 @@ export class DialogBox {
     const b = this.txt.getBounds();
     return { x: b.x, y: b.y, w: b.width, h: b.height };
   }
+
+  private layout(line: string) { return kinsoku(line, (r) => this.txt.getWrappedText(r)); }
 
   get currentText() {
     return this.full;
@@ -149,28 +155,29 @@ export class DialogBox {
       return;
     }
     this.full = line;
+    this.laid = this.layout(line);
     announce(line);
     voice.line(this.scene, line);
-    this.shown = reducedMotion() ? line.length : 0;
+    this.shown = reducedMotion() ? this.laid.length : 0;
     this.acc = 0;
     this.waited = 0;
-    this.txt.setText(line.slice(0, this.shown));
-    this.more.setVisible(this.shown >= line.length);
+    this.txt.setText(this.laid.slice(0, this.shown));
+    this.more.setVisible(this.shown >= this.laid.length);
     this.syncHint();
   }
 
   /** 前三句（玩家還沒自己翻過三次）在 ▼ 旁邊提示怎麼翻 */
   private syncHint() {
-    this.hint.setVisible(this.autoMs === 0 && this.shown >= this.full.length && DialogBox.advanced < 3);
+    this.hint.setVisible(this.autoMs === 0 && this.shown >= this.laid.length && DialogBox.advanced < 3);
   }
 
   handle(keys: Key[]) {
     if (!this.isOpen) return;
     if (keys.includes('confirm') || keys.includes('cancel')) {
-      if (this.autoMs === 0 && this.shown >= this.full.length) DialogBox.advanced++;
-      if (this.shown < this.full.length) {
-        this.shown = this.full.length;
-        this.txt.setText(this.full);
+      if (this.autoMs === 0 && this.shown >= this.laid.length) DialogBox.advanced++;
+      if (this.shown < this.laid.length) {
+        this.shown = this.laid.length;
+        this.txt.setText(this.laid);
         this.more.setVisible(true);
         this.syncHint();
       } else this.next();
@@ -179,12 +186,12 @@ export class DialogBox {
 
   update(dt: number) {
     if (!this.isOpen) return;
-    if (this.shown < this.full.length) {
+    if (this.shown < this.laid.length) {
       this.acc += dt;
       const step = 28;
-      while (this.acc >= step && this.shown < this.full.length) { this.acc -= step; this.shown++; }
-      this.txt.setText(this.full.slice(0, this.shown));
-      if (this.shown >= this.full.length) { this.more.setVisible(true); this.syncHint(); }
+      while (this.acc >= step && this.shown < this.laid.length) { this.acc -= step; this.shown++; }
+      this.txt.setText(this.laid.slice(0, this.shown));
+      if (this.shown >= this.laid.length) { this.more.setVisible(true); this.syncHint(); }
     } else if (this.autoMs > 0) {
       this.waited += dt;
       if (this.waited >= this.autoMs) this.next();

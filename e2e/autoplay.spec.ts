@@ -394,6 +394,7 @@ test('廟埕：廟公補血、石獅仔頭目戰、第三張作業、天黑回�
 });
 
 test('從阿明背後挑戰：打完不會跟主角站在同一格，主角走開他才讓路', async ({ page }) => {
+  test.setTimeout(120_000); // 要打完一整場：平常 51 秒，電腦忙的時候會超過預設的 60 秒
   await newGame(page, 9);
   await pf(page, 'boost', 14);
   await warp(page, 'bamboo_path', 14, 2);
