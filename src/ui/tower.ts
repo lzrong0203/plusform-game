@@ -122,28 +122,38 @@ export class Gusts {
     });
   }
 
-  /** 預告：走道上幾張紙片抖一下、飄起來。「減少動態」時紙片不飛，靜靜地出現在走道上、風過了就收掉（v1.0 Codex review：不然沒有任何預告） */
+  /** 預告：走道上幾張紙片抖一下、飄起來。「減少動態」時紙片不飛，靜靜地出現在走道上、風過了就收掉（v1.0 Codex review：不然沒有任何預告）。
+   *  紙片放大一半、地上留一塊影子（紙飛起來影子變淡變小）：v1.1.13 盲測 Codex 圖 29，手機上只是地板上幾個米色小方塊，眼睛會被兩旁的大齒輪吸走 */
   private papers() {
     const [x0, y0, x1, y1] = this.def.lane;
-    const T = this.T;
+    const T = this.T, s = this.scene;
+    const slip = (x: number, y: number, angle: number) => {
+      const shadow = s.add.ellipse(x, y + T * 0.14, T * 0.4, T * 0.13, 0x000000, 0.3).setDepth(y + T - 1);
+      const p = s.add.rectangle(x, y, T * 0.34, T * 0.25, 0xfbf7ec).setStrokeStyle(2, 0x6b5b3e).setDepth(y + T).setAngle(angle);
+      return { p, shadow };
+    };
     if (reducedMotion()) {
       for (let i = 0; i < 6; i++) {
         const x = (x0 + ((i * 0.37) % 1) * (x1 - x0 + 1)) * T, y = (y0 + ((i * 0.61) % 1) * (y1 - y0 + 1)) * T + T * 0.6;
-        const p = this.scene.add.rectangle(x, y, T * 0.22, T * 0.16, 0xf4ecd8).setStrokeStyle(1.5, 0x8a7a5a).setDepth(y + T).setAngle(i % 2 ? 20 : -15);
-        this.scene.time.delayedCall(this.def.warn, () => p.destroy());
+        const { p, shadow } = slip(x, y, i % 2 ? 20 : -15);
+        s.time.delayedCall(this.def.warn, () => { p.destroy(); shadow.destroy(); });
       }
       return;
     }
     for (let i = 0; i < 6; i++) {
       const x = (x0 + Math.random() * (x1 - x0 + 1)) * T, y = (y0 + Math.random() * (y1 - y0 + 1)) * T + T * 0.6;
-      const p = this.scene.add.rectangle(x, y, T * 0.22, T * 0.16, 0xf4ecd8).setStrokeStyle(1.5, 0x8a7a5a).setDepth(y + T).setAngle(Math.random() * 60 - 30);
+      const { p, shadow } = slip(x, y, Math.random() * 60 - 30);
       // 紙翻面（左右壓扁再張開）、左右飄，像真的紙被風掀起來（v1.1.7 盲測 Gemini：紙片飛起來有點僵硬）
-      const flip = this.scene.tweens.add({ targets: p, scaleX: -1, duration: 150 + Math.random() * 120, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
-      const sway = this.scene.tweens.add({ targets: p, x: x + (i % 2 ? 1 : -1) * T * 0.3, duration: 260 + Math.random() * 140, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
-      const done = () => { flip.remove(); sway.remove(); p.destroy(); };
-      this.scene.tweens.add({
+      const flip = s.tweens.add({ targets: p, scaleX: -1, duration: 150 + Math.random() * 120, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+      const sway = s.tweens.add({ targets: p, x: x + (i % 2 ? 1 : -1) * T * 0.3, duration: 260 + Math.random() * 140, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+      const done = () => { flip.remove(); sway.remove(); p.destroy(); shadow.destroy(); };
+      s.tweens.add({ targets: shadow, scaleX: 0.6, scaleY: 0.6, alpha: 0.12, duration: this.def.warn, ease: 'Sine.out' });
+      s.tweens.add({
         targets: p, y: y - T * 0.6, angle: p.angle + 120 + Math.random() * 80, duration: this.def.warn, ease: 'Sine.out',
-        onComplete: () => this.scene.tweens.add({ targets: p, y: y + T * 2.5, alpha: 0, duration: 420, ease: 'Quad.in', onComplete: done }),
+        onComplete: () => {
+          s.tweens.add({ targets: shadow, alpha: 0, duration: 300 });
+          s.tweens.add({ targets: p, y: y + T * 2.5, alpha: 0, duration: 420, ease: 'Quad.in', onComplete: done });
+        },
       });
     }
   }

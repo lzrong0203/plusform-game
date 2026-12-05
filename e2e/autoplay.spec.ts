@@ -567,7 +567,8 @@ test('山頂：阿明第二場、傘罩住小風又放走、讓路', async ({ pa
   }, { timeout: 40000, intervals: [120] }).toBe(true);
   expect(Object.keys(boxY).sort(), '三句都有看到').toEqual(['哇一聲哭了', '是它', '看了很久'].sort());
   for (const [k, y] of Object.entries(boxY)) expect(y, `「${k}」的對話框在下方`).toBeGreaterThan(300);
-  expect((await snap(page)).cutscenes!.filter((b) => b.startsWith('summit') || b.startsWith('ming')), '山頂四段都有演、照順序').toEqual(['summit_look', 'ming_catch', 'ming_release', 'summit_back']);
+  // v1.1.13 盲測 Codex：小風先自己飄向阿明（wind_drift），他「不客氣」出手才說得通
+  expect((await snap(page)).cutscenes!.filter((b) => b.startsWith('summit') || b.startsWith('ming') || b === 'wind_drift'), '山頂五段都有演、照順序').toEqual(['summit_look', 'wind_drift', 'ming_catch', 'ming_release', 'summit_back']);
   await clearDialog(page); await waitFree(page);
   expect((await game(page)).flags.beat_ming2).toBe(true);
   expect((await snap(page)).npcs!.find((n) => n.id === 'ming'), '阿明站到旁邊的小平台').toMatchObject({ x: 12, y: 5 });

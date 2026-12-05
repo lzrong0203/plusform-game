@@ -117,6 +117,8 @@ export interface OverworldData {
   rescued?: string;
   /** 片尾看完回來：鏡頭移到村口的榕樹梢，一小團落葉逆時針轉一圈 */
   afterCredits?: boolean;
+  /** 從標題按「繼續」進來：左上角顯示一下「接下來」 */
+  resumed?: boolean;
 }
 
 export class OverworldScene extends Phaser.Scene {
@@ -338,6 +340,7 @@ export class OverworldScene extends Phaser.Scene {
     music.prefetch(this, 'bgm_battle');
 
     if (d.arrive) this.banner(m.name);
+    else if (d.resumed && !g.pending) this.resumeNote();
     // 高草叢每隔幾秒自己晃一下（v0.5 盲測 Codex：遇敵的高草叢跟林子邊緣都是深綠，分不出哪叢會遇到島獸）
     this.time.addEvent({ delay: 2400, loop: true, callback: () => this.ambientRustle() });
     if (d.afterCredits) void this.afterCredits();
@@ -369,6 +372,20 @@ export class OverworldScene extends Phaser.Scene {
     // 鏡頭的可視範圍要等下一格才更新
     this.time.delayedCall(60, () => this.dialog.recheckTop());
   }
+
+  /** 「繼續」進來時，左上角顯示「接下來」那句，幾秒後收起來；打開選單就先收掉（選單裡有同一句）。
+   *  v1.1.13 盲測 Codex：放下手機回來，能不能立刻想起要去哪，決定會不會走到燈塔；那句原本只在選單裡 */
+  private resumeNote() {
+    const line = goal(session.game, session.map.id);
+    if (!line) return;
+    const b = bottomBand(this);
+    const n = new NotePanel(this, session.theme, 16, 16, Math.min(560, b.right - 260 - 32), [`接下來：${line}`]);
+    this.panels.push(n);
+    const drop = () => { if (!this.panels.includes(n)) return; n.destroy(); this.panels = this.panels.filter((x) => x !== n); };
+    this.dropResumeNote = drop;
+    this.time.delayedCall(5000, drop);
+  }
+  private dropResumeNote?: () => void;
 
   /** 換地圖時左上角顯示地名，一下子就收起來 */
   private banner(name: string) {
@@ -1092,6 +1109,7 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   private async run(id: string, pre?: string[]) {
+    this.dropResumeNote?.(); // 對話框可能放上方，跟「接下來」疊在一起
     this.busy = true;
     if (pre) await this.dialog.show(pre);
     const r = await runScript(id, this.host());
@@ -1229,6 +1247,7 @@ export class OverworldScene extends Phaser.Scene {
     else {
       const ming = this.npcs.find((n) => n.def.id === 'ming');
       if (id === 'summit_look') { this.summitShow = new SummitScene(this, T); await this.summitShow.look(SUMMIT_WIND); }
+      else if (id === 'wind_drift' && ming) await this.summitShow?.drift(ming.sprite);
       else if (id === 'ming_catch' && ming) await this.summitShow?.catch(ming.sprite);
       else if (id === 'ming_release') await this.summitShow?.release();
       else if (id === 'bell_wind' && session.map.bell) this.bellWisp = await bellWind(this, T, [session.map.bell.x, session.map.bell.y]);
@@ -1410,6 +1429,7 @@ export class OverworldScene extends Phaser.Scene {
 
   // ---------- 選單 ----------
   private async pauseMenu() {
+    this.dropResumeNote?.();
     this.busy = true;
     const g = session.game;
     const info = () => `${session.map.name}　${g.money} 元`;

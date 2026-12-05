@@ -69,7 +69,7 @@ export interface TrainerDef {
 /** wind 開場的怪風、pages 三張作業並排、peek 草叢探頭；v0.5 中場：night 天黑、tv 電視、swirl 窗邊的小風、chase 阿橘追過去 */
 /** 山頂（阿明第二場之後）：summit_look 鏡頭移到山頂的小風、ming_catch 阿明用傘罩住它、ming_release 放走、summit_back 回主角 */
 /** 海邊：bell_wind 燈塔門口，警鐘的繩子上纏著一小團風 */
-export const CUTSCENES = ['wind', 'pages', 'peek', 'night', 'tv', 'swirl', 'chase', 'summit_look', 'ming_catch', 'ming_release', 'summit_back', 'bell_wind', 'bell_wind_go', 'tower_gust', 'sendoff_open', 'sendoff_kite', 'sendoff_ming', 'sendoff_line', 'sendoff_far', 'storm', 'radio', 'phone', 'page_fall', 'partner_back', 'wanglai_home', 'wanglai_back', 'card_sendoff', 'card_night', 'card_morning', 'card_close'] as const;
+export const CUTSCENES = ['wind', 'pages', 'peek', 'night', 'tv', 'swirl', 'chase', 'summit_look', 'wind_drift', 'ming_catch', 'ming_release', 'summit_back', 'bell_wind', 'bell_wind_go', 'tower_gust', 'sendoff_open', 'sendoff_kite', 'sendoff_ming', 'sendoff_line', 'sendoff_far', 'storm', 'radio', 'phone', 'page_fall', 'partner_back', 'wanglai_home', 'wanglai_back', 'card_sendoff', 'card_night', 'card_morning', 'card_close'] as const;
 export type Cutscene = (typeof CUTSCENES)[number];
 
 export type ScriptStep =

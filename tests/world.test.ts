@@ -96,7 +96,7 @@ describe('腳本', () => {
     expect(await runScript('uncle', host), '按取消：不坐車').toBe('done');
     expect(host.went.length).toBe(n);
   });
-  it('第二天的村子：阿嬤釘窗戶、泡麵賣光、長椅綁起來（颱風倒數）', async () => {
+  it('第二天的村子：窗戶釘好木板、泡麵賣光、長椅綁起來（颱風倒數）', async () => {
     for (const [id, d1, d2] of [['shop_village', '颱風天還出門', '泡麵'], ['bench', '下棋', '綁了'], ['sign', '有點歪', '麻繩'], ['grandma_home', '明天傍晚登陸', '暴風圈']] as const) {
       const { g, host, log } = fakeHost();
       await runScript(id, host);
@@ -108,7 +108,7 @@ describe('腳本', () => {
     const { g, host, log } = fakeHost();
     g.flags.beat_lion = true; g.flags.day2 = true;
     await runScript('grandma', host);
-    expect(log.join()).toContain('釘木板');
+    expect(log.join(), '第二天回阿嬤家：窗戶釘了木板').toContain('木板');
   });
   it('開場：先演怪風吹走作業，再由阿嬤給紙傘、設旗標', async () => {
     const { g, host, log } = fakeHost();

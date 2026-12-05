@@ -54,7 +54,8 @@ export class BattleScene extends Phaser.Scene {
   private promptW = 400;
   private sprites: Record<Side, Phaser.GameObjects.Image> = {} as never;
   // 手機（COMPACT）的下方介面比較高，玩家狀態框頂在 y=344：敵方往上挪，腳底和影子才不會被框蓋住
-  private home: Record<Side, { x: number; y: number }> = { player: { x: 250, y: 470 }, enemy: { x: 720, y: COMPACT ? 318 : 352 } };
+  // 我方島獸的圖底部（y + 40）只壓進下方介面 8 點：以前固定在 470，手機的介面比較高，戰報一出來就蓋掉阿橘下半身（v1.1.13 盲測 Codex 圖 4、7、19）
+  private home: Record<Side, { x: number; y: number }> = { player: { x: 250, y: BAND.y - 32 }, enemy: { x: 720, y: COMPACT ? 318 : 352 } };
   private boxes: Record<Side, InfoBox> = {} as never;
   /** 對方的習性狀態（v0.5）：貼在對方體力框下面的小牌子，一直看得到 */
   private habitTag?: { g: Phaser.GameObjects.Graphics; text: Phaser.GameObjects.Text };
@@ -340,6 +341,8 @@ export class BattleScene extends Phaser.Scene {
     const m = activeMon(this.st.enemy);
     if (m.hp <= 0 || this.st.result) return null;
     const d = data();
+    // 第一次收服（還沒收過任何島獸）：打到一半以下，提示現在可以撐傘（v1.1.13 盲測 Codex 圖 4：怕把牠打倒、不知道什麼時候撐傘）
+    if (!this.st.habit && this.st.firstCatch && m.hp * 2 <= maxHp(m, d)) return '牠累了：從「道具」撐傘讓牠躲進來';
     return habitLabel(this.st.habit, m.status === 'soaked', (id) => d.moves.get(id)?.name ?? id);
   }
 
