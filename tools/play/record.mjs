@@ -142,7 +142,9 @@ async function hold(dir, n) {
 /** 走進草叢遇到野生島獸：主角頭上冒「！」、轉場約 0.8 秒（這段 busy）才換到戰鬥。等轉場跑完再看是不是進戰鬥了，是就打完回來。
  *  12/05 v1.1.7 錄影：最後一步踩進草叢遇到蓮霧仔，goTo 已經回去了，接著「面向泉眼按 A」按在戰鬥裡，卡 60 秒 */
 async function wildBattle() {
-  const end = Date.now() + 2500;
+  // 轉場還在跑（busy）就繼續等；不忙了就馬上回去。原本最多等 2.5 秒：12/06 v1.1.15 錄影時機器忙（負載 25），
+  // 轉場超過 2.5 秒，當成沒遇到，接著把這場野生戰當成阿明第二場打，等不到 ming2_told 卡 2 分鐘停掉
+  const end = Date.now() + 10000;
   while (Date.now() < end) {
     if ((await pf('scene')) === 'battle') break;
     const s = await snap();
@@ -385,13 +387,17 @@ await pf('boost', 18);
 log.push({ t: +((Date.now() - t0) / 1000).toFixed(1), what: '（測試捷徑：隊伍等級拉到 18）' });
 
 mark('山頂前的窄路：阿明第二場');
-await goTo(11, 9); // 阿明在 (11,5) 往下看 3 格：走到 (11,8) 才會被看到
-await hold('up', 1);
-await until(async () => (await pf('scene')) === 'battle' || (await snap())?.dialog, 10000);
-await read();
-await scene('battle');
-await fight(async () => useMove(0));
-await scene('overworld');
+// 打完要真的是阿明那場（beat_ming2）：路上的野生戰被誤認成阿明，就再走一次（12/06 v1.1.15 錄影）
+for (let k = 0; k < 3 && !(await flag('beat_ming2')); k++) {
+  await goTo(11, 9); // 阿明在 (11,5) 往下看 3 格：走到 (11,8) 才會被看到
+  await hold('up', 1);
+  await until(async () => (await pf('scene')) === 'battle' || (await snap())?.dialog, 10000);
+  await read();
+  await scene('battle');
+  await fight(async () => useMove(0));
+  await scene('overworld');
+  if (!(await flag('beat_ming2'))) { log.push({ t: +((Date.now() - t0) / 1000).toFixed(1), what: '　剛剛那場不是阿明（路上的野生島獸），再走一次' }); await readNext(); }
+}
 // 山頂的過場由上面的 poller 標記（打完那一刻 fight 就會一路讀下去）
 await readAll(() => flag('ming2_told'), 120000, 1500);
 await wait(800);
