@@ -1,0 +1,55 @@
+{
+ "source": "gemini",
+ "file": "v11/gemini/cat_walk_front_2.png",
+ "asset": "walk",
+ "style": "sprite",
+ "body": "cat_walk_front",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v11/gemini/cat_walk_front_2.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2752,
+    1536
+   ],
+   "bg_dev": 0.6,
+   "fg_frac": 0.462,
+   "parts": 4
+  }
+ ],
+ "gemini": {
+  "matches_brief": 3,
+  "style_fit": 4,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "第一格為坐姿而非四足站立步態，無法順暢銜接走動循環",
+   "後腿步態交代不清，缺乏明確的跨步透視"
+  ],
+  "verdict": "maybe",
+  "one_line": "畫風與角色細節精準還原，但首格誤畫成坐姿需重繪才能作為行走幀使用。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 3,
+  "style_fit": 5,
+  "game_ready": 2,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "第一格臀部著地、後腿向兩側攤開，呈坐姿。",
+   "第二、三格都抬起貓的左前腳，縮小後幾乎是同一個姿勢，缺少雙腿交錯的過渡。",
+   "以貓自身的左右為準，第二格抬左前腳、第四格抬右前腳，與指定順序相反。",
+   "第一格右側後腿超出第一欄，等寬切格會切到輪廓。"
+  ],
+  "verdict": "reject",
+  "one_line": "橘貓的臉、配色與水彩筆觸都貼近設定，但坐姿和連續兩格的同側抬腳讓小圖循環看不出自然的步伐。"
+ }
+}

@@ -20,6 +20,24 @@ CUT = {
     'ming_release': '阿明把傘拿起來，小風一溜煙飛走',
     'summit_back': '阿明走回來，站到旁邊的小平台讓路',
     'bell_wind': '鏡頭移到警鐘：一小團風纏在繩子上，一拉，鐘噹噹響兩下',
+    # v0.6–v1.0
+    'bell_wind': '纏在警鐘上的一小團風鬆開，往燈塔頂飛上去',
+    'bell_wind_go': '那團小風往燈塔頂飛，燈塔門被風吹開',
+    'tower_gust': '頂樓走道上一陣風把主角往回推，等風停再衝過去',
+    'sendoff_open': '燈塔頂樓，畫面換成看著海上颱風眼的大圖；小紙傘底下躲著風颱仔',
+    'sendoff_kite': '風吹仔（風箏島獸）飛過來，把自己的線綁在傘柄上，另一頭交到主角手上',
+    'sendoff_ming': '阿明從樓梯口跑過來，站到主角旁邊一起抓住線',
+    'sendoff_line': '玩家一下一下按 A 放線，傘帶著風颱仔越飛越高',
+    'sendoff_far': '線從手裡滑出去，傘飛進颱風眼、越來越小；燈塔的燈掃過去，雲裡亮一下',
+    'storm': '颱風夜，阿嬤家停電，比前一晚更暗；窗邊亮起一根會晃的蠟燭',
+    'radio': '畫面上方出現木頭外殼的收音機，喇叭旁邊一圈一圈的聲波',
+    'phone': '門口頭上冒「鈴～」，電話響兩聲',
+    'page_fall': '最後一張作業從天上慢慢飄下來，落在主角面前',
+    'partner_back': '隊伍裡最常上場的那隻島獸跑回來，蹭在阿橘旁邊，冒出愛心',
+    'card_sendoff': '一張全螢幕插畫：送它回去（兩個小孩在陽台拉線，紅傘飛進颱風眼）',
+    'card_night': '一張全螢幕插畫：颱風夜（停電、蠟燭，阿嬤看著主角吃鹹粥）',
+    'card_morning': '一張全螢幕插畫：隔天早上（牽著阿嬤去鎮上，島獸跟在後面）',
+    'card_close': '插畫收起來',
 }
 kid = dict(re.findall(r"(page\d+): '([^']*)'", (ROOT / 'src/ui/page.ts').read_text()))
 items = {i['id']: i['name'] for i in json.loads((ROOT / 'src/data/items.json').read_text())['items']} if (ROOT / 'src/data/items.json').exists() else {}

@@ -29,6 +29,7 @@ KIND = {
     'npcs': ('a character sheet with four different villagers standing side by side, each in full-body front view; each will be cut out and used as a small map sprite', 4),
     'npc': ('a single villager in full-body front view on a white background; it will be cut out and used as a small map sprite', 1),
     'back': ('a single character in full-body BACK view on a white background; it will be cut out and placed in a cutscene beside the main character seen from behind. The SECOND attached image is the same character from the front (identity reference: it must clearly be the same person); the THIRD is the main character from behind (match its style, scale and back-view framing)', 1),
+    'walk': ("a walk-cycle sheet: exactly four poses of the same character in ONE direction (standing, step, passing, step), to be cut apart and played in a loop as the walking animation of a small map sprite. The SECOND attached image is the existing character model sheet: the character must match it exactly (face, hair, outfit, colors, proportions, painting style). Check that all four poses face the direction the brief asks for, the legs clearly show a walk at small size, and the poses share one scale and one foot baseline so the animation will not jitter", 4),
     'ill': ("a full-screen story-card illustration (16:9) shown at an emotional moment of the story; a dialogue box will cover the bottom quarter. The SECOND attached image is the game's title illustration: it must look like the same artist painted both, and the characters (girl in a yellow raincoat, orange tabby cat, grandma, the boy) must match. It must NOT contain any dark band, bar or frame", 0),
     'diary': ("one page of a child's summer-homework picture diary (the drawing area will be cropped and shown in the game). The SECOND attached image is an earlier page of the same diary: it must look like the same child drew both. It must look genuinely drawn by a child, not by an adult imitating a child", 0),
     'prop': ('a single puzzle object on a white background; it will be cut out and laid on top of the top-down map at the spot shown in the SECOND attached image (that image is the map, for style, angle and scale only)', 1),
@@ -47,6 +48,8 @@ def parse(name, rnd='styletest'):
     # v10：第五張作業（diary/ 底下）。畫風 _style_kid5.txt，參考圖 ref/diary_mountain_ref.png（第四張）
     # v10：插畫卡（ill/ 底下）。畫風 _style_ill.txt，參考圖 ref/title_ref.png
     if not m and re.match(r'ill_[a-z]+(?:_\d+)?\.png$', name): return 'ill', 'ill', re.sub(r'_\d+$', '', name[:-4])
+    # v11：走路動畫（hero_walk_front…）。畫風 _style_sprite.txt，參考圖 ref/<hero|cat>_ref.png（原本的三視圖）
+    if not m and re.match(r'(hero|cat)_walk_(front|side|back)(?:_\d+)?\.png$', name): return 'walk', 'sprite', re.sub(r'_\d+$', '', name[:-4])
     if not m and re.match(r'diary_[a-z]+(?:_\d+)?\.png$', name): return 'diary', 'kid5', re.sub(r'_\d+$', '', name[:-4])
     if not m: return (None, None, None)
     # v06 起：擋路的物件（prop_*）畫風另寫在 _style_prop.txt；Gemini 一次兩張的檔名尾巴 _1、_2 不算提示檔名
@@ -74,7 +77,7 @@ def auto(path, asset, style, rnd, body=None):
     import io, contextlib
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
-        if asset in ('monster', 'hero', 'cat'):
+        if asset in ('monster', 'hero', 'cat', 'walk'):
             art_check.check_sprite(str(path), KIND[asset][1])
             if style == 'pixel': art_check.check_pixel(str(path))
         elif asset == 'map':
@@ -86,10 +89,10 @@ def auto(path, asset, style, rnd, body=None):
     return [json.loads(l[10:]) for l in buf.getvalue().splitlines() if l.startswith('ART_CHECK ')]
 
 
-def gemini_review(prompt, imgs):
+def gemini_review(prompt, imgs, schema=None):
     with tempfile.NamedTemporaryFile('w', suffix='.txt', delete=False) as f:
         f.write(prompt); pf = f.name
-    r = subprocess.run([str(YT / '.venv/bin/python'), str(YT / 'motion/tools/gemini_vision.py'), '--json', '--model', 'gemini-flash-latest', '--schema', str(ROOT / 'art/review/schema.json'), '--prompt-file', pf, *map(str, imgs)],
+    r = subprocess.run([str(YT / '.venv/bin/python'), str(YT / 'motion/tools/gemini_vision.py'), '--json', '--model', 'gemini-flash-latest', '--schema', str(schema or ROOT / 'art/review/schema.json'), '--prompt-file', pf, *map(str, imgs)],
                        capture_output=True, text=True, timeout=900)
     os.unlink(pf)
     txt = r.stdout.strip()
@@ -101,13 +104,13 @@ def gemini_review(prompt, imgs):
     return j
 
 
-def codex_review(prompt, imgs):
+def codex_review(prompt, imgs, schema=None):
     with tempfile.TemporaryDirectory() as d:
         out = Path(d) / 'out.json'
         args = ['codex', 'exec', '--sandbox', 'read-only', '--skip-git-repo-check', '--ephemeral', '-C', d,
                 '-c', 'web_search="disabled"', '--disable', 'browser_use', '--disable', 'browser_use_external', '--disable', 'in_app_browser',
                 '--disable', 'computer_use', '--disable', 'apps', '--disable', 'plugins', '--disable', 'image_generation',
-                '--output-schema', str(ROOT / 'art/review/schema.json'), '-o', str(out),
+                '--output-schema', str(schema or ROOT / 'art/review/schema.json'), '-o', str(out),
                 prompt + '\n\nDo not read files or run commands; just look at the attached image(s) and answer.']
         for i in imgs: args += ['-i', str(i)]
         r = subprocess.run(['nice', '-n', '10', *args], stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=1200)
@@ -132,7 +135,7 @@ def main(rnd):
         if rnd == 'styletest': return MEDIA / rnd / 'village_road_guide.png'
         return MEDIA / rnd / (map_json(rec['body'], rnd).stem + '_guide.png')
     jobs = []
-    for src in ('gemini', 'codex', 'diary/gemini', 'diary/codex', 'ill/gemini', 'ill/codex'):
+    for src in ('gemini', 'codex', 'diary/gemini', 'diary/codex', 'ill/gemini', 'ill/codex', 'props/gemini', 'props/codex'):
         for p in sorted((MEDIA / rnd / src).glob('*.png')) if (MEDIA / rnd / src).exists() else []:
             asset, style, body = parse(p.name, rnd)
             if not asset: continue
@@ -149,6 +152,8 @@ def main(rnd):
             imgs.append(MEDIA / rnd / 'ref' / f"ref_{rec['body'].split('_')[1]}_spot.png")
         if rec['asset'] == 'ill':
             imgs.append(MEDIA / rnd / 'ref' / 'title_ref.png')
+        if rec['asset'] == 'walk':
+            imgs.append(MEDIA / rnd / 'ref' / f"{rec['body'].split('_')[0]}_ref.png")
         if rec['asset'] == 'diary':
             imgs.append(MEDIA / rnd / 'ref' / 'diary_mountain_ref.png')
         if rec['asset'] == 'back':

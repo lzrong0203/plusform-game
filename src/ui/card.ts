@@ -4,6 +4,7 @@ import Phaser from 'phaser';
 import { reducedMotion } from '../input';
 import { session } from '../session';
 import { viewSize } from './view';
+import { setCinema } from './hints';
 
 const DEPTH = 950;
 
@@ -20,6 +21,7 @@ export class StoryCard {
     const s = this.scene, key = session.tex(name);
     if (!s.textures.exists(key)) return;
     const old = this.img;
+    if (!old) setCinema(true);
     this.img = s.add.image(0, 0, key).setScrollFactor(0).setDepth(DEPTH);
     this.fit();
     s.scale.off(Phaser.Scale.Events.RESIZE, this.relayout);
@@ -33,6 +35,7 @@ export class StoryCard {
   /** 場景關掉時：腳本直接換地圖、進片尾，沒有走 close()（v1.0 Codex review：resize 監聽留著） */
   dispose() {
     this.scene.scale.off(Phaser.Scale.Events.RESIZE, this.relayout);
+    if (this.img) setCinema(false);
     this.img = undefined;
   }
 
@@ -41,6 +44,7 @@ export class StoryCard {
     this.img = undefined;
     s.scale.off(Phaser.Scale.Events.RESIZE, this.relayout);
     if (!img) return;
+    setCinema(false);
     if (reducedMotion()) { img.destroy(); return; }
     await new Promise<void>((r) => s.tweens.add({ targets: img, alpha: 0, duration: 500, onComplete: () => { img.destroy(); r(); } }));
   }

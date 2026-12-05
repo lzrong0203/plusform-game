@@ -1,0 +1,57 @@
+{
+ "source": "gemini",
+ "file": "v11/gemini/hero_walk_side_1.png",
+ "asset": "walk",
+ "style": "sprite",
+ "body": "hero_walk_side",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v11/gemini/hero_walk_side_1.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2752,
+    1536
+   ],
+   "bg_dev": 1.1,
+   "fg_frac": 0.41,
+   "parts": 4
+  }
+ ],
+ "gemini": {
+  "matches_brief": 2,
+  "style_fit": 4,
+  "game_ready": 2,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "第一張姿勢身體呈正面未維持側面",
+   "雨傘在第二與第四個動作中完全遺失",
+   "循環幀動作不連貫且地面基準線不一"
+  ],
+  "verdict": "reject",
+  "one_line": "繪圖風格極佳但雨傘忽隱忽現且視角不一致，無法作為行走循環素材。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 2,
+  "style_fit": 5,
+  "game_ready": 2,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "第一格只有頭朝右，胸口、雙膝和拖鞋都朝正面。",
+   "第二、四格的跨步和擺臂幾乎相同，縮小後看不出左右換腳。",
+   "第三格抬起的腳仍落在身後，雙腿交會的動作不清楚。",
+   "第二、四格的紅傘消失，播放時會隔格閃現。",
+   "四格間距不均，等寬切圖會切到第一格的手和第四格的後腳。"
+  ],
+  "verdict": "reject",
+  "one_line": "角色造型與水彩筆觸貼近設定，但要重畫站姿、換腳動作和持傘手，才能形成清楚的向右步行循環。"
+ }
+}

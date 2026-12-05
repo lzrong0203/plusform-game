@@ -1,0 +1,55 @@
+{
+ "source": "gemini",
+ "file": "v11/gemini/cat_walk_back_1.png",
+ "asset": "walk",
+ "style": "sprite",
+ "body": "cat_walk_back",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v11/gemini/cat_walk_back_1.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2752,
+    1536
+   ],
+   "bg_dev": 1.4,
+   "fg_frac": 0.332,
+   "parts": 4
+  }
+ ],
+ "gemini": {
+  "matches_brief": 3,
+  "style_fit": 4,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "視角偏向四分之三後背而非正後視角",
+   "第2幀與第4幀抬腿動作高度重複，缺乏正確的左右交替連續步態",
+   "尾根下方的菊花標記與設定圖背面不一致且過於明顯"
+  ],
+  "verdict": "maybe",
+  "one_line": "繪本手繪風格與角色還原度極佳，但步態幀交替邏輯錯誤且視角微偏，需微調影格動作。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 2,
+  "style_fit": 5,
+  "game_ready": 2,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "第 1 格接近側面，第 2、4 格朝右斜走，只有第 3 格接近正背面。",
+   "第 2、4 格都抬起畫面右側的前腳，縮小後看不出左右交替。",
+   "第 1 格的身形明顯較寬，前兩格的頭部都跨過各自欄位的右界，等寬裁切會切到頭。"
+  ],
+  "verdict": "reject",
+  "one_line": "橘虎斑的配色與水彩筆觸貼近設定稿，耳尖和腳底也大致對齊，但朝向不一、抬腳重複，無法形成清楚的背向步行循環。"
+ }
+}

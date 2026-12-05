@@ -1,0 +1,53 @@
+{
+ "source": "gemini",
+ "file": "v11/props/gemini/prop_sign_1.png",
+ "asset": "prop",
+ "style": "prop",
+ "body": "prop_sign",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v11/props/gemini/prop_sign_1.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2048,
+    2048
+   ],
+   "bg_dev": 0.7,
+   "fg_frac": 0.403,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 3,
+  "style_fit": 4,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "透視角度偏向正面微傾，非地圖要求的45度高俯視角",
+   "頂部麻繩呈懸掛繃緊弧度，不符合掉落在地面的鬆弛物理狀態"
+  ],
+  "verdict": "maybe",
+  "one_line": "水彩手繪質感與色調非常精準，但麻繩與板面透視像垂直懸掛而非平躺在地。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 3,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "麻繩繃成規整的弧形，木牌看起來仍吊著，落地感偏弱。",
+   "板面整體偏亮，和竹林空地的陰天光線有落差。"
+  ],
+  "verdict": "maybe",
+  "one_line": "斜放的空白木牌縮小後仍好辨認，讓繩圈自然垮向一側會更像被風吹落。"
+ }
+}

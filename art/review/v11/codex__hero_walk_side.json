@@ -1,0 +1,55 @@
+{
+ "source": "codex",
+ "file": "v11/codex/hero_walk_side.png",
+ "asset": "walk",
+ "style": "sprite",
+ "body": "hero_walk_side",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v11/codex/hero_walk_side.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    1672,
+    941
+   ],
+   "bg_dev": 0.7,
+   "fg_frac": 0.369,
+   "parts": 4
+  }
+ ],
+ "gemini": {
+  "matches_brief": 3,
+  "style_fit": 4,
+  "game_ready": 2,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "第2動與第4動步伐相位重複，未確實做出左右腿交替",
+   "第3動抬起的腳掌與拖鞋結構變形",
+   "各幀腳底接觸地面水平線未完全切齊"
+  ],
+  "verdict": "maybe",
+  "one_line": "繪本風格與角色還原度極佳，但步伐相位重複未交替，需修正幀動作方能循環。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 5,
+  "game_ready": 3,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "第二格的後腳伸進第一欄，第四格的後腳與傘尖伸進第三欄，等寬直切會切斷圖像。",
+   "第二、四格的雙腿輪廓太相似，縮小後主要靠手臂與傘的擺向才能辨認換腳。",
+   "白底帶有淡淡紙紋，以純白色去背容易留下雜點。"
+  ],
+  "verdict": "maybe",
+  "one_line": "四個右向姿勢保留了角色神韻，頭頂與腳底也對齊了，調整分格並拉開兩個跨步姿勢的差異後即可使用。"
+ }
+}

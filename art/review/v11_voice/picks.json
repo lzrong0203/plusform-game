@@ -1,0 +1,191 @@
+{
+ "picks": {
+  "hero_01": "gemini/hero_01_t3",
+  "grandma_01": "gemini_scene/grandma_01_t1",
+  "grandma_02": "gemini_scene/grandma_02_t1",
+  "grandma_03": "gemini_scene/grandma_03_t1",
+  "grandma_04": "gemini_scene/grandma_04_t1",
+  "grandma_05": "gemini_scene/grandma_05_t1",
+  "grandma_06": "gemini_scene/grandma_06_t1",
+  "grandma_07": "gemini_scene/grandma_07_t1",
+  "radio_01": "gemini/radio_01_t1",
+  "radio_02": "gemini/radio_02_t2",
+  "ming_01": "gemini/ming_01_t1"
+ },
+ "by_char": {
+  "hero": {
+   "qwen": {
+    "best_mean": 3.25,
+    "score_mean": 3.25,
+    "min_pair_sim": 1.0,
+    "G_mean_all": 2.83,
+    "cer_all": 0.0,
+    "picked_takes": {
+     "hero_01": "t2"
+    }
+   },
+   "breeze": {
+    "best_mean": 0.9,
+    "score_mean": 0.9,
+    "min_pair_sim": 1.0,
+    "G_mean_all": 1.67,
+    "cer_all": 0.222,
+    "picked_takes": {
+     "hero_01": "t2"
+    }
+   },
+   "gemini": {
+    "best_mean": 4.75,
+    "score_mean": 4.75,
+    "min_pair_sim": 1.0,
+    "G_mean_all": 3.88,
+    "cer_all": 0.042,
+    "picked_takes": {
+     "hero_01": "t3"
+    }
+   },
+   "chosen": "gemini",
+   "picked_min_pair_sim": null
+  },
+  "grandma": {
+   "qwen": {
+    "best_mean": 1.2,
+    "score_mean": 2.34,
+    "min_pair_sim": 0.223,
+    "G_mean_all": 2.51,
+    "cer_all": 0.038,
+    "picked_takes": {
+     "grandma_01": "t3",
+     "grandma_02": "t3",
+     "grandma_03": "t3",
+     "grandma_04": "t2",
+     "grandma_05": "s1",
+     "grandma_06": "t2",
+     "grandma_07": "t3"
+    }
+   },
+   "breeze": {
+    "best_mean": 2.62,
+    "score_mean": 2.62,
+    "min_pair_sim": 0.71,
+    "G_mean_all": 2.74,
+    "cer_all": 0.049,
+    "picked_takes": {
+     "grandma_01": "t1",
+     "grandma_02": "t1",
+     "grandma_03": "t1",
+     "grandma_04": "t1",
+     "grandma_05": "t2",
+     "grandma_06": "t3",
+     "grandma_07": "t1"
+    }
+   },
+   "gemini": {
+    "best_mean": 2.51,
+    "score_mean": 3.37,
+    "min_pair_sim": 0.314,
+    "G_mean_all": 3.18,
+    "cer_all": 0.118,
+    "picked_takes": {
+     "grandma_01": "t3",
+     "grandma_02": "t2",
+     "grandma_03": "t1",
+     "grandma_04": "t3",
+     "grandma_05": "s2",
+     "grandma_06": "t4",
+     "grandma_07": "t4"
+    }
+   },
+   "gemini_scene": {
+    "best_mean": 3.44,
+    "score_mean": 3.51,
+    "min_pair_sim": 0.576,
+    "G_mean_all": 3.54,
+    "cer_all": 0.042,
+    "picked_takes": {
+     "grandma_01": "t1",
+     "grandma_02": "t1",
+     "grandma_03": "t1",
+     "grandma_04": "t1",
+     "grandma_05": "t1",
+     "grandma_06": "t1",
+     "grandma_07": "t1"
+    }
+   },
+   "chosen": "gemini_scene",
+   "picked_min_pair_sim": 0.576
+  },
+  "radio": {
+   "qwen": {
+    "best_mean": 3.37,
+    "score_mean": 3.5,
+    "min_pair_sim": 0.557,
+    "G_mean_all": 3.08,
+    "cer_all": 0.0,
+    "picked_takes": {
+     "radio_01": "t2",
+     "radio_02": "t2"
+    }
+   },
+   "breeze": {
+    "best_mean": 3.55,
+    "score_mean": 3.55,
+    "min_pair_sim": 0.754,
+    "G_mean_all": 3.25,
+    "cer_all": 0.029,
+    "picked_takes": {
+     "radio_01": "t2",
+     "radio_02": "t2"
+    }
+   },
+   "gemini": {
+    "best_mean": 4.06,
+    "score_mean": 4.12,
+    "min_pair_sim": 0.579,
+    "G_mean_all": 3.68,
+    "cer_all": 0.008,
+    "picked_takes": {
+     "radio_01": "t1",
+     "radio_02": "t2"
+    }
+   },
+   "chosen": "gemini",
+   "picked_min_pair_sim": 0.579
+  },
+  "ming": {
+   "qwen": {
+    "best_mean": 2.4,
+    "score_mean": 2.4,
+    "min_pair_sim": 1.0,
+    "G_mean_all": 3.0,
+    "cer_all": 0.077,
+    "picked_takes": {
+     "ming_01": "t1"
+    }
+   },
+   "breeze": {
+    "best_mean": 2.4,
+    "score_mean": 2.4,
+    "min_pair_sim": 1.0,
+    "G_mean_all": 2.67,
+    "cer_all": 0.051,
+    "picked_takes": {
+     "ming_01": "t3"
+    }
+   },
+   "gemini": {
+    "best_mean": 3.9,
+    "score_mean": 3.9,
+    "min_pair_sim": 1.0,
+    "G_mean_all": 4.38,
+    "cer_all": 0.058,
+    "picked_takes": {
+     "ming_01": "t1"
+    }
+   },
+   "chosen": "gemini",
+   "picked_min_pair_sim": null
+  }
+ },
+ "force": {}
+}

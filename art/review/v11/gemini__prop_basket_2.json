@@ -1,0 +1,53 @@
+{
+ "source": "gemini",
+ "file": "v11/props/gemini/prop_basket_2.png",
+ "asset": "prop",
+ "style": "prop",
+ "body": "prop_basket",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v11/props/gemini/prop_basket_2.png",
+   "pass": false,
+   "reasons": [
+    "主體有 3 塊，預期 1 塊（多了可能是多畫了東西或字）"
+   ],
+   "size": [
+    2048,
+    2048
+   ],
+   "bg_dev": 0.6,
+   "fg_frac": 0.221,
+   "parts": 3
+  }
+ ],
+ "gemini": {
+  "matches_brief": 5,
+  "style_fit": 5,
+  "game_ready": 5,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "完美契合茶園情境與水彩手繪風格，去背乾淨且視角精準，可直接投入遊戲使用。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 3,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "俯角偏低，籃口太朝向玩家，與地圖視角不合。",
+   "竹篾亮部偏淺黃，比地圖的陰天光色更亮、更暖。",
+   "籃口的茶葉彼此重疊，縮到三分之二格寬時容易糊成一片。"
+  ],
+  "verdict": "maybe",
+  "one_line": "側翻竹籃和布背帶一眼可辨，若提高俯角、壓低竹篾亮度，會更融入地圖。"
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "source": "gemini",
+ "file": "v11/gemini/cat_walk_side_2.png",
+ "asset": "walk",
+ "style": "sprite",
+ "body": "cat_walk_side",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v11/gemini/cat_walk_side_2.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2752,
+    1536
+   ],
+   "bg_dev": 0.9,
+   "fg_frac": 0.169,
+   "parts": 4
+  }
+ ],
+ "gemini": {
+  "matches_brief": 3,
+  "style_fit": 4,
+  "game_ready": 2,
+  "appeal": 3,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "步態循環邏輯錯誤，第1與第3格、第2與第4格幾乎完全重複，缺乏四格連續行走的交替過渡動態",
+   "第1與第3隻貓的尾巴旁畫了漫畫動態特效線，破壞素材純淨度且無法直接切圖套用",
+   "眼睛退化成簡化的細小黑點，失去設定圖中圓潤精緻的大眼與瞳孔神韻",
+   "四肢的白襪特徵與胸前白毛分布與設定圖有落差"
+  ],
+  "verdict": "reject",
+  "one_line": "步態僅為兩格重複而非四格連續循環，且尾巴帶有動態線、面部神態偏離設定，無法作為遊戲走路圖。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 2,
+  "style_fit": 3,
+  "game_ready": 2,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "第 1、3 格都是遠側前腳向前伸、露出肉球，沒有左右換腳；第 2、4 格的步幅仍大，看不出腳掌交會。",
+   "等寬切格後，貓在格內逐格偏左，第 2 格的腳底也略高，循環播放時會跳位。",
+   "眼睛簡化成黑褐色圓點，少了原設定的虹膜、高光與鬍鬚；尾巴也較細長。",
+   "青綠色鈕扣垂在領結下方，原設定的鈕扣縫在結心。",
+   "毛色較平整，輪廓較硬，少了參考圖沿毛流堆疊的筆觸。",
+   "第 1、3 格尾巴旁有額外的動態線，播放時會閃爍。"
+  ],
+  "verdict": "reject",
+  "one_line": "四格都是討喜的右向橘貓，但兩個跨步姿勢沒有換腳，臉部與領結也偏離角色設定。"
+ }
+}

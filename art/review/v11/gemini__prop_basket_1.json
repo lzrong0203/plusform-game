@@ -1,0 +1,53 @@
+{
+ "source": "gemini",
+ "file": "v11/props/gemini/prop_basket_1.png",
+ "asset": "prop",
+ "style": "prop",
+ "body": "prop_basket",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v11/props/gemini/prop_basket_1.png",
+   "pass": false,
+   "reasons": [
+    "主體有 3 塊，預期 1 塊（多了可能是多畫了東西或字）"
+   ],
+   "size": [
+    2048,
+    2048
+   ],
+   "bg_dev": 0.7,
+   "fg_frac": 0.245,
+   "parts": 3
+  }
+ ],
+ "gemini": {
+  "matches_brief": 5,
+  "style_fit": 5,
+  "game_ready": 5,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "竹編質感、陰天柔和光影與俯視角度均完美契合茶園地圖，邊緣乾淨可直接去背使用。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 3,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "俯角偏低，側翻的籃口看起來幾乎正對玩家。",
+   "竹篾亮部比地圖的光色更暖、更亮，編紋線條也比地圖筆觸銳利。",
+   "縮到約三分之二格寬時，細密編紋容易糊在一起，外側幾片散葉也難以辨認。"
+  ],
+  "verdict": "maybe",
+  "one_line": "布帶和灑出的茶葉讓側翻的採茶籃一眼可辨，調高俯角、壓低亮部並簡化編紋後會更融入地圖。"
+ }
+}

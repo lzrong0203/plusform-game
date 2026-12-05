@@ -41,8 +41,9 @@ async function waitDialog(page: Page, text: string, timeout = 10000) {
 }
 
 /** 開場：先演怪風吹走作業（約 5 秒，沒有字），第一句是「我的暑假作業！」 */
+/** 開場的怪風過場：平常 10–15 秒；電腦很忙時 Phaser 會限制每格前進的時間，過場跟著變長（12/05 負載 25 時超過 25 秒） */
 async function waitIntro(page: Page) {
-  await waitDialog(page, '暑假作業', 25000);
+  await waitDialog(page, '暑假作業', 45000);
 }
 
 /**
@@ -394,6 +395,7 @@ test('廟埕：廟公補血、石獅仔頭目戰、第三張作業、天黑回�
 });
 
 test('從阿明背後挑戰：打完不會跟主角站在同一格，主角走開他才讓路', async ({ page }) => {
+  test.setTimeout(120_000); // 要打完一整場：平常 51 秒，電腦忙的時候會超過預設的 60 秒
   await newGame(page, 9);
   await pf(page, 'boost', 14);
   await warp(page, 'bamboo_path', 14, 2);
@@ -672,7 +674,7 @@ test('燈塔裡：小風帶路、阿明追上來、陣風往回推、陽台上�
     await tap(page, 'up'); await tap(page, 'left'); await tap(page, 'down'); await tap(page, 'right');
     await tap(page, 'confirm');
   }
-  expect(labels[0]).toBe('擋風');
+  expect(labels[0]).toBe('替牠擋風');
   expect(labels).toContain('讓牠躲');
   await expect.poll(async () => { const s = await snap(page); if (s?.dialog) await tap(page, 'confirm'); return (await game(page)).flags.calm_fengtai ?? false; }, { timeout: 30000 }).toBe(true);
   await expect.poll(async () => { const s = await snap(page); if (s?.dialog?.includes('傘撐在陽台上')) return 'sendoff'; if (s?.dialog) await tap(page, 'confirm'); return 'wait'; }, { timeout: 30000 }).toBe('sendoff');
@@ -882,7 +884,8 @@ test('開場怪風真的有演：剛進地圖卡一下也不會跳過', async ({
 test('作業：開場被怪風吹走，第一張落在草叢旁邊，走過去撿起來，選單裡看得到', async ({ page }) => {
   await newGame(page, 3);
   let s = await snap(page);
-  expect(s.pickups, '地上有第一張作業').toEqual(['page1@18,9']);
+  // v1.1 起村子地上還有阿伯被風吹走的斗笠（零用錢），只看作業
+  expect(s.pickups, '地上有第一張作業').toContain('page1@18,9');
   expect(s.emotes, '怪風來的時候阿橘、主角都嚇一跳').toEqual(expect.arrayContaining(['cat:surprise', 'hero:surprise']));
   await goTo(page, 18, 9);
   await waitDialog(page, '第一張作業');
@@ -900,7 +903,7 @@ test('作業：開場被怪風吹走，第一張落在草叢旁邊，走過去�
   await waitFree(page);
   s = await snap(page);
   expect(s.page).toBeNull();
-  expect(s.pickups, '撿走了').toEqual([]);
+  expect(s.pickups, '撿走了').not.toContain('page1@18,9');
   expect(s.emotes).toEqual(expect.arrayContaining(['cat:question', 'cat:surprise']));
   expect((await game(page)).flags.page1).toBe(true);
   // 選單 → 作業 → 第一張
@@ -1137,6 +1140,7 @@ for (const [w, h, dpr] of [[1440, 900, 2], [1280, 720, 2], [1920, 1080, 1]] as c
 // 研究第五節：四種畫法用網址 ?look= 切換，讓 Steve 在手機上比
 test.describe('畫法切換（手機橫放）', () => {
   test.use({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
+  test.setTimeout(90_000); // 3 倍像素密度、2 倍畫布，開場最慢
   for (const look of ['a', 'b', 'c', 'd']) {
     test(`?look=${look} 進得了地圖、換對圖`, async ({ page }) => {
       await page.goto(`/?new=1&seed=5&skiptitle=1&nostart=1&look=${look}`);
@@ -1349,4 +1353,109 @@ test('減少動態的片尾：按一下 A 以後照樣自己往下換，最後�
   await expect.poll(async () => ((await snap(page)) as unknown as Cred).index, { timeout: 5000 }).toBeGreaterThan(i1);
   await waitScene(page, 'title', 60000);
   expect(errors).toEqual([]);
+});
+
+// v1.1：走路動畫（Steve：「人物跟貓走路的時候感覺沒有走路的動作，只有貼圖晃動」）
+/** 在頁面裡每一格畫面記一次主角、阿橘在走第幾格（從外面一直截圖太慢，會漏掉） */
+async function sampleWalk(page: Page, dir: string, ms: number) {
+  await pf(page, 'press', dir);
+  const rows = await page.evaluate(async (ms) => {
+    const out: { moving: boolean; hero: number; cat: number }[] = [];
+    const end = performance.now() + ms;
+    while (performance.now() < end) {
+      await new Promise((r) => requestAnimationFrame(r));
+      const s = (window as unknown as { __pf: { snapshot(): { moving: boolean; heroFrame: number; catFrame: number } } }).__pf.snapshot();
+      out.push({ moving: s.moving, hero: s.heroFrame, cat: s.catFrame });
+    }
+    return out;
+  }, ms);
+  await pf(page, 'release', dir);
+  return rows;
+}
+for (const reduced of [false, true]) {
+  test(`走路動畫：四格輪流換腳，連續走不會閃回站姿，停下來站好${reduced ? '（減少動態也照樣換腳）' : ''}`, async ({ page }) => {
+    if (reduced) await page.emulateMedia({ reducedMotion: 'reduce' });
+    await newGame(page, 4);
+    await warp(page, 'temple_square', 8, 10);
+    const rows = await sampleWalk(page, 'right', 650);
+    const start = rows.findIndex((r) => r.moving);
+    expect(start, '有開始走').toBeGreaterThanOrEqual(0);
+    // 第一次更新還沒換格，之後一路走到放開為止
+    const walking = rows.slice(start + 2, rows.length - 3);
+    expect(walking.length).toBeGreaterThan(10);
+    expect(new Set(walking.map((r) => r.hero)), '主角四格都有出現（站姿以外的三格）').toEqual(new Set([1, 2, 3]));
+    expect(walking.filter((r) => r.hero === 0).length, '連續走路時不會閃回站姿').toBe(0);
+    expect(new Set(walking.map((r) => r.cat)).size, '阿橘也在換腳').toBeGreaterThan(1);
+    await waitFree(page);
+    await page.waitForTimeout(200);
+    const s = await snap(page) as unknown as { heroFrame: number; catFrame: number; x: number };
+    expect([s.heroFrame, s.catFrame], '停下來換回站姿').toEqual([0, 0]);
+    expect(s.x).toBeGreaterThan(9);
+  });
+}
+
+// v1.1：前景（Steve 12/05 截圖：主角站在電線桿上、貼在大樹上）
+test('前景：走到電線桿北邊被電線桿擋住，走回前面就不擋；大榕樹旁邊被樹冠擋住', async ({ page }) => {
+  await newGame(page, 4);
+  const behind = async () => ((await snap(page)) as unknown as { heroBehind: string | null }).heroBehind;
+  await warp(page, 'village_road', 1, 7);
+  await expect.poll(behind).toBe(null);
+  await walk(page, 'right'); // (2,7)：電線桿在第 8 列，主角在它北邊
+  await waitFree(page);
+  await expect.poll(behind).toBe('occ_village_road_pole_left');
+  await walk(page, 'left');
+  await walk(page, 'down'); // (1,8)：跟電線桿同一列，在前面
+  await waitFree(page);
+  await expect.poll(behind).toBe(null);
+  await warp(page, 'village_road', 10, 2);
+  await expect.poll(behind).toBe('occ_village_road_banyan');
+});
+
+// v1.1：零用錢（Steve 12/05「那金錢系統呢？」）：把風吹走的東西撿回來還給鄰居
+test('零用錢：撿到阿伯的斗笠、還給阿伯拿 150 元，只拿一次', async ({ page }) => {
+  await newGame(page, 4);
+  await pf(page, 'flag', 'introSeen');
+  await warp(page, 'village_road', 2, 12);
+  await walk(page, 'left'); // (1,12) 田埂最左邊的斗笠
+  await clearDialog(page); // 「撿到一頂斗笠，帶子上用麥克筆寫著『阿伯』。」說完才記下撿到了
+  await waitFree(page);
+  expect((await game(page)).flags.lost_hat).toBe(true);
+  const money0 = (await game(page)).money;
+  await goTo(page, 13, 6);
+  await walk(page, 'up'); // 阿伯在 (13,5)：撞到就轉向他
+  await tap(page, 'confirm');
+  await clearDialog(page);
+  await waitFree(page);
+  let g = await game(page);
+  expect(g.flags.lost_hat_back).toBe(true);
+  expect(g.money - money0, '還斗笠拿到 150 元').toBe(150);
+  await tap(page, 'confirm'); // 再跟阿伯說一次話：不會再給
+  await clearDialog(page);
+  await waitFree(page);
+  g = await game(page);
+  expect(g.money - money0, '只給一次').toBe(150);
+});
+
+// v1.1 說話聲試做：?voice=1 開場依序念主角、阿嬤；?voice=taigi 颱風夜那句換成台語版；選單切換三種
+test('說話聲：開場依序念、阿嬤台語版、選單切換', async ({ page }) => {
+  await page.goto('/?new=1&seed=5&skiptitle=1&voice=1');
+  await waitScene(page, 'overworld');
+  await page.locator('.start button').click({ timeout: 3000 }).catch(() => {});
+  await waitDialog(page, '暑假作業', 45000);
+  await expect.poll(() => pf<string>(page, 'voice'), { timeout: 10000 }).toBe('vo_hero_01');
+  await tap(page, 'confirm'); await tap(page, 'confirm');
+  await waitDialog(page, '哎喲');
+  await expect.poll(() => pf<string>(page, 'voice'), { timeout: 10000 }).toBe('vo_grandma_01');
+  await clearDialog(page);
+  await waitFree(page);
+  // 選單：說話聲 開 → 開（阿嬤台語）
+  await tap(page, 'cancel');
+  await expect.poll(async () => (await snap(page)).menu).toBe(0);
+  for (let i = 0; i < 5; i++) await tap(page, 'down');
+  await tap(page, 'confirm');
+  expect(await page.evaluate(() => localStorage.getItem('plusform-voice'))).toBe('taigi');
+  await tap(page, 'cancel');
+  await waitFree(page);
+  expect(await pf(page, 'say', ['阿嬤把昨晚剩的鹹粥熱了：「累了吧？趁熱吃。」'])).toBe(true);
+  await expect.poll(() => pf<string>(page, 'voice'), { timeout: 10000 }).toBe('vo_grandma_06_taigi');
 });

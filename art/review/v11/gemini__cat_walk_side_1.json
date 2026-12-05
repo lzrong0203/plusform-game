@@ -1,0 +1,56 @@
+{
+ "source": "gemini",
+ "file": "v11/gemini/cat_walk_side_1.png",
+ "asset": "walk",
+ "style": "sprite",
+ "body": "cat_walk_side",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v11/gemini/cat_walk_side_1.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2752,
+    1536
+   ],
+   "bg_dev": 1.3,
+   "fg_frac": 0.235,
+   "parts": 4
+  }
+ ],
+ "gemini": {
+  "matches_brief": 3,
+  "style_fit": 5,
+  "game_ready": 3,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "底部帶有一條繪製的手繪基準線，需手動修除才能做成透明圖素",
+   "四格的四肢交替動態未正確呈現對稱步態，近側前腳動作重複率過高，難以直接循環播放",
+   "尾巴與身體各格變化過於微小，動態偏僵硬"
+  ],
+  "verdict": "maybe",
+  "one_line": "繪本水彩手繪風格與角色設定還原度極高，但走路循環的腳步交替邏輯錯誤且留有地面基準線，需動態師後製修補。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 3,
+  "style_fit": 5,
+  "game_ready": 2,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "四格後腿多半維持一前一後，縮小後難以辨認左右換腳。",
+   "第四格前腳仍大幅前伸，缺少雙腿從腹下交會的姿勢。",
+   "第一格的鼻尖越過等寬欄界，直接四等分會切到臉。",
+   "淡褐色地線橫跨四格，與腳掌相連。"
+  ],
+  "verdict": "reject",
+  "one_line": "四隻貓都朝右，造型與筆觸貼近設定稿，但必須重畫換腳姿勢，走路循環才清楚。"
+ }
+}

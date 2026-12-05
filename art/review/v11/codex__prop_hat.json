@@ -1,0 +1,52 @@
+{
+ "source": "codex",
+ "file": "v11/props/codex/prop_hat.png",
+ "asset": "prop",
+ "style": "prop",
+ "body": "prop_hat",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v11/props/codex/prop_hat.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    1254,
+    1254
+   ],
+   "bg_dev": 0.7,
+   "fg_frac": 0.346,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 5,
+  "style_fit": 4,
+  "game_ready": 5,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "水彩質感的竹編斗笠細節精緻、去背乾淨，側倒角度自然，非常適合放入田間地圖。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 3,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "帽底露出較多，側翻姿態清楚，但觀看角度比地圖低。",
+   "帽面亮部偏金黃，與田埂灰柔的陰天光線有落差。",
+   "縮到三分之二格寬時，細密的竹編與草葉紋理會糊在一起。",
+   "白底可見淡淡紙紋，去背時需保留帽緣的細草絲。"
+  ],
+  "verdict": "maybe",
+  "one_line": "寬帽緣和褪色藍布帶讓舊斗笠一眼可辨，略收窄可見的帽底並壓低亮部，會更融入田埂。"
+ }
+}

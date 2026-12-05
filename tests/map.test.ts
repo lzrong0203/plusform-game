@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import village from '../src/data/maps/village_road.json';
 import { MAPS } from '../src/core/world';
-import { actionVerb, findPath, interactionAt, isEncounterTile, reachable, step, stepsApart, validateMap, DIRS, type MapDef, type NpcDef } from '../src/core/map';
+import { actionVerb, findPath, interactionAt, isEncounterTile, occludersCovering, reachable, step, stepsApart, validateMap, DIRS, type MapDef, type NpcDef } from '../src/core/map';
 import { addCaught, load, MAX_PARTY, newGame, rollEncounter, save, SAVE_KEY, type Storage } from '../src/core/game';
 import { createMon } from '../src/core/monster';
 import { makeRng } from '../src/core/rng';
@@ -48,7 +48,7 @@ describe('地圖', () => {
     expect(stepsApart(5, 5, 6, 6)).toBe(2);
     expect(stepsApart(5, 5, 5, 8)).toBe(3);
     // 容易錯過的門都有標：商店、阿嬤家
-    expect((m.interactions ?? []).filter((i) => i.hint).map((i) => i.script).sort()).toEqual(['grandma_home', 'shop_village']);
+    expect((m.interactions ?? []).filter((i) => i.hint).map((i) => i.script).sort()).toEqual(['grandma_home', 'lost_sign_owner']);
   });
   it('草叢會遇敵、路不會', () => {
     expect(isEncounterTile(m, 13, 10)).toBe(true);
@@ -63,7 +63,7 @@ describe('地圖', () => {
     expect(findPath(m, 7, 7, 5, 10)).toBeNull(); // 稻田走不進去
   });
   it('互動點', () => {
-    expect(interactionAt(m, 6, 5)?.script).toBe('shop_village');
+    expect(interactionAt(m, 6, 5)?.script, '柑仔店：先看木牌還了沒（v1.1），再開店').toBe('lost_sign_owner');
     expect(interactionAt(m, 9, 5)?.script, '招牌：第二天會換一句（v0.5 颱風倒數）').toBe('sign');
     expect(interactionAt(m, 7, 7)).toBeUndefined();
   });
@@ -73,6 +73,21 @@ function memStore(): Storage & { data: Record<string, string> } {
   const data: Record<string, string> = {};
   return { data, getItem: (k) => data[k] ?? null, setItem: (k, v) => { data[k] = v; }, removeItem: (k) => { delete data[k]; } };
 }
+
+describe('前景（v1.1：主角站在電線桿上、貼在大樹上）', () => {
+  const v = village as unknown as MapDef;
+  // 主角寬 0.8 格、高 1.6 格，腳在格子底邊往上 0.08 格
+  const hero = (x: number, y: number) => occludersCovering(v, x + 0.1, x + 0.9, y + 1 - 0.08 - 1.6, y + 1 - 0.08).map((o) => o.art);
+  it('走到電線桿後面（北邊的路上）：被電線桿蓋住', () => expect(hero(2, 7)).toEqual(['occ_village_road_pole_left']));
+  it('站在電線桿旁邊同一列：在前面，不蓋', () => expect(hero(1, 8)).toEqual([]));
+  it('大榕樹左邊：被樹冠蓋住；樹前面的路：不蓋', () => {
+    expect(hero(10, 2)).toEqual(['occ_village_road_banyan']);
+    expect(hero(12, 5)).toEqual([]);
+  });
+  it('每張有前景的地圖：base 都在切下來那塊的範圍裡', () => {
+    for (const m of maps) for (const o of m.occluders ?? []) expect(o.base, o.art).toBeGreaterThan(o.y);
+  });
+});
 
 describe('進度與存檔', () => {
   const m = village as MapDef;

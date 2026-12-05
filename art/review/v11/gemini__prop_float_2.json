@@ -1,0 +1,54 @@
+{
+ "source": "gemini",
+ "file": "v11/props/gemini/prop_float_2.png",
+ "asset": "prop",
+ "style": "prop",
+ "body": "prop_float",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v11/props/gemini/prop_float_2.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2048,
+    2048
+   ],
+   "bg_dev": 0.6,
+   "fg_frac": 0.162,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "視角比地圖略低，稍偏平視",
+   "草叢底部邊緣偏硬，置入地圖需稍微羽化銜接"
+  ],
+  "verdict": "keep",
+  "one_line": "水彩手繪質感與細節極佳，完美切合需求，去背即可直接使用。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 3,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "草叢遮住球體下緣，浮球看起來偏正面，與地圖的高俯視角度有落差。",
+   "玻璃高光比地圖上的亮部更白，繩股紋路也比周圍景物細密。",
+   "繩尾偏長，增加整體寬度，縮到半格時球體變小，草尖和散開的繩絲也難辨識。"
+  ],
+  "verdict": "maybe",
+  "one_line": "青綠玻璃和褐色繩網讓浮球一眼可辨，縮短繩尾並調整俯視角度後會更適合放進地圖。"
+ }
+}

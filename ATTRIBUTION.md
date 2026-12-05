@@ -128,7 +128,7 @@ MIT（見 LICENSE），作者 lzrong0203（不會寫程式 plusForm），由 Cla
 | tea_bud_front.png | 島獸（茶米仔） | Codex（codex exec 內建生圖工具），風格參考圖是 v0.1 的蓮霧仔 | plusform-game-media/art/v05/codex/mon_tea_bud.png | art/prompts/v05/mon_tea_bud_body.txt＋_style_ehon.txt | Claude 暫選（照三道檢核挑；等 Steve 挑） | 3.75／4.25 |
 | tung_front.png | 島獸（油桐仔） | Gemini（Nano Banana Pro，gemini-3-pro-image，2K），風格參考圖是 v0.1 的蓮霧仔 | plusform-game-media/art/v05/gemini/mon_tung.png | art/prompts/v05/mon_tung_body.txt＋_style_ehon.txt | Claude 暫選（照三道檢核挑；等 Steve 挑） | 4.75／4.50 |
 | persimmon_front.png | 島獸（柿餅仔） | Codex（codex exec 內建生圖工具），風格參考圖是 v0.1 的蓮霧仔 | plusform-game-media/art/v05/codex/mon_persimmon_v2.png | art/prompts/v05/mon_persimmon_body.txt（第二輪；第一輪留在 mon_persimmon_body_第一輪.txt）＋_style_ehon.txt | Claude 暫選（照三道檢核挑；等 Steve 挑） | 4.00／4.25 |
-| tetrapod_front.png | 島獸（消波塊仔） | Gemini（Nano Banana Pro，gemini-3-pro-image，2K），風格參考圖是 v0.1 的蓮霧仔 | plusform-game-media/art/v05/gemini/mon_tetrapod.png | art/prompts/v05/mon_tetrapod_body.txt＋_style_ehon.txt | Claude 暫選（照三道檢核挑；等 Steve 挑） | 5.00／4.50 |
+| tetrapod_front.png | 島獸（肉粽角仔；12/05 前叫消波塊仔） | Gemini（Nano Banana Pro，gemini-3-pro-image，2K），風格參考圖是 v0.1 的蓮霧仔 | plusform-game-media/art/v05/gemini/mon_tetrapod.png | art/prompts/v05/mon_tetrapod_body.txt＋_style_ehon.txt | Claude 暫選（照三道檢核挑；等 Steve 挑） | 5.00／4.50 |
 | casuarina_front.png | 島獸（木麻黃仔） | Codex（codex exec 內建生圖工具），風格參考圖是 v0.1 的蓮霧仔 | plusform-game-media/art/v05/codex/mon_casuarina.png | art/prompts/v05/mon_casuarina_body.txt＋_style_ehon.txt | Claude 暫選（照三道檢核挑；等 Steve 挑） | 3.75／4.25 |
 | agar_front.png | 島獸（石花仔） | Codex（codex exec 內建生圖工具），風格參考圖是 v0.1 的蓮霧仔 | plusform-game-media/art/v05/codex/mon_agar_v2.png | art/prompts/v05/mon_agar_body.txt（第二輪；第一輪留在 mon_agar_body_第一輪.txt）＋_style_ehon.txt | Claude 暫選（照三道檢核挑；等 Steve 挑） | 4.75／3.50 |
 
@@ -254,6 +254,70 @@ v0.5 盲測 Codex 說程式畫的色塊「太像圖示」，跟水彩地圖落�
 | ill_morning | 隔天早上：牽著阿嬤去鎮上，島獸跟在後面 | Codex（codex exec 內建生圖工具） | v10/ill/codex/ill_morning_1.png | art/prompts/v10/ill_morning_body.txt＋_style_ill.txt | Claude（盲審＋放進遊戲裡看） | 5.0／4.5 |
 
 沒選上：v10/ill/codex/ill_night_2.png（5.0／4.5，牆上掛著紅紙傘，可是傘已經送上天了）、ill_sendoff_2、ill_morning_2（分數同級，人物比較小或站位比較散）；Gemini 六張（v10/ill/gemini/，3.25–4.75）；Gemini 第一批六張（v10/ill/gemini/round1/，畫面下面畫了一條黑帶，沒送審）。
+
+### v11 走路動畫（2026-12-05，Codex、Gemini 各畫）
+
+主角、阿橘每個方向一排四個動作（站、跨步、腳併攏、另一腳跨步），走路時輪流換（src/scenes/Overworld.ts 的 animate）。參考圖是畫風實測選中的 Codex 三視圖（plusform-game-media/art/styletest/codex/hero_ehon.png、cat_ehon.png）。處理：tools/process_v11.py（切四格、同一張圖同一個縮放、腳底和頭的中心對齊）；挑選理由在 art/review/v11/picks.md。
+
+| 遊戲裡的檔案（public/assets/game/） | 素材 | 生成工具 | 原始候選圖（plusform-game-media/art/） | 提示詞 | 誰挑的 | 盲審分數（Gemini／Codex） |
+|---|---|---|---|---|---|---|
+| hero_front、hero_front_w1–w3 | 主角正面走路四格 | Codex（codex exec 內建生圖工具） | v11/codex/hero_walk_front.png | art/prompts/v11/hero_walk_front_body.txt＋_style_sprite.txt | Claude（盲審＋放進遊戲裡看） | 4.5／4.25 |
+| hero_side、hero_side_w1–w3 | 主角側面走路四格（往左走時翻過來） | Codex（codex exec 內建生圖工具） | v11/codex/hero_walk_side.png | art/prompts/v11/hero_walk_side_body.txt＋_style_sprite.txt | Claude（盲審＋放進遊戲裡看） | 3.25／4.25 |
+| hero_back、hero_back_w1–w3 | 主角背面走路四格 | Codex（codex exec 內建生圖工具） | v11/codex/hero_walk_back.png | art/prompts/v11/hero_walk_back_body.txt＋_style_sprite.txt | Claude（盲審＋放進遊戲裡看） | 3.75／3.5 |
+| cat_front、cat_front_w1–w3 | 阿橘正面走路四格 | Codex（codex exec 內建生圖工具） | v11/codex/cat_walk_front.png | art/prompts/v11/cat_walk_front_body.txt＋_style_sprite.txt | Claude（盲審＋放進遊戲裡看） | 4.0／4.25 |
+| cat_side、cat_side_w1–w3 | 阿橘側面走路四格 | Codex（codex exec 內建生圖工具） | v11/codex/cat_walk_side.png | art/prompts/v11/cat_walk_side_body.txt＋_style_sprite.txt | Claude（盲審＋放進遊戲裡看） | 4.0／4.0 |
+| cat_back、cat_back_w1–w3 | 阿橘背面走路四格 | Codex（codex exec 內建生圖工具） | v11/codex/cat_walk_back.png | art/prompts/v11/cat_walk_back_body.txt＋_style_sprite.txt | Claude（盲審＋放進遊戲裡看） | 3.5／4.0 |
+
+沒選上：Gemini 十二張（v11/gemini/，每個方向 2 張，盲審 2.75–4.0，每張至少一家判 reject：側面第一格畫成正面、背面幾格轉成側面、兩個跨步領同一隻腳、阿橘正面第一格坐著）。舊的站姿（v01 的三視圖切出來的）換掉了，原圖還在 styletest/codex/。
+
+### v11 零用錢：被風吹走的東西（2026-12-05，Codex、Gemini 各畫）
+
+五樣東西各畫三張（Codex 1 張、Gemini 2 張），畫法照 v0.6 的地圖物件（同一個俯視角度、白底；參考圖是放的那一格附近的地圖）。處理：tools/process_v11.py props（去白底，連繩圈、背帶圍起來的白底一起去掉；裁邊；長邊 160）。「營業中」三個字是遊戲字型寫在木牌上，不是生圖畫的。挑選理由在 art/review/v11/picks.md。
+
+| 遊戲裡的檔案（public/assets/game/） | 素材 | 生成工具 | 原始候選圖（plusform-game-media/art/v11/） | 提示詞 | 誰挑的 | 盲審分數（Gemini／Codex） |
+|---|---|---|---|---|---|---|
+| prop_hat | 阿伯的斗笠（村子田埂） | Gemini（gemini-3-pro-image） | props/gemini/prop_hat_2.png | art/prompts/v11/prop_hat_body.txt＋_style_prop.txt | Claude（盲審＋放進遊戲裡看） | 4.5／3.5 |
+| prop_sign | 柑仔店的木牌（竹林；還回去後掛在店門口） | Gemini（gemini-3-pro-image） | props/gemini/prop_sign_2.png | art/prompts/v11/prop_sign_body.txt＋_style_prop.txt | Claude（盲審＋放進遊戲裡看） | 4.75／4.0 |
+| prop_lantern | 廟口的燈籠（廟埕） | Gemini（gemini-3-pro-image） | props/gemini/prop_lantern_2.png | art/prompts/v11/prop_lantern_body.txt＋_style_prop.txt | Claude（盲審＋放進遊戲裡看） | 5.0／4.25 |
+| prop_basket | 茶園阿婆的茶簍（山上茶園） | Codex（codex exec 內建生圖工具） | props/codex/prop_basket.png | art/prompts/v11/prop_basket_body.txt＋_style_prop.txt | Claude（盲審＋程式檢查＋放進遊戲裡看） | 5.0／3.5 |
+| prop_float | 船長伯的浮球（海邊漁港） | Codex（codex exec 內建生圖工具） | props/codex/prop_float.png | art/prompts/v11/prop_float_body.txt＋_style_prop.txt | Claude（盲審＋放進遊戲裡看） | 4.0／3.75 |
+
+### v11 說話聲試做（2026-12-05，Gemini TTS；阿嬤講台語的比較版用 OmniVoice-Taigi）
+
+開場和颱風夜共 11 句，網址加 ?voice=1 才會念（?voice=taigi：阿嬤有兩句整句講台語）。都是生成的聲音，沒有用任何真人的聲音當參考。三種做法（Qwen3-TTS VoiceDesign、Breeze TTS 2、Gemini TTS）每句各生幾個，程式檢查（語音辨識字錯率、開頭結尾留白、聲紋相似度）＋Gemini 盲聽評分，四個角色都挑 Gemini。比較表與判斷在 art/review/v11_voice/summary.md，腳本是 tools/voice_v11.py，轉檔是 tools/voice_assets.sh（-18 LUFS、單聲道）。Breeze TTS 2 的授權是研究與非商業用途，沒有用。
+
+| 遊戲裡的檔案（public/assets/game/audio/） | 角色、台詞 | 生成工具 | 原始候選（plusform-game-media/audio/v11/voice/） | 提示詞 | 誰挑的 | 盲聽（Gemini，滿分 5） |
+|---|---|---|---|---|---|---|
+| vo_hero_01 | 主角「我的暑假作業！」 | Gemini TTS（gemini-3.8-flash-tts，聲音 Autonoe） | gemini/hero_01_t3 | art/prompts/v11_voice/hero_gemini.txt | Claude（程式檢查＋盲聽；Steve 試玩再定） | 4.75 |
+| vo_grandma_01～07 | 阿嬤開場 5 句、颱風夜 2 句 | Gemini TTS（gemini-2.5-pro-preview-tts，聲音 Achernar），7 句一次念完再切開，聽起來才像同一個人 | gemini_scene/grandma_0N_t1 | art/prompts/v11_voice/grandma_gemini_scene.txt | 同上 | 4.5、4.75、2.5、3.25、5.0、4.25、4.0 |
+| vo_radio_01、vo_radio_02 | 收音機播報 | Gemini TTS（gemini-3.8-flash-tts，聲音 Rasalgethi）＋收音機濾波（tools/voice_v11.py 的 RADIO_AF） | gemini/radio_01_t1、gemini/radio_02_t2 | art/prompts/v11_voice/radio_gemini.txt | 同上 | 4.25、4.0 |
+| vo_ming_01 | 阿明打電話來 | Gemini TTS（gemini-3.8-flash-tts，聲音 Puck）＋電話濾波（PHONE_AF） | gemini/ming_01_t1 | art/prompts/v11_voice/ming_gemini.txt | 同上 | 4.5 |
+| vo_grandma_06_taigi、vo_grandma_07_taigi | 阿嬤講台語：「忝矣乎？趁燒食。」「較早睏咧。」 | OmniVoice-Taigi-SuiSiann（CC BY-SA 4.0），參考音是上面挑中的阿嬤（生成的聲音） | taigi/ | art/prompts/v11_voice/grandma_taigi.json（台羅） | 同上 | 5、5（評審是 gemini-3.8-flash） |
+
+兩句台語版是用 CC BY-SA 4.0 的模型生成的，這兩個聲音檔也照 CC BY-SA 4.0 標示。
+
+### v11 第二天的颱風準備：窗戶釘木板、長椅和木牌綁繩子（2026-12-05，Codex、Gemini 各畫）
+
+原本是程式畫的平塗色塊、粗黑邊（v1.0 盲測 Codex：「壓在水彩老屋上很突兀」）。做法：從村子地圖原圖（map_village）裁下那一小塊（5:4），請 Gemini、Codex「只加木板／繩子，其他不動」。tools/storm_props.py 把生回來的圖縮回原大小、跟原圖比對：框外的色差中位數都在 ΔE 3 以下，所以整塊允許範圍貼回去、邊緣羽化 8 像素，第二天疊在地圖上。每樣 Gemini 2 張、Codex 1 張，程式檢查全部過；盲審（tools/storm_review.py，匿名排 A、B、C）兩家都選同一張。檢查表、盲審在 art/review/v11_storm/。
+
+| 遊戲裡的檔案（public/assets/game/） | 素材 | 生成工具 | 原始候選圖（plusform-game-media/art/v11/storm/） | 提示詞 | 誰挑的 | 盲審（Gemini／Codex，無縫／看懂／像真的） |
+|---|---|---|---|---|---|---|
+| storm_window | 阿嬤家窗戶釘兩片木板 | Codex（codex exec 內建生圖工具），參考圖是地圖原圖裁切 ref/ref_window_big.png | codex/storm_window.png | art/prompts/v11_storm/storm_window_body.txt＋_style_edit.txt | Claude（程式檢查＋盲審兩家都選＋放進遊戲裡看） | 5/5/5／5/5/4 |
+| storm_bench_l | 榕樹下左邊的長椅綁在樹根上 | Codex（同上），ref/ref_bench_l_big.png | codex/storm_bench_l.png | art/prompts/v11_storm/storm_bench_body.txt＋_style_edit.txt | 同上 | 5/5/5／5/4/5 |
+| storm_bench_r | 榕樹下右邊的長椅綁在樹根上 | Codex（同上），ref/ref_bench_r_big.png | codex/storm_bench_r.png | 同上 | 同上 | 5/5/5／5/4/5 |
+| storm_post | 路口的木牌綁在柱子上 | Gemini（gemini-3-pro-image，2K），ref/ref_post_big.png | gemini/storm_post_1.png | art/prompts/v11_storm/storm_post_body.txt＋_style_edit.txt | 同上 | 5/5/5／4/5/5 |
+
+### v11 前景：電線桿、樹冠（2026-12-05，程式從地圖原圖切出來，不是新的生成圖）
+
+Steve 截圖：主角站在電線桿上、貼在大樹上。地圖是一整張畫，高的東西畫到可以走的格子上，人物還是畫在它們前面。tools/make_occluders.py 照 art/occluders.json 的方框，把電線桿、樹冠從各張地圖原圖（v0.2–v0.5 的地圖，出處見上面各張地圖）切下來，存成 occ_<地圖>_<名字>。遊戲裡不畫出來，只當遮罩：人物的腳在物件後面時，被擋到的部分不畫。誰挑的範圍：Claude（照格子圖框、程式檢查主角頭被蓋掉不超過一半、手機尺寸截圖看）。
+
+| 遊戲裡的檔案（public/assets/game/） | 從哪張地圖切 |
+|---|---|
+| occ_village_road_pole_left、pole_right、banyan、bush_right | map_village |
+| occ_temple_square_trees_topleft | map_temple |
+| occ_mountain_tea_forest_topleft、forest_topright | map_mountain |
+| occ_sea_harbor_casuarina_top、casuarina_left、casuarina_right、casuarina_bottom | map_sea |
+| occ_bamboo_path_bamboo_middle | map_bamboo |
 
 ## 字型
 

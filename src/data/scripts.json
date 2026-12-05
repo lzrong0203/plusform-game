@@ -35,26 +35,9 @@
   ],
   "grandma": [
    {
-    "say": [
-     "阿嬤：「辛苦了！來，喝碗鹹粥再出門。」"
-    ]
-   },
-   {
-    "heal": true
-   },
-   {
-    "emote": "cat",
-    "icon": "heart"
-   },
-   {
-    "say": [
-     "隊伍的體力都恢復了！"
-    ]
-   },
-   {
-    "if": "beat_lion",
-    "then": "grandma_end",
-    "else": "grandma_hint"
+    "if": "storm_night",
+    "then": "grandma_heal_after",
+    "else": "grandma_heal_pre"
    }
   ],
   "grandma_hint": [
@@ -103,7 +86,7 @@
    {
     "say": [
      "阿伯：「早上那陣風真奇怪，跟颱風一樣，倒反轉。」",
-     "阿伯：「深色的草叢裡常常躲著島獸。」",
+     "阿伯：「草長得高高的、風一吹就沙沙動的那種草叢，常常躲著島獸。」",
      "阿伯：「先把牠打累一點再撐傘，比較收得到。體力條變黃、變紅的時候最好。」"
     ]
    }
@@ -477,7 +460,7 @@
    },
    {
     "say": [
-     "阿嬤煮了一鍋鹹粥。大家端著碗，坐在門口吃。"
+     "阿嬤煮了一鍋鹹粥。阿伯也端著碗過來，大家在門口邊吃邊聊。"
     ]
    },
    {
@@ -865,6 +848,7 @@
    {
     "shop": [
      "paper_umbrella",
+     "good_umbrella",
      "herb_tea",
      "winter_melon_tea"
     ]
@@ -1326,6 +1310,438 @@
      "鐵皮屋裡的電視在播颱風過後的新聞：",
      "「……颱風昨晚擦過北邊的海面，各地陸續恢復供電……」",
      "「……另外，有民眾在漁港拍到一支紅色的紙傘，一路飛進颱風眼裡……」"
+    ]
+   }
+  ],
+  "lost_hat_get": [
+   {
+    "say": [
+     "撿到一頂斗笠，帶子上用麥克筆寫著「阿伯」。"
+    ]
+   },
+   {
+    "emote": "cat",
+    "icon": "question"
+   },
+   {
+    "flag": "lost_hat"
+   }
+  ],
+  "lost_hat_owner": [
+   {
+    "if": "lost_hat",
+    "then": "lost_hat_check",
+    "else": "lost_hat_hintcheck"
+   }
+  ],
+  "lost_hat_check": [
+   {
+    "if": "lost_hat_back",
+    "then": "uncle",
+    "else": "lost_hat_return"
+   }
+  ],
+  "lost_hat_return": [
+   {
+    "say": [
+     "「阿伯，你的斗笠！」",
+     "阿伯：「哎呀，找到了！多謝多謝。」",
+     "阿伯：「來，這給你買糖仔吃。」"
+    ]
+   },
+   {
+    "money": 150
+   },
+   {
+    "emote": "cat",
+    "icon": "heart"
+   },
+   {
+    "flag": "lost_hat_back"
+   },
+   {
+    "next": "uncle"
+   }
+  ],
+  "lost_hat_hintcheck": [
+   {
+    "if": "lost_hat_asked",
+    "then": "uncle",
+    "else": "lost_hat_hint"
+   }
+  ],
+  "lost_hat_hint": [
+   {
+    "say": [
+     "阿伯：「我的斗笠剛剛被風吹走了，好像飛到田那邊去……」"
+    ]
+   },
+   {
+    "flag": "lost_hat_asked"
+   },
+   {
+    "next": "uncle"
+   }
+  ],
+  "lost_sign_get": [
+   {
+    "say": [
+     "撿到一塊木牌，背面刻著「柑仔店」。",
+     "是柑仔店門口掛的那塊「營業中」。"
+    ]
+   },
+   {
+    "emote": "cat",
+    "icon": "question"
+   },
+   {
+    "flag": "lost_sign"
+   }
+  ],
+  "lost_sign_owner": [
+   {
+    "if": "lost_sign",
+    "then": "lost_sign_check",
+    "else": "lost_sign_hintcheck"
+   }
+  ],
+  "lost_sign_check": [
+   {
+    "if": "lost_sign_back",
+    "then": "shop_village",
+    "else": "lost_sign_return"
+   }
+  ],
+  "lost_sign_return": [
+   {
+    "say": [
+     "「頭家娘，你的牌子！」",
+     "頭家娘：「在竹林撿到的喔？你眼睛真利。」",
+     "頭家娘：「謝謝你，這些拿去。」"
+    ]
+   },
+   {
+    "money": 200
+   },
+   {
+    "emote": "cat",
+    "icon": "heart"
+   },
+   {
+    "flag": "lost_sign_back"
+   },
+   {
+    "next": "shop_village"
+   }
+  ],
+  "lost_sign_hintcheck": [
+   {
+    "if": "lost_sign_asked",
+    "then": "shop_village",
+    "else": "lost_sign_hint"
+   }
+  ],
+  "lost_sign_hint": [
+   {
+    "say": [
+     "頭家娘：「門口那塊『營業中』的牌子被風吹走了，不知道飛去哪……」"
+    ]
+   },
+   {
+    "flag": "lost_sign_asked"
+   },
+   {
+    "next": "shop_village"
+   }
+  ],
+  "lost_lantern_get": [
+   {
+    "say": [
+     "撿到一個紅燈籠，是廟口掛的那種。"
+    ]
+   },
+   {
+    "emote": "cat",
+    "icon": "question"
+   },
+   {
+    "flag": "lost_lantern"
+   }
+  ],
+  "lost_lantern_owner": [
+   {
+    "if": "lost_lantern",
+    "then": "lost_lantern_check",
+    "else": "lost_lantern_hintcheck"
+   }
+  ],
+  "lost_lantern_check": [
+   {
+    "if": "lost_lantern_back",
+    "then": "keeper",
+    "else": "lost_lantern_return"
+   }
+  ],
+  "lost_lantern_return": [
+   {
+    "say": [
+     "「廟公，燈籠在這裡！」",
+     "廟公：「找到了！等一下就把它掛回去。」",
+     "廟公：「這個給你，拿去買涼的。」"
+    ]
+   },
+   {
+    "money": 150
+   },
+   {
+    "emote": "cat",
+    "icon": "heart"
+   },
+   {
+    "flag": "lost_lantern_back"
+   },
+   {
+    "next": "keeper"
+   }
+  ],
+  "lost_lantern_hintcheck": [
+   {
+    "if": "lost_lantern_asked",
+    "then": "keeper",
+    "else": "lost_lantern_hint"
+   }
+  ],
+  "lost_lantern_hint": [
+   {
+    "say": [
+     "廟公：「廟口的燈籠被吹掉一個，不知道滾到哪裡去了。」"
+    ]
+   },
+   {
+    "flag": "lost_lantern_asked"
+   },
+   {
+    "next": "keeper"
+   }
+  ],
+  "lost_basket_get": [
+   {
+    "say": [
+     "撿到一個茶簍，裡面還有幾片剛採的茶葉。"
+    ]
+   },
+   {
+    "emote": "cat",
+    "icon": "question"
+   },
+   {
+    "flag": "lost_basket"
+   }
+  ],
+  "lost_basket_owner": [
+   {
+    "if": "lost_basket",
+    "then": "lost_basket_check",
+    "else": "lost_basket_hintcheck"
+   }
+  ],
+  "lost_basket_check": [
+   {
+    "if": "lost_basket_back",
+    "then": "tea_granny",
+    "else": "lost_basket_return"
+   }
+  ],
+  "lost_basket_return": [
+   {
+    "say": [
+     "「阿婆，你的茶簍！」",
+     "茶園阿婆：「哎喲，我的茶簍！茶葉都還在。」",
+     "茶園阿婆：「來，阿婆請你。」"
+    ]
+   },
+   {
+    "money": 150
+   },
+   {
+    "emote": "cat",
+    "icon": "heart"
+   },
+   {
+    "flag": "lost_basket_back"
+   },
+   {
+    "next": "tea_granny"
+   }
+  ],
+  "lost_basket_hintcheck": [
+   {
+    "if": "lost_basket_asked",
+    "then": "tea_granny",
+    "else": "lost_basket_hint"
+   }
+  ],
+  "lost_basket_hint": [
+   {
+    "say": [
+     "茶園阿婆：「我的茶簍不知道被風吹到哪裡去了……」"
+    ]
+   },
+   {
+    "flag": "lost_basket_asked"
+   },
+   {
+    "next": "tea_granny"
+   }
+  ],
+  "lost_float_get": [
+   {
+    "say": [
+     "撿到一顆綠色的玻璃浮球，外面包著一圈繩網。"
+    ]
+   },
+   {
+    "emote": "cat",
+    "icon": "question"
+   },
+   {
+    "flag": "lost_float"
+   }
+  ],
+  "lost_float_owner": [
+   {
+    "if": "lost_float",
+    "then": "lost_float_check",
+    "else": "lost_float_hintcheck"
+   }
+  ],
+  "lost_float_check": [
+   {
+    "if": "lost_float_back",
+    "then": "fisher",
+    "else": "lost_float_return"
+   }
+  ],
+  "lost_float_return": [
+   {
+    "say": [
+     "「船長伯，浮球在這裡！」",
+     "船長伯：「這顆是我阿爸留下來的，找到真好。」",
+     "船長伯：「拿去買點心。」"
+    ]
+   },
+   {
+    "money": 200
+   },
+   {
+    "emote": "cat",
+    "icon": "heart"
+   },
+   {
+    "flag": "lost_float_back"
+   },
+   {
+    "next": "fisher"
+   }
+  ],
+  "lost_float_hintcheck": [
+   {
+    "if": "lost_float_asked",
+    "then": "fisher",
+    "else": "lost_float_hint"
+   }
+  ],
+  "lost_float_hint": [
+   {
+    "say": [
+     "船長伯：「船上的浮球被吹掉一顆，玻璃的喔，現在很少見了。」"
+    ]
+   },
+   {
+    "flag": "lost_float_asked"
+   },
+   {
+    "next": "fisher"
+   }
+  ],
+  "grandma_heal_pre": [
+   {
+    "if": "day2",
+    "then": "grandma_heal_d2",
+    "else": "grandma_heal_d1"
+   }
+  ],
+  "grandma_heal_d1": [
+   {
+    "say": [
+     "阿嬤：「辛苦了！來，喝碗鹹粥再出門。」"
+    ]
+   },
+   {
+    "heal": true
+   },
+   {
+    "emote": "cat",
+    "icon": "heart"
+   },
+   {
+    "say": [
+     "隊伍的體力都恢復了！"
+    ]
+   },
+   {
+    "if": "beat_lion",
+    "then": "grandma_end",
+    "else": "grandma_hint"
+   }
+  ],
+  "grandma_heal_d2": [
+   {
+    "say": [
+     "阿嬤拿著鐵鎚，在窗戶上釘木板。",
+     "阿嬤：「回來啦？先坐一下，喝口青草茶。」"
+    ]
+   },
+   {
+    "heal": true
+   },
+   {
+    "emote": "cat",
+    "icon": "heart"
+   },
+   {
+    "say": [
+     "隊伍的體力都恢復了！"
+    ]
+   },
+   {
+    "say": [
+     "阿嬤：「颱風今天晚上就到了。不管去哪，天黑以前要回來喔。」"
+    ]
+   }
+  ],
+  "grandma_heal_after": [
+   {
+    "say": [
+     "阿嬤在曬昨晚淋濕的棉被。",
+     "阿嬤：「睡飽了沒？來，吃一碗再出去。」"
+    ]
+   },
+   {
+    "heal": true
+   },
+   {
+    "emote": "cat",
+    "icon": "heart"
+   },
+   {
+    "say": [
+     "隊伍的體力都恢復了！"
+    ]
+   },
+   {
+    "say": [
+     "阿嬤：「颱風走了，大家都平安。想去哪裡就去，天黑以前回來喔。」"
     ]
    }
   ]

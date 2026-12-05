@@ -49,7 +49,7 @@
   "K.,,,,,,,,....,,,~~.KKKKKKK",
   "K.......KK....,,,~~.KKKKKKK",
   "K......KKKK..r...~~KKKKKKKK",
-  "K......KKKK......~~KKKKKKKK",
+  "K.....KKKKK......~~KKKKKKKK",
   "KKKKKKKKKKKKKKKKK~~KKKKKKKK",
   "KKKKKKKKKKKKKKKKK~~KKKKKKKK",
   "KKKKKKKKKKKKKKKKK~~KKKKKKKK",
@@ -109,7 +109,8 @@
  ],
  "npcs": [
   {
-   "id": "ming", "verb": "找阿明",
+   "id": "ming",
+   "verb": "找阿明",
    "sprite": "npc_ming",
    "x": 16,
    "y": 3,
@@ -175,6 +176,23 @@
    "x": 22,
    "y": 2,
    "script": "page2_get"
+  },
+  {
+   "id": "lost_sign",
+   "x": 2,
+   "y": 13,
+   "script": "lost_sign_get",
+   "art": "prop_sign"
+  }
+ ],
+ "occluders": [
+  {
+   "art": "occ_bamboo_path_bamboo_middle",
+   "x": 6.0,
+   "y": 10.8542,
+   "w": 5.0,
+   "h": 3.1458,
+   "base": 14.0
   }
  ]
 }

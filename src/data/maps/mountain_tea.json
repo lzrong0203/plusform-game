@@ -73,10 +73,10 @@
   "TTTTTTTTTTTTTTTTTTTTTTTT",
   "TTTTTTT..........TTTTTTT",
   "TTTTTTT..........TTTTTTT",
-  "TTTTTTT..........TTTTTTT",
+  "TTTTTTT.........TTTTTTTT",
   "TTTTTTTTT##=###TTTTTTTTT",
   "TTTTTTTTT##=..#TTTTTTTTT",
-  "TTOO...TT##=###TTTTTTTTT",
+  "TTOOTTTTT##=###TTTTTTTTT",
   "TTOO...TT##=###TTTTTTTTT",
   "TT.....TT##=###TTTTTTTTT",
   "TT,,,,,....==.........TT",
@@ -94,11 +94,11 @@
   "TTTTTTTTT##==##TTTTTTTTT",
   "TTTTTTTTT##==##TTTTTTTTT",
   "TTTTTTTTT##==##TTTTTTTTT",
-  "TT.HHHHH...==.....TTTTTT",
-  "TT.HHHHH...==.....TTTTTT",
-  "TT.HHDHH...==.rrr.TTTTTT",
-  "TT.........==.rrr.TTTTTT",
-  "TT.........==.....TTTTTT",
+  "TT.HHHHH...==....TTTTTTT",
+  "TT.HHHHH...==....TTTTTTT",
+  "TT.HHDHH...==.rrrTTTTTTT",
+  "TT.........==.rrrTTTTTTT",
+  "TT.........==....TTTTTTT",
   "TTTTTTTTTTTVVTTTTTTTTTTT"
  ],
  "spawn": {
@@ -287,7 +287,7 @@
    "x": 8,
    "y": 11,
    "facing": "down",
-   "script": "tea_granny"
+   "script": "lost_basket_owner"
   },
   {
    "id": "ming",
@@ -330,6 +330,31 @@
    "x": 14,
    "y": 2,
    "script": "page4_get"
+  },
+  {
+   "id": "lost_basket",
+   "x": 21,
+   "y": 11,
+   "script": "lost_basket_get",
+   "art": "prop_basket"
+  }
+ ],
+ "occluders": [
+  {
+   "art": "occ_mountain_tea_forest_topleft",
+   "x": 3.75,
+   "y": 1.0,
+   "w": 5.25,
+   "h": 8.0,
+   "base": 7.0
+  },
+  {
+   "art": "occ_mountain_tea_forest_topright",
+   "x": 15.0,
+   "y": 1.0,
+   "w": 7.25,
+   "h": 8.0,
+   "base": 9.3
   }
  ]
 }

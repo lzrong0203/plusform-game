@@ -95,7 +95,7 @@ describe('柿餅仔：曬太陽', () => {
   });
 });
 
-describe('消波塊仔：硬梆梆', () => {
+describe('肉粽角仔：硬梆梆', () => {
   it('平常傷害減半；晃的那回合打得動', () => {
     const a = fight('tetrapod', 12);
     const b = fight('tetrapod', 12);

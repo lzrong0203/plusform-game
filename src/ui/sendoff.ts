@@ -8,6 +8,7 @@ import { isTouch, reducedMotion } from '../input';
 import { music } from '../audio';
 import { sfx } from '../sfx';
 import { announce } from './announce';
+import { setCinema } from './hints';
 import { startRain, stopRain } from './rain';
 import { RES, viewSize } from './view';
 
@@ -120,9 +121,13 @@ export class SendOff {
     return { x, y, scale: 1 - 0.68 * t };
   }
 
+  /** 收起方向鍵、B 了沒（destroy 時放回來） */
+  private cinema = false;
+
   async open() {
     // 送別的配樂（Lyria）：一直放到颱風夜結束
     music.play(this.scene, 'bgm_sendoff');
+    if (!this.cinema) { this.cinema = true; setCinema(true); }
     const sc = this.scene;
     const { width: W, height: H } = viewSize(sc);
     this.W = W; this.H = H;
@@ -333,6 +338,7 @@ export class SendOff {
 
   /** 換地圖前收掉（場景重開時也會一起清掉，這裡是保險） */
   destroy() {
+    if (this.cinema) { this.cinema = false; setCinema(false); }
     this.scene.events.off('update', this.draw);
     this.scene.scale.off(Phaser.Scale.Events.RESIZE, this.refit);
     const rain = this.rain;

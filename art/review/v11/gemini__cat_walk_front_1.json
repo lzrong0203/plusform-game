@@ -1,0 +1,56 @@
+{
+ "source": "gemini",
+ "file": "v11/gemini/cat_walk_front_1.png",
+ "asset": "walk",
+ "style": "sprite",
+ "body": "cat_walk_front",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v11/gemini/cat_walk_front_1.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2752,
+    1536
+   ],
+   "bg_dev": 1.3,
+   "fg_frac": 0.458,
+   "parts": 4
+  }
+ ],
+ "gemini": {
+  "matches_brief": 2,
+  "style_fit": 4,
+  "game_ready": 2,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "第一張姿勢為坐姿，違反必須四足站立行走的指示",
+   "後腿幾乎沒有動態變化，僅有前爪交替，無法構成完整行走循環",
+   "四個動作的步態循環無法流暢接合"
+  ],
+  "verdict": "reject",
+  "one_line": "繪本風格與角色外觀完全契合，但第一個動作誤畫為坐姿且缺乏後腿動態，無法作為行走圖使用。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 3,
+  "style_fit": 5,
+  "game_ready": 2,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "第一格臀部著地、前掌併攏，呈現坐姿。",
+   "第二、三格都抬著畫面右側的前掌，縮小後看不出第三格的換腳動作。",
+   "以貓自身的左右為準，第二格抬左前掌、第四格抬右前掌，與指定順序相反。",
+   "第一格右側臀部跨過等寬欄界，直接四等分會切到輪廓。"
+  ],
+  "verdict": "reject",
+  "one_line": "臉型、領結與水彩筆觸都貼近角色設定，但首格是坐姿，中間兩格步態又太接近，無法直接用作行走循環。"
+ }
+}

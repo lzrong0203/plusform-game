@@ -1,0 +1,7 @@
+{
+ "_說明": "阿嬤整句講台語的比較版（只給 Steve 比較用）：OmniVoice-Taigi-SuiSiann（CC BY-SA 4.0），輸入台羅；參考音＝挑中的阿嬤聲音（描述生成的，不是真人）。字幕仍是 zh。",
+ "grandma_06": {"zh": "累了吧？趁熱吃。", "han": "忝矣乎？趁燒食。", "tailo": "Thiám--ah honnh? Thàn sio tsia̍h.",
+                "unsure": "忝（thiám）、趁燒食（thàn sio tsia̍h）有把握；句尾「矣」「乎」的台羅寫法（--ah、honnh）待查"},
+ "grandma_07": {"zh": "早點睡。", "han": "較早睏咧。", "tailo": "Khah tsá khùn--leh.",
+                "unsure": "較早睏（khah tsá khùn）有把握；句尾「咧」（--leh）要不要加、寫法待查"}
+}

@@ -1,0 +1,53 @@
+{
+ "source": "codex",
+ "file": "v11/props/codex/prop_sign.png",
+ "asset": "prop",
+ "style": "prop",
+ "body": "prop_sign",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v11/props/codex/prop_sign.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    1254,
+    1254
+   ],
+   "bg_dev": 0.7,
+   "fg_frac": 0.323,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 5,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "上方麻繩呈現緊繃懸掛時的拱形弧度，未隨物件落地而自然攤放於地面"
+  ],
+  "verdict": "keep",
+  "one_line": "水彩與木紋質感完美契合地圖風格且去背乾淨，僅麻繩落地動態稍顯僵硬但瑕不掩瑜。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 3,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "麻繩繃成拱形，牌面接近正視，看起來仍掛著，平放感較弱。",
+   "木色偏亮、偏黃，放進陰天的竹林空地會顯得突兀。",
+   "白底帶有淡淡的紙紋，去背時需一併清除。"
+  ],
+  "verdict": "maybe",
+  "one_line": "空白木牌縮小後仍好辨認，調整俯視角度並讓麻繩鬆落在側，會更像被風吹落的招牌。"
+ }
+}

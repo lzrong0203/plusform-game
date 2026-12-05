@@ -9,11 +9,14 @@ const KEY = 'plusform-muted';
 let current: Phaser.Sound.BaseSound | null = null;
 let currentKey = '';
 let volumeNow = 0.45;
+/** 人物說話時配樂壓小（src/voice.ts） */
+let ducked = false;
+const DUCK = 0.4;
 
 function start(scene: Phaser.Scene, key: string) {
   current?.stop();
   current?.destroy();
-  current = scene.game.sound.add(key, { loop: true, volume: volumeNow });
+  current = scene.game.sound.add(key, { loop: true, volume: ducked ? volumeNow * DUCK : volumeNow });
   if (!music.muted) current.play();
 }
 
@@ -63,5 +66,14 @@ export const music = {
   },
   get playing() {
     return currentKey;
+  },
+  /** 人物說話時壓小、講完回來（0.25 秒滑過去，不要一下子跳） */
+  duck(scene: Phaser.Scene, v: boolean) {
+    if (ducked === v) return;
+    ducked = v;
+    const snd = current as Phaser.Sound.WebAudioSound | null;
+    if (!snd) return;
+    scene.tweens.killTweensOf(snd);
+    scene.tweens.add({ targets: snd, volume: v ? volumeNow * DUCK : volumeNow, duration: 250 });
   },
 };

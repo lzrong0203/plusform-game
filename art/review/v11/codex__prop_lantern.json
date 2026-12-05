@@ -1,0 +1,50 @@
+{
+ "source": "codex",
+ "file": "v11/props/codex/prop_lantern.png",
+ "asset": "prop",
+ "style": "prop",
+ "body": "prop_lantern",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v11/props/codex/prop_lantern.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    1254,
+    1254
+   ],
+   "bg_dev": 0.6,
+   "fg_frac": 0.344,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 5,
+  "style_fit": 5,
+  "game_ready": 5,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "紙張摺皺質感與水彩筆觸非常到位，角度與色調完美契合地圖，去背即可直接使用。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "上下木蓋的外側端面同時可見，側躺的透視不一致。",
+   "白底帶有淡灰紙紋，金色流蘇的細縫需要仔細去背。"
+  ],
+  "verdict": "maybe",
+  "one_line": "紅紙的摺痕有風吹過的感覺，金色流蘇讓燈籠縮小後仍好辨認，修正木蓋透視並清除底紋後即可上圖。"
+ }
+}

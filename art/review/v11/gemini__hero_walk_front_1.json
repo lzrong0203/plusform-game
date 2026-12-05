@@ -1,0 +1,58 @@
+{
+ "source": "gemini",
+ "file": "v11/gemini/hero_walk_front_1.png",
+ "asset": "walk",
+ "style": "sprite",
+ "body": "hero_walk_front",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v11/gemini/hero_walk_front_1.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2752,
+    1536
+   ],
+   "bg_dev": 1.2,
+   "fg_frac": 0.45,
+   "parts": 4
+  }
+ ],
+ "gemini": {
+  "matches_brief": 3,
+  "style_fit": 5,
+  "game_ready": 2,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "上半身與雙手幾乎完全靜止，未呈現需求指定的擺臂動態",
+   "第四動雙腿交叉角度不自然，無法銜接前向循環走頭",
+   "各幀雙腳著地水平基準線不一致，動畫會劇烈上下抖動",
+   "動作動態幅度過小，縮小至遊戲地圖像素尺寸時辨識度不足"
+  ],
+  "verdict": "reject",
+  "one_line": "美術風格與角色設定還原度極高，但上半身完全沒擺臂且步態基準線不一，無法直接作為走路循環動畫使用。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 3,
+  "style_fit": 5,
+  "game_ready": 2,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "第 2 格伸出的是角色右腳，與指定的左腳相反。",
+   "第 3 格的雨傘消失，腳位又與第 2 格太接近，縮小後難以辨認中間步。",
+   "第 4 格朝畫面右側轉身，雙腿交叉斜跨，播放時會突然偏離正面。",
+   "兩個跨步姿勢的手臂擺幅太小，看不出與腳步交替的節奏。",
+   "第 2 格鞋底略高於其餘三格。等寬切圖時，第 1 格的手和第 4 格的傘都會被切到。"
+  ],
+  "verdict": "reject",
+  "one_line": "角色造型與水彩筆觸貼近設定稿，但第 3 格掉傘、第 4 格轉向，四格無法連成清楚的正面走路循環。"
+ }
+}

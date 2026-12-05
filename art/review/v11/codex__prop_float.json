@@ -1,0 +1,51 @@
+{
+ "source": "codex",
+ "file": "v11/props/codex/prop_float.png",
+ "asset": "prop",
+ "style": "prop",
+ "body": "prop_float",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v11/props/codex/prop_float.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    1254,
+    1254
+   ],
+   "bg_dev": 0.7,
+   "fg_frac": 0.256,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "水彩質感與物件細節皆符合需求，輪廓乾淨利於去背使用。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "頂部繩結與草叢都偏正面，俯視角度比地圖低。",
+   "縮到半格寬時，繩結的細紋會糊在一起，散開的繩絲和草尖也難辨認。",
+   "白底帶有淡紙紋，並非純白。"
+  ],
+  "verdict": "maybe",
+  "one_line": "灰綠玻璃和菱形繩網讓老漁浮一眼可辨，調高俯視角度並簡化繩結後會更適合半格大小。"
+ }
+}

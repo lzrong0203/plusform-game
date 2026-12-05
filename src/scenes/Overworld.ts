@@ -1,10 +1,10 @@
 // 地圖：一格一格走、撞牆、草叢遇敵、對著人或東西按確認會說話（跑腳本）、走到邊界換地圖、訓練師看到你會走過來挑戰。
-// 人物是紙偶式：一張圖，走路時上下彈、左右搖。按取消（X／Esc／B）打開選單：隊伍、背包、存檔、音樂。
+// 人物每個方向四格：站姿＋走路三格（v1.1）。按取消（X／Esc／B）打開選單：隊伍、背包、存檔、音樂。
 import Phaser from 'phaser';
 import { music } from '../audio';
 import { data } from '../core/data';
 import { markSeen, rollEncounter } from '../core/game';
-import { actionVerb, DIRS, encounterTable, exitAt, findPath, interactionAt, isEncounterTile, npcPlace, obstacleAt, stepsApart, step, trainerSees, type Dir, type NpcDef, type Pickup } from '../core/map';
+import { actionVerb, DIRS, encounterTable, exitAt, findPath, interactionAt, isEncounterTile, isWalkable, npcPlace, obstacleAt, occludersCovering, stepsApart, step, trainerSees, type Dir, type NpcDef, type Occluder, type Pickup, type Prop } from '../core/map';
 import { drawObstacle, playHelp, playRescued, type ObstacleView } from '../ui/fieldhelp';
 import { NightScene } from '../ui/night';
 import { drawProp } from '../ui/props';
@@ -26,8 +26,9 @@ import { createMon, displayName, maxHp } from '../core/monster';
 import { runScript, type ScriptHost } from '../core/script';
 import { heldDir, reducedMotion, takePressed } from '../input';
 import { MAPS, saveGame, session } from '../session';
-import { InfoPanel, MenuStack, partyItem, partyItems } from '../ui/menus';
-import { bottomBand, DialogBox } from '../ui/widgets';
+import { textStyle } from '../theme';
+import { InfoPanel, NotePanel, MenuStack, partyItem, partyItems } from '../ui/menus';
+import { BAND, TOP_Y, bottomBand, DialogBox, uiOffset } from '../ui/widgets';
 import { DIM_BG, OUTLINE, RES, mapZoom, splitCameras, viewSize } from '../ui/view';
 import { dimmedKey, outlinedKey } from '../ui/look';
 import { makeBubble, setActionLabel, showBubble } from '../ui/hints';
@@ -44,8 +45,17 @@ import { showEmote, type Emote } from '../ui/emote';
 import { weatherFor } from '../core/weather';
 import { startRain } from '../ui/rain';
 import { rustle } from '../ui/rustle';
+import { voice } from '../voice';
+import { goal, toReturn } from '../core/goal';
 
 const STEP_MS = 170;
+/** 走路四格的順序：跨步、併攏、另一腳跨步、併攏（每走一格換兩格，v1.1） */
+const WALK_FRAMES = [1, 2, 3, 2];
+/**
+ * 停下來幾次更新才換回站姿：按著方向鍵連續走時，走完一格到下一格開始之間，剛好有一次更新不算在走（補間先結束、
+ * 下一步在同一次更新稍後才開始），不要閃回站姿。用次數不用毫秒：手機卡一下那格可能超過 100 毫秒。
+ */
+const STAND_AFTER_UPDATES = 2;
 /**
  * 站在高草叢裡，下面四分之一被草蓋住（主角約 24 個設計單位，貓只蓋到腳）。
  * 蓋住的部分分三段漸淡，不要一條硬切線：上 1/4 畫 70%、再 1/4 畫 50%、最下面一半畫 35%。
@@ -65,6 +75,12 @@ interface Walker {
   facing: Dir;
   moving: boolean;
   phase: number;
+  /** 走路動畫現在是第幾格（0 是站姿） */
+  frame: number;
+  /** 連續幾次更新沒在走 */
+  still: number;
+  /** 現在往上彈幾點（place 會歸零） */
+  bob: number;
   prefix: 'hero' | 'cat';
   baseY: number;
   /** 上一次沙沙響的格子：同一格只響一次 */
@@ -101,7 +117,7 @@ export class OverworldScene extends Phaser.Scene {
   private npcs: Npc[] = [];
   private dialog!: DialogBox;
   private menus!: MenuStack;
-  private panels: InfoPanel[] = [];
+  private panels: { relayout(): void; destroy(): void }[] = [];
   private busy = false;
   private stepsSinceSave = 0;
   private mapTex = '';
@@ -133,10 +149,13 @@ export class OverworldScene extends Phaser.Scene {
   private cutsceneLog: string[] = [];
   /** 地上還沒撿的作業 */
   private pickups: { def: Pickup; sprite: Phaser.GameObjects.Image }[] = [];
+  private propsDrawn = new Set<Prop>();
   /** 現在攤開的作業（自動試玩用） */
   private pageOpen: string | null = null;
   /** 隔天早上從天上飄下來的那張紙（攤開就收掉） */
   private fallen?: Phaser.GameObjects.Image;
+  /** v1.1 前景：每塊一個反過來的遮罩（人物在物件後面時，蓋到的部分不畫；地圖、雲影、夜色照常） */
+  private occ = new Map<Occluder, Phaser.Display.Masks.BitmapMask>();
   /** 插畫卡（送它回去、颱風夜、隔天早上） */
   private card?: StoryCard;
   /** 隔天早上跑回來的那隻（快照用） */
@@ -180,10 +199,24 @@ export class OverworldScene extends Phaser.Scene {
     this.add.image(mw, 0, mapKey).setOrigin(0, 0).setFlipX(true).setDepth(0).setDisplaySize(mw, mh);
     this.add.image(0, 0, mapKey).setOrigin(0, 1).setFlipY(true).setDepth(0).setDisplaySize(mw, mh);
     this.add.image(0, mh, mapKey).setOrigin(0, 0).setFlipY(true).setDepth(0).setDisplaySize(mw, mh);
-    for (const p of m.props ?? []) if (g.flags[p.flag]) drawProp(this, p, T, session.tex(data().species.get('kite')?.art.front ?? ''));
+    this.propsDrawn = new Set();
+    this.syncProps();
+    // 前景：切下來的電線桿、樹冠不畫出來，只當遮罩（像素風的畫風實測用另一張地圖，不套）
+    for (const mask of this.occ.values()) { mask.bitmapMask?.destroy(); mask.destroy(); }
+    this.occ = new Map();
+    if (!session.set.pixelArt) {
+      for (const o of m.occluders ?? []) {
+        const key = session.tex(o.art);
+        if (!this.textures.exists(key)) continue;
+        const src = this.make.image({ x: o.x * T, y: o.y * T, key }, false).setOrigin(0).setDisplaySize(o.w * T, o.h * T);
+        const mask = src.createBitmapMask();
+        mask.invertAlpha = true;
+        this.occ.set(o, mask);
+      }
+    }
     for (const d of m.decals ?? []) this.drawChalk(d.x * T + T / 2, d.y * T + T / 2, d.text, d.angle ?? 0, d.doodle);
     this.pickups = (m.pickups ?? []).filter((p) => !g.flags[p.id])
-      .map((p) => ({ def: p, sprite: makePaper(this, p.x * T + T / 2, p.y * T + T / 2 + 6) }));
+      .map((p) => ({ def: p, sprite: makePaper(this, p.x * T + T / 2, p.y * T + T / 2 + 6, p.art ? session.tex(p.art) : undefined, T * 0.8) }));
     this.obstacles = (m.obstacles ?? []).map((o) => drawObstacle(this, o, T, !!g.flags[o.flag]));
     // 自己一直響的警鐘（漁港）：越靠近越大聲，頭上冒「噹」；過場、對話中不響
     if (m.bell && !(m.bell.until && g.flags[m.bell.until])) {
@@ -204,7 +237,7 @@ export class OverworldScene extends Phaser.Scene {
     // 第二天的海邊下細雨：整張地圖都下，雨絲在人物和地圖上面、對話框下面
     if (weather.rain) startRain(this, { x0: -80, x1: mw, top: -40, bottom: mh }, new Phaser.Geom.Rectangle(-9999, -9999, 1, 1), 8000, { alpha: weather.rain, quantity: 2, frequency: 14 });
 
-    for (const def of m.npcs ?? []) if (!def.showIf || g.flags[def.showIf]) this.npcs.push(this.makeNpc(def));
+    for (const def of m.npcs ?? []) if ((!def.showIf || g.flags[def.showIf]) && !(def.hideIf && check(def.hideIf, g))) this.npcs.push(this.makeNpc(def));
     this.spotBubbles = (m.interactions ?? []).filter((it) => it.hint)
       .map((it) => ({ x: it.x, y: it.y, range: it.hintRange ?? 2, g: makeBubble(this, session.theme, it.x * T + T / 2, it.y * T + 6).setDepth(9000) }));
     this.hero = this.makeWalker('hero', g.x, g.y, g.facing);
@@ -237,6 +270,7 @@ export class OverworldScene extends Phaser.Scene {
     this.cameras.main.startFollow(this.hero.sprite, true, 0.2, 0.2, 0, 30);
     this.cameras.main.setRoundPixels(session.set.pixelArt);
     this.dialog = new DialogBox(this, session.theme);
+    this.dialog.chooseTop = () => this.dialogOnTop();
     this.menus = new MenuStack(this, session.theme);
     this.layout();
     this.scale.on('resize', this.layout, this);
@@ -283,7 +317,11 @@ export class OverworldScene extends Phaser.Scene {
     const { width, height } = viewSize(this);
     const W = width / z, H = height / z;
     const bx = mw < W ? (mw - W) / 2 : 0, by = mh < H ? (mh - H) / 2 : 0;
-    this.cameras.main.setBounds(bx, by, Math.max(mw, W), Math.max(mh, H));
+    // 手機：鏡頭可以多捲出地圖邊一點（左右各約兩格、下面兩格），走到地圖角落時主角、車子不會躲在方向鍵、A／B 下面
+    // （v1.0 盲測：到漁港時主角和阿伯的小貨車整台在方向鍵底下）。多出來的地方是深色，大半被按鈕蓋住
+    const touch = document.documentElement.classList.contains('touch');
+    const px = touch && mw >= W ? T * 2.2 : 0, pb = touch && mh >= H ? T * 2 : 0;
+    this.cameras.main.setBounds(bx - px, by, Math.max(mw, W) + px * 2, Math.max(mh, H) + pb);
     this.dialog.relayout();
     this.menus.relayout();
     for (const p of this.panels) p.relayout();
@@ -302,7 +340,8 @@ export class OverworldScene extends Phaser.Scene {
     const shadow = this.makeShadow(0, 0, prefix === 'hero' ? 34 : 30);
     const sprite = this.add.image(0, 0, session.tex(`${prefix}_front`)).setOrigin(0.5, 1);
     const feet = GRASS_BANDS.map(() => this.add.image(0, 0, sprite.texture.key).setVisible(false));
-    const w: Walker = { sprite, shadow, feet, grass: false, tx, ty, facing, moving: false, phase: 0, prefix, baseY: 0 };
+    const w: Walker = { sprite, shadow, feet, grass: false, tx, ty, facing, moving: false, phase: 0, frame: 0, still: 0, bob: 0, prefix, baseY: 0 };
+    this.warmWalkArt(prefix);
     this.place(w, tx * T + T / 2, ty * T + T - 4);
     this.applyFacing(w);
     return w;
@@ -336,13 +375,37 @@ export class OverworldScene extends Phaser.Scene {
     });
   }
 
+  /** 前景：主角、阿橘、村民走到電線桿、樹冠後面時，被擋住的部分不畫 */
+  private syncOcclusion() {
+    if (!this.occ.size) return;
+    const T = session.map.tileSize;
+    const apply = (img: Phaser.GameObjects.Image, extra: Phaser.GameObjects.Image[] = []) => {
+      const left = (img.x - img.displayWidth * img.originX) / T, top = (img.y - img.displayHeight * img.originY) / T;
+      const hits = occludersCovering(session.map, left, left + img.displayWidth / T, top, img.depth / T);
+      // 同時被兩塊蓋到很少見：取最前面（base 最大）那塊
+      const o = hits.length ? hits.reduce((a, b) => (b.base > a.base ? b : a)) : undefined;
+      const mask = o && this.occ.get(o);
+      for (const g of [img, ...extra]) {
+        if (mask) { if (g.mask !== mask) g.setMask(mask); } else if (g.mask) g.clearMask();
+      }
+    };
+    if (this.hero) apply(this.hero.sprite, this.hero.feet);
+    if (this.cat) apply(this.cat.sprite, this.cat.feet);
+    for (const n of this.npcs) apply(n.sprite);
+  }
+
   /**
    * 阿橘在主角正後方（主角往下走時在上面一格，或疊在同一格）會整隻被主角擋住，只露出兩隻耳朵，
    * 看起來像主角帽子上的耳朵。這時往右偏一點，露出半個身體（docs/research/mobile_readability.md 第三節第 6 項）。
    */
+  /** 阿橘停在主角正後方（北邊一格）時往旁邊挪：原本挪 14，臉剛好從主角肩膀旁冒出來，像背著半隻貓（v1.0 盲測 Codex）。
+   *  改成挪到側後方、整隻看得到（主角、阿橘各約 0.8 格寬）；旁邊那格能走才挪，兩邊都不能走就躲在後面。 */
   private catNudge(tx: number, ty: number) {
     const h = this.hero;
-    return h && tx === h.tx && (ty === h.ty - 1 || ty === h.ty) ? 14 : 0;
+    if (!h || tx !== h.tx || (ty !== h.ty - 1 && ty !== h.ty)) return 0;
+    const T = session.map.tileSize, m = session.map;
+    const side = isWalkable(m, tx + 1, ty) ? 1 : isWalkable(m, tx - 1, ty) ? -1 : 0;
+    return side * Math.round(T * 0.8);
   }
 
   /**
@@ -389,6 +452,7 @@ export class OverworldScene extends Phaser.Scene {
   private place(w: Walker, x: number, y: number) {
     const T = session.map.tileSize;
     w.baseY = y;
+    w.bob = 0;
     w.sprite.setPosition(x, y);
     w.shadow.setPosition(x, y - 2);
     w.sprite.setDepth(y);
@@ -405,9 +469,29 @@ export class OverworldScene extends Phaser.Scene {
     w.rustled = w.grass ? key : undefined;
   }
 
-  private applyFacing(w: Walker) {
+  /** 這個方向、這一格的圖。走路的圖（_w1–_w3）只有正式素材有，畫風實測那幾套沒有就用站姿 */
+  private walkerKey(w: Walker) {
     const view = w.facing === 'up' ? 'back' : w.facing === 'down' ? 'front' : 'side';
-    this.setArt(w.sprite, session.tex(`${w.prefix}_${view}`), session.set.hiDpi ? 0.5 : 1);
+    const base = session.tex(`${w.prefix}_${view}`);
+    if (w.frame === 0) return base;
+    const k = session.tex(`${w.prefix}_${view}_w${w.frame}`);
+    return this.textures.exists(k) ? k : base;
+  }
+
+  /** 描邊版第一次用到才畫，走到一半才畫會頓一下：建人物時先把每個方向、每一格都畫好 */
+  private warmWalkArt(prefix: 'hero' | 'cat') {
+    if (!OUTLINE || session.set.pixelArt) return;
+    const r = Math.max(1, Math.round(2 / (session.set.hiDpi ? 0.5 : 1)));
+    for (const v of ['front', 'side', 'back']) {
+      for (const f of ['', '_w1', '_w2', '_w3']) {
+        const k = session.tex(`${prefix}_${v}${f}`);
+        if (this.textures.exists(k)) outlinedKey(this, k, r);
+      }
+    }
+  }
+
+  private applyFacing(w: Walker) {
+    this.setArt(w.sprite, this.walkerKey(w), session.set.hiDpi ? 0.5 : 1);
     // 側面圖畫的是朝右，往左走就翻過來
     w.sprite.setFlipX(w.facing === 'left');
   }
@@ -442,6 +526,7 @@ export class OverworldScene extends Phaser.Scene {
     if (t < this.inputGraceUntil) keys.length = 0;
     this.animate(this.hero, dt);
     this.animate(this.cat, dt);
+    this.syncOcclusion();
     this.clouds.update(dt);
     session.game.playSeconds += dt / 1000;
     this.updateHints();
@@ -676,9 +761,23 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   /** 旗標剛設、該出現的村民（showIf）：淡入 */
+  /** 旗標設了才畫的東西：進地圖時畫一次，跑完腳本再看一次（柑仔店的木牌還回去，當場就掛上） */
+  private syncProps() {
+    const T = session.map.tileSize, g = session.game;
+    for (const p of session.map.props ?? []) {
+      if (!g.flags[p.flag] || this.propsDrawn.has(p)) continue;
+      this.propsDrawn.add(p);
+      drawProp(this, p, T, session.tex(data().species.get('kite')?.art.front ?? ''), p.art && !(p.artBox && session.set.pixelArt) ? session.tex(p.art) : undefined, textStyle(session.theme, 20, '#5a2e14'));
+    }
+  }
+
   private spawnShown() {
+    this.syncProps();
+    // 撿起來的東西（旗標設了）從地上拿走；作業紙在攤開的時候就拿走了
+    for (const p of this.pickups.filter((q) => session.game.flags[q.def.id])) p.sprite.destroy();
+    this.pickups = this.pickups.filter((q) => !session.game.flags[q.def.id]);
     for (const def of session.map.npcs ?? []) {
-      if (!def.showIf || !session.game.flags[def.showIf] || this.npcs.some((n) => n.def.id === def.id)) continue;
+      if (!def.showIf || !session.game.flags[def.showIf] || (def.hideIf && check(def.hideIf, session.game)) || this.npcs.some((n) => n.def.id === def.id)) continue;
       const n = this.makeNpc(def);
       this.npcs.push(n);
       if (!reducedMotion()) { n.sprite.setAlpha(0); this.tweens.add({ targets: n.sprite, alpha: 1, duration: 300 }); }
@@ -894,7 +993,23 @@ export class OverworldScene extends Phaser.Scene {
     this.cutsceneOn = id;
     if (id === 'night') {
       this.nightShow = new NightScene(this, T);
-      await this.nightShow.start(NIGHT_DOOR, NIGHT_WINDOW, session.map.width * T, session.map.height * T);
+      // 「阿伯也端著碗過來」：天黑時阿伯在榕樹下淡掉，燈亮了出現在主角旁邊；主角轉身面向街
+      // （v1.0 盲測 Codex：寫「大家坐在門口吃」，畫面上阿伯一個人站在榕樹下、主角背對著街）
+      const uncle = this.npcs.find((n) => n.def.id === 'uncle');
+      const still = reducedMotion();
+      const fadeOut = uncle && !still
+        ? new Promise<void>((r) => this.tweens.add({ targets: [uncle.sprite, uncle.shadow], alpha: 0, duration: 600, onComplete: () => r() }))
+        : Promise.resolve();
+      await Promise.all([this.nightShow.start(NIGHT_DOOR, NIGHT_WINDOW, session.map.width * T, session.map.height * T), fadeOut]);
+      this.turnHero('down');
+      if (uncle) {
+        const ux = [this.hero.tx - 1, this.hero.tx - 2].find((x) => isWalkable(session.map, x, this.hero.ty) && !(x === this.cat.tx && this.hero.ty === this.cat.ty)) ?? uncle.x;
+        uncle.x = ux; uncle.y = this.hero.ty;
+        const x = ux * T + T / 2, y = this.hero.ty * T + T - 4;
+        uncle.sprite.setPosition(x, y).setDepth(y); uncle.shadow.setPosition(x, y - 2).setDepth(y - 1);
+        if (still) { uncle.sprite.setAlpha(1); uncle.shadow.setAlpha(1); }
+        else await new Promise<void>((r) => this.tweens.add({ targets: [uncle.sprite, uncle.shadow], alpha: 1, duration: 500, onComplete: () => r() }));
+      }
     } else if (id === 'tv') await this.nightShow?.tv();
     else if (id === 'swirl') await this.nightShow?.peek(NIGHT_WIND);
     else if (id === 'chase') await this.nightShow?.chase(this.cat.sprite, NIGHT_DOOR);
@@ -1110,12 +1225,20 @@ export class OverworldScene extends Phaser.Scene {
     const info = () => `${session.map.name}　${g.money} 元`;
     const panel = new InfoPanel(this, session.theme, { x: 16, y: 16, w: 300, h: 56 }).set(info());
     this.panels.push(panel);
+    // 放下手機回來，一打開選單就知道上次在做什麼（v1.0 盲測 Codex）；要還的東西也列在這裡
+    const lines = [goal(g, session.map.id), toReturn(g)].filter((l): l is string => !!l);
+    const b0 = bottomBand(this);
+    const note = lines.length ? new NotePanel(this, session.theme, 16, 84, Math.min(560, b0.right - 260 - 16 - 16), lines) : null;
+    if (note) this.panels.push(note);
     let last = 0;
     for (;;) {
       const b = bottomBand(this);
       const got = [...data().pages.values()].filter((p) => g.flags[p.id]).length;
-      const i = await this.menus.ask([{ label: '隊伍' }, { label: '背包' }, { label: `作業　${got}/${data().pages.size}` }, { label: '存檔' }, { label: music.muted ? '音樂：關' : '音樂：開' }, { label: '關閉' }],
-        { x: b.right - 260, y: 84, w: 260, h: 390 }, 1, last);
+      // 說話聲試做期間（?voice=1 打開過）多一個開關，放在音樂下面
+      const items = [{ label: '隊伍' }, { label: '背包' }, { label: `作業　${got}/${data().pages.size}` }, { label: '存檔' }, { label: music.muted ? '音樂：關' : '音樂：開' }];
+      if (voice.offered) items.push({ label: voice.mode === 'off' ? '說話聲：關' : voice.mode === 'taigi' ? '說話聲：開（阿嬤台語）' : '說話聲：開' });
+      items.push({ label: '關閉' });
+      const i = await this.menus.ask(items, { x: b.right - 260, y: 84, w: 260, h: voice.offered ? 440 : 390 }, 1, last);
       if (i !== null) last = i;
       if (i === 0) await this.partyScreen();
       else if (i === 1) await this.bagScreen();
@@ -1127,11 +1250,13 @@ export class OverworldScene extends Phaser.Scene {
         await this.dialog.show(saveGame() ? ['存好了。'] : ['存不起來……', '這個瀏覽器不讓網頁存資料（可能是無痕模式，或儲存空間滿了）。可以繼續玩，但關掉網頁進度就不見了。']);
       }
       else if (i === 4) music.setMuted(this, !music.muted);
+      else if (i === 5 && voice.offered) voice.cycle();
       else break;
       panel.set(info());
     }
     panel.destroy();
-    this.panels = this.panels.filter((p) => p !== panel);
+    note?.destroy();
+    this.panels = this.panels.filter((p) => p !== panel && p !== note);
     this.busy = false;
   }
 
@@ -1211,21 +1336,24 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   // ---------- 動畫 ----------
-  /** 紙偶式走路：上下彈、左右搖。「減少動態」時只平移，不彈不搖。 */
+  /**
+   * 走路：四格輪流換（跨步、併攏、另一腳跨步、併攏），身體輕輕上下（v1.1；之前是一張圖上下彈、左右搖的紙偶式）。
+   * 停下來不歸零，下一格接著換另一隻腳。「減少動態」時照樣換腳（是人在走，不是畫面在晃），只是不上下彈。
+   */
   private animate(w: Walker, dt: number) {
-    const s = session.set.hiDpi ? 0.5 : 1;
-    if (w.moving && !reducedMotion()) {
-      w.phase += dt / STEP_MS * Math.PI;
-      const bob = Math.abs(Math.sin(w.phase)) * (w.prefix === 'hero' ? 5 : 3);
-      w.sprite.setY(w.baseY - bob);
-      w.sprite.setRotation(Math.sin(w.phase) * 0.07);
-      w.sprite.setScale(s * (1 + Math.abs(Math.sin(w.phase)) * 0.03), s * (1 - Math.abs(Math.sin(w.phase)) * 0.03));
+    let frame: number;
+    if (w.moving) {
+      w.still = 0;
+      w.phase = (w.phase + dt / STEP_MS * Math.PI) % (Math.PI * 2);
+      frame = WALK_FRAMES[Math.floor(w.phase / (Math.PI / 2)) % 4];
     } else {
-      w.phase = 0;
-      w.sprite.setY(w.baseY);
-      w.sprite.setRotation(0);
-      w.sprite.setScale(s);
+      w.still++;
+      frame = w.still < STAND_AFTER_UPDATES ? w.frame : 0;
     }
+    if (frame !== w.frame) { w.frame = frame; this.applyFacing(w); }
+    // 只有彈的高度變了才動 y：站著的時候不碰，過場直接拿人物的圖做動畫（颱風夜阿橘追小風）才不會每格被拉回原位
+    const bob = w.moving && !reducedMotion() ? Math.abs(Math.sin(w.phase)) * (w.prefix === 'hero' ? 2 : 1.5) : 0;
+    if (bob !== w.bob) { w.bob = bob; w.sprite.setY(w.baseY - bob); }
     this.syncGrass(w);
   }
 
@@ -1244,6 +1372,20 @@ export class OverworldScene extends Phaser.Scene {
   /** 從主角現在的位置走到 (x,y) 的方向序列（避開村民） */
   pathTo(x: number, y: number) {
     return findPath(session.map, this.hero.tx, this.hero.ty, x, y, (a, b) => this.occupied(a, b));
+  }
+
+  /** 對話框放上方嗎：主角或面前那格（說話的對象、在看的東西）會被下方的框蓋住，而且上方的框不會蓋到，就放上方。
+   *  主角不在畫面裡（鏡頭移去看別的地方）就照舊放下方。 */
+  private dialogOnTop() {
+    const cam = this.cameras.main, v = cam.worldView, vs = viewSize(this), o = uiOffset(this), T = session.map.tileSize;
+    const sy = (wy: number) => (wy - v.y) / v.height * vs.height;
+    const hb = this.hero.sprite.getBounds();
+    const d = DIRS[this.hero.facing];
+    const fy = (this.hero.ty + d.dy) * T;
+    // 面前那格的人、東西：腳在格子下緣附近，身體在上半；只算到格子六成高，擦到一點邊不算蓋住
+    const top = sy(Math.min(hb.top, fy - T * 0.8)), bottom = sy(Math.max(hb.bottom, fy + T * 0.6));
+    if (sy(hb.bottom) < 0 || sy(hb.top) > vs.height) return false;
+    return bottom > o.y + BAND.y - 4 && top > o.y + TOP_Y + BAND.h + 4;
   }
 
   dialogRect() {
@@ -1282,7 +1424,9 @@ export class OverworldScene extends Phaser.Scene {
   snapshot() {
     return {
       map: session.game.map, x: this.hero.tx, y: this.hero.ty, facing: this.hero.facing, moving: this.hero.moving,
-      cat: { x: this.cat.tx, y: this.cat.ty }, heroTex: this.hero.sprite.texture.key, mapTex: this.mapTex, dialog: this.dialog.isOpen ? this.dialog.currentText : null, busy: this.busy,
+      cat: { x: this.cat.tx, y: this.cat.ty }, heroTex: this.hero.sprite.texture.key, heroFrame: this.hero.frame, catFrame: this.cat.frame,
+      // 前景：主角現在被哪一塊擋住（遮罩的來源圖），沒有就是 null
+      heroBehind: ((this.hero.sprite.mask as Phaser.Display.Masks.BitmapMask | null)?.bitmapMask as Phaser.GameObjects.Image | undefined)?.texture.key ?? null, mapTex: this.mapTex, dialog: this.dialog.isOpen ? this.dialog.currentText : null, busy: this.busy,
       menu: this.menus.open ? this.menus.top!.index : null, menuItems: this.menus.open ? this.menus.top!.entries : null, money: session.game.money, sfx: sfxLog.slice(-10),
       npcs: this.npcs.map((n) => ({ id: n.def.id, x: n.x, y: n.y, bubble: n.bubble.visible })),
       sendoff: this.sendoff ? { stage: this.sendoff.stage, pulls: this.sendoff.pulls, waiting: this.sendoff.waiting } : null,

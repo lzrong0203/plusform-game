@@ -1,0 +1,56 @@
+{
+ "source": "gemini",
+ "file": "v11/gemini/hero_walk_back_2.png",
+ "asset": "walk",
+ "style": "sprite",
+ "body": "hero_walk_back",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v11/gemini/hero_walk_back_2.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2752,
+    1536
+   ],
+   "bg_dev": 0.8,
+   "fg_frac": 0.455,
+   "parts": 4
+  }
+ ],
+ "gemini": {
+  "matches_brief": 2,
+  "style_fit": 4,
+  "game_ready": 2,
+  "appeal": 3,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "視角不一致，混雜背面、側面與四分之三角度",
+   "第一動雙手皆拿雨傘，第二動雨傘消失",
+   "未構成完整的同方向行走循環動作"
+  ],
+  "verdict": "reject",
+  "one_line": "繪畫風格良好但視角混亂且物件錯誤，無法做為背面走動幀使用。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 2,
+  "style_fit": 5,
+  "game_ready": 1,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "第 2 格轉向右後側，第 3 格完全側身，播放時角色會突然轉向。",
+   "第 2、3 格幾乎重複同一步，缺少雙腿靠攏的經過姿勢，縮小後看不出左右交替。",
+   "第 1 格雙手各拿一把傘，第 2 格卻兩手空空，道具會在格間消失。",
+   "四格等寬裁切會切到第 1 格的右手與傘，也會切到第 2 格的右手。"
+  ],
+  "verdict": "reject",
+  "one_line": "角色造型與水彩筆觸貼近設定稿，但中間兩格轉向又重複步態，無法用作背向行走循環。"
+ }
+}

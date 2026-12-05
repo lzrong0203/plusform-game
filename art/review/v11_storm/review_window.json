@@ -1,0 +1,62 @@
+{
+ "labels": {
+  "A": "gemini/storm_window_1.png",
+  "B": "gemini/storm_window_2.png",
+  "C": "codex/storm_window.png"
+ },
+ "gemini": {
+  "candidates": [
+   {
+    "label": "A",
+    "seamless": 4,
+    "readable": 4,
+    "natural": 4,
+    "problems": "木紋質地稍顯平滑灰淡，明暗對比偏低，在手機小螢幕上木板立體感與受光面不夠俐落。"
+   },
+   {
+    "label": "B",
+    "seamless": 3,
+    "readable": 4,
+    "natural": 3,
+    "problems": "木板中央水平高光略顯生硬突兀，邊緣勾線偏黑，稍有貼圖感，缺乏背景原有的水粉手繪筆觸層次。"
+   },
+   {
+    "label": "C",
+    "seamless": 5,
+    "readable": 5,
+    "natural": 5,
+    "problems": "幾無明顯缺點，木板邊緣與釘子刻畫清晰，唯下層木板左側收尾略緊貼植栽葉片但仍屬自然。"
+   }
+  ],
+  "best": "C",
+  "why": "C 的手繪水粉乾筆質地與原圖背景完美契合，木材溫暖色調呼應了屋頂鐵皮鏽斑與盆栽陶土色，對比度與陰影在手機小螢幕上最具辨識度且最具生活厚重感。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "candidates": [
+   {
+    "label": "A",
+    "seamless": 4,
+    "readable": 4,
+    "natural": 4,
+    "problems": "上板的橫向裂紋很深，縮小後容易看成兩根窄木條。斜板右端的陰影偏厚，略有浮起感。"
+   },
+   {
+    "label": "B",
+    "seamless": 3,
+    "readable": 5,
+    "natural": 4,
+    "problems": "上板右半的深褐色斑塊較搶眼，板底又有一道厚而均勻的暗影，木板顯得比周圍的窗框突出。"
+   },
+   {
+    "label": "C",
+    "seamless": 5,
+    "readable": 5,
+    "natural": 4,
+    "problems": "兩塊板右端的缺口形狀相似，釘頭位置也很整齊，近看稍有重複感。"
+   }
+  ],
+  "best": "C",
+  "why": "C 的灰褐木色和斑駁筆觸最貼近原畫的舊窗框。兩板之間露出一排清楚的窗格，下板左端又自然隱入花葉後方，縮到手機大小仍能一眼看出窗上釘了兩塊木板。"
+ }
+}

@@ -9,10 +9,19 @@
   "battlebg_temple": "assets/game/battlebg_temple.webp",
   "casuarina_front": "assets/game/casuarina_front.webp",
   "cat_back": "assets/game/cat_back.webp",
+  "cat_back_w1": "assets/game/cat_back_w1.webp",
+  "cat_back_w2": "assets/game/cat_back_w2.webp",
+  "cat_back_w3": "assets/game/cat_back_w3.webp",
   "cat_battle_back": "assets/game/cat_battle_back.webp",
   "cat_battle_front": "assets/game/cat_battle_front.webp",
   "cat_front": "assets/game/cat_front.webp",
+  "cat_front_w1": "assets/game/cat_front_w1.webp",
+  "cat_front_w2": "assets/game/cat_front_w2.webp",
+  "cat_front_w3": "assets/game/cat_front_w3.webp",
   "cat_side": "assets/game/cat_side.webp",
+  "cat_side_w1": "assets/game/cat_side_w1.webp",
+  "cat_side_w2": "assets/game/cat_side_w2.webp",
+  "cat_side_w3": "assets/game/cat_side_w3.webp",
   "diary_bamboo": "assets/game/diary_bamboo.webp",
   "diary_last": "assets/game/diary_last.webp",
   "diary_mountain": "assets/game/diary_mountain.webp",
@@ -23,8 +32,17 @@
   "fengtai_wide": "assets/game/fengtai_wide.webp",
   "hero_back": "assets/game/hero_back.webp",
   "hero_back_big": "assets/game/hero_back_big.webp",
+  "hero_back_w1": "assets/game/hero_back_w1.webp",
+  "hero_back_w2": "assets/game/hero_back_w2.webp",
+  "hero_back_w3": "assets/game/hero_back_w3.webp",
   "hero_front": "assets/game/hero_front.webp",
+  "hero_front_w1": "assets/game/hero_front_w1.webp",
+  "hero_front_w2": "assets/game/hero_front_w2.webp",
+  "hero_front_w3": "assets/game/hero_front_w3.webp",
   "hero_side": "assets/game/hero_side.webp",
+  "hero_side_w1": "assets/game/hero_side_w1.webp",
+  "hero_side_w2": "assets/game/hero_side_w2.webp",
+  "hero_side_w3": "assets/game/hero_side_w3.webp",
   "ill_morning": "assets/game/ill_morning.webp",
   "ill_night": "assets/game/ill_night.webp",
   "ill_sendoff": "assets/game/ill_sendoff.webp",
@@ -42,13 +60,34 @@
   "npc_ming": "assets/game/npc_ming.webp",
   "npc_tea_granny": "assets/game/npc_tea_granny.webp",
   "npc_uncle": "assets/game/npc_uncle.webp",
+  "occ_bamboo_path_bamboo_middle": "assets/game/occ_bamboo_path_bamboo_middle.webp",
+  "occ_mountain_tea_forest_topleft": "assets/game/occ_mountain_tea_forest_topleft.webp",
+  "occ_mountain_tea_forest_topright": "assets/game/occ_mountain_tea_forest_topright.webp",
+  "occ_sea_harbor_casuarina_bottom": "assets/game/occ_sea_harbor_casuarina_bottom.webp",
+  "occ_sea_harbor_casuarina_left": "assets/game/occ_sea_harbor_casuarina_left.webp",
+  "occ_sea_harbor_casuarina_right": "assets/game/occ_sea_harbor_casuarina_right.webp",
+  "occ_sea_harbor_casuarina_top": "assets/game/occ_sea_harbor_casuarina_top.webp",
+  "occ_temple_square_trees_topleft": "assets/game/occ_temple_square_trees_topleft.webp",
+  "occ_village_road_banyan": "assets/game/occ_village_road_banyan.webp",
+  "occ_village_road_bush_right": "assets/game/occ_village_road_bush_right.webp",
+  "occ_village_road_pole_left": "assets/game/occ_village_road_pole_left.webp",
+  "occ_village_road_pole_right": "assets/game/occ_village_road_pole_right.webp",
   "peanut_front": "assets/game/peanut_front.webp",
   "persimmon_front": "assets/game/persimmon_front.webp",
+  "prop_basket": "assets/game/prop_basket.webp",
+  "prop_float": "assets/game/prop_float.webp",
+  "prop_hat": "assets/game/prop_hat.webp",
+  "prop_lantern": "assets/game/prop_lantern.webp",
   "prop_pole": "assets/game/prop_pole.webp",
   "prop_rockfall": "assets/game/prop_rockfall.webp",
+  "prop_sign": "assets/game/prop_sign.webp",
   "prop_spring_dry": "assets/game/prop_spring_dry.webp",
   "prop_spring_wet": "assets/game/prop_spring_wet.webp",
   "stone_lion_front": "assets/game/stone_lion_front.webp",
+  "storm_bench_l": "assets/game/storm_bench_l.webp",
+  "storm_bench_r": "assets/game/storm_bench_r.webp",
+  "storm_post": "assets/game/storm_post.webp",
+  "storm_window": "assets/game/storm_window.webp",
   "tea_bud_front": "assets/game/tea_bud_front.webp",
   "tetrapod_front": "assets/game/tetrapod_front.webp",
   "title": "assets/game/title.webp",
@@ -103,6 +142,58 @@
   "bgm_village": [
    "assets/game/audio/bgm_village.opus",
    "assets/game/audio/bgm_village.m4a"
+  ],
+  "vo_grandma_01": [
+   "assets/game/audio/vo_grandma_01.opus",
+   "assets/game/audio/vo_grandma_01.m4a"
+  ],
+  "vo_grandma_02": [
+   "assets/game/audio/vo_grandma_02.opus",
+   "assets/game/audio/vo_grandma_02.m4a"
+  ],
+  "vo_grandma_03": [
+   "assets/game/audio/vo_grandma_03.opus",
+   "assets/game/audio/vo_grandma_03.m4a"
+  ],
+  "vo_grandma_04": [
+   "assets/game/audio/vo_grandma_04.opus",
+   "assets/game/audio/vo_grandma_04.m4a"
+  ],
+  "vo_grandma_05": [
+   "assets/game/audio/vo_grandma_05.opus",
+   "assets/game/audio/vo_grandma_05.m4a"
+  ],
+  "vo_grandma_06": [
+   "assets/game/audio/vo_grandma_06.opus",
+   "assets/game/audio/vo_grandma_06.m4a"
+  ],
+  "vo_grandma_06_taigi": [
+   "assets/game/audio/vo_grandma_06_taigi.opus",
+   "assets/game/audio/vo_grandma_06_taigi.m4a"
+  ],
+  "vo_grandma_07": [
+   "assets/game/audio/vo_grandma_07.opus",
+   "assets/game/audio/vo_grandma_07.m4a"
+  ],
+  "vo_grandma_07_taigi": [
+   "assets/game/audio/vo_grandma_07_taigi.opus",
+   "assets/game/audio/vo_grandma_07_taigi.m4a"
+  ],
+  "vo_hero_01": [
+   "assets/game/audio/vo_hero_01.opus",
+   "assets/game/audio/vo_hero_01.m4a"
+  ],
+  "vo_ming_01": [
+   "assets/game/audio/vo_ming_01.opus",
+   "assets/game/audio/vo_ming_01.m4a"
+  ],
+  "vo_radio_01": [
+   "assets/game/audio/vo_radio_01.opus",
+   "assets/game/audio/vo_radio_01.m4a"
+  ],
+  "vo_radio_02": [
+   "assets/game/audio/vo_radio_02.opus",
+   "assets/game/audio/vo_radio_02.m4a"
   ]
  }
 }

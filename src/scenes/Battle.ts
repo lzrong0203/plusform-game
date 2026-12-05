@@ -154,7 +154,9 @@ export class BattleScene extends Phaser.Scene {
       const first = !foe ? (scared ? `野生的${displayName(this.enemy)}${scared}！` : `野生的${displayName(this.enemy)}跳出來了！`)
         : foe.guardian ? `${displayName(this.enemy)}撲過來了！` : `${foe.name}派出了${displayName(this.enemy)}！`;
       if (!foe && scared) this.startTremble();
-      await this.dialog.show([first, `上吧，${displayName(activeMon(this.st.player))}！`], MSG_AUTO);
+      // 風颱仔那一場：一開始就講怎麼幫牠（v1.0 盲測：「它是不是在怕？」之後直接開打，玩家不知道怎麼做才是在幫牠）
+      const how = this.isSpin() ? [`${displayName(this.enemy)}一害怕就捲起大風。撐傘替牠擋風，牠就會放心。`] : [];
+      await this.dialog.show([first, ...how, `上吧，${displayName(activeMon(this.st.player))}！`], MSG_AUTO);
       this.commandMenu();
     });
     this.events.once('shutdown', () => takePressed());
@@ -348,7 +350,7 @@ export class BattleScene extends Phaser.Scene {
     const spin = this.st.habit?.id === 'spin' ? this.st.habit : null;
     const last = !spin ? { label: '逃跑' }
       : spin.calm ? { label: '讓牠躲', sub: '牠想躲進傘裡' }
-      : { label: '擋風', sub: spin.guard ? '傘撐著' : spin.gustNext ? '大風要來了！' : '先撐著等風' };
+      : { label: '替牠擋風', sub: spin.guard ? '傘撐著' : spin.gustNext ? '大風要來了！' : '先撐著等風' };
     const m = new Menu(this, this.theme, [{ label: '招式' }, { label: '道具', sub: itemSub }, { label: '隊伍' }, last], { x: b.right - 384, y: BAND.y, w: 384, h: BAND.h });
     m.onSelect = (i) => {
       if (i === 0) this.moveMenu();
@@ -411,6 +413,8 @@ export class BattleScene extends Phaser.Scene {
       if (it.kind === 'capture') sub += wild ? `　收服機會約 ${Math.round(captureChance(activeMon(this.st.enemy), it.bonus, data(), habitCatchMul(this.st.habit)) * 100)}%` : '　這場不能用';
       // 體力滿的時候補品反灰：12/04 v0.2.1 錄影裡喝了一瓶「恢復了 0 點體力」，白白浪費一回合和一瓶
       if (it.kind === 'heal' && full) sub += '　體力是滿的';
+      // 補多少看得到（v1.0 盲測：紙傘有收服機會，青草茶卻只看得到剩幾個）：目前 → 喝完
+      else if (it.kind === 'heal') sub += `　體力 ${me.hp} → ${Math.min(maxHp(me), me.hp + (it.amount ?? 0))}`;
       return { label: it.name, sub, disabled: (it.kind === 'capture' && !wild) || (it.kind === 'heal' && full) };
     });
     this.reopenMenu = () => this.itemMenu();

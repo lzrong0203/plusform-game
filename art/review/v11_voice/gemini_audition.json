@@ -1,0 +1,378 @@
+{
+ "grandma_04_Gacrux": {
+  "char": "grandma",
+  "voice": "Gacrux",
+  "line": "grandma_04",
+  "file": "gemini_audition/grandma_04_Gacrux.wav",
+  "asr": "你跟阿记去把他们找回来啊作业顺便捡回来好不好",
+  "blind": {
+   "heard": "你跟阿氣去把它們找回來，阿作業順便撿回來好不好？",
+   "character_fit": 2,
+   "natural": 2,
+   "taiwan": 2,
+   "accuracy": 2,
+   "problems": [
+    "「橘」念錯，聽起來像「氣」 (00:00)",
+    "多念了「阿」字，變成「阿作業」 (00:00)"
+   ],
+   "one_line": "把阿橘念錯成阿氣且多加了字，整體表現較不自然，缺乏台灣鄉下阿嬤的真實口吻。"
+  },
+  "G": 2.0
+ },
+ "grandma_06_Gacrux": {
+  "char": "grandma",
+  "voice": "Gacrux",
+  "line": "grandma_06",
+  "file": "gemini_audition/grandma_06_Gacrux.wav",
+  "asr": "累了吧趁热吃",
+  "blind": {
+   "heard": "累了吧，趁熱吃。",
+   "character_fit": 2,
+   "natural": 1,
+   "taiwan": 2,
+   "accuracy": 4,
+   "problems": [
+    "00:00 「累了吧」的「累」發音含糊，聽起來像「內」",
+    "整體語調平淡生硬，充滿 AI 機器人的機械感，毫無溫暖情緒",
+    "00:02 「趁熱吃」的咬字太過刻意且帶有氣聲，不符合台灣阿嬤自然的台灣國語發音"
+   ],
+   "one_line": "AI 機械感極重，語氣平淡生硬，缺乏阿嬤關心孫子的溫暖情緒，且咬字不自然。"
+  },
+  "G": 2.25
+ },
+ "grandma_04_Vindemiatrix": {
+  "char": "grandma",
+  "voice": "Vindemiatrix",
+  "line": "grandma_04",
+  "file": "gemini_audition/grandma_04_Vindemiatrix.wav",
+  "asr": "你好跟阿菊哈去把他们找回来作业顺便捡回来好不好",
+  "blind": {
+   "heard": "你吼，跟阿橘吼，去把牠們找回來，作業順便撿回來好不好？",
+   "character_fit": 5,
+   "natural": 5,
+   "taiwan": 5,
+   "accuracy": 3,
+   "problems": [
+    "00:00 「你」後面多念了「吼」",
+    "00:01 「阿橘」後面多念了「吼」"
+   ],
+   "one_line": "雖然自行加入了語氣詞導致未完全照稿念，但反而極度自然且完美契合台灣阿嬤的說話習慣。"
+  },
+  "G": 4.5
+ },
+ "grandma_06_Vindemiatrix": {
+  "char": "grandma",
+  "voice": "Vindemiatrix",
+  "line": "grandma_06",
+  "file": "gemini_audition/grandma_06_Vindemiatrix.wav",
+  "asr": "累了吧趁热吃",
+  "blind": {
+   "heard": "累了吧？趁熱吃。",
+   "character_fit": 1,
+   "natural": 3,
+   "taiwan": 3,
+   "accuracy": 5,
+   "problems": [
+    "聲音聽起來像年輕人甚至偏男聲，完全不是70歲阿嬤的聲音",
+    "語氣平淡，沒有展現出阿嬤關心孫子的溫暖情緒"
+   ],
+   "one_line": "聲音年齡與性別完全不符，且語氣過於平淡，無法呈現阿嬤的溫暖形象。"
+  },
+  "G": 3.0
+ },
+ "grandma_04_Achernar": {
+  "char": "grandma",
+  "voice": "Achernar",
+  "line": "grandma_04",
+  "file": "gemini_audition/grandma_04_Achernar.wav",
+  "asr": "阿丽跟阿菊去把他们找回来作业顺便捡回来好不好",
+  "blind": {
+   "heard": "阿哩跟阿橘去把它們找回來，作業順便撿回來好不好",
+   "character_fit": 4,
+   "natural": 3,
+   "taiwan": 5,
+   "accuracy": 3,
+   "problems": [
+    "在00:00處，將「你」念成「阿哩」，與原台詞不符",
+    "在00:03處，「撿回來」與「好不好」之間缺乏自然的斷句停頓"
+   ],
+   "one_line": "聲音帶有親切的台灣阿嬤口音，但開頭多念了字，且句尾缺乏自然的停頓節奏。"
+  },
+  "G": 3.75
+ },
+ "grandma_06_Achernar": {
+  "char": "grandma",
+  "voice": "Achernar",
+  "line": "grandma_06",
+  "file": "gemini_audition/grandma_06_Achernar.wav",
+  "asr": "累了吧趁热吃",
+  "blind": {
+   "heard": "累了吧？趁熱吃。",
+   "character_fit": 5,
+   "natural": 5,
+   "taiwan": 5,
+   "accuracy": 5,
+   "problems": [],
+   "one_line": "完美的阿嬤聲線，帶有自然的台灣國語口音與溫暖的日常關心語氣。"
+  },
+  "G": 5.0
+ },
+ "grandma_04_Sulafat": {
+  "char": "grandma",
+  "voice": "Sulafat",
+  "line": "grandma_04",
+  "file": "gemini_audition/grandma_04_Sulafat.wav",
+  "asr": "你跟阿吉去把他们找回来啊滋味孙片捡回来好不好",
+  "blind": {
+   "heard": "啊你跟阿吉去把他們找回來，啊這位順便撿回來，好不好？",
+   "character_fit": 4,
+   "natural": 3,
+   "taiwan": 5,
+   "accuracy": 2,
+   "problems": [
+    "00:00 開頭多念了「啊」",
+    "00:01 「阿橘」念成了「阿吉」",
+    "00:02 「找回來」之後多念了「啊」",
+    "00:03 「作業」發音極為含糊，聽起來像「這位」或「則位」"
+   ],
+   "one_line": "聲音沙啞且帶有濃厚台灣國語口音，很符合阿嬤形象，但台詞錯誤太多，包含將阿橘念成阿吉以及作業發音含糊。"
+  },
+  "G": 3.5
+ },
+ "grandma_06_Sulafat": {
+  "char": "grandma",
+  "voice": "Sulafat",
+  "line": "grandma_06",
+  "file": "gemini_audition/grandma_06_Sulafat.wav",
+  "asr": "累了吧蹭乐痴",
+  "blind": {
+   "heard": "累了吧 成樂吃",
+   "character_fit": 1,
+   "natural": 1,
+   "taiwan": 1,
+   "accuracy": 2,
+   "problems": [
+    "00:00 累了吧的「吧」音調不自然",
+    "00:01 「趁」念成「成」，「熱」念成「樂」",
+    "整體充滿嚴重的電子合成音，缺乏情緒"
+   ],
+   "one_line": "聲音像早期的機器人合成音，咬字錯誤多且完全沒有溫暖阿嬤的感覺。"
+  },
+  "G": 1.25
+ },
+ "radio_01_Rasalgethi": {
+  "char": "radio",
+  "voice": "Rasalgethi",
+  "line": "radio_01",
+  "file": "gemini_audition/radio_01_Rasalgethi.wav",
+  "asr": "台风往北偏了暴风圈擦过北边的海面",
+  "blind": {
+   "heard": "颱風往北偏了，暴風圈擦過北邊的海面。",
+   "character_fit": 5,
+   "natural": 4,
+   "taiwan": 4,
+   "accuracy": 5,
+   "problems": [],
+   "one_line": "語氣沉穩且具備廣播感，斷句與節奏自然，適合新聞播報員的情境。"
+  },
+  "G": 4.5
+ },
+ "radio_01_Sadaltager": {
+  "char": "radio",
+  "voice": "Sadaltager",
+  "line": "radio_01",
+  "file": "gemini_audition/radio_01_Sadaltager.wav",
+  "asr": "台风往北偏了暴风圈擦过北边的海面",
+  "blind": {
+   "heard": "颱風往北偏了，暴風圈擦過北邊的海面。",
+   "character_fit": 3,
+   "natural": 3,
+   "taiwan": 1,
+   "accuracy": 5,
+   "problems": [
+    "整體帶有明顯的大陸播音腔，不符合台灣播報員口音",
+    "咬字過於字正腔圓，缺乏台灣人說話的自然與輕鬆感"
+   ],
+   "one_line": "聲音雖然有沉穩的廣播感，但強烈的大陸口音破壞了台灣鄉下背景的沉浸感。"
+  },
+  "G": 3.0
+ },
+ "radio_01_Alnilam": {
+  "char": "radio",
+  "voice": "Alnilam",
+  "line": "radio_01",
+  "file": "gemini_audition/radio_01_Alnilam.wav",
+  "asr": "台风往北偏了暴风圈擦过北边的海面",
+  "blind": {
+   "heard": "颱風往北偏了，暴風圈擦過北邊的海面。",
+   "character_fit": 4,
+   "natural": 4,
+   "taiwan": 4,
+   "accuracy": 5,
+   "problems": [],
+   "one_line": "語調沉穩且咬字清晰，有符合收音機裡新聞播報員的廣播腔設定。"
+  },
+  "G": 4.25
+ },
+ "radio_01_Charon": {
+  "char": "radio",
+  "voice": "Charon",
+  "line": "radio_01",
+  "file": "gemini_audition/radio_01_Charon.wav",
+  "asr": "台风往北偏了暴风圈超过北边的海面",
+  "blind": {
+   "heard": "颱風往北偏了，暴風圈擦過北邊的海面。",
+   "character_fit": 2,
+   "natural": 2,
+   "taiwan": 2,
+   "accuracy": 5,
+   "problems": [
+    "整體語氣生硬，有明顯的AI機器朗讀感",
+    "口音偏向標準普通話，缺乏台灣在地廣播員的咬字與語調",
+    "斷句與節奏不夠流暢自然"
+   ],
+   "one_line": "機器朗讀感太重且口音偏標準普通話，聽起來不像台灣的廣播播報員。"
+  },
+  "G": 2.75
+ },
+ "hero_01_Zephyr": {
+  "char": "hero",
+  "voice": "Zephyr",
+  "line": "hero_01",
+  "file": "gemini_audition/hero_01_Zephyr.wav",
+  "asr": "我我的暑假作业",
+  "blind": {
+   "heard": "哇，我的暑假作業",
+   "character_fit": 2,
+   "natural": 3,
+   "taiwan": 4,
+   "accuracy": 3,
+   "problems": [
+    "開頭多唸了「哇」",
+    "聲音明顯是成年女性刻意壓扁嗓音裝小孩，不夠逼真",
+    "語氣比較像在撒嬌抱怨，不像東西突然被風吹走的驚呼"
+   ],
+   "one_line": "多加了語氣詞，且聲音太像大人裝小孩，情緒也不太對。"
+  },
+  "G": 3.0
+ },
+ "hero_01_Autonoe": {
+  "char": "hero",
+  "voice": "Autonoe",
+  "line": "hero_01",
+  "file": "gemini_audition/hero_01_Autonoe.wav",
+  "asr": "我的暑假作业",
+  "blind": {
+   "heard": "啊！我的暑假作業！",
+   "character_fit": 3,
+   "natural": 4,
+   "taiwan": 5,
+   "accuracy": 4,
+   "problems": [
+    "開頭多念了一個「啊」字",
+    "聲線聽起來偏成熟，不太像十歲小女孩，有點像大人刻意裝小孩的感覺"
+   ],
+   "one_line": "驚慌的情緒有到位，但聲音偏成熟且開頭多加了語氣詞，不太像十歲小女孩自然發出的驚叫。"
+  },
+  "G": 4.0
+ },
+ "hero_01_Laomedeia": {
+  "char": "hero",
+  "voice": "Laomedeia",
+  "line": "hero_01",
+  "file": "gemini_audition/hero_01_Laomedeia.wav",
+  "asr": "我的暑假作业",
+  "blind": {
+   "heard": "我的暑家作業！",
+   "character_fit": 2,
+   "natural": 2,
+   "taiwan": 3,
+   "accuracy": 3,
+   "problems": [
+    "「假」的聲調錯誤，念成一聲（jiā）",
+    "明顯是大人刻意捏高嗓音裝小孩，聽起來像做作的卡通配音"
+   ],
+   "one_line": "大人刻意裝小孩的發聲太不自然，且「假」字的聲調念錯。"
+  },
+  "G": 2.5
+ },
+ "hero_01_Leda": {
+  "char": "hero",
+  "voice": "Leda",
+  "line": "hero_01",
+  "file": "gemini_audition/hero_01_Leda.wav",
+  "asr": "我的暑假作业",
+  "blind": {
+   "heard": "我的暑假作業！",
+   "character_fit": 2,
+   "natural": 3,
+   "taiwan": 4,
+   "accuracy": 5,
+   "problems": [
+    "語氣平淡，沒有驚叫的感覺",
+    "聲音年齡偏大，不像十歲小女孩"
+   ],
+   "one_line": "聲音過於平靜成熟，完全沒有作業被吹走的驚慌感。"
+  },
+  "G": 3.5
+ },
+ "ming_01_Fenrir": {
+  "char": "ming",
+  "voice": "Fenrir",
+  "line": "ming_01",
+  "file": "gemini_audition/ming_01_Fenrir.wav",
+  "asr": "我爸刚刚打电话回来问新闻上那只飞上天的伞是不是我们的",
+  "blind": {
+   "heard": "我爸剛剛打電話回來，問新聞上那支飛上天的傘是不是我們的。",
+   "character_fit": 3,
+   "natural": 3,
+   "taiwan": 4,
+   "accuracy": 5,
+   "problems": [
+    "聲音聽起來比較像大人刻意捏著嗓子裝小孩，不太像真實的十歲男童",
+    "00:04處句尾的「的」字收音非常急促，有被切斷的感覺"
+   ],
+   "one_line": "雖然興奮的情緒有到位且口音在地，但音色偏向大人裝小孩，且句尾收音稍顯不自然。"
+  },
+  "G": 3.75
+ },
+ "ming_01_Sadachbia": {
+  "char": "ming",
+  "voice": "Sadachbia",
+  "line": "ming_01",
+  "file": "gemini_audition/ming_01_Sadachbia.wav",
+  "asr": "我爸刚刚打电话回来问新闻上那是飞上天的伞是不是我们的",
+  "blind": {
+   "heard": "我爸剛剛打電話回來，問新聞上那支飛上天的傘，是不是我們的。",
+   "character_fit": 3,
+   "natural": 3,
+   "taiwan": 5,
+   "accuracy": 5,
+   "problems": [
+    "聲音聽起來稍微像大人刻意捏高嗓音裝小孩，不夠自然",
+    "語速偏快且句尾『我們的』帶有些微不自然的機器感"
+   ],
+   "one_line": "口音道地且咬字準確，但音色有大人裝小孩的感覺，且句尾略顯生硬與電子感。"
+  },
+  "G": 4.0
+ },
+ "ming_01_Puck": {
+  "char": "ming",
+  "voice": "Puck",
+  "line": "ming_01",
+  "file": "gemini_audition/ming_01_Puck.wav",
+  "asr": "哎我爸刚刚打电话回来问新闻上那一只飞上天的伞是不是我们的",
+  "blind": {
+   "heard": "欸，欸我爸剛剛打電話回來，問新聞上那支飛上天的傘是不是我們的。",
+   "character_fit": 4,
+   "natural": 5,
+   "taiwan": 5,
+   "accuracy": 4,
+   "problems": [
+    "00:00 開頭多念了「欸，欸」"
+   ],
+   "one_line": "語氣急促興奮，非常有台灣小男生打電話來分享八卦的真實感，但開頭多加了語氣詞。"
+  },
+  "G": 4.5
+ }
+}

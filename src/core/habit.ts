@@ -75,7 +75,9 @@ export function habitLabel(h: HabitState | null, soaked: boolean, moveName: (id:
       if (h.calm) return '放心了：按「讓牠躲」';
       const now = h.gustNext ? '這回合有大風' : h.tired ? '轉慢了' : '慢慢轉';
       const need = h.tired ? 1 : SPIN_BLOCKS;
-      return `${now}｜已擋 ${Math.min(h.blocked ?? 0, need)}/${need}${h.guard ? '｜傘撐著' : ''}`;
+      // 擋過幾陣用圓點（v1.0 盲測：「已擋 1/3」跟風勢、傘擠在一排，看不出這回合該打牠還是護著牠）；傘撐著寫在傘鍵上
+      const b = Math.min(h.blocked ?? 0, need);
+      return `${now}｜擋風 ${'●'.repeat(b)}${'○'.repeat(need - b)}`;
     }
   }
 }
