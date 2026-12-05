@@ -11,6 +11,7 @@ import { announce } from './announce';
 import { setCinema } from './hints';
 import { startRain, stopRain } from './rain';
 import { RES, viewSize } from './view';
+import { BAND, TOP_Y, uiOffset } from './widgets';
 
 const DEPTH = 900;
 /** 按幾下線放完 */
@@ -194,7 +195,9 @@ export class SendOff {
     const k = this.add(sc.add.image(from.x, from.y, 'kite_front'), 8);
     k.setScale(110 / k.height);
     const handle = { x: this.umb.x, y: this.umb.y - 12 };
-    const rest = { x: this.W * 0.1, y: this.H * 0.3 };
+    // 停在上方對話框下緣再往下（送別的對話框放上面；12/05 Codex review：原本停在 y 137，框到 170，蓋住頭）
+    // 110 高、中心點對齊，上下晃 10：頭頂最高到 rest.y - 65
+    const rest = { x: this.W * 0.1, y: Math.max(this.H * 0.3, uiOffset(sc).y + TOP_Y + BAND.h + 12 + 65) };
     if (reducedMotion()) { this.tied = true; k.setPosition(rest.x, rest.y); return; }
     if (mine) k.setScale(0);
     sfx(sc, 'throw', 0.5);

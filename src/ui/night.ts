@@ -32,6 +32,9 @@ function glowTexture(scene: Phaser.Scene) {
   return key;
 }
 
+/** 插畫上某一點的介面座標（插畫沒開或還沒排好就是 null／undefined） */
+type Anchor = () => { x: number; y: number } | null | undefined;
+
 export class NightScene {
   private wind?: Phaser.GameObjects.Container;
   private tvBox?: Phaser.GameObjects.Container;
@@ -52,6 +55,12 @@ export class NightScene {
     if (reducedMotion()) { dark.setAlpha(0.6); lights.forEach((l) => l.setAlpha(0.9)); return; }
     await tween(s, { targets: dark, alpha: 0.6, duration: 900, ease: 'Sine.inOut' });
     await tween(s, { targets: lights, alpha: 0.9, duration: 400 });
+  }
+
+  /** 介面座標的 x 收進畫面裡（左右各留 margin） */
+  private inView(x: number, margin: number) {
+    const { width } = viewSize(this.scene);
+    return Math.min(width - margin, Math.max(margin, x));
   }
 
   /** 客廳的電視：畫面上方中間，木頭外框、深藍的螢幕、一個一直轉的颱風，下面紅色跑馬燈 */
@@ -106,16 +115,19 @@ export class NightScene {
     const maskG = s.make.graphics({}, false).fillRect(scr.x, bandY - 14, scr.w, 28);
     c.add([band, text]);
     if (art) c.add(s.add.image(0, 0, 'tv_frame').setDisplaySize(W, H));
-    // 遮罩用畫面座標：跟著容器的位置
+    // 遮罩用畫面座標：每一格跟著容器的位置（進場、退場時電視在動；12/05 Codex review：退場時字先從紅帶消失）
     const place = () => maskG.setPosition(c.x, c.y);
     place();
+    s.events.on('postupdate', place);
     text.setMask(maskG.createGeometryMask());
-    c.once(Phaser.GameObjects.Events.DESTROY, () => maskG.destroy());
+    const loops: Phaser.Tweens.Tween[] = [];
+    // 電視收走時一起停掉一直跑的動畫（12/05 Codex review：容器拆了，颱風和跑馬燈的動畫還在跑）
+    c.once(Phaser.GameObjects.Events.DESTROY, () => { s.events.off('postupdate', place); loops.forEach((t) => t.remove()); maskG.destroy(); });
     if (reducedMotion()) return;
-    s.tweens.add({ targets: storm, angle: -360, duration: SPIN_MS, repeat: -1 });
-    s.tweens.add({ targets: storm, x: cx + scr.w * 0.05, duration: 6000, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    loops.push(s.tweens.add({ targets: storm, angle: -360, duration: SPIN_MS, repeat: -1 }));
+    loops.push(s.tweens.add({ targets: storm, x: cx + scr.w * 0.05, duration: 6000, yoyo: true, repeat: -1, ease: 'Sine.inOut' }));
     const x0 = text.x;
-    s.tweens.add({ targets: text, x: x0 - text.width / 2, duration: 7000, repeat: -1, onRepeat: () => text.setX(x0) });
+    loops.push(s.tweens.add({ targets: text, x: x0 - text.width / 2, duration: 7000, repeat: -1, onRepeat: () => text.setX(x0) }));
     c.setY(-H);
     await tween(s, { targets: c, y: 24 + H / 2, duration: 380, ease: 'Back.out' });
   }
@@ -149,13 +161,18 @@ export class NightScene {
    * at：颱風夜的插畫開著時，插畫裡那台收音機的左緣（介面座標）。只畫聲波，不另外疊一台收音機
    * （v1.1.5 盲測 Gemini：插畫收掉、改在雨中的馬路上聽收音機，跟「回到阿嬤家」對不上；扁平的收音機框也跟插畫不搭）
    */
-  async radio(at?: { x: number; y: number } | null) {
+  async radio(anchor?: Anchor | null) {
     const s = this.scene;
-    if (at) {
-      const c = s.add.container(at.x, at.y).setScrollFactor(0).setDepth(960);
+    const at = anchor?.();
+    if (anchor && at) {
+      const c = s.add.container(this.inView(at.x, 40), at.y).setScrollFactor(0).setDepth(960);
       const waves = s.add.graphics();
       c.add(waves);
       this.radioBox = c;
+      // 畫面大小變了（轉向、網址列收起）：插畫重新置中，聲波跟著收音機走（插畫的 resize 先註冊，先跑）
+      const follow = () => { const q = anchor(); if (q && c.active) c.setPosition(this.inView(q.x, 40), q.y); };
+      s.scale.on(Phaser.Scale.Events.RESIZE, follow);
+      c.once(Phaser.GameObjects.Events.DESTROY, () => s.scale.off(Phaser.Scale.Events.RESIZE, follow));
       if (reducedMotion()) { waves.lineStyle(3, 0xfff6d8, 0.9).beginPath().arc(0, 0, 22, Math.PI * 0.75, Math.PI * 1.25).strokePath(); return; }
       const wave = { t: 0 };
       this.radioWave = s.tweens.add({ targets: wave, t: 1, duration: 1100, repeat: -1, onUpdate: () => {
@@ -209,7 +226,7 @@ export class NightScene {
 
   /** 電話響（門那一格頭上冒「鈴～」，響兩聲）；收音機收起來 */
   /** at：插畫開著時，插畫裡那支電話上方（介面座標）：「鈴～」從那裡冒 */
-  async phone(door: [number, number], at?: { x: number; y: number } | null) {
+  async phone(door: [number, number], anchor?: Anchor | null) {
     const s = this.scene, T = this.T;
     const r = this.radioBox;
     this.radioBox = undefined;
@@ -219,10 +236,12 @@ export class NightScene {
     if (r) { if (reducedMotion()) r.destroy(); else void tween(s, { targets: r, y: -200, duration: 300, ease: 'Quad.in' }).then(() => r.destroy()); }
     for (let k = 0; k < 2; k++) {
       sfx(s, 'ring', 0.9);
+      const at = anchor?.(); // 每一聲重新算：兩聲之間畫面大小可能變了
       const t = s.add.text(at ? at.x : door[0] * T + T / 2, at ? at.y : door[1] * T - 4, '鈴～', {
         fontFamily: 'Huninn, sans-serif', fontSize: at ? '26px' : '20px', color: '#fff6d8', stroke: '#3a2a18', strokeThickness: 4, resolution: RES * 2,
       }).setOrigin(0.5, 1).setDepth(at ? 960 : 9500);
-      if (at) t.setScrollFactor(0);
+      // 4:3 的平板插畫左右裁掉比較多，電話會在畫面外：字往內收，整個留在畫面裡（12/05 Codex review：iPad 上 x 是 -77）
+      if (at) t.setScrollFactor(0).setX(this.inView(at.x, t.width / 2 + 8));
       if (reducedMotion()) { await wait(s, 700); t.destroy(); continue; }
       s.tweens.add({ targets: t, y: t.y - 22, alpha: 0, duration: 900, ease: 'Sine.out', onComplete: () => t.destroy() });
       await wait(s, 1100);

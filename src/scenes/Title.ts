@@ -8,7 +8,6 @@ import { DESIGN_H, DESIGN_W, DialogBox, Menu, uiOffset } from '../ui/widgets';
 import { flatCamera, viewSize } from '../ui/view';
 import { keepOnly, loadOnly } from '../ui/lazy';
 import { GAME_NAME, VERSION } from '../version';
-import { setCinema } from '../ui/hints';
 
 export class TitleScene extends Phaser.Scene {
   private menu: Menu | null = null;
@@ -54,8 +53,9 @@ export class TitleScene extends Phaser.Scene {
     this.scale.on('resize', layout);
     this.events.once('shutdown', () => this.scale.off('resize', layout));
     // 標題的選單直接點就好：方向鍵和 B 先收起來，不蓋住標題圖（v1.1.5 盲測 Gemini：B 鍵擋到右下角的島獸）。A 留著，按 A 也能開始
-    setCinema(true);
-    this.events.once('shutdown', () => setCinema(false));
+    // 不用 setCinema：那個連右上角「選單」也收，標題要留著（全螢幕、加入主畫面的說明在裡面；12/05 Codex review）
+    document.documentElement.classList.add('on-title');
+    this.events.once('shutdown', () => document.documentElement.classList.remove('on-title'));
     this.openMenu();
     music.play(this, 'bgm_title');
     music.prefetch(this, 'bgm_village');

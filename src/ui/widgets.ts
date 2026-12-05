@@ -221,7 +221,8 @@ export class DialogBox {
   }
 }
 
-export interface MenuItem { label: string; sub?: string; disabled?: boolean; color?: string; subColor?: string }
+/** say：給螢幕閱讀器的完整說法（畫面上的小字放不下全部時用；12/05 Codex review：招式有相剋時唸不到剩幾次） */
+export interface MenuItem { label: string; sub?: string; disabled?: boolean; color?: string; subColor?: string; say?: string }
 
 /** 格狀選單：方向鍵移動、確認選擇、取消返回。也可以用滑鼠或手指點。 */
 export class Menu {
@@ -336,7 +337,7 @@ export class Menu {
     else this.hl.fillRect(cx + 2, cy + 4, this.cellW - 8, this.cellH - 8);
     if (i !== this.spoken) {
       const it = this.items[i];
-      const what = `${it.label}${it.sub ? `，${it.sub}` : ''}${it.disabled ? '，不能選' : ''}`;
+      const what = `${it.say ?? `${it.label}${it.sub ? `，${it.sub}` : ''}`}${it.disabled ? '，不能選' : ''}`;
       // 選單剛打開：先唸有哪些選項
       // intro：選單旁邊只畫在畫面上的字（「接下來」），跟選單合成一句唸，分兩次唸後一句會蓋掉前一句（v1.1 Codex review）
       const full = this.spoken < 0 || performance.now() < this.fullUntil;

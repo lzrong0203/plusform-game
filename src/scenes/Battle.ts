@@ -1,7 +1,7 @@
 // 戰鬥畫面：照 core/battle.ts 回傳的事件一個一個播（訊息、扣血、收服搖晃…）。
 import Phaser from 'phaser';
 import {
-  activeMon, captureChance, effectiveness, forcedSwitch, matchup, needSwitch, resolveTurn, startBattle,
+  activeMon, battleCaptureChance, effectiveness, forcedSwitch, matchup, needSwitch, resolveTurn, startBattle,
   type Action, type BattleEvent, type BattleState, type Side,
   outOfMoves, STRUGGLE,
 } from '../core/battle';
@@ -21,7 +21,7 @@ import { COMPACT, flatCamera, viewSize } from '../ui/view';
 import { areaImages, loadOnly } from '../ui/lazy';
 import { startRain, stopRain } from '../ui/rain';
 import { showEmote } from '../ui/emote';
-import { habitCatchMul, habitLabel } from '../core/habit';
+import { habitLabel } from '../core/habit';
 
 const MSG_AUTO = 1100;
 
@@ -319,7 +319,27 @@ export class BattleScene extends Phaser.Scene {
     if (!shrinkOnly) return this.fitPrompt();
     // 自己分好行的（招式說明）：只縮小不換行（Phaser 的進階換行遇到 \n 會多空一行）
     this.prompt.setScale(1).setWordWrapWidth(null);
-    this.prompt.setScale(Math.max(0.7, Math.min(1, this.promptW / this.prompt.width)));
+    // 小手機（667×375）縮到 78% 還放不下：照寬度重新分行（12/05 Codex review：「威力 40　還能用 30 次」被右邊的選單蓋住）
+    if (this.promptW / this.prompt.width < 0.78) this.prompt.setText(this.packLines(text, this.promptW / 0.78));
+    const maxH = BAND.h - 36;
+    this.prompt.setScale(Math.max(0.7, Math.min(1, this.promptW / this.prompt.width, maxH / this.prompt.height)));
+  }
+
+  /** 照寬度分行：第一行（說明）一個字一個字排，標點不放行首；後面幾行照「　」分段排 */
+  private packLines(text: string, maxW: number) {
+    const measure = (t: string) => this.prompt.setText(t).width;
+    const out: string[] = [];
+    text.split('\n').forEach((line, li) => {
+      const parts = li === 0 ? [...line] : line.split('　');
+      const sep = li === 0 ? '' : '　';
+      let cur = '';
+      for (const part of parts) {
+        const next = cur ? cur + sep + part : part;
+        if (cur && measure(next) > maxW && !/^[，。、！？」）]/.test(part)) { out.push(cur); cur = part; } else cur = next;
+      }
+      if (cur) out.push(cur);
+    });
+    return out.join('\n');
   }
 
   /** 提示放不下一行時先縮小字（最多縮到 78%），還是放不下才換行；免得只剩一個問號掉到第二行 */
@@ -362,7 +382,7 @@ export class BattleScene extends Phaser.Scene {
       const d = data();
       for (const [id, n] of Object.entries(session.game.bag)) {
         const it = d.items.get(id);
-        if (n && n > 0 && it?.kind === 'capture') best = Math.max(best, captureChance(activeMon(this.st.enemy), it.bonus, data(), habitCatchMul(this.st.habit)));
+        if (n && n > 0 && it?.kind === 'capture') best = Math.max(best, battleCaptureChance(this.st, it.bonus));
       }
     }
     const itemSub = best > 0 ? `撐傘約 ${Math.round(best * 100)}%` : undefined;
@@ -400,7 +420,9 @@ export class BattleScene extends Phaser.Scene {
         const tag = e > 1 ? '很有效' : e < 1 ? '不太有效' : '';
         const tn = d.types.get(mv.type)!.name;
         const sub = !tag ? `${tn}　${s.pp}/${mv.pp} 次` : s.pp <= 5 ? `${tag}　剩 ${s.pp} 次` : `${tn}　${tag}`;
-        return { label: mv.name, sub, subColor: e > 1 ? this.theme.textGood : e < 1 ? this.theme.textDim : undefined, disabled: s.pp <= 0 };
+        // 「不太有效」不用淡色：textDim 在框上對比只有 3.97:1，字本身已經寫了不太有效（12/05 Codex review）
+        const say = `${mv.name}，${tn}${tag ? `，${tag}` : ''}，還能用 ${s.pp} 次`;
+        return { label: mv.name, sub, subColor: e > 1 ? this.theme.textGood : undefined, disabled: s.pp <= 0, say };
       });
     this.reopenMenu = () => this.moveMenu();
     // 招式選單放右邊（跟主指令一樣寬），左邊的提示框寫游標停的那一招做什麼、打牠有沒有效
@@ -439,7 +461,7 @@ export class BattleScene extends Phaser.Scene {
       const it = d.items.get(id)!;
       let sub = `剩 ${bag[id]} 個`;
       if (it.kind === 'capture' && spin) return { label: it.name, sub: spin.calm ? '讓牠躲進來（不會用掉）' : '拿來擋風（不會用掉）', disabled: false };
-      if (it.kind === 'capture') sub += wild ? `　收服機會約 ${Math.round(captureChance(activeMon(this.st.enemy), it.bonus, data(), habitCatchMul(this.st.habit)) * 100)}%` : '　這場不能用';
+      if (it.kind === 'capture') sub += wild ? `　收服機會約 ${Math.round(battleCaptureChance(this.st, it.bonus) * 100)}%` : '　這場不能用';
       // 體力滿的時候補品反灰：12/04 v0.2.1 錄影裡喝了一瓶「恢復了 0 點體力」，白白浪費一回合和一瓶
       if (it.kind === 'heal' && full) sub += '　體力是滿的';
       // 補多少看得到（v1.0 盲測：紙傘有收服機會，青草茶卻只看得到剩幾個）：目前 → 喝完

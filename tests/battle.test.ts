@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { data, validate } from '../src/core/data';
 import { outOfMoves,
-  calcDamage, captureChance, captureRoll, chooseEnemyMove, effectiveness, expReward, forcedSwitch, matchup, needSwitch,
+  battleCaptureChance, calcDamage, captureChance, captureRoll, FIRST_CATCH_MUL, chooseEnemyMove, effectiveness, expReward, forcedSwitch, matchup, needSwitch,
   resolveTurn, stageMul, startBattle, activeMon, type BattleEvent,
 } from '../src/core/battle';
 import { createMon, expForLevel, gainExp, maxHp, movesAtLevel, restore, stat, stats } from '../src/core/monster';
@@ -282,6 +282,15 @@ describe('收服', () => {
     }
     expect(first / 400).toBeGreaterThan(0.9);
     expect(normal / 400).toBeLessThan(0.7);
+  });
+  // 12/05 Codex review：選單寫的機會要跟真的擲骰一樣（原本選單沒乘第一次收服的加倍）
+  it('選單上的收服機會：第一次收服也照加倍後的算', () => {
+    const pine = createMon('wanglai', 3, makeRng(2));
+    const st = startBattle([createMon('orange_cat', 5, makeRng(1))], [pine], true);
+    const normal = battleCaptureChance(st, 1);
+    st.firstCatch = true;
+    expect(battleCaptureChance(st, 1)).toBeCloseTo(Math.min(1, normal * FIRST_CATCH_MUL), 5);
+    expect(battleCaptureChance(st, 1)).toBeCloseTo(captureChance(pine, FIRST_CATCH_MUL), 5);
   });
   it('沒有道具不能用', () => {
     const st = startBattle([createMon('orange_cat', 5)], [createMon('wanglai', 3)], true);

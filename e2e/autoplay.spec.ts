@@ -1079,6 +1079,7 @@ test.describe('手機橫放（844×390）', () => {
     // 標題：選單直接點，方向鍵和 B 收起來（v1.1.5 盲測：B 擋到標題圖）；A 留著
     await expect(page.locator('#dpad')).toBeHidden();
     await expect(page.locator('.ab .b')).toBeHidden();
+    await expect(page.locator('#menuBtn'), '右上角「選單」留著：全螢幕、加入主畫面的說明在裡面').toBeVisible();
     expect(alphaOf(await page.locator('.ab .a').evaluate((el) => getComputedStyle(el).backgroundColor))).toBeLessThan(0.5);
 
     // 標題按 A 開始，A 翻開場對話

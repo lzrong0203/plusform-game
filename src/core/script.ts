@@ -32,7 +32,7 @@ export interface ScriptHost {
 }
 
 /**
- * if 的條件：旗標名；has:島獸 是隊伍或島獸之家裡有沒有這種（地圖上幫忙用）；party:島獸 只看隊伍（「你傘下的…」）；seen:島獸 是見過沒有（「竹林那隻…」）；用 | 隔開是「其中一個成立就好」
+ * if 的條件：旗標名；has:島獸 是隊伍或島獸之家裡有沒有這種（地圖上幫忙用）；party:島獸 只看隊伍（「你傘下的…」）；seen:島獸 是見過沒有（「路上看過的…」）；用 | 隔開是「其中一個成立就好」
  */
 export function check(cond: string, g: GameState): boolean {
   // a|b：其中一個成立；a&b：兩個都成立（& 比 | 先算）；!a：沒設（v1.1，颱風夜阿伯要躲進屋裡：sent_off&!storm_night）

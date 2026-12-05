@@ -353,12 +353,15 @@ await pf('forceEncounter', 'tea_bud', 11);
 await hold('down', 1);
 await scene('battle');
 // 第一回合趁睡著撐傘；沒成功就打一下（牠醒了，先削血）再撐；傘用完了就一直打
+let teaFull = 0;
 await fight(async (turn) => {
   const bag = (await pf('game')).bag;
   const id = bag.paper_umbrella > 0 ? 'paper_umbrella' : bag.good_umbrella > 0 ? 'good_umbrella' : null;
-  // 先打到剩一半再撐傘（12/05：一直撐傘沒中，橘貓被打倒，錄影卡在換上場）
+  // 先打到剩一半再撐傘（12/05：一直撐傘沒中，兩隻都被打倒，錄影輸掉回村子）
+  // v1.1.6 以前的狀態沒有 max：野生的一開始是滿的，拿看過最高的體力當最大值
   const e = (await snap())?.enemy;
-  if (!id || (turn >= 1 && e.hp * 2 > e.max)) return useMove(0);
+  teaFull = Math.max(teaFull, e.hp);
+  if (!id || (turn >= 1 && e.hp * 2 > (e.max ?? teaFull))) return useMove(0);
   return useItem(await itemIndex(id));
 });
 await scene('overworld');

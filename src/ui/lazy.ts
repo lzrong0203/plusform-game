@@ -8,7 +8,8 @@ import { session } from '../session';
 import { RES } from './view';
 import { announce } from './announce';
 
-const LAZY = /^(map|battlebg|ill|diary|occ)_/;
+// tv_：颱風前一晚的電視框，演到才載（12/05 Codex review：原本開機就載、一直留著，約 1.5 MB）
+const LAZY = /^(map|battlebg|ill|diary|occ|tv)_/;
 
 /** 這張圖是不是等用到才載 */
 export const isLazy = (key: string) => LAZY.test(key);
