@@ -73,9 +73,9 @@ const shooter = phone ? (async () => {
 })() : Promise.resolve();
 
 const pf = (f, ...a) => (stopping ? new Promise(() => {}) : p.evaluate(([f, a]) => window.__pf?.[f]?.(...a), [f, a]));
-// 換場景時大圖用到才載（src/ui/lazy.ts），載入的那一下沒有場景在跑、拿到 null：等它載完（最多 5 秒）
+// 換場景時大圖用到才載（src/ui/lazy.ts），載入的那一下沒有場景在跑、拿到 null：等它載完（最多 15 秒）
 const snap = async () => {
-  for (let i = 0; i < 50; i++) {
+  for (let i = 0; i < 150; i++) {
     const s = await pf('snapshot');
     if (s !== null || (await pf('scene'))) return s;
     await wait(100);
@@ -131,7 +131,8 @@ async function hold(dir, n) {
   const s0 = await snap();
   const tx = s0.x + D[dir][0] * n, ty = s0.y + D[dir][1] * n;
   await pf('press', dir);
-  try { await until(async () => { const s = await snap(); return (s.x === tx && s.y === ty) || s.busy || s.dialog; }, 15000); } finally { await pf('release', dir); }
+  // 走不到（被陣風推回、被人擋住）不要整支錄影停掉：放開鍵回去，goTo 看位置不對會重新找路（v1.1.2 錄影在燈塔頂樓走道停過）
+  try { await until(async () => { const s = await snap(); return (s.x === tx && s.y === ty) || s.busy || s.dialog; }, 15000).catch(() => {}); } finally { await pf('release', dir); }
   await until(async () => !(await snap()).moving);
 }
 /** 走到 (x,y)。路上踩到草叢遇到野生島獸（v0.5 山上、海邊的路會經過草叢）：打完再重新找路 */

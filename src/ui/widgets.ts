@@ -81,8 +81,9 @@ export class DialogBox {
   private rect: { x: number; y: number; w: number; h: number };
   /** 放在畫面上方（v1.1：v1.0 盲測，對話框蓋住正在講的東西，例如工寮門口的土豆仔） */
   private onTop = false;
-  /** 每次開對話框時問一次要不要放上方（地圖場景給：主角或面前的東西會被下方的框蓋住就放上方） */
-  chooseTop: (() => boolean) | null = null;
+  /** 每次開對話框時問一次要不要放上方（地圖場景給：主角或面前的東西會被下方的框蓋住就放上方）。first：第一句，看是誰在說話 */
+  chooseTop: ((first?: string) => boolean) | null = null;
+  private firstLine?: string;
 
   /** 不給 rect 就放在畫面下方，觸控時避開兩邊的按鈕 */
   constructor(private scene: Phaser.Scene, private theme: Theme, private fixedRect?: { x: number; y: number; w: number; h: number }) {
@@ -144,14 +145,15 @@ export class DialogBox {
   /** 畫面大小變了（手機網址列收起、轉向）、鏡頭重算以後：開著的對話框再看一次要不要換到上方（v1.1 Codex review） */
   recheckTop() {
     if (this.fixedRect || !this.isOpen) return;
-    const top = this.chooseTop?.() ?? false;
+    const top = this.chooseTop?.(this.firstLine) ?? false;
     if (top !== this.onTop) { this.onTop = top; this.relayout(); }
   }
 
   /** 顯示幾句話，全部看完後 resolve。autoMs > 0 時字出完等這麼久自動下一句（戰鬥訊息用）。 */
   show(lines: string[], autoMs = 0): Promise<void> {
     if (!this.fixedRect && !this.isOpen) {
-      const top = this.chooseTop?.() ?? false;
+      this.firstLine = lines[0];
+      const top = this.chooseTop?.(lines[0]) ?? false;
       if (top !== this.onTop) { this.onTop = top; this.relayout(); }
     }
     this.lines = [...lines];

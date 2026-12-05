@@ -278,7 +278,8 @@
    "x": 6,
    "y": 27,
    "facing": "down",
-   "script": "shed_peanut"
+   "script": "shed_peanut",
+   "hideIf": "borrowed_peanut&!rockfall_cleared"
   },
   {
    "id": "tea_granny",
@@ -333,7 +334,7 @@
   },
   {
    "id": "lost_basket",
-   "x": 21,
+   "x": 17,
    "y": 11,
    "script": "lost_basket_get",
    "art": "prop_basket"

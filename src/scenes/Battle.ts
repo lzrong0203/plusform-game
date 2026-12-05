@@ -356,7 +356,7 @@ export class BattleScene extends Phaser.Scene {
     const spin = this.st.habit?.id === 'spin' ? this.st.habit : null;
     const last = !spin ? { label: '逃跑' }
       : spin.calm ? { label: '讓牠躲', sub: '牠想躲進傘裡' }
-      : { label: '替牠擋風', sub: spin.guard ? '傘撐著' : spin.gustNext ? '大風要來了！' : '先撐著等風' };
+      : { label: `替${displayName(this.enemy)}擋風`, sub: spin.guard ? '傘撐著' : spin.gustNext ? '大風要來了！' : '先撐著等風' };
     const m = new Menu(this, this.theme, [{ label: '招式' }, { label: '道具', sub: itemSub }, { label: '隊伍' }, last], { x: b.right - 384, y: BAND.y, w: 384, h: BAND.h });
     m.onSelect = (i) => {
       if (i === 0) this.moveMenu();
@@ -367,6 +367,8 @@ export class BattleScene extends Phaser.Scene {
     this.setMenu(m);
     if (this.calmPulse) { this.calmPulse = false; m.pulse(spin ? 3 : 1); }
     else if (spin && spin.gustNext && !spin.guard) m.pulse(3);
+    // 大風要來、或放心了：游標直接停在傘鍵（v1.1.3 盲測 Codex：起大風的回合游標還停在「招式」）
+    if (spin && (spin.calm || (spin.gustNext && !spin.guard))) m.setIndex(3);
   }
 
   private moveMenu() {
@@ -587,6 +589,8 @@ export class BattleScene extends Phaser.Scene {
       if (!rm) {
         const s0 = en.scaleX;
         await this.tweenTo({ targets: en, scale: s0 * 1.08, duration: 200, yoyo: true, ease: 'Sine.out' });
+        // 往傘這邊靠一點再回去：看得出這陣風替「牠」擋住了（v1.1.3 盲測 Codex：要猜「牠」是誰）
+        await this.tweenTo({ targets: en, x: en.x - 46, y: en.y + 10, duration: 280, yoyo: true, hold: 420, ease: 'Sine.inOut' });
       }
       this.time.delayedCall(1400, () => { if (!this.st.habit?.calm) this.spinFace('front'); });
       this.dropShield();

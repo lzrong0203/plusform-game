@@ -64,9 +64,19 @@ export class NightScene {
     g.lineStyle(3, 0x3f2a1a, 1).strokeRoundedRect(-W / 2, -H / 2, W, H, 18);
     const sw = W - 36, sh = H - 40;
     g.fillStyle(0x1d3a5f, 1).fillRoundedRect(-sw / 2, -H / 2 + 14, sw, sh, 10);
-    // 海上的島（不是任何真的地圖，只是一塊綠色）
-    g.fillStyle(0x5a8a4a, 1).fillEllipse(-sw * 0.28, -6, 46, 70);
+    // 台灣：簡化的輪廓（照經緯度描十幾個點，不是精確的地圖），村子在西邊平原一個小紅點
+    // （v1.1.3 盲測 Codex：原本一顆綠色橢圓，很難認成台灣）
+    const TW: [number, number][] = [[12, -37], [22, -31], [19, -21], [13, -9], [10, 4], [4, 19], [-3, 37], [-8, 28],
+      [-16, 22], [-20, 11], [-19, 0], [-13, -13], [-4, -26], [4, -34]];
+    const ix = -sw * 0.28, iy = -10;
+    g.fillStyle(0x5a8a4a, 1).fillPoints(TW.map(([x, y]) => new Phaser.Math.Vector2(ix + x, iy + y)), true);
+    g.lineStyle(2, 0x8fc27a, 1).strokePoints(TW.map(([x, y]) => new Phaser.Math.Vector2(ix + x, iy + y)), true);
+    g.fillStyle(0xe0503c, 1).fillCircle(ix - 9, iy + 3, 3.5);
     c.add(g);
+    // 螢幕上方固定一句（跑馬燈會跑走，瞄一眼的玩家要看得到）
+    c.add(s.add.text(0, -H / 2 + 22, '明天傍晚可能登陸', {
+      fontFamily: 'Huninn, sans-serif', fontSize: '18px', color: '#ffffff', resolution: RES * 2,
+    }).setOrigin(0.5, 0));
     // 颱風：白色螺旋，慢慢往島靠近、一直逆時針轉
     const storm = s.add.container(sw * 0.22, -14);
     const sg = s.add.graphics();
@@ -77,7 +87,8 @@ export class NightScene {
     // 跑馬燈：字 19px（第一版 15px，手機截圖幾乎看不清）
     const tick = H / 2 - 32;
     const band = s.add.rectangle(0, tick + 12, sw, 28, 0xb8342a);
-    const text = s.add.text(sw / 2, tick + 12, '颱風警報　明天停班停課　門窗要關好　', {
+    // 兩段接在一起捲，紅帶上一直有字（v1.1.3 盲測 Codex：截到的兩張，一張只露幾個字、一張整條空白）
+    const text = s.add.text(-sw / 2 + 8, tick + 12, '颱風警報　明天停班停課　門窗要關好　'.repeat(2), {
       fontFamily: 'Huninn, sans-serif', fontSize: '19px', color: '#ffffff', resolution: RES * 2,
     }).setOrigin(0, 0.5);
     const maskG = s.make.graphics({}, false).fillRect(-sw / 2, tick - 2, sw, 28);
@@ -90,7 +101,8 @@ export class NightScene {
     if (reducedMotion()) return;
     s.tweens.add({ targets: storm, angle: -360, duration: SPIN_MS, repeat: -1 });
     s.tweens.add({ targets: storm, x: sw * 0.05, duration: 6000, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
-    s.tweens.add({ targets: text, x: -sw / 2 - text.width, duration: 7000, repeat: -1, onRepeat: () => text.setX(sw / 2) });
+    const x0 = text.x;
+    s.tweens.add({ targets: text, x: x0 - text.width / 2, duration: 7000, repeat: -1, onRepeat: () => text.setX(x0) });
     c.setY(-H);
     await tween(s, { targets: c, y: 24 + H / 2, duration: 380, ease: 'Back.out' });
   }

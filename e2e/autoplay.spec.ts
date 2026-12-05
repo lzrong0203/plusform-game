@@ -24,10 +24,10 @@ const pf = <T = unknown>(page: Page, fn: string, ...args: unknown[]) =>
   page.evaluate(([f, a]) => { const h = (window as any).__pf; return h ? h[f as string](...(a as unknown[])) : null; }, [fn, args] as const) as Promise<T>;
 /**
  * 遊戲畫面的狀態。換場景時大圖用到才載（src/ui/lazy.ts，12/05 iPhone 記憶體），載入的那一下沒有場景在跑、拿到 null：
- * 等它載完（最多 5 秒）。有場景在跑但沒有 snapshot（標題、片尾）就直接回 null。
+ * 等它載完（最多 15 秒：完整試玩負載高時，廟埕那張地圖載超過 5 秒過）。有場景在跑但沒有 snapshot（標題、片尾）就直接回 null。
  */
 const snap = async (page: Page): Promise<Snap> => {
-  for (let i = 0; i < 50; i++) {
+  for (let i = 0; i < 150; i++) {
     const s = await pf<Snap>(page, 'snapshot');
     if (s !== null || (await pf(page, 'scene'))) return s;
     await page.waitForTimeout(100);
@@ -147,7 +147,7 @@ async function stepIntoGrass(page: Page) {
 /** 傳送（測試掛鉤），等到新地圖真的開好 */
 async function warp(page: Page, map: string, x: number, y: number) {
   await pf(page, 'warp', map, x, y);
-  await expect.poll(async () => { const t = await snap(page); return [t?.map, t?.x, t?.y]; }).toEqual([map, x, y]);
+  await expect.poll(async () => { const t = await snap(page); return [t?.map, t?.x, t?.y]; }, { timeout: 20000 }).toEqual([map, x, y]);
   await waitFree(page);
   // 剛換地圖的 250 毫秒不收按鍵（Overworld 的 inputGraceUntil），接著按的鍵會被吃掉
   await page.waitForTimeout(300);
@@ -289,7 +289,7 @@ test('竹林小路：走出村子、阿明看到你就來挑戰、打贏才讓�
   // 從村子東邊的路走出去
   await goTo(page, 26, 7);
   await walk(page, 'right');
-  await expect.poll(async () => { const t = await snap(page); return [t.map, t.x, t.y]; }).toEqual(['bamboo_path', 0, 6]);
+  await expect.poll(async () => { const t = await snap(page); return [t?.map, t?.x, t?.y]; }, { timeout: 20000 }).toEqual(['bamboo_path', 0, 6]);
   await waitFree(page);
   let s = await snap(page);
 
@@ -329,7 +329,7 @@ test('竹林小路：走出村子、阿明看到你就來挑戰、打贏才讓�
   await waitFree(page);
   await goTo(page, 26, 3);
   await walk(page, 'right');
-  await expect.poll(async () => { const t = await snap(page); return [t.map, t.x, t.y]; }).toEqual(['temple_square', 0, 3]);
+  await expect.poll(async () => { const t = await snap(page); return [t?.map, t?.x, t?.y]; }, { timeout: 20000 }).toEqual(['temple_square', 0, 3]);
 });
 
 test('廟埕：廟公補血、石獅仔頭目戰、第三張作業、天黑回阿嬤家（中場）、天亮', async ({ page }) => {
@@ -686,7 +686,7 @@ test('燈塔裡：小風帶路、阿明追上來、陣風往回推、陽台上�
     await tap(page, 'up'); await tap(page, 'left'); await tap(page, 'down'); await tap(page, 'right');
     await tap(page, 'confirm');
   }
-  expect(labels[0]).toBe('替牠擋風');
+  expect(labels[0]).toBe('替風颱仔擋風');
   expect(labels).toContain('讓牠躲');
   await expect.poll(async () => { const s = await snap(page); if (s?.dialog) await tap(page, 'confirm'); return (await game(page)).flags.calm_fengtai ?? false; }, { timeout: 30000 }).toBe(true);
   await expect.poll(async () => { const s = await snap(page); if (s?.dialog?.includes('傘撐在陽台上')) return 'sendoff'; if (s?.dialog) await tap(page, 'confirm'); return 'wait'; }, { timeout: 30000 }).toBe('sendoff');
