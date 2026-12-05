@@ -92,3 +92,51 @@ export async function leafSwirl(scene: Phaser.Scene, x: number, y: number, T: nu
     cam.startFollow(follow, true, 0.2, 0.2, 0, 30);
   }
 }
+
+/**
+ * 旺來仔回到阿伯身邊（v1.1.11 盲測 Codex：標題說「把島獸找回家」，片尾看不到島獸回到主人身邊）。
+ * m：已經跑回來的那隻（partner_back 剛好是旺來仔），沒有就從主角身上的傘冒出來。
+ * 鏡頭先移到兩個人中間（阿伯在榕樹下，離阿嬤家有一段），旺來仔一蹦一蹦跑到阿伯腳邊、蹭兩下。回傳那隻，留在阿伯旁邊。
+ */
+export async function runToOwner(scene: Phaser.Scene, key: string, m: Phaser.GameObjects.Image | null, hero: { x: number; y: number }, owner: { x: number; y: number }, T: number) {
+  const rm = reducedMotion();
+  const cam = scene.cameras.main;
+  cam.stopFollow();
+  cam.pan((hero.x + owner.x) / 2, (hero.y + owner.y) / 2 - 30, rm ? 1 : 800, 'Sine.easeInOut');
+  if (!m) {
+    m = scene.add.image(hero.x, hero.y, key).setOrigin(0.5, 1);
+    const s = (T * 0.95) / m.height;
+    m.setScale(rm ? s : 0).setDepth(hero.y + 1);
+    if (!rm) { sfx(scene, 'open', 0.6); await tween(scene, { targets: m, scale: s, y: hero.y + 4, duration: 320, ease: 'Back.out' }); }
+  }
+  const side = owner.x < hero.x ? 1 : -1; // 停在阿伯靠主角那一邊
+  const at = { x: owner.x + side * T * 0.8, y: owner.y };
+  if (rm) { m.setPosition(at.x, at.y).setDepth(at.y); await new Promise<void>((r) => scene.time.delayedCall(30, r)); return m; }
+  await new Promise<void>((r) => scene.time.delayedCall(500, r));
+  m.setFlipX(side > 0); // 圖是朝右的：往左跑就翻過來
+  const baseY = m.y;
+  const dist = Math.hypot(at.x - m.x, at.y - baseY);
+  const run = scene.tweens.add({ targets: m, scaleY: m.scaleY * 0.9, duration: 140, yoyo: true, repeat: -1, ease: 'Sine.out' });
+  await tween(scene, { targets: m, x: at.x, y: at.y, duration: Math.min(2400, dist * 3), ease: 'Sine.inOut', onUpdate: () => m!.setDepth(m!.y) });
+  run.stop(); m.setScale(Math.abs(m.scaleX), Math.abs(m.scaleX));
+  // 蹭兩下：往阿伯靠、身體歪一下
+  for (let k = 0; k < 2; k++) await tween(scene, { targets: m, x: at.x - side * T * 0.22, angle: -side * 10, duration: 200, yoyo: true, ease: 'Sine.inOut' });
+  m.setAngle(0);
+  return m;
+}
+
+/** 講完：旺來仔跑回主角身邊（阿伯讓牠繼續跟著你），鏡頭回到主角、接著跟 */
+export async function runBack(scene: Phaser.Scene, m: Phaser.GameObjects.Image, to: { x: number; y: number }, follow: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image) {
+  const rm = reducedMotion();
+  const cam = scene.cameras.main;
+  if (rm) m.setPosition(to.x, to.y).setDepth(to.y);
+  else {
+    m.setFlipX(to.x < m.x);
+    const dist = Math.hypot(to.x - m.x, to.y - m.y);
+    cam.pan(follow.x, follow.y - 30, Math.min(2400, dist * 3), 'Sine.easeInOut');
+    const run = scene.tweens.add({ targets: m, scaleY: m.scaleY * 0.9, duration: 140, yoyo: true, repeat: -1, ease: 'Sine.out' });
+    await tween(scene, { targets: m, x: to.x, y: to.y, duration: Math.min(2400, dist * 3), ease: 'Sine.inOut', onUpdate: () => m.setDepth(m.y) });
+    run.stop(); m.setScale(Math.abs(m.scaleX), Math.abs(m.scaleX)).setFlipX(false);
+  }
+  cam.startFollow(follow, true, 0.2, 0.2, 0, 30);
+}

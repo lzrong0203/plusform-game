@@ -712,10 +712,12 @@ test('燈塔裡：小風帶路、阿明追上來、陣風往回推、陽台上�
   const send = async () => ((await snap(page)) as unknown as { sendoff: Send | null }).sendoff;
   const pulls: number[] = [], morning: string[] = [];
   const landed: { page: number[]; cat: number[] }[] = [];
+  let reunion = false;
   await expect.poll(async () => {
     const s = await snap(page), so = await send();
     if (so?.waiting) { pulls.push(so.pulls); await tap(page, 'confirm'); return 'pulling'; }
     if ((await pf(page, 'scene')) === 'credits') return 'end';
+    if (s?.dialog?.includes('有空帶牠回來田裡看看')) reunion = true;
     if (s?.dialog?.includes('你沒有畫過') && !morning.length) morning.push((s as unknown as { morning: { fallen: boolean } }).morning.fallen ? 'paper' : 'opened');
     { const mo = (s as unknown as { morning?: { fallen: boolean; pageAt: { x: number; y: number } | null; cat: [number, number] } }).morning;
       // 紙落地到攤開只有一下子（fallen 只亮一兩格），看落點：落下以後一直記著
@@ -728,6 +730,9 @@ test('燈塔裡：小風帶路、阿明追上來、陣風往回推、陽台上�
   expect(morning[0], '攤開最後一張作業時，地上的紙已經收掉').toBe('opened');
   expect(await pf(page, 'ambience'), '片尾：風雨聲收掉').toBe('none');
   // 最後一張作業不落在阿橘那一格（v1.1.11 盲測 Codex 圖 36：紙蓋住阿橘的臉）
+  // 隊伍裡有旺來仔：隔天早上跑回阿伯身邊，阿伯讓牠繼續跟著你（v1.1.11 盲測 Codex：看不到島獸回到主人身邊）
+  expect(reunion, '旺來仔跑回阿伯身邊').toBe(true);
+  expect((await game(page)).party.some((m: { species: string }) => m.species === 'wanglai'), '旺來仔還在隊伍裡').toBe(true);
   expect(landed.length, '看到紙落在地上').toBe(1);
   expect(landed[0].page, '紙跟阿橘不同格').not.toEqual(landed[0].cat);
   // 片尾：一段一段往上捲（按 A 捲快一點），捲完回到村子

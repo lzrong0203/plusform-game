@@ -1,0 +1,1 @@
+{"sounds":[{"what":"電子合成樂","loudness":"大聲"},{"what":"雜訊聲","loudness":"中等"}],"broken":[{"second":0,"issue":"持續的電視沒訊號嘶嘶聲"}],"variation":"有一點起伏","first_impression":"早期手機遊戲或掌機遊戲的背景音樂"}

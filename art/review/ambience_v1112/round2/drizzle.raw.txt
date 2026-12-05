@@ -1,0 +1,1 @@
+{"sounds":[{"what":"電視無訊號的沙沙雜訊聲","loudness":"大聲"},{"what":"類似強風吹過的低頻聲","loudness":"中等"}],"broken":[{"second":15,"issue":"有稍微規律重複的底噪循環感"}],"variation":"有一點起伏","first_impression":"恐怖遊戲裡老舊電視機發出的雜訊背景音，或是暴風雨的戶外環境聲"}

@@ -1,0 +1,1 @@
+{"sounds":[{"what":"呼嘯的風聲","loudness":"很大聲"},{"what":"低頻的機器運作嗡嗡聲","loudness":"中等"},{"what":"細微的環境雜訊","loudness":"很小聲"}],"broken":[{"second":14,"issue":"有類似電視無訊號的嘶嘶雜訊聲"},{"second":27,"issue":"出現不自然的喀喀聲截斷"}],"variation":"一陣一陣很明顯","first_impression":"玩家第一次聽到可能會覺得角色正處於風暴之中，或是站在某個環境惡劣、有著老舊運轉機器的廢棄設施外面。"}

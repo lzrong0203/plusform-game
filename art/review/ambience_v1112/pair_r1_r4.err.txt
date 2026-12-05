@@ -1,0 +1,1 @@
+USAGE {"promptTokenCount": 1053, "candidatesTokenCount": 148, "totalTokenCount": 2045, "promptTokensDetails": [{"modality": "AUDIO", "tokenCount": 907}, {"modality": "TEXT", "tokenCount": 146}], "thoughtsTokenCount": 844, "serviceTier": "standard"} gemini-3.1-pro-preview

@@ -26,13 +26,13 @@ interface Preset {
  *  燈塔頂約 -31.5（比配樂小 7 dB，聽得到、不搶配樂）、走回家的大雨約 -34、燈塔裡和漁港細雨約 -35～-37 */
 export const AMBIENCE: Record<Exclude<AmbienceName, 'none'>, Preset> = {
   // 第二天的漁港：開始飄細雨，風也起來了
-  drizzle: { wind: 0.0816, howl: 0, rain: 0.0179, lp: 7000 },
+  drizzle: { wind: 0.0979, howl: 0, rain: 0.0179, lp: 7000 },
   // 燈塔裡：外面的風雨隔著牆，悶悶的；陣風時呼嘯
-  indoor: { wind: 0.153, howl: 0.032, rain: 0.0153, lp: 900 },
+  indoor: { wind: 0.27, howl: 0.0564, rain: 0.0153, lp: 900 },
   // 燈塔頂、陽台上送它回去：最大
-  storm: { wind: 0.158, howl: 0.055, rain: 0.0308, lp: 9000 },
+  storm: { wind: 0.201, howl: 0.0698, rain: 0.0308, lp: 9000 },
   // 送它回去以後走回家、颱風夜：大雨
-  rain: { wind: 0.0924, howl: 0.0192, rain: 0.0308, lp: 6000 },
+  rain: { wind: 0.0832, howl: 0.0173, rain: 0.0308, lp: 6000 },
 };
 
 /** 換強度滑過去的時間常數（秒） */
@@ -48,28 +48,43 @@ interface Graph {
   stoppers: AudioScheduledSourceNode[];
 }
 
-/** 會循環的噪音：多生一小段，頭尾交叉淡化，接縫不會「啪」一聲 */
-function noiseBuffer(c: BaseAudioContext, seconds: number, brown: boolean, seed: number) {
-  const n = Math.floor(c.sampleRate * seconds), m = Math.floor(c.sampleRate * 0.25);
+/** 亂數（每次一樣，錄影和遊戲裡聽到的是同一段） */
+function rng(seed: number) {
+  let s = seed >>> 0;
+  return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+}
+
+/**
+ * 會循環的聲音：多生一小段，頭尾交叉淡化，接縫不會「啪」一聲。
+ * 第一版 5–7 秒一圈，Gemini 盲聽在第 6、10、15、20 秒聽出「規律重複的循環」：拉長到 11–19 秒。
+ * 風只有低頻，用低取樣率（11025 Hz）存，記憶體小很多（三段合起來約 3 MB）。
+ * kind：brown 低沉的風；white 白噪音
+ */
+function loopBuffer(c: BaseAudioContext, seconds: number, rate: number, kind: 'brown' | 'white', seed: number) {
+  const n = Math.floor(rate * seconds), m = Math.floor(rate * 0.4);
   const x = new Float32Array(n + m);
-  let s = seed >>> 0, last = 0;
-  for (let i = 0; i < n + m; i++) {
-    s = (s * 1664525 + 1013904223) >>> 0;
-    const w = (s / 4294967296) * 2 - 1;
-    if (brown) { last = (last + 0.02 * w) / 1.02; x[i] = last * 3.5; } else x[i] = w;
+  const r = rng(seed);
+  {
+    let last = 0;
+    for (let i = 0; i < n + m; i++) {
+      const w = r() * 2 - 1;
+      if (kind === 'brown') { last = (last + 0.02 * w) / 1.02; x[i] = last * 3.5; } else x[i] = w;
+    }
   }
-  const b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
+  const b = c.createBuffer(1, n, rate), d = b.getChannelData(0);
   for (let i = 0; i < n; i++) d[i] = i < m ? x[i] * (i / m) + x[n + i] * (1 - i / m) : x[i];
   return b;
 }
 
-/** 很慢的波：接到某個參數上，讓它在原本的值附近上下走。phase：晚幾個週期開始（幾個波不要同時到頂） */
-function lfo(c: BaseAudioContext, hz: number, depth: number, target: AudioParam, phase: number, starts: Start[]) {
+/** 很慢的波：接到一個或幾個參數上（各自的深度），讓它們在原本的值附近一起上下走。phase：晚幾個週期開始 */
+function lfo(c: BaseAudioContext, hz: number, targets: [AudioParam, number][], phase: number, starts: Start[]) {
   const o = c.createOscillator();
   o.frequency.value = hz;
-  const g = c.createGain();
-  g.gain.value = depth;
-  o.connect(g).connect(target);
+  for (const [t, depth] of targets) {
+    const g = c.createGain();
+    g.gain.value = depth;
+    o.connect(g).connect(t);
+  }
   starts.push({ node: o, at: phase / hz });
 }
 
@@ -84,35 +99,37 @@ function build(c: BaseAudioContext, dst: AudioNode): Graph {
   lp.type = 'lowpass'; lp.frequency.value = 9000; lp.Q.value = 0.5;
   lp.connect(out);
 
-  // 風：棕色噪音 → 帶通（中心 380 Hz 上下 200 走）→ 音量一陣一陣
+  // 風：棕色噪音 → 帶通（中心 380 Hz）→ 音量一陣一陣
   const windSrc = c.createBufferSource();
-  windSrc.buffer = noiseBuffer(c, 7.1, true, 11); windSrc.loop = true;
+  windSrc.buffer = loopBuffer(c, 19.3, 11025, 'brown', 11); windSrc.loop = true;
   const bp = c.createBiquadFilter();
   bp.type = 'bandpass'; bp.frequency.value = 380; bp.Q.value = 0.7;
-  lfo(c, 0.071, 200, bp.frequency, 0, starts);
-  // 一陣一陣：風和呼嘯先各自調音量，再一起過這一層（1 上下 0.8，大約差 19 dB；第一版上下 0.55 聽起來幾乎平的）
-  const gust = c.createGain(); gust.gain.value = 1;
-  lfo(c, 0.113, 0.5, gust.gain, 0.3, starts);
-  lfo(c, 0.043, 0.3, gust.gain, 0.7, starts);
-  gust.connect(lp);
   // 50 Hz 以下手機放不出來，只會吃掉音量：切掉
   const low = c.createBiquadFilter(); low.type = 'highpass'; low.frequency.value = 90; low.Q.value = 0.5;
   const wind = c.createGain(); wind.gain.value = 0;
+  // 一陣一陣：風和呼嘯先各自調音量，再一起過這一層。
+  // 第一版兩個波、週期 9 秒和 23 秒，Gemini 盲聽說像海浪、像規律的循環：改成三個對不上的週期（7.3、17、32 秒），
+  // 而且風越大音越高（同一個波也推濾波的中心頻率），真的風是這樣
+  const gust = c.createGain(); gust.gain.value = 1;
+  const howl = c.createGain(); howl.gain.value = 0;
+  const hbp = c.createBiquadFilter();
+  hbp.type = 'bandpass'; hbp.frequency.value = 900; hbp.Q.value = 5;
+  lfo(c, 0.137, [[gust.gain, 0.4], [bp.frequency, 110], [hbp.frequency, 260]], 0.3, starts);
+  lfo(c, 0.059, [[gust.gain, 0.28], [bp.frequency, 80], [hbp.frequency, 180]], 0.7, starts);
+  lfo(c, 0.031, [[gust.gain, 0.2], [bp.frequency, 50]], 0.1, starts);
+  gust.connect(lp);
   windSrc.connect(bp).connect(low).connect(wind).connect(gust);
   starts.push({ node: windSrc, at: 0 });
 
-  // 呼嘯：白噪音 → 窄帶通（900 Hz 上下 350 走），跟著同一個陣風
+  // 呼嘯：白噪音 → 窄帶通（900 Hz，跟著陣風往上），一樣過陣風那層
   const howlSrc = c.createBufferSource();
-  howlSrc.buffer = noiseBuffer(c, 5.3, false, 23); howlSrc.loop = true;
-  const hbp = c.createBiquadFilter();
-  hbp.type = 'bandpass'; hbp.frequency.value = 900; hbp.Q.value = 5;
-  lfo(c, 0.091, 350, hbp.frequency, 0.5, starts);
-  const howl = c.createGain(); howl.gain.value = 0;
+  howlSrc.buffer = loopBuffer(c, 13.7, 11025, 'white', 23); howlSrc.loop = true;
   howlSrc.connect(hbp).connect(howl).connect(gust);
 
-  // 雨：白噪音只留高頻
+  // 雨：白噪音只留高頻（第一版的做法，循環拉長到 11 秒）。
+  // 試過兩種「一顆一顆的雨滴」：脈衝版 Gemini 聽成電視沒訊號、短音版聽成蟲鳴和機器；成對比較（A/B 對調各一次）兩次都選這個
   const rainSrc = c.createBufferSource();
-  rainSrc.buffer = noiseBuffer(c, 6.7, false, 37); rainSrc.loop = true;
+  rainSrc.buffer = loopBuffer(c, 11.3, 24000, 'white', 37); rainSrc.loop = true;
   const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1800; hp.Q.value = 0.5;
   const rlp = c.createBiquadFilter(); rlp.type = 'lowpass'; rlp.frequency.value = 9500; rlp.Q.value = 0.5;
   const rain = c.createGain(); rain.gain.value = 0;
