@@ -183,7 +183,12 @@ export function validate(d: GameData): string[] {
         if (!(OBSTACLE_KINDS as readonly string[]).includes(st.help)) errs.push(`腳本 ${id} 的幫忙種類不存在：${st.help}`);
         if (st.by !== 'hero' && !d.species.has(st.by)) errs.push(`腳本 ${id} 幫忙的島獸不存在：${st.by}`);
       }
-      if ('if' in st) for (const c of st.if.split('|')) if (c.startsWith('has:') && !d.species.has(c.slice(4))) errs.push(`腳本 ${id} 的條件問的島獸不存在：${c}`);
+      // 條件跟 check() 一樣拆：| 再 &，前面的 ! 拿掉
+      if ('if' in st) {
+        for (const c of st.if.split(/[|&]/).map((x) => x.replace(/^!+/, ''))) {
+          if (c.startsWith('has:') && !d.species.has(c.slice(4))) errs.push(`腳本 ${id} 的條件問的島獸不存在：${st.if}`);
+        }
+      }
     }
   }
   for (const p of d.pages.values()) if (!(p.swirl >= 1 && p.swirl <= 5)) errs.push(`作業 ${p.id} 的 swirl 要在 1–5`);

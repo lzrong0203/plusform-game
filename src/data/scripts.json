@@ -1329,9 +1329,9 @@
   ],
   "lost_hat_owner": [
    {
-    "if": "lost_hat",
-    "then": "lost_hat_check",
-    "else": "lost_hat_hintcheck"
+    "if": "has:wanglai&!wanglai_uncle",
+    "then": "uncle_wanglai",
+    "else": "lost_hat_owner2"
    }
   ],
   "lost_hat_check": [
@@ -1758,6 +1758,32 @@
     "say": [
      "阿嬤：「颱風走了，大家都平安。想去哪裡就去，天黑以前回來喔。」"
     ]
+   }
+  ],
+  "lost_hat_owner2": [
+   {
+    "if": "lost_hat",
+    "then": "lost_hat_check",
+    "else": "lost_hat_hintcheck"
+   }
+  ],
+  "uncle_wanglai": [
+   {
+    "say": [
+     "阿伯看到你傘下的旺來仔，眼睛一亮。",
+     "阿伯：「欸，這不是我鳳梨田那隻旺來仔嗎？早上被風吹到不見了。」",
+     "阿伯：「颱風要來，田裡也不安全。先跟著你，等颱風過了再回來。」"
+    ]
+   },
+   {
+    "emote": "uncle",
+    "icon": "heart"
+   },
+   {
+    "flag": "wanglai_uncle"
+   },
+   {
+    "next": "lost_hat_owner2"
    }
   ]
  }
