@@ -29,7 +29,8 @@ for (const [name, engine, dev] of [['iphone', webkit, devices['iPhone 13 landsca
   const tTitle = ((Date.now() - t0) / 1000).toFixed(1);
   if (out) await p.screenshot({ path: `${out}/smoke_${name}_title.png` });
   // 標題按 A（點畫面上的 A 鍵，跟玩家一樣）
-  await p.locator('.ab .a').tap({ timeout: 5000 }).catch(async () => { await pf('tap', 'confirm'); });
+  // 點不到就算失敗（按鍵被藏住、被蓋住），再用測試掛鉤按下去，後面的檢查照樣跑
+  await p.locator('.ab .a').tap({ timeout: 5000 }).catch(async () => { problems.push('標題畫面點不到 A 鍵'); await pf('tap', 'confirm'); });
   if (!(await until(async () => (await pf('scene')) === 'overworld', 30000))) problems.push('按 A 以後 30 秒沒進村子');
   if (!(await until(async () => !!(await pf('snapshot'))?.dialog, 60000))) problems.push('60 秒沒出現開場對話');
   await p.waitForTimeout(3000); // 多停一下，看分頁會不會自己重開
