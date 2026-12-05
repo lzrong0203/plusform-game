@@ -672,7 +672,7 @@ test('燈塔裡：小風帶路、阿明追上來、陣風往回推、陽台上�
     await tap(page, 'up'); await tap(page, 'left'); await tap(page, 'down'); await tap(page, 'right');
     await tap(page, 'confirm');
   }
-  expect(labels[0]).toBe('擋風');
+  expect(labels[0]).toBe('替牠擋風');
   expect(labels).toContain('讓牠躲');
   await expect.poll(async () => { const s = await snap(page); if (s?.dialog) await tap(page, 'confirm'); return (await game(page)).flags.calm_fengtai ?? false; }, { timeout: 30000 }).toBe(true);
   await expect.poll(async () => { const s = await snap(page); if (s?.dialog?.includes('傘撐在陽台上')) return 'sendoff'; if (s?.dialog) await tap(page, 'confirm'); return 'wait'; }, { timeout: 30000 }).toBe('sendoff');
@@ -882,7 +882,8 @@ test('開場怪風真的有演：剛進地圖卡一下也不會跳過', async ({
 test('作業：開場被怪風吹走，第一張落在草叢旁邊，走過去撿起來，選單裡看得到', async ({ page }) => {
   await newGame(page, 3);
   let s = await snap(page);
-  expect(s.pickups, '地上有第一張作業').toEqual(['page1@18,9']);
+  // v1.1 起村子地上還有阿伯被風吹走的斗笠（零用錢），只看作業
+  expect(s.pickups, '地上有第一張作業').toContain('page1@18,9');
   expect(s.emotes, '怪風來的時候阿橘、主角都嚇一跳').toEqual(expect.arrayContaining(['cat:surprise', 'hero:surprise']));
   await goTo(page, 18, 9);
   await waitDialog(page, '第一張作業');
@@ -900,7 +901,7 @@ test('作業：開場被怪風吹走，第一張落在草叢旁邊，走過去�
   await waitFree(page);
   s = await snap(page);
   expect(s.page).toBeNull();
-  expect(s.pickups, '撿走了').toEqual([]);
+  expect(s.pickups, '撿走了').not.toContain('page1@18,9');
   expect(s.emotes).toEqual(expect.arrayContaining(['cat:question', 'cat:surprise']));
   expect((await game(page)).flags.page1).toBe(true);
   // 選單 → 作業 → 第一張

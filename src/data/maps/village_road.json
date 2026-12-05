@@ -173,7 +173,8 @@
    "x": 13,
    "y": 5,
    "facing": "down",
-   "script": "lost_hat_owner"
+   "script": "lost_hat_owner",
+   "hideIf": "sent_off&!storm_night"
   }
  ],
  "bgm": "bgm_village",

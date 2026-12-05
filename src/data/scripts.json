@@ -35,26 +35,9 @@
   ],
   "grandma": [
    {
-    "say": [
-     "阿嬤：「辛苦了！來，喝碗鹹粥再出門。」"
-    ]
-   },
-   {
-    "heal": true
-   },
-   {
-    "emote": "cat",
-    "icon": "heart"
-   },
-   {
-    "say": [
-     "隊伍的體力都恢復了！"
-    ]
-   },
-   {
-    "if": "beat_lion",
-    "then": "grandma_end",
-    "else": "grandma_hint"
+    "if": "storm_night",
+    "then": "grandma_heal_after",
+    "else": "grandma_heal_pre"
    }
   ],
   "grandma_hint": [
@@ -1679,6 +1662,87 @@
    },
    {
     "next": "fisher"
+   }
+  ],
+  "grandma_heal_pre": [
+   {
+    "if": "day2",
+    "then": "grandma_heal_d2",
+    "else": "grandma_heal_d1"
+   }
+  ],
+  "grandma_heal_d1": [
+   {
+    "say": [
+     "阿嬤：「辛苦了！來，喝碗鹹粥再出門。」"
+    ]
+   },
+   {
+    "heal": true
+   },
+   {
+    "emote": "cat",
+    "icon": "heart"
+   },
+   {
+    "say": [
+     "隊伍的體力都恢復了！"
+    ]
+   },
+   {
+    "if": "beat_lion",
+    "then": "grandma_end",
+    "else": "grandma_hint"
+   }
+  ],
+  "grandma_heal_d2": [
+   {
+    "say": [
+     "阿嬤拿著鐵鎚，在窗戶上釘木板。",
+     "阿嬤：「回來啦？先坐一下，喝口青草茶。」"
+    ]
+   },
+   {
+    "heal": true
+   },
+   {
+    "emote": "cat",
+    "icon": "heart"
+   },
+   {
+    "say": [
+     "隊伍的體力都恢復了！"
+    ]
+   },
+   {
+    "say": [
+     "阿嬤：「颱風今天晚上就到了。不管去哪，天黑以前要回來喔。」"
+    ]
+   }
+  ],
+  "grandma_heal_after": [
+   {
+    "say": [
+     "阿嬤在曬昨晚淋濕的棉被。",
+     "阿嬤：「睡飽了沒？來，吃一碗再出去。」"
+    ]
+   },
+   {
+    "heal": true
+   },
+   {
+    "emote": "cat",
+    "icon": "heart"
+   },
+   {
+    "say": [
+     "隊伍的體力都恢復了！"
+    ]
+   },
+   {
+    "say": [
+     "阿嬤：「颱風走了，大家都平安。想去哪裡就去，天黑以前回來喔。」"
+    ]
    }
   ]
  }

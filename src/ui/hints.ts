@@ -45,3 +45,11 @@ export function setActionLabel(text: string | null) {
   if (text) { el.textContent = text; el.hidden = false; }
   else { el.hidden = true; }
 }
+
+/** 全螢幕的大圖（插畫卡、送它回去）：方向鍵、B、選單鈕先收起來，只留 A（翻對話、放線）。
+ *  v1.0 盲測：最想專心看人物的兩幕被介面占去空間。用計數：插畫卡和送它回去可能疊在一起 */
+let cinema = 0;
+export function setCinema(on: boolean) {
+  cinema = Math.max(0, cinema + (on ? 1 : -1));
+  document.documentElement.classList.toggle('cinema', cinema > 0);
+}
