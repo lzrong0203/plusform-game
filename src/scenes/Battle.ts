@@ -471,7 +471,8 @@ export class BattleScene extends Phaser.Scene {
       const tag = mt === 'good' ? '　對牠有利' : mt === 'bad' ? '　對牠不利' : '';
       return {
         label: `${displayName(p)} Lv${p.level}`,
-        sub: `體力 ${p.hp}/${maxHp(p)}${i === this.st.player.active ? '　上場中' : ''}${tag}`,
+        // 倒下的不寫「上場中」（12/05 截圖：體力 0/20　上場中，看起來還能打）
+        sub: `體力 ${p.hp}/${maxHp(p)}${p.hp <= 0 ? '　倒下了' : (i === this.st.player.active ? '　上場中' : '') + tag}`,
         disabled: p.hp <= 0 || i === this.st.player.active,
       };
     });

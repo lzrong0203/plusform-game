@@ -36,7 +36,7 @@ export const THEMES: Record<'ehon' | 'pixel', Theme> = {
     textSub: '#5c4632',
     textGood: '#2f6b2a',
     panel: 0xfbf3e2,
-    panelAlpha: 0.97,
+    panelAlpha: 1, // 原本 0.97：兩個框疊在一起時，後面框的字會透出來（12/05 換上場選單後面透出「橘貓 Lv5 0/20」）
     border: 0x6b4a2a,
     borderWidth: 3,
     radius: 16,
