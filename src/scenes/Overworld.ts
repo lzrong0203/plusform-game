@@ -50,6 +50,10 @@ import { voice } from '../voice';
 import { goal, missingPages, toReturn } from '../core/goal';
 
 const STEP_MS = 170;
+/** 對話裡的稱呼 → 地圖上村民的 id（決定對話框放上面還是下面時，留下說話的人） */
+const SPEAKER_NPC: Record<string, string> = {
+  阿明: 'ming', 阿嬤: 'grandma', 阿伯: 'uncle', 廟公: 'keeper', 船長伯: 'fisher', 阿婆: 'tea_granny', 茶園阿婆: 'tea_granny',
+};
 /** 走路四格的順序：跨步、併攏、另一腳跨步、併攏（每走一格換兩格，v1.1） */
 const WALK_FRAMES = [1, 2, 3, 2];
 /**
@@ -116,6 +120,7 @@ export class OverworldScene extends Phaser.Scene {
   private hero!: Walker;
   private cat!: Walker;
   private npcs: Npc[] = [];
+  private talkingCls = false;
   private dialog!: DialogBox;
   private menus!: MenuStack;
   private panels: { relayout(): void; destroy(): void }[] = [];
@@ -282,11 +287,12 @@ export class OverworldScene extends Phaser.Scene {
     this.cameras.main.startFollow(this.hero.sprite, true, 0.2, 0.2, 0, 30);
     this.cameras.main.setRoundPixels(session.set.pixelArt);
     this.dialog = new DialogBox(this, session.theme);
-    this.dialog.chooseTop = () => this.dialogOnTop();
+    this.dialog.chooseTop = (first) => this.dialogOnTop(first);
     this.menus = new MenuStack(this, session.theme);
     this.layout();
     this.scale.on('resize', this.layout, this);
     this.events.once('shutdown', () => {
+      document.documentElement.classList.remove('talking'); this.talkingCls = false;
       this.scale.off('resize', this.layout, this);
       // 送別的畫面、插畫卡掛在場景上的監聽（每格重畫線、畫面大小改變）：腳本換地圖、進片尾時不一定有收，這裡一定收（v1.0 Codex review）
       this.sendoff?.destroy();
@@ -546,6 +552,9 @@ export class OverworldScene extends Phaser.Scene {
 
   // ---------- 每一格 ----------
   update(t: number, dt: number) {
+    // 講話時方向鍵淡下去（style.css 的 html.talking）；有選擇題要用方向鍵就亮回來
+    const talking = this.dialog.isOpen && !this.menus.open;
+    if (talking !== this.talkingCls) { this.talkingCls = talking; document.documentElement.classList.toggle('talking', talking); }
     const keys = takePressed();
     if (t < this.inputGraceUntil) keys.length = 0;
     this.animate(this.hero, dt);
@@ -784,7 +793,6 @@ export class OverworldScene extends Phaser.Scene {
     if (++this.stepsSinceSave >= 8) { this.stepsSinceSave = 0; saveGame(); }
   }
 
-  /** 旗標剛設、該出現的村民（showIf）：淡入 */
   /** 旗標設了才畫的東西：進地圖時畫一次，跑完腳本再看一次（柑仔店的木牌還回去，當場就掛上） */
   private syncProps() {
     const T = session.map.tileSize, g = session.game;
@@ -800,8 +808,16 @@ export class OverworldScene extends Phaser.Scene {
     // 撿起來的東西（旗標設了）從地上拿走；作業紙在攤開的時候就拿走了
     for (const p of this.pickups.filter((q) => session.game.flags[q.def.id])) p.sprite.destroy();
     this.pickups = this.pickups.filter((q) => !session.game.flags[q.def.id]);
+    // hideIf 剛成立的村民：淡出拿掉（v1.1.3 盲測 Codex：借走土豆仔以後，工寮門口還有一隻一模一樣的）
+    for (const n of this.npcs.filter((q) => q.def.hideIf && check(q.def.hideIf, session.game))) {
+      this.npcs = this.npcs.filter((q) => q !== n);
+      const parts = [n.sprite, n.shadow, n.bubble];
+      if (reducedMotion()) parts.forEach((o) => o.destroy());
+      else this.tweens.add({ targets: parts, alpha: 0, duration: 300, onComplete: () => parts.forEach((o) => o.destroy()) });
+    }
+    // 該出現、還沒出現的：showIf 剛設，或 hideIf 剛解除（坍方推開了，土豆仔回門口打盹）
     for (const def of session.map.npcs ?? []) {
-      if (!def.showIf || !session.game.flags[def.showIf] || (def.hideIf && check(def.hideIf, session.game)) || this.npcs.some((n) => n.def.id === def.id)) continue;
+      if ((def.showIf && !session.game.flags[def.showIf]) || (def.hideIf && check(def.hideIf, session.game)) || this.npcs.some((n) => n.def.id === def.id)) continue;
       const n = this.makeNpc(def);
       this.npcs.push(n);
       if (!reducedMotion()) { n.sprite.setAlpha(0); this.tweens.add({ targets: n.sprite, alpha: 1, duration: 300 }); }
@@ -1404,8 +1420,10 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   /** 對話框放上方嗎：主角或面前那格（說話的對象、在看的東西）會被下方的框蓋住，而且上方的框不會蓋到，就放上方。
+   *  說話的人站在別處（「阿明：「…」」）：上下兩邊都會蓋到東西時，留下說話的人那一邊不蓋
+   *  （v1.1.3 盲測 Codex：阿明說「可是它在哭」，框放上方把他整個蓋住，只剩鞋尖）。
    *  主角不在畫面裡（鏡頭移去看別的地方）就照舊放下方。 */
-  private dialogOnTop() {
+  private dialogOnTop(first?: string) {
     // 選單、商店、作業紙開著（存檔結果、看作業的話）：上方是錢包、作業紙，對話框放回下方（v1.1 Codex review）
     if (this.pageOpen || this.menus.open || this.panels.length) return false;
     const cam = this.cameras.main, v = cam.worldView, vs = viewSize(this), o = uiOffset(this), T = session.map.tileSize;
@@ -1416,7 +1434,24 @@ export class OverworldScene extends Phaser.Scene {
     // 面前那格的人、東西：腳在格子下緣附近，身體在上半；只算到格子六成高，擦到一點邊不算蓋住
     const top = sy(Math.min(hb.top, fy - T * 0.8)), bottom = sy(Math.max(hb.bottom, fy + T * 0.6));
     if (sy(hb.bottom) < 0 || sy(hb.top) > vs.height) return false;
-    return bottom > o.y + BAND.y - 4 && top > o.y + TOP_Y + BAND.h + 4;
+    const coversBottom = (b: number) => b > o.y + BAND.y - 4, coversTop = (t: number) => t < o.y + TOP_Y + BAND.h + 4;
+    if (!coversBottom(bottom)) return false;
+    const speaker = this.speakerSprite(first);
+    if (speaker) {
+      const sb = speaker.getBounds(), st = sy(sb.top), sbm = sy(sb.bottom);
+      if (sbm > 0 && st < vs.height) {
+        if (coversTop(st) && !coversBottom(sbm)) return false; // 放上方會蓋到說話的人：寧可蓋主角
+        if (coversBottom(sbm) && !coversTop(st)) return true;
+      }
+    }
+    return !coversTop(top);
+  }
+
+  /** 「阿明：「…」」這種句子，說話的人在地圖上的那個圖（不在這張地圖就沒有） */
+  private speakerSprite(line?: string) {
+    const name = line?.match(/^([^：「]{1,5})：「/)?.[1];
+    const id = name && SPEAKER_NPC[name];
+    return id ? this.npcs.find((n) => n.def.id === id && n.sprite.visible)?.sprite : undefined;
   }
 
   dialogRect() {

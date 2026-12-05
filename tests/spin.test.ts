@@ -35,7 +35,7 @@ describe('風颱仔：越捲越大', () => {
   it('沒擋：全隊各扣最大體力 1/5，後排不會被吹倒；撐傘擋住：不扣血、擋風多一個圓點', () => {
     const { st, rng } = setup(2);
     resolveTurn(st, { kind: 'move', index: GLARE }, rng, {});
-    expect(label(st)).toContain('這回合有大風');
+    expect(label(st)).toContain('大風要來了');
     const me = activeMon(st.player), back = st.player.party[1];
     const [h0, b0] = [me.hp, back.hp];
     const ev = resolveTurn(st, { kind: 'move', index: GLARE }, rng, {});
@@ -50,7 +50,7 @@ describe('風颱仔：越捲越大', () => {
     expect((ev2.find((e) => e.t === 'gust') as { blocked: boolean }).blocked).toBe(true);
     expect(me.hp).toBe(hp1);
     expect(st.habit!.blocked).toBe(1);
-    expect(label(st)).toContain('擋風 ●○○');
+    expect(label(st)).toContain('已擋風 1／3');
   });
 
   it('擋三陣就放心：不攻擊，按傘鍵一定成功（贏）', () => {
@@ -74,7 +74,7 @@ describe('風颱仔：越捲越大', () => {
     for (let t = 0; t < 10 && !st.habit!.tired; t++) saw += msgs(resolveTurn(st, { kind: 'move', index: PUNCH }, rng, {}));
     expect(saw).toContain('往傘那邊看');
     expect(st.habit!.calm).toBe(false);
-    expect(label(st)).toMatch(/擋風 ○$/);
+    expect(label(st)).toMatch(/已擋風 0／1$/);
     for (let t = 0; t < 6; t++) resolveTurn(st, { kind: 'move', index: PUNCH }, rng, {});
     expect(activeMon(st.enemy).hp).toBeGreaterThanOrEqual(1);
     expect(st.result).toBe(null);

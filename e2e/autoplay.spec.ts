@@ -686,7 +686,7 @@ test('燈塔裡：小風帶路、阿明追上來、陣風往回推、陽台上�
     await tap(page, 'up'); await tap(page, 'left'); await tap(page, 'down'); await tap(page, 'right');
     await tap(page, 'confirm');
   }
-  expect(labels[0]).toBe('替牠擋風');
+  expect(labels[0]).toBe('替風颱仔擋風');
   expect(labels).toContain('讓牠躲');
   await expect.poll(async () => { const s = await snap(page); if (s?.dialog) await tap(page, 'confirm'); return (await game(page)).flags.calm_fengtai ?? false; }, { timeout: 30000 }).toBe(true);
   await expect.poll(async () => { const s = await snap(page); if (s?.dialog?.includes('傘撐在陽台上')) return 'sendoff'; if (s?.dialog) await tap(page, 'confirm'); return 'wait'; }, { timeout: 30000 }).toBe('sendoff');
