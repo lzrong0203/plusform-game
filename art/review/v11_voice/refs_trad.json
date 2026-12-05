@@ -1,0 +1,126 @@
+{
+ "hero": {
+  "file": "hero_qref3.wav",
+  "text": "阿嬤，我今天在海邊撿到好多貝殼，你看這個是不是很漂亮？",
+  "asr": "妮我今天就喺边腾到好多贝壳你喊这个是不是很漂亮",
+  "err": 6,
+  "sim_to_qwen_lines": 0.63,
+  "issues": [],
+  "all": [
+   {
+    "file": "hero_qref3.wav",
+    "err": 6,
+    "sim": 0.63,
+    "asr": "妮我今天就喺边腾到好多贝壳你喊这个是不是很漂亮",
+    "issues": []
+   },
+   {
+    "file": "hero_qref1.wav",
+    "err": 7,
+    "sim": 0.529,
+    "asr": "HE 我今天就后边听到好多贝壳你肯知个是不是很漂亮",
+    "issues": []
+   },
+   {
+    "file": "hero_qref2.wav",
+    "err": 8,
+    "sim": 0.517,
+    "asr": "闹我今天仔喺边叹到好多贝壳你肯知个时不是很漂亮",
+    "issues": []
+   }
+  ]
+ },
+ "grandma": {
+  "file": "grandma_qref1.wav",
+  "text": "天氣這麼熱，先進來喝一碗綠豆湯，慢慢喝，不要嗆到喔。",
+  "asr": "天气者磨热先进来喝一碗绿豆汤慢慢喝不要啱到",
+  "err": 4,
+  "sim_to_qwen_lines": 0.777,
+  "issues": [],
+  "all": [
+   {
+    "file": "grandma_qref1.wav",
+    "err": 4,
+    "sim": 0.777,
+    "asr": "天气者磨热先进来喝一碗绿豆汤慢慢喝不要啱到",
+    "issues": []
+   },
+   {
+    "file": "grandma_qref2.wav",
+    "err": 4,
+    "sim": 0.765,
+    "asr": "天气怎么热先进去喝一碗绿豆汤慢慢喝不要饮到啊",
+    "issues": []
+   },
+   {
+    "file": "grandma_qref3.wav",
+    "err": 8,
+    "sim": 0.862,
+    "asr": "天气这磨热先进内开一碗绿豆汤慢慢喝不要 WELL到啊",
+    "issues": []
+   }
+  ]
+ },
+ "radio": {
+  "file": "radio_qref3.wav",
+  "text": "各位聽眾晚安，現在為您播報最新的天氣消息，請注意收聽。",
+  "asr": "各位听众晚安现在为您播报最新的天气消息请注意收听",
+  "err": 0,
+  "sim_to_qwen_lines": 0.869,
+  "issues": [],
+  "all": [
+   {
+    "file": "radio_qref3.wav",
+    "err": 0,
+    "sim": 0.869,
+    "asr": "各位听众晚安现在为您播报最新的天气消息请注意收听",
+    "issues": []
+   },
+   {
+    "file": "radio_qref1.wav",
+    "err": 1,
+    "sim": 0.868,
+    "asr": "各位听众晚安现在为您播报最新嘅天气消息请注意收听",
+    "issues": []
+   },
+   {
+    "file": "radio_qref2.wav",
+    "err": 1,
+    "sim": 0.85,
+    "asr": "各位听众晚安现在为你播报最新的天气消息请注意收听",
+    "issues": []
+   }
+  ]
+ },
+ "ming": {
+  "file": "ming_qref3.wav",
+  "text": "欸，你知道嗎？我剛剛在廟口看到一隻好大的獨角仙！",
+  "asr": "哦你知道吗我刚刚在庙口看到一只好大的独角仙",
+  "err": 1,
+  "sim_to_qwen_lines": 0.573,
+  "issues": [],
+  "all": [
+   {
+    "file": "ming_qref3.wav",
+    "err": 1,
+    "sim": 0.573,
+    "asr": "哦你知道吗我刚刚在庙口看到一只好大的独角仙",
+    "issues": []
+   },
+   {
+    "file": "ming_qref2.wav",
+    "err": 1,
+    "sim": 0.551,
+    "asr": "诶你知道吗我刚刚在庙口看到一只好大的独角仙",
+    "issues": []
+   },
+   {
+    "file": "ming_qref1.wav",
+    "err": 6,
+    "sim": 0.708,
+    "asr": "你知道吗我更刚仔部口看到一只好大嘅独角先",
+    "issues": []
+   }
+  ]
+ }
+}

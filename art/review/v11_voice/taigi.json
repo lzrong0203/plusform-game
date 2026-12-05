@@ -1,0 +1,222 @@
+{
+ "grandma_06_t1": {
+  "file": "taigi/grandma_06_t1.wav",
+  "line": "grandma_06",
+  "tailo": "Thiám--ah honnh? Thàn sio tsia̍h.",
+  "dur": 2.49,
+  "lead": 0.2,
+  "tail": 0.17,
+  "issues": [],
+  "lufs": -24.0,
+  "spk_sim_to_picked_grandma": 0.564,
+  "sensevoice": "天马哈探休假",
+  "breeze_asr": "累了吧 趁熱吃",
+  "blind": {
+   "heard": "忝矣乎？趁燒食。（Thiám--ah honnh? Thàn sio tsia̍h. / 累了吧？趁熱吃。）",
+   "character_fit": 3,
+   "natural": 4,
+   "taiwan": 4,
+   "accuracy": 5,
+   "problems": [
+    "聲音雖然溫柔，但聽得出是年輕配音員刻意壓低聲音模仿老奶奶，缺乏真正七十歲長者的自然沙啞感與蒼老滄桑感。",
+    "劇本自然度：日常台語長輩關心累不累，較常說「敢會忝？（Kám ē thiám?）」或「有忝無？（Ū thiám--bô?）」，「忝矣乎」偏書面或特定語氣，但連音處理（thiám-mah）很道地。",
+    "「趁燒食（Thàn sio tsia̍h）」用法極為道地且完全正確。"
+   ],
+   "one_line": "台語咬字與連音非常標準到位，語氣溫暖，但聲線明顯看得出是年輕人刻意裝老，真實長者感略顯不足。"
+  },
+  "blind_id": "c8b7eb7a3",
+  "G": 4.0
+ },
+ "grandma_06_t2": {
+  "file": "taigi/grandma_06_t2.wav",
+  "line": "grandma_06",
+  "tailo": "Thiám--ah honnh? Thàn sio tsia̍h.",
+  "dur": 2.71,
+  "lead": 0.36,
+  "tail": 0.2,
+  "issues": [],
+  "lufs": -24.8,
+  "spk_sim_to_picked_grandma": 0.506,
+  "sensevoice": "天马哈探小姐",
+  "breeze_asr": "累了吧 趁熱吃",
+  "blind": {
+   "heard": "忝矣乎？趁燒食。（Thiám--ah honnh? Thàn sio tsia̍h. / 累了吧？趁熱吃。）",
+   "character_fit": 5,
+   "natural": 5,
+   "taiwan": 5,
+   "accuracy": 5,
+   "problems": [
+    "台詞寫法非常道地自然，「忝」是老一輩常講的累，關心時說「忝矣乎」或「敢有忝」都非常符合台灣阿嬤的生活口吻，「趁燒食」更是地道的台語日常說法。"
+   ],
+   "one_line": "聲線溫暖慈祥且帶微啞感，年齡感與情境極為契合，台語咬字與變調都非常地道自然。"
+  },
+  "blind_id": "cb22233e0",
+  "G": 5.0
+ },
+ "grandma_06_t3": {
+  "file": "taigi/grandma_06_t3.wav",
+  "line": "grandma_06",
+  "tailo": "Thiám--ah honnh? Thàn sio tsia̍h.",
+  "dur": 2.72,
+  "lead": 0.43,
+  "tail": 0.12,
+  "issues": [],
+  "lufs": -22.8,
+  "spk_sim_to_picked_grandma": 0.577,
+  "sensevoice": "天马哈探小假",
+  "breeze_asr": "累了吧 趁熱吃",
+  "blind": {
+   "heard": "忝矣乎？趁燒食。（Thiám--ah honnh? Thàn sio tsia̍h. / 累了吧？趁熱吃。）",
+   "character_fit": 4,
+   "natural": 4,
+   "taiwan": 4,
+   "accuracy": 5,
+   "problems": [
+    "台語劇本寫法本身不夠口語，「忝矣乎」帶有華語「累了吧」的直譯感，現實中阿嬤更常說「敢會忝？」或「有忝無？」",
+    "聲音能聽出刻意捏老阿嬤聲線的配音感，若能更放鬆、更生活化一點會更自然。"
+   ],
+   "one_line": "咬字發音完全正確且語氣溫暖慈祥，雖微帶表演痕跡與文句直譯感，整體仍相當符合阿嬤形象。"
+  },
+  "blind_id": "c5aefc897",
+  "G": 4.25
+ },
+ "grandma_06_t4": {
+  "file": "taigi/grandma_06_t4.wav",
+  "line": "grandma_06",
+  "tailo": "Thiám--ah honnh? Thàn sio tsia̍h.",
+  "dur": 2.49,
+  "lead": 0.2,
+  "tail": 0.2,
+  "issues": [],
+  "lufs": -24.2,
+  "spk_sim_to_picked_grandma": 0.595,
+  "sensevoice": "天马哈探险之家",
+  "breeze_asr": "累了吧 趁熱吃",
+  "blind": {
+   "heard": "忝矣乎？趁燒食。（Thiám--ah honnh? Thàn sio tsia̍h. / 累了吧？趁熱吃。）",
+   "character_fit": 4,
+   "natural": 3,
+   "taiwan": 4,
+   "accuracy": 5,
+   "problems": [
+    "語音聽得出些微的合成音色或濾鏡感，句尾收得略顯生硬，真人感稍嫌不足。",
+    "台詞寫法：雖然「忝矣乎」意思聽得懂也符合文法，但台灣阿嬤日常口語更習慣說「敢會忝？」、「有忝無？」或「有夠忝吼？」，單講「忝矣乎」稍偏文生一點。"
+   ],
+   "one_line": "台語發音與聲調非常道地準確，聲線有做出阿嬤的沙啞感，唯音色略帶合成生硬感。"
+  },
+  "blind_id": "c5f2d93ac",
+  "G": 4.0
+ },
+ "grandma_07_t1": {
+  "file": "taigi/grandma_07_t1.wav",
+  "line": "grandma_07",
+  "tailo": "Khah tsá khùn--leh.",
+  "dur": 1.51,
+  "lead": 0.2,
+  "tail": 0.2,
+  "issues": [],
+  "lufs": -27.5,
+  "spk_sim_to_picked_grandma": 0.575,
+  "sensevoice": "卡揸群利",
+  "breeze_asr": "早點睡",
+  "blind": {
+   "heard": "較早睏咧（Khah tsá khùn--leh，早點睡）",
+   "character_fit": 2,
+   "natural": 2,
+   "taiwan": 3,
+   "accuracy": 5,
+   "problems": [
+    "聲音年齡偏中年，缺乏七十歲老奶奶特有的沙啞、溫暖與緩慢關切感。",
+    "語調平直生硬，帶有明顯的語音合成（TTS）電子感，缺乏真人生活對話的呼吸與語氣。",
+    "文本自然度：台語「較早」（khah-tsá）在日常中最常用來表示「以前、過去」；老阿嬤要孫子「早點睡」，道地口語通常會說「早寡去睏」（tsá-kuá khì khùn）或「緊去睏啦」（kín khì khùn--lah），「較早睏咧」略帶華語「早點睡」直翻痕跡。"
+   ],
+   "one_line": "字音變調念得準確，但帶有明顯TTS機械感且聲音偏年輕，缺少颱風夜老阿嬤的道地生活感與慈愛溫度。"
+  },
+  "blind_id": "caf80c856",
+  "G": 3.0
+ },
+ "grandma_07_t2": {
+  "file": "taigi/grandma_07_t2.wav",
+  "line": "grandma_07",
+  "tailo": "Khah tsá khùn--leh.",
+  "dur": 1.84,
+  "lead": 0.2,
+  "tail": 0.2,
+  "issues": [],
+  "lufs": -29.4,
+  "spk_sim_to_picked_grandma": 0.692,
+  "sensevoice": "咔诈困你",
+  "breeze_asr": "早點睡",
+  "blind": {
+   "heard": "較早睏咧（Khah tsá khùn--leh，早點睡吧）",
+   "character_fit": 5,
+   "natural": 5,
+   "taiwan": 5,
+   "accuracy": 5,
+   "problems": [
+    "台詞寫法「較早睏咧」十分道地自然，生活感十足；日常中長輩也常以「較早睏喔」或「愛較早睏喔」叮嚀晚輩，兩種講法都很貼切。"
+   ],
+   "one_line": "聲線年齡感與溫暖慈祥的長輩語氣非常到位，台語變調與輕聲「咧」極為道地自然。"
+  },
+  "blind_id": "c68f76ea4",
+  "G": 5.0
+ },
+ "grandma_07_t3": {
+  "file": "taigi/grandma_07_t3.wav",
+  "line": "grandma_07",
+  "tailo": "Khah tsá khùn--leh.",
+  "dur": 1.92,
+  "lead": 0.29,
+  "tail": 0.2,
+  "issues": [],
+  "lufs": -24.3,
+  "spk_sim_to_picked_grandma": 0.577,
+  "sensevoice": "咔咋困呢",
+  "breeze_asr": "早點睡",
+  "blind": {
+   "heard": "較早睏咧（華語意思：早點睡）",
+   "character_fit": 2,
+   "natural": 3,
+   "taiwan": 4,
+   "accuracy": 5,
+   "problems": [
+    "聲音聽起來太年輕，不像七十歲的阿嬤",
+    "缺乏溫暖、稍微沙啞的嗓音特質",
+    "語速稍快，比較像一般年輕人講話，缺乏長輩叮嚀的節奏感",
+    "帶有輕微的機器人合成感，情緒較為平淡",
+    "台語寫法本身很自然，台灣阿嬤平常確實會這樣講"
+   ],
+   "one_line": "台語發音準確且句子道地，但聲音太過年輕、生硬，缺乏阿嬤溫暖且沙啞的嗓音特質。"
+  },
+  "blind_id": "c38aa8816",
+  "G": 3.5
+ },
+ "grandma_07_t4": {
+  "file": "taigi/grandma_07_t4.wav",
+  "line": "grandma_07",
+  "tailo": "Khah tsá khùn--leh.",
+  "dur": 1.98,
+  "lead": 0.31,
+  "tail": 0.2,
+  "issues": [],
+  "lufs": -25.8,
+  "spk_sim_to_picked_grandma": 0.682,
+  "sensevoice": "卡扎括尼",
+  "breeze_asr": "早點睡",
+  "blind": {
+   "heard": "較早睏咧（Khah tsá khùn--leh，早點睡）",
+   "character_fit": 2,
+   "natural": 3,
+   "taiwan": 4,
+   "accuracy": 5,
+   "problems": [
+    "聲音年齡感偏年輕（像二三十歲青年刻意放慢或合成語音），缺乏七十歲老奶奶的沙啞、歲月感與慈愛氣息。",
+    "語氣較為平淡像在照稿朗讀，缺少颱風夜叮嚀孫子的生活感與溫暖關切。",
+    "台語寫法評估：「較早睏咧」本身是非常道地自然的台語說法；若要更有鄉下阿嬤的口吻，前面加上「乖，較早睏咧」或「囡仔人較早睏咧」會更加傳神自然。"
+   ],
+   "one_line": "台語字音與變調咬字皆正確道地，但聲音明顯太年輕且帶有朗讀感，不像七十歲鄉下阿嬤。"
+  },
+  "blind_id": "c60df0c1e",
+  "G": 3.5
+ }
+}

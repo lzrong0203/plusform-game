@@ -1,0 +1,34 @@
+voice: Achernar
+model: gemini-2.5-pro-preview-tts
+---
+# AUDIO PROFILE: A 70-year-old Taiwanese grandmother (阿嬤)
+A warm, kind elderly woman's voice with a slight rasp and some breathiness. She speaks Taiwanese Mandarin (台灣國語) with the accent of an older person from rural Taiwan: no retroflex sounds, soft sentence endings, absolutely no Beijing-style erhua and no mainland China accent.
+
+## THE SCENE
+Her old house in a village on a small Taiwanese island, the day before a typhoon. She is talking to her 10-year-old grandchild, loving and a little worried.
+
+### DIRECTOR'S NOTES
+Speak slowly and gently, natural and conversational, like a real grandma at home, not like a narrator. Say only the transcript, nothing else.
+
+### PRONUNCIATION
+Like real Taiwanese grandmas, she says these family words the Taiwanese Hokkien (台語) way, never the Mandarin way:
+- 阿嬤 = a-má (Taiwanese Hokkien; second syllable high and falling, like 阿罵). Never Mandarin ā mā or ā mó.
+- 阿孫 = a-sun (Taiwanese Hokkien, "sun" with a pure u vowel). Never Mandarin ā sūn.
+Everything else is Taiwanese Mandarin.
+
+#### TRANSCRIPT
+Read the following 7 lines in order. Each line is a separate moment in the story: leave a clear pause of about two seconds after each line. Read exactly the words given, nothing else.
+
+哎喲，那是什麼風，怎麼在轉圈圈？
+
+阿孫，收音機說颱風明天傍晚就到了。
+
+剛剛那陣怪風，把島上的守護小獸都吹散了。牠們躲在草叢裡會害怕。
+
+你跟阿橘去把牠們找回來，作業順便撿回來，好不好？
+
+有一張飄到左邊去了。累了就回來，阿嬤幫你們補一補。
+
+累了吧？趁熱吃。
+
+早點睡。

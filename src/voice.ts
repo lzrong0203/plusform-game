@@ -1,6 +1,6 @@
 // 人物說話聲（v1.1 試做，docs/design/v11_旁白音效與配音.md）。
 // 台詞原文 → 聲音檔、音效的對照在 src/data/voice.json，腳本不用改：對話框每換一句就來這裡查。
-// 試做期間預設關：網址加 ?voice=1 打開，選單多一個「說話聲」開關（記在瀏覽器）。
+// 試做期間預設關：網址加 ?voice=1 打開（?voice=taigi：阿嬤有兩句整句講台語），選單多一個「說話聲」切換（記在瀏覽器）。
 // 聲音檔跟配樂一樣放 public/assets/game/audio/vo_<id>.{opus,m4a}，用到才下載；說話時配樂壓小一點。
 import Phaser from 'phaser';
 import { session } from './session';
@@ -8,18 +8,22 @@ import { music } from './audio';
 import { sfx, type Sfx } from './sfx';
 import table from './data/voice.json';
 
-interface VoiceLine { vo?: string; sfx?: Sfx; sfxVol?: number; voDelay?: number }
+interface VoiceLine { vo?: string; voTaigi?: string; sfx?: Sfx; sfxVol?: number; voDelay?: number }
+type Mode = 'off' | 'on' | 'taigi';
 const LINES = table.lines as Record<string, VoiceLine>;
 const KEY = 'plusform-voice';
 
-/** 網址有 ?voice（=1 開、=0 關）就照它，也記下來；沒有就看上次記的；都沒有：試做期間預設關 */
-const fromUrl = (() => {
-  try { const v = new URLSearchParams(location.search).get('voice'); return v === null ? null : v !== '0'; } catch { return null; }
+const asMode = (v: string | null): Mode | null => (v === null ? null : v === '0' ? 'off' : v === 'taigi' ? 'taigi' : 'on');
+const store = (m: Mode) => { try { localStorage.setItem(KEY, m === 'off' ? '0' : m === 'taigi' ? 'taigi' : '1'); } catch { /* 無痕 */ } };
+/** 網址有 ?voice（=1 開、=taigi 開而且阿嬤講台語、=0 關）就照它，也記下來；沒有就看上次記的；都沒有：試做期間預設關 */
+const fromUrl = (() => { try { return asMode(new URLSearchParams(location.search).get('voice')); } catch { return null; } })();
+let mode: Mode = (() => {
+  if (fromUrl !== null) { store(fromUrl); return fromUrl; }
+  try { return asMode(localStorage.getItem(KEY)) ?? 'off'; } catch { return 'off'; }
 })();
-let on = (() => {
-  if (fromUrl !== null) { try { localStorage.setItem(KEY, fromUrl ? '1' : '0'); } catch { /* 無痕 */ } return fromUrl; }
-  try { return localStorage.getItem(KEY) === '1'; } catch { return false; }
-})();
+
+/** 這句要念哪個檔：阿嬤講台語模式有台語版就用台語版 */
+const pick = (v: VoiceLine) => (mode === 'taigi' && v.voTaigi) || v.vo;
 
 let current: Phaser.Sound.BaseSound | null = null;
 let currentKey = '';
@@ -49,24 +53,27 @@ function start(scene: Phaser.Scene, key: string) {
 
 export const voice = {
   /** 選單要不要出現「說話聲」開關：試做期間只有打開過的人看得到 */
-  get offered() { return fromUrl !== null || on; },
-  get on() { return on; },
-  setOn(v: boolean) {
-    on = v;
-    try { localStorage.setItem(KEY, v ? '1' : '0'); } catch { /* 無痕 */ }
-    if (!v) stopNow();
+  get offered() { return fromUrl !== null || mode !== 'off'; },
+  get on() { return mode !== 'off'; },
+  get mode() { return mode; },
+  /** 選單的切換：關 → 開 → 開（阿嬤講台語）→ 關 */
+  cycle() {
+    mode = mode === 'off' ? 'on' : mode === 'on' ? 'taigi' : 'off';
+    store(mode);
+    if (mode === 'off') stopNow();
   },
   /** 現在在講哪一句（自動試玩用） */
   get playing() { return currentKey; },
   /** 對話框換到這一句：前一句還沒講完就停掉，這句有聲音就講、有音效就響 */
   line(scene: Phaser.Scene, text: string) {
     stopNow();
-    if (!on) return;
+    if (mode === 'off') return;
     const v = LINES[text];
     if (!v) return;
     if (v.sfx) sfx(scene, v.sfx, v.sfxVol ?? 0.8);
-    if (!v.vo) return;
-    const key = `vo_${v.vo}`;
+    const vo = pick(v);
+    if (!vo) return;
+    const key = `vo_${vo}`;
     const urls = session.audio[key];
     if (!urls) return;
     wanted = key;
@@ -82,9 +89,9 @@ export const voice = {
   stop() { stopNow(); },
   /** 這段腳本會用到的聲音先下載（開場、颱風夜開始時） */
   prefetch(scene: Phaser.Scene, lines: string[]) {
-    if (!on) return;
+    if (mode === 'off') return;
     for (const l of lines) {
-      const vo = LINES[l]?.vo; const key = vo && `vo_${vo}`;
+      const vo = LINES[l] && pick(LINES[l]); const key = vo && `vo_${vo}`;
       if (!key || scene.cache.audio.exists(key) || !session.audio[key]) continue;
       scene.load.audio(key, session.audio[key]);
     }

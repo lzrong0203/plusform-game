@@ -28,7 +28,8 @@
   "阿嬤把昨晚剩的鹹粥熱了：「累了吧？趁熱吃。」": {
    "sfx": "bowl",
    "vo": "grandma_06",
-   "voDelay": 500
+   "voDelay": 500,
+   "voTaigi": "grandma_06_taigi"
   },
   "收音機沙沙地響：「……颱風往北偏了，暴風圈擦過北邊的海面……」": {
    "sfx": "static",
@@ -48,7 +49,8 @@
    "vo": "ming_01"
   },
   "阿嬤：「早點睡。」": {
-   "vo": "grandma_07"
+   "vo": "grandma_07",
+   "voTaigi": "grandma_07_taigi"
   }
  }
 }

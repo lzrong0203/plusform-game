@@ -1,0 +1,84 @@
+{
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "heard",
+  "character_fit",
+  "natural",
+  "taiwan",
+  "accuracy",
+  "problems",
+  "one_line",
+  "taigi_words"
+ ],
+ "properties": {
+  "heard": {
+   "type": "string",
+   "description": "實際聽到的逐字內容"
+  },
+  "character_fit": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 5
+  },
+  "natural": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 5
+  },
+  "taiwan": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 5
+  },
+  "accuracy": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 5
+  },
+  "problems": {
+   "type": "array",
+   "maxItems": 8,
+   "items": {
+    "type": "string"
+   }
+  },
+  "one_line": {
+   "type": "string"
+  },
+  "taigi_words": {
+   "type": "array",
+   "maxItems": 2,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "word",
+     "heard_as",
+     "sounds_like"
+    ],
+    "properties": {
+     "word": {
+      "type": "string",
+      "enum": [
+       "阿嬤",
+       "阿孫"
+      ]
+     },
+     "heard_as": {
+      "type": "string",
+      "enum": [
+       "台語念法",
+       "華語念法",
+       "念錯或聽不出來"
+      ]
+     },
+     "sounds_like": {
+      "type": "string",
+      "description": "聽起來像什麼（注音、拼音或台羅）"
+     }
+    }
+   }
+  }
+ }
+}

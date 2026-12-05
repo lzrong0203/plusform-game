@@ -282,6 +282,20 @@ v0.5 盲測 Codex 說程式畫的色塊「太像圖示」，跟水彩地圖落�
 | prop_basket | 茶園阿婆的茶簍（山上茶園） | Codex（codex exec 內建生圖工具） | props/codex/prop_basket.png | art/prompts/v11/prop_basket_body.txt＋_style_prop.txt | Claude（盲審＋程式檢查＋放進遊戲裡看） | 5.0／3.5 |
 | prop_float | 船長伯的浮球（海邊漁港） | Codex（codex exec 內建生圖工具） | props/codex/prop_float.png | art/prompts/v11/prop_float_body.txt＋_style_prop.txt | Claude（盲審＋放進遊戲裡看） | 4.0／3.75 |
 
+### v11 說話聲試做（2026-12-05，Gemini TTS；阿嬤講台語的比較版用 OmniVoice-Taigi）
+
+開場和颱風夜共 11 句，網址加 ?voice=1 才會念（?voice=taigi：阿嬤有兩句整句講台語）。都是生成的聲音，沒有用任何真人的聲音當參考。三種做法（Qwen3-TTS VoiceDesign、Breeze TTS 2、Gemini TTS）每句各生幾個，程式檢查（語音辨識字錯率、開頭結尾留白、聲紋相似度）＋Gemini 盲聽評分，四個角色都挑 Gemini。比較表與判斷在 art/review/v11_voice/summary.md，腳本是 tools/voice_v11.py，轉檔是 tools/voice_assets.sh（-18 LUFS、單聲道）。Breeze TTS 2 的授權是研究與非商業用途，沒有用。
+
+| 遊戲裡的檔案（public/assets/game/audio/） | 角色、台詞 | 生成工具 | 原始候選（plusform-game-media/audio/v11/voice/） | 提示詞 | 誰挑的 | 盲聽（Gemini，滿分 5） |
+|---|---|---|---|---|---|---|
+| vo_hero_01 | 主角「我的暑假作業！」 | Gemini TTS（gemini-3.8-flash-tts，聲音 Autonoe） | gemini/hero_01_t3 | art/prompts/v11_voice/hero_gemini.txt | Claude（程式檢查＋盲聽；Steve 試玩再定） | 4.75 |
+| vo_grandma_01～07 | 阿嬤開場 5 句、颱風夜 2 句 | Gemini TTS（gemini-2.5-pro-preview-tts，聲音 Achernar），7 句一次念完再切開，聽起來才像同一個人 | gemini_scene/grandma_0N_t1 | art/prompts/v11_voice/grandma_gemini_scene.txt | 同上 | 4.5、4.75、2.5、3.25、5.0、4.25、4.0 |
+| vo_radio_01、vo_radio_02 | 收音機播報 | Gemini TTS（gemini-3.8-flash-tts，聲音 Rasalgethi）＋收音機濾波（tools/voice_v11.py 的 RADIO_AF） | gemini/radio_01_t1、gemini/radio_02_t2 | art/prompts/v11_voice/radio_gemini.txt | 同上 | 4.25、4.0 |
+| vo_ming_01 | 阿明打電話來 | Gemini TTS（gemini-3.8-flash-tts，聲音 Puck）＋電話濾波（PHONE_AF） | gemini/ming_01_t1 | art/prompts/v11_voice/ming_gemini.txt | 同上 | 4.5 |
+| vo_grandma_06_taigi、vo_grandma_07_taigi | 阿嬤講台語：「忝矣乎？趁燒食。」「較早睏咧。」 | OmniVoice-Taigi-SuiSiann（CC BY-SA 4.0），參考音是上面挑中的阿嬤（生成的聲音） | taigi/ | art/prompts/v11_voice/grandma_taigi.json（台羅） | 同上 | 5、5（評審是 gemini-3.8-flash） |
+
+兩句台語版是用 CC BY-SA 4.0 的模型生成的，這兩個聲音檔也照 CC BY-SA 4.0 標示。
+
 ### v11 第二天的颱風準備：窗戶釘木板、長椅和木牌綁繩子（2026-12-05，Codex、Gemini 各畫）
 
 原本是程式畫的平塗色塊、粗黑邊（v1.0 盲測 Codex：「壓在水彩老屋上很突兀」）。做法：從村子地圖原圖（map_village）裁下那一小塊（5:4），請 Gemini、Codex「只加木板／繩子，其他不動」。tools/storm_props.py 把生回來的圖縮回原大小、跟原圖比對：框外的色差中位數都在 ΔE 3 以下，所以整塊允許範圍貼回去、邊緣羽化 8 像素，第二天疊在地圖上。每樣 Gemini 2 張、Codex 1 張，程式檢查全部過；盲審（tools/storm_review.py，匿名排 A、B、C）兩家都選同一張。檢查表、盲審在 art/review/v11_storm/。

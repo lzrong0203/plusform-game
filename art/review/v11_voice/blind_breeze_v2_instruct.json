@@ -1,0 +1,585 @@
+{
+ "c608b01bf": {
+  "heard": "我的暑假作後",
+  "character_fit": 2,
+  "natural": 2,
+  "taiwan": 3,
+  "accuracy": 1,
+  "problems": [
+   "在 00:00 到 00:01 處，將台詞的「業」字念錯，聽起來像「後」"
+  ],
+  "one_line": "台詞最後一個字嚴重念錯，將「作業」念成「作後」，完全改變了原意，無法使用。",
+  "_model": "gemini-3.1-pro-preview",
+  "_key": "breeze/hero_01_t1"
+ },
+ "c417eb370": {
+  "heard": "我的暑假作禍",
+  "character_fit": 3,
+  "natural": 2,
+  "taiwan": 2,
+  "accuracy": 1,
+  "problems": [
+   "最後一個字『業』發音完全錯誤，聽起來像『禍』",
+   "聲音帶有明顯的電子合成感，高音處不自然"
+  ],
+  "one_line": "最後一個字嚴重發音錯誤，且電子合成感太重。",
+  "_model": "gemini-3.1-pro-preview",
+  "_key": "breeze/hero_01_t2"
+ },
+ "c75399fcd": {
+  "heard": "我的暑假做貨",
+  "character_fit": 2,
+  "natural": 2,
+  "taiwan": 3,
+  "accuracy": 1,
+  "problems": [
+   "00:00 把「作業」嚴重念錯成「做貨」"
+  ],
+  "one_line": "語音將台詞關鍵字「作業」念成了不明所以的「做貨」，屬於嚴重的發音錯誤，無法使用。",
+  "_model": "gemini-3.1-pro-preview",
+  "_key": "breeze/hero_01_t3"
+ },
+ "c373fad7a": {
+  "heard": "哎喲，那是什麼風，怎麼在轉圈圈",
+  "character_fit": 1,
+  "natural": 1,
+  "taiwan": 1,
+  "accuracy": 2,
+  "problems": [
+   "00:01 「那」發音奇怪，聽起來像「捏」",
+   "00:02 「風」發音錯誤，聽起來像「火」或「吼」",
+   "00:04 「圈」發音錯誤，聽起來像「千」",
+   "整體機器合成感極重，語調平淡生硬",
+   "口音聽起來像外國人或AI辨識錯誤，完全不是台灣國語"
+  ],
+  "one_line": "咬字與發音極度不標準，機器感極重，完全沒有台灣阿嬤的感覺。",
+  "_model": "gemini-3.1-pro-preview",
+  "_key": "breeze/grandma_01_t1"
+ },
+ "cbbd03d6b": {
+  "heard": "嘿喲，拉是什麼風，怎麼在轉千千",
+  "character_fit": 2,
+  "natural": 2,
+  "taiwan": 2,
+  "accuracy": 2,
+  "problems": [
+   "開頭的『哎喲』念錯成『嘿喲』",
+   "『那』聽起來發音像『拉』",
+   "『圈圈』完全念錯成『千千』",
+   "整體語調生硬不自然，有明顯的機器合成感"
+  ],
+  "one_line": "台詞多處念錯字，且語氣生硬像機器人，完全不像是真實的台灣阿嬤。",
+  "_model": "gemini-3.1-pro-preview",
+  "_key": "breeze/grandma_01_t2"
+ },
+ "c6b4951af": {
+  "heard": "哎喲，那是什麼風，怎麼在轉圈圈",
+  "character_fit": 3,
+  "natural": 3,
+  "taiwan": 2,
+  "accuracy": 3,
+  "problems": [
+   "00:01的「是」有明顯捲舌音，不符合台灣阿嬤平舌音的習慣",
+   "00:02的「什麼」與00:03的「怎麼」，「麼」都發成了「摩」的音",
+   "00:04的「轉」發成了四聲「賺」"
+  ],
+  "one_line": "聲音雖然有老奶奶的沙啞感，但捲舌音太明顯且有讀音錯誤，不像道地的台灣阿嬤口音。",
+  "_model": "gemini-3.1-pro-preview",
+  "_key": "breeze/grandma_01_t3"
+ },
+ "c6aec655f": {
+  "heard": "阿散，收音機說，太行風，明天胖晚溜到了。",
+  "character_fit": 1,
+  "natural": 1,
+  "taiwan": 1,
+  "accuracy": 1,
+  "problems": [
+   "0-1秒『阿孫』聽起來像『阿散』或『阿薩』",
+   "1-2秒『颱風』聽起來像『太行風』",
+   "3-4秒『傍晚』聽起來像『胖晚』",
+   "4-5秒『就到了』聽起來像『溜到了』"
+  ],
+  "one_line": "AI 合成感極重，咬字嚴重崩壞變形，完全不像正常人類說話更遑論阿嬤口音。",
+  "taigi_words": [
+   {
+    "word": "阿孫",
+    "heard_as": "念錯或聽不出來",
+    "sounds_like": "a-san"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview",
+  "_key": "breeze/grandma_02_t1"
+ },
+ "ca3eec468": {
+  "heard": "阿孫，收音加說，台紅風明天傍晚就到了。",
+  "character_fit": 1,
+  "natural": 1,
+  "taiwan": 1,
+  "accuracy": 1,
+  "problems": [
+   "0:00 「阿孫」發音錯誤，聽起來像「阿森」",
+   "0:01 「機」發音錯誤，聽起來像「加」或「嘎」",
+   "0:03 「颱風」發音錯誤，聽起來像「台紅風」",
+   "整體機器音極重，節奏與語調極度不自然"
+  ],
+  "one_line": "合成感極重的機器音，且有多處嚴重的咬字錯誤，完全不符合角色與情境。",
+  "taigi_words": [
+   {
+    "word": "阿孫",
+    "heard_as": "念錯或聽不出來",
+    "sounds_like": "a-sēn"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview",
+  "_key": "breeze/grandma_02_t2"
+ },
+ "ce62e43be": {
+  "heard": "阿仙，搜音記搜 太行風明天幫灣就刮了",
+  "character_fit": 1,
+  "natural": 1,
+  "taiwan": 1,
+  "accuracy": 1,
+  "problems": [
+   "00:00 「阿孫」完全念錯，聽起來像「阿仙」",
+   "00:01 「收音機說」發音怪異，變成「搜音記搜」",
+   "00:03 「颱風」發音錯誤，聽起來像「太行風」",
+   "00:04 「傍晚」聲調與咬字錯誤，變成「幫灣」",
+   "00:05 「到了」念錯，聽起來像「刮了」"
+  ],
+  "one_line": "語音極度不自然且幾乎每個詞都念錯，發音支離破碎，完全不符合台灣阿嬤的口音與說話方式。",
+  "taigi_words": [
+   {
+    "word": "阿孫",
+    "heard_as": "念錯或聽不出來",
+    "sounds_like": "阿仙 (a-xian)"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview",
+  "_key": "breeze/grandma_02_t3"
+ },
+ "ca0925502": {
+  "heard": "剛剛拉怎怪風，把島上的搜護消手都吹散雷。公愛躲在草叢裡會害怕。",
+  "character_fit": 1,
+  "natural": 1,
+  "taiwan": 1,
+  "accuracy": 1,
+  "problems": [
+   "00:00 「那陣」念錯成「拉怎」",
+   "00:02 「守護小獸」發音嚴重跑調，聽起來像「搜護消手」",
+   "00:04 「了」尾音變形，聽起來像「雷」",
+   "00:06 「牠們」念錯成「公愛」"
+  ],
+  "one_line": "咬字嚴重變形且充滿非台灣人口音的錯誤，聽起來像機器生成，完全缺乏阿嬤的自然語感。",
+  "_model": "gemini-3.1-pro-preview",
+  "_key": "breeze/grandma_03_t1"
+ },
+ "c1449b3fa": {
+  "heard": "剛剛那陣怪紅，把套向裡收戶何獸都吹散勒。他們躲在草東裡會害怕。",
+  "character_fit": 1,
+  "natural": 1,
+  "taiwan": 1,
+  "accuracy": 1,
+  "problems": [
+   "00:00 「風」聽起來像「紅」",
+   "00:00 「島上的」聽起來像「套向裡」",
+   "00:00 「守護」聽起來像「收戶」",
+   "00:00 「小獸」聽起來像「何獸」",
+   "00:00 「了」聽起來像「勒」",
+   "00:00 「草叢」聽起來像「草東」"
+  ],
+  "one_line": "出現大量且嚴重的念錯字與詭異發音，完全偏離台詞原意，聽起來不像真實的台灣阿嬤說話。",
+  "_model": "gemini-3.1-pro-preview",
+  "_key": "breeze/grandma_03_t2"
+ },
+ "c81d48fbb": {
+  "heard": "剛剛來陣怪風，把島上雷守固小獸都吹散雷。他們躲來草叢裡會害怕。",
+  "character_fit": 1,
+  "natural": 1,
+  "taiwan": 1,
+  "accuracy": 1,
+  "problems": [
+   "『那陣』發音聽起來像『來陣』",
+   "『的』發音聽起來像『雷』",
+   "『守護』發音聽起來像『守固』",
+   "『散了』的『了』發音聽起來像『雷』",
+   "『躲在』發音聽起來像『躲來』",
+   "整體咬字極其怪異，像外國人說中文或嚴重失真的AI音"
+  ],
+  "one_line": "咬字嚴重錯誤且充滿奇怪的外國腔調，完全不像台灣阿嬤，聲音極不自然。",
+  "_model": "gemini-3.1-pro-preview",
+  "_key": "breeze/grandma_03_t3"
+ },
+ "cd8486823": {
+  "heard": "雷給阿給開關給好安，甘滴朗哇搭。可內哈空欸甘苦，欺您讚風給。會金素給，客總回來，好哇哈。",
+  "character_fit": 1,
+  "natural": 1,
+  "taiwan": 1,
+  "accuracy": 1,
+  "problems": [
+   "整段發音完全無法辨識，像不知名語言的亂碼發音",
+   "有嚴重的機器合成音與雜音，斷句完全不合理",
+   "完全沒有照預期的台詞念"
+  ],
+  "one_line": "整段語音是無法辨識的亂碼和嚴重的機械音，完全無法理解，也不符合台詞與角色設定。",
+  "_model": "gemini-3.1-pro-preview",
+  "_key": "breeze/grandma_04_t1"
+ },
+ "ceca71aba": {
+  "heard": "跟阿基七把哈本老會來，規寫冰健洗回來，乎不好",
+  "character_fit": 1,
+  "natural": 1,
+  "taiwan": 1,
+  "accuracy": 1,
+  "problems": [
+   "00:00-00:06 嚴重的語音生成錯誤，發音模糊且完全變成無法理解的胡言亂語",
+   "00:00 把「你跟阿橘去把牠們找回來」唸成類似「跟阿基七把哈本老會來」",
+   "00:03 把「作業順便撿回來」唸成類似「規寫冰健洗回來」",
+   "00:05 把「好不好」唸成「乎不好」"
+  ],
+  "one_line": "嚴重的AI語音生成錯誤，發音全是難以辨識的雜訊與怪音，完全沒有照台詞唸，無法使用。",
+  "_model": "gemini-3.1-pro-preview",
+  "_key": "breeze/grandma_04_t2"
+ },
+ "cdee8e87b": {
+  "heard": "勒跟阿茲估，希巴塞曼高回來，借喔伊順便將回來，勒歐伊，地朗威，好波",
+  "character_fit": 2,
+  "natural": 1,
+  "taiwan": 1,
+  "accuracy": 1,
+  "problems": [
+   "整段音檔發音嚴重錯誤，聽起來像無法理解的亂碼或外語",
+   "00:00 「你跟阿橘去」聽起來像「勒跟阿茲估」",
+   "00:01 「把牠們找回來」聽起來像「希巴塞曼高回來」",
+   "00:03 「作業」聽起來像「借喔伊」",
+   "00:05 至 00:07 句尾多出不知所云的聲音「勒歐伊，地朗威」",
+   "00:08 「好不好」聽起來像「好波」"
+  ],
+  "one_line": "發音嚴重失真且變成無法辨識的亂碼，完全沒有念對台詞，且無中生有多餘的奇怪音節。",
+  "_model": "gemini-3.1-pro-preview",
+  "_key": "breeze/grandma_04_t3"
+ },
+ "ca2698303": {
+  "heard": "有一張飄到左邊故來，累力帶雷歸來，阿嬤崩雷夢逼補。",
+  "character_fit": 1,
+  "natural": 1,
+  "taiwan": 1,
+  "accuracy": 1,
+  "problems": [
+   "00:02 「去了」聽起來像「故來」",
+   "00:03 「累了就回來」聽起來像「累力帶雷歸來」",
+   "00:06 「阿嬤」念成華語「ā mā」",
+   "00:07 「幫你們補一補」聽起來像「崩雷夢逼補」"
+  ],
+  "one_line": "語音生成嚴重崩潰，發音幾乎全錯，完全無法辨識原意。",
+  "taigi_words": [
+   {
+    "word": "阿嬤",
+    "heard_as": "華語念法",
+    "sounds_like": "ā mā"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview",
+  "_key": "breeze/grandma_05_s1"
+ },
+ "caf8151fc": {
+  "heard": "有一張飄到作扁虧了。來來林耶怕尬，阿嬤幫你們補一補。",
+  "character_fit": 2,
+  "natural": 1,
+  "taiwan": 1,
+  "accuracy": 1,
+  "problems": [
+   "00:01 「左邊」聽起來像「作扁」",
+   "00:01 「去了」聽起來像「虧了」",
+   "00:03 「累了就回來」完全變成聽不懂的亂碼語音，聽起來像「來來林耶怕尬」",
+   "00:05 「阿嬤」念成華語發音"
+  ],
+  "one_line": "發音嚴重錯誤且極度不自然，中間有一段完全變成不明的亂碼語音，無法使用。",
+  "taigi_words": [
+   {
+    "word": "阿嬤",
+    "heard_as": "華語念法",
+    "sounds_like": "ā mā"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview",
+  "_key": "breeze/grandma_05_s2"
+ },
+ "c9a63fc97": {
+  "heard": "有一張飄到這邊去了。累了就回來，阿媽幫你們補一補。",
+  "character_fit": 1,
+  "natural": 1,
+  "taiwan": 1,
+  "accuracy": 2,
+  "problems": [
+   "00:01 「左邊」發音錯誤，聽起來像「這邊（zhei bian）」",
+   "00:02 「就回來」的「就」咬字模糊",
+   "00:04 「阿嬤」念成了華語的 ā mā",
+   "整體機器合成感極度明顯，斷句和發音都不像真人"
+  ],
+  "one_line": "AI 機器感過重且咬字錯誤多，完全沒有台灣阿嬤的感覺。",
+  "taigi_words": [
+   {
+    "word": "阿嬤",
+    "heard_as": "華語念法",
+    "sounds_like": "ā mā"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview",
+  "_key": "breeze/grandma_05_t1"
+ },
+ "c31462ccc": {
+  "heard": "有一張跑告賊邊那雷。雷漏就回來，阿嬤綁你們補一補。",
+  "character_fit": 1,
+  "natural": 1,
+  "taiwan": 1,
+  "accuracy": 1,
+  "problems": [
+   "「飄到左邊去了」發音完全錯誤，聽起來像「跑告賊邊那雷」(0:00-0:03)",
+   "「累了」聽起來像「雷漏」(0:03)",
+   "「幫」聽起來像「綁」(0:05)",
+   "整體機器合成感極重，語調怪異不自然"
+  ],
+  "one_line": "合成音嚴重且發音錯誤百出，完全聽不懂前半句，也不像真人老奶奶。",
+  "taigi_words": [
+   {
+    "word": "阿嬤",
+    "heard_as": "華語念法",
+    "sounds_like": "ㄚ ㄇㄚˇ"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview",
+  "_key": "breeze/grandma_05_t2"
+ },
+ "c959a4cff": {
+  "heard": "有一張飄到左邊去了。累了就回來，阿嬤幫你們補一補。",
+  "character_fit": 1,
+  "natural": 1,
+  "taiwan": 1,
+  "accuracy": 3,
+  "problems": [
+   "00:04「阿嬤」念成華語的 ā mā",
+   "整體聽起來像年輕人，沒有七十歲阿嬤的沙啞感與年紀",
+   "語調生硬，像機器人念稿，缺乏溫暖的情緒",
+   "咬字字正腔圓帶有大陸腔，缺乏台灣國語的自然感"
+  ],
+  "one_line": "聲音過於年輕且像機器念稿，加上「阿嬤」念成華語，完全不符合台灣老奶奶的角色設定。",
+  "taigi_words": [
+   {
+    "word": "阿嬤",
+    "heard_as": "華語念法",
+    "sounds_like": "ā mā"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview",
+  "_key": "breeze/grandma_05_t3"
+ },
+ "caed53972": {
+  "heard": "累了不，曾裂呲",
+  "character_fit": 1,
+  "natural": 1,
+  "taiwan": 1,
+  "accuracy": 1,
+  "problems": [
+   "累了吧：聽起來像「累了不」在 00:00",
+   "趁熱吃：聽起來像「曾裂呲」在 00:01"
+  ],
+  "one_line": "AI 朗讀痕跡嚴重，發音錯誤且帶有明顯的中國北方口音，完全不符合台灣老奶奶的設定。",
+  "_model": "gemini-3.1-pro-preview",
+  "_key": "breeze/grandma_06_t1"
+ },
+ "c72283f8e": {
+  "heard": "誒啦哇 請雷吃",
+  "character_fit": 1,
+  "natural": 1,
+  "taiwan": 1,
+  "accuracy": 1,
+  "problems": [
+   "00:00 完全念錯，將「累了吧」念成聽不懂的「誒啦哇」",
+   "00:01 完全念錯，將「趁熱吃」念成「請雷吃」"
+  ],
+  "one_line": "配音發音完全崩壞，字詞變成毫無意義的亂音，完全無法使用。",
+  "_model": "gemini-3.1-pro-preview",
+  "_key": "breeze/grandma_06_t2"
+ },
+ "c8af48fd1": {
+  "heard": "雷了吧，蹭雷擦",
+  "character_fit": 1,
+  "natural": 1,
+  "taiwan": 1,
+  "accuracy": 1,
+  "problems": [
+   "「累」發音錯誤，聽起來像「雷」（00:00）",
+   "「趁熱吃」發音嚴重錯誤，聽起來像「蹭雷擦」（00:01）",
+   "聲音聽起來像年輕女性且帶有明顯機器感，完全不像七十歲阿嬤"
+  ],
+  "one_line": "發音嚴重錯誤且充滿機器感，聲音太年輕，完全不能用。",
+  "_model": "gemini-3.1-pro-preview",
+  "_key": "breeze/grandma_06_t3"
+ },
+ "c0f69a512": {
+  "heard": "補底碎",
+  "character_fit": 1,
+  "natural": 1,
+  "taiwan": 1,
+  "accuracy": 1,
+  "problems": [
+   "00:00 發音嚴重錯誤，『早點睡』聽起來像『補底碎』"
+  ],
+  "one_line": "發音完全錯誤，聽起來像無意義的字詞，無法傳達台詞的情境與角色設定。",
+  "_model": "gemini-3.1-pro-preview",
+  "_key": "breeze/grandma_07_t1"
+ },
+ "ca4634f98": {
+  "heard": "仔一點些",
+  "character_fit": 1,
+  "natural": 1,
+  "taiwan": 1,
+  "accuracy": 1,
+  "problems": [
+   "00:00 發音極度不標準，聽起來像「仔一點些」",
+   "比原台詞多唸了「一」",
+   "聲音是年輕女聲，完全沒有阿嬤的沙啞與老態",
+   "帶有極重的外國腔與AI機器感"
+  ],
+  "one_line": "完全不像阿嬤且發音嚴重錯誤的年輕外國腔機器合成聲，甚至多唸了一個字。",
+  "_model": "gemini-3.1-pro-preview",
+  "_key": "breeze/grandma_07_t2"
+ },
+ "cc5bce85d": {
+  "heard": "加燕水",
+  "character_fit": 1,
+  "natural": 1,
+  "taiwan": 1,
+  "accuracy": 1,
+  "problems": [
+   "完全念錯字，將「早點睡」念成「加燕水」",
+   "聲音聽起來有嚴重的機械感"
+  ],
+  "one_line": "發音完全錯誤且充滿機械感，完全無法使用。",
+  "_model": "gemini-3.1-pro-preview",
+  "_key": "breeze/grandma_07_t3"
+ },
+ "c07494824": {
+  "heard": "颱風往北偏了，暴風圈擦過北邊的海面。",
+  "character_fit": 4,
+  "natural": 3,
+  "taiwan": 4,
+  "accuracy": 5,
+  "problems": [
+   "整體聲音有明顯的AI合成感",
+   "語句斷句和節奏稍顯生硬不自然"
+  ],
+  "one_line": "咬字標準且有播報員的感覺，但AI合成感較重，語句節奏不夠自然。",
+  "_model": "gemini-3.1-pro-preview",
+  "_key": "breeze/radio_01_t1"
+ },
+ "c1bfaf40b": {
+  "heard": "颱風往北偏了，暴風圈擦過北邊的海面。",
+  "character_fit": 4,
+  "natural": 4,
+  "taiwan": 3,
+  "accuracy": 5,
+  "problems": [],
+  "one_line": "聲音沉穩具備新聞播報員的特質，但咬字與發音略帶一點大陸播音腔，稍微不夠在地。",
+  "_model": "gemini-3.1-pro-preview",
+  "_key": "breeze/radio_01_t2"
+ },
+ "c13fc56c5": {
+  "heard": "颱風往北偏了，暴風圈擦過北邊的海面。",
+  "character_fit": 5,
+  "natural": 5,
+  "taiwan": 5,
+  "accuracy": 5,
+  "problems": [],
+  "one_line": "極具說服力的廣播播報腔，沉穩且發音清晰。",
+  "_model": "gemini-3.1-pro-preview",
+  "_key": "breeze/radio_01_t3"
+ },
+ "c40359ad9": {
+  "heard": "外圍環流整夜都會下大雨，請大家不要出門",
+  "character_fit": 2,
+  "natural": 2,
+  "taiwan": 1,
+  "accuracy": 5,
+  "problems": [
+   "語速過快，缺乏廣播員的沉穩感",
+   "帶有明顯的大陸口音",
+   "聲音機械感重，像AI在念稿"
+  ],
+  "one_line": "語速過快且帶有明顯的大陸腔與AI機械感，完全不符合台灣收音機播報員的沉穩設定。",
+  "_model": "gemini-3.1-pro-preview",
+  "_key": "breeze/radio_02_t1"
+ },
+ "c23196193": {
+  "heard": "外圍環流整夜都會下大雨，請大家不要出門。",
+  "character_fit": 4,
+  "natural": 3,
+  "taiwan": 4,
+  "accuracy": 5,
+  "problems": [
+   "斷句與語調略顯生硬，帶有輕微的機器合成感"
+  ],
+  "one_line": "聲音沉穩且符合播報員設定，但斷句略顯生硬，聽得出些許機器感。",
+  "_model": "gemini-3.1-pro-preview",
+  "_key": "breeze/radio_02_t2"
+ },
+ "cff0d67df": {
+  "heard": "外圍環流整夜都會下大雨，請大家不要出門。",
+  "character_fit": 3,
+  "natural": 2,
+  "taiwan": 2,
+  "accuracy": 5,
+  "problems": [
+   "整體語氣生硬像機器念稿，缺乏真實播報的抑揚頓挫",
+   "「出門」的「出」捲舌音較為刻意，帶有些微大陸口音",
+   "有明顯的 AI 合成電子音感"
+  ],
+  "one_line": "AI 合成感過重且語調生硬，帶有些微大陸腔，不像真實的台灣廣播播報。",
+  "_model": "gemini-3.1-pro-preview",
+  "_key": "breeze/radio_02_t3"
+ },
+ "c3c8f1a63": {
+  "heard": "我爸剛剛打電話回來，問新聞上那支飛上天的傘，是不是我們的。",
+  "character_fit": 2,
+  "natural": 2,
+  "taiwan": 1,
+  "accuracy": 5,
+  "problems": [
+   "濃厚的大陸口音，例如『回來』和『我們的』的發音",
+   "語音合成感強烈，不夠自然"
+  ],
+  "one_line": "雖然音色是小男孩，但濃厚的大陸腔與AI合成感讓角色完全不符合台灣鄉下設定。",
+  "_model": "gemini-3.1-pro-preview",
+  "_key": "breeze/ming_01_t1"
+ },
+ "ce568745f": {
+  "heard": "我爸剛剛打電話回來，問新聞上那支飛上天的傘，是不是我們的。",
+  "character_fit": 3,
+  "natural": 3,
+  "taiwan": 2,
+  "accuracy": 5,
+  "problems": [
+   "語速過快，稍微有些含糊",
+   "「剛剛」的咬字帶有非台灣口音的感覺",
+   "整體聽起來像成人女聲刻意模仿小男孩的卡通配音"
+  ],
+  "one_line": "雖然聲音年輕有符合小男孩設定，但咬字帶有非台灣口音且語速過快，不夠自然。",
+  "_model": "gemini-3.1-pro-preview",
+  "_key": "breeze/ming_01_t2"
+ },
+ "cf59f7a51": {
+  "heard": "我爸剛剛打電話回來，問新聞上那支飛上天的傘，是不是我們的。",
+  "character_fit": 3,
+  "natural": 2,
+  "taiwan": 2,
+  "accuracy": 5,
+  "problems": [
+   "整體口音偏向大陸兒童配音，不像台灣的小男孩",
+   "聲音帶有明顯的AI合成感，情緒起伏略顯刻意",
+   "00:04-00:05「我們的」結尾收音過於急促生硬"
+  ],
+  "one_line": "雖然聲音有表現出活潑感，但大陸口音過重且AI合成感明顯，不適合台灣鄉下背景。",
+  "_model": "gemini-3.1-pro-preview",
+  "_key": "breeze/ming_01_t3"
+ }
+}
