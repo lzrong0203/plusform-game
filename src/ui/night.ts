@@ -134,8 +134,29 @@ export class NightScene {
   }
 
   /** 收音機：畫面上方中間，木頭外殼、圓圓的喇叭、轉台的刻度；喇叭旁邊一圈一圈的聲波 */
-  async radio() {
+  /**
+   * at：颱風夜的插畫開著時，插畫裡那台收音機的左緣（介面座標）。只畫聲波，不另外疊一台收音機
+   * （v1.1.5 盲測 Gemini：插畫收掉、改在雨中的馬路上聽收音機，跟「回到阿嬤家」對不上；扁平的收音機框也跟插畫不搭）
+   */
+  async radio(at?: { x: number; y: number } | null) {
     const s = this.scene;
+    if (at) {
+      const c = s.add.container(at.x, at.y).setScrollFactor(0).setDepth(960);
+      const waves = s.add.graphics();
+      c.add(waves);
+      this.radioBox = c;
+      if (reducedMotion()) { waves.lineStyle(3, 0xfff6d8, 0.9).beginPath().arc(0, 0, 22, Math.PI * 0.75, Math.PI * 1.25).strokePath(); return; }
+      const wave = { t: 0 };
+      this.radioWave = s.tweens.add({ targets: wave, t: 1, duration: 1100, repeat: -1, onUpdate: () => {
+        if (!waves.active) return;
+        waves.clear();
+        for (let k = 0; k < 2; k++) {
+          const t = (wave.t + k * 0.5) % 1;
+          waves.lineStyle(3, 0xfff6d8, 1 - t).beginPath().arc(0, 0, 14 + t * 30, Math.PI * 0.75, Math.PI * 1.25).strokePath();
+        }
+      } });
+      return;
+    }
     const { width } = viewSize(s);
     const W = 280, H = 150;
     const c = s.add.container(width / 2, 24 + H / 2).setScrollFactor(0).setDepth(9000);
@@ -176,7 +197,8 @@ export class NightScene {
   }
 
   /** 電話響（門那一格頭上冒「鈴～」，響兩聲）；收音機收起來 */
-  async phone(door: [number, number]) {
+  /** at：插畫開著時，插畫裡那支電話上方（介面座標）：「鈴～」從那裡冒 */
+  async phone(door: [number, number], at?: { x: number; y: number } | null) {
     const s = this.scene, T = this.T;
     const r = this.radioBox;
     this.radioBox = undefined;
@@ -186,9 +208,10 @@ export class NightScene {
     if (r) { if (reducedMotion()) r.destroy(); else void tween(s, { targets: r, y: -200, duration: 300, ease: 'Quad.in' }).then(() => r.destroy()); }
     for (let k = 0; k < 2; k++) {
       sfx(s, 'ring', 0.9);
-      const t = s.add.text(door[0] * T + T / 2, door[1] * T - 4, '鈴～', {
-        fontFamily: 'Huninn, sans-serif', fontSize: '20px', color: '#fff6d8', stroke: '#3a2a18', strokeThickness: 4, resolution: RES * 2,
-      }).setOrigin(0.5, 1).setDepth(9500);
+      const t = s.add.text(at ? at.x : door[0] * T + T / 2, at ? at.y : door[1] * T - 4, '鈴～', {
+        fontFamily: 'Huninn, sans-serif', fontSize: at ? '26px' : '20px', color: '#fff6d8', stroke: '#3a2a18', strokeThickness: 4, resolution: RES * 2,
+      }).setOrigin(0.5, 1).setDepth(at ? 960 : 9500);
+      if (at) t.setScrollFactor(0);
       if (reducedMotion()) { await wait(s, 700); t.destroy(); continue; }
       s.tweens.add({ targets: t, y: t.y - 22, alpha: 0, duration: 900, ease: 'Sine.out', onComplete: () => t.destroy() });
       await wait(s, 1100);

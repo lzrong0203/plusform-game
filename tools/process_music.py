@@ -54,13 +54,13 @@ def holes(mono, sr, a, b):
     return out
 
 
-def find_loop(y, sr, min_s=55, max_s=95):
+def find_loop(y, sr, min_s=55, max_s=95, start_s=1.0):
     mono = librosa.to_mono(y)
     tempo, beats = librosa.beat.beat_track(y=mono, sr=sr, units='samples')
     tempo = float(np.atleast_1d(tempo)[0])
     beat = 60 / tempo * sr
     chroma, mfcc, rms, hop = feats(mono, sr)
-    ia0 = int(np.searchsorted(beats, sr * 1.0))
+    ia0 = int(np.searchsorted(beats, sr * start_s))
     # 開頭取第 1 秒後的第一拍；這樣的循環有空洞，就在前 40 秒裡一小節一小節試，挑沒有空洞、接縫分數最高的
     best = loop_from(mono, sr, beats, ia0, beat, chroma, mfcc, rms, hop, min_s, max_s)
     if not best or holes(mono, sr, best['a'], best['b']):
@@ -133,11 +133,12 @@ def main(rnd, only=None):
     loops = dict(cfg.get('_loops', {}))
     for key, f in cfg['picks'].items():
         if only and key not in only: continue
-        # picks 的值可以是檔名，或 {"file": 檔名, "max_s": 秒}：循環最長幾秒（避開後面有人聲的段落，v10 燈塔曲）
+        # picks 的值可以是檔名，或 {"file": 檔名, "max_s": 秒}：循環最長幾秒（避開後面有人聲的段落，v10 燈塔曲）；
+        # "start_s"：從第幾秒之後開始找開頭（v1.1.5 盲測 Gemini：山上那首前奏 4.5–6.5 秒有一聲像打雷的寬頻噪音，每次循環都響）
         opt = f if isinstance(f, dict) else {'file': f}
         y, _ = librosa.load(MEDIA / rnd / opt['file'], sr=SR, mono=False)
         if y.ndim == 1: y = np.stack([y, y])
-        lp = find_loop(y, SR, opt.get('min_s', 55), opt.get('max_s', 95))
+        lp = find_loop(y, SR, opt.get('min_s', 55), opt.get('max_s', 95), opt.get('start_s', 1.0))
         loop = make_loop(y, lp)
         lp['seam_jump'] = seam_jump(loop)
         with tempfile.TemporaryDirectory() as d:

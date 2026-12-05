@@ -1,7 +1,10 @@
 {
  "_說明": "v0.5 配樂用哪首 Lyria 候選（~/Projects/plusform-game-media/music/v05/）。檢核結果在 art/review/music_v05/，挑選理由在 art/review/music_v05/picks.md。_loops 是 tools/process_music.py 找到的循環接點（自動寫入）。",
  "picks": {
-  "bgm_mountain": "bgm_mountain_6.wav",
+  "bgm_mountain": {
+   "file": "bgm_mountain_6.wav",
+   "start_s": 7.0
+  },
   "bgm_sea": "bgm_sea_6.wav"
  },
  "_loops": {
@@ -9,12 +12,12 @@
    "tempo": 101.3,
    "seconds": 60.87,
    "bars": 26,
-   "score": 1.501,
-   "chroma": 0.776,
-   "gain_db": -5.87,
-   "seam_jump": 0.299,
-   "start_s": 1.231,
-   "end_s": 62.102
+   "score": 1.856,
+   "chroma": 0.899,
+   "gain_db": -6.14,
+   "seam_jump": 0.365,
+   "start_s": 7.105,
+   "end_s": 67.976
   },
   "bgm_sea": {
    "tempo": 99.4,

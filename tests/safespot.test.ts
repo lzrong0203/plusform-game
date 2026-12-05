@@ -52,3 +52,16 @@ describe('party: 只看隊伍', () => {
     expect(check('party:wanglai&!wanglai_uncle', g)).toBe(true);
   });
 });
+
+// v1.1.5 盲測 Gemini：沒在竹林遇過風吹仔，燈塔上卻說「是竹林那隻風吹仔」
+describe('seen: 只看見過沒有', () => {
+  it('沒見過風吹仔就不說「竹林那隻」', async () => {
+    const { check } = await import('../src/core/script');
+    const { newGame, markSeen } = await import('../src/core/game');
+    const g = newGame(MAPS.village_road);
+    expect(check('seen:kite', g)).toBe(false);
+    markSeen(g, 'kite');
+    expect(check('seen:kite', g)).toBe(true);
+    expect(check('seen:orange_cat', g)).toBe(true);
+  });
+});

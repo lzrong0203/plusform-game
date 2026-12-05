@@ -186,7 +186,7 @@ export function validate(d: GameData): string[] {
       // 條件跟 check() 一樣拆：| 再 &，前面的 ! 拿掉
       if ('if' in st) {
         for (const c of st.if.split(/[|&]/).map((x) => x.replace(/^!+/, ''))) {
-          const sp = c.startsWith('has:') ? c.slice(4) : c.startsWith('party:') ? c.slice(6) : null;
+          const sp = c.startsWith('has:') ? c.slice(4) : c.startsWith('party:') ? c.slice(6) : c.startsWith('seen:') ? c.slice(5) : null;
           if (sp !== null && !d.species.has(sp)) errs.push(`腳本 ${id} 的條件問的島獸不存在：${st.if}`);
         }
       }

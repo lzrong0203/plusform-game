@@ -8,6 +8,7 @@ import { DESIGN_H, DESIGN_W, DialogBox, Menu, uiOffset } from '../ui/widgets';
 import { flatCamera, viewSize } from '../ui/view';
 import { keepOnly, loadOnly } from '../ui/lazy';
 import { GAME_NAME, VERSION } from '../version';
+import { setCinema } from '../ui/hints';
 
 export class TitleScene extends Phaser.Scene {
   private menu: Menu | null = null;
@@ -36,7 +37,7 @@ export class TitleScene extends Phaser.Scene {
     const title = this.add.text(DESIGN_W / 2, 150, GAME_NAME, { ...textStyle(t, 86, '#fff8ea'), stroke: '#3a2a1c', strokeThickness: 10 }).setOrigin(0.5);
     const tag = this.add.text(DESIGN_W / 2 + 170, 104, '暫定名稱', { ...textStyle(t, 18, '#3a2a1c'), backgroundColor: '#f2c14e', padding: { x: 8, y: 4 } }).setOrigin(0.5);
     const sub = this.add.text(DESIGN_W / 2, 232, '颱風來之前，把島獸找回家', { ...textStyle(t, 26, '#fff8ea'), stroke: '#3a2a1c', strokeThickness: 6 }).setOrigin(0.5);
-    const foot = this.add.text(DESIGN_W / 2, DESIGN_H - 26, `${VERSION} 製作中　不會寫程式 plusForm`, { ...textStyle(t, 16, '#fff8ea'), stroke: '#3a2a1c', strokeThickness: 4 }).setOrigin(0.5);
+    const foot = this.add.text(DESIGN_W / 2, DESIGN_H - 28, `${VERSION} 製作中　不會寫程式 plusForm`, { ...textStyle(t, 20, '#fff8ea'), stroke: '#3a2a1c', strokeThickness: 5 }).setOrigin(0.5);
     this.ui.add([title, tag, sub, foot]);
     this.dialog = new DialogBox(this, t);
     const layout = () => {
@@ -52,6 +53,9 @@ export class TitleScene extends Phaser.Scene {
     layout();
     this.scale.on('resize', layout);
     this.events.once('shutdown', () => this.scale.off('resize', layout));
+    // 標題的選單直接點就好：方向鍵和 B 先收起來，不蓋住標題圖（v1.1.5 盲測 Gemini：B 鍵擋到右下角的島獸）。A 留著，按 A 也能開始
+    setCinema(true);
+    this.events.once('shutdown', () => setCinema(false));
     this.openMenu();
     music.play(this, 'bgm_title');
     music.prefetch(this, 'bgm_village');

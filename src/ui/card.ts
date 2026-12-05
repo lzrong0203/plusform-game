@@ -17,6 +17,14 @@ export class StoryCard {
 
   get shown() { return this.img?.texture.key ?? null; }
 
+  /** 插畫上某一點（0–1 的相對位置）在畫面上的位置（介面座標）；沒開卡就是 null */
+  pointAt(rx: number, ry: number): { x: number; y: number } | null {
+    const img = this.img;
+    if (!img) return null;
+    const k = img.scaleX;
+    return { x: img.x + (rx - 0.5) * img.width * k, y: img.y + (ry - 0.5) * img.height * k };
+  }
+
   /** 打開一張（換另一張時直接蓋過去）。沒有這張圖就跳過 */
   async open(name: string) {
     const s = this.scene, key = session.tex(name);
