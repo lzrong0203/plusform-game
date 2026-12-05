@@ -50,6 +50,8 @@ import { voice } from '../voice';
 import { goal, missingPages, toReturn } from '../core/goal';
 
 const STEP_MS = 170;
+/** 地圖邊外面幾格只用最外圈那一格補（手機鏡頭最多多捲出約 2.2 格） */
+const EDGE_TILES = 3;
 /** 對話裡的稱呼 → 地圖上村民的 id（決定對話框放上面還是下面時，留下說話的人） */
 const SPEAKER_NPC: Record<string, string> = {
   阿明: 'ming', 阿嬤: 'grandma', 阿伯: 'uncle', 廟公: 'keeper', 船長伯: 'fisher', 阿婆: 'tea_granny', 茶園阿婆: 'tea_granny',
@@ -205,11 +207,7 @@ export class OverworldScene extends Phaser.Scene {
     // 地圖圖檔可能是 2 倍（v0.2 起正式版是 2592×1728）：一律縮成地圖格子的大小，遊戲座標不變
     const mw = m.width * T, mh = m.height * T;
     this.add.image(0, 0, mapKey).setOrigin(0).setDepth(0).setDisplaySize(mw, mh);
-    // 畫面比地圖寬（手機橫放）時，四邊補上鏡像的地圖：邊緣是樹林和路，接起來很自然，不會留黑邊
-    this.add.image(0, 0, mapKey).setOrigin(1, 0).setFlipX(true).setDepth(0).setDisplaySize(mw, mh);
-    this.add.image(mw, 0, mapKey).setOrigin(0, 0).setFlipX(true).setDepth(0).setDisplaySize(mw, mh);
-    this.add.image(0, 0, mapKey).setOrigin(0, 1).setFlipY(true).setDepth(0).setDisplaySize(mw, mh);
-    this.add.image(0, mh, mapKey).setOrigin(0, 0).setFlipY(true).setDepth(0).setDisplaySize(mw, mh);
+    this.drawMapMargins(mapKey, mw, mh, T);
     this.propsDrawn = new Set();
     this.syncProps();
     // 前景：切下來的電線桿、樹冠不畫出來，只當遮罩。只有用正式版的地圖底圖才套（畫風實測那幾套的地圖是另外畫的，切下來的對不上）
@@ -446,6 +444,80 @@ export class OverworldScene extends Phaser.Scene {
     return OUTLINE && !session.set.pixelArt
       ? this.add.ellipse(x, y, w + 8, 14, 0x1e140a, 0.38)
       : this.add.ellipse(x, y, w, 10, 0x000000, 0.18);
+  }
+
+  /**
+   * 地圖四邊的補邊（畫面比地圖寬、手機鏡頭多捲出兩格時看得到），不會留黑邊。
+   * 貼著地圖邊的 EDGE_TILES 格只用最外面那一格來回鏡像，再往外才接整張地圖的鏡像：整張鏡像會把邊邊附近的東西複製一份
+   * （v1.1.3 盲測 Codex：漁港燈塔右邊「又一座一樣的鐘架」；茶園下面也會多一台小貨車）。
+   * 補邊大半在按鈕底下，畫成一半解析度省記憶體（iPhone）。
+   */
+  private drawMapMargins(mapKey: string, mw: number, mh: number, T: number) {
+    const N = EDGE_TILES, q = 0.5;
+    const img = this.textures.get(mapKey).getSourceImage() as CanvasImageSource & { width: number; height: number };
+    const sw = img.width / mw * T;              // 圖檔裡一格幾像素
+    const cw = Math.max(1, Math.round(sw * q)); // 補邊畫布裡一格幾像素（整數，格子之間不留縫）
+    const make = (key: string, w: number, h: number, draw: (c: CanvasRenderingContext2D) => void) => {
+      if (this.textures.exists(key)) this.textures.remove(key);
+      const ct = this.textures.createCanvas(key, w, h);
+      if (!ct) return null;
+      draw(ct.context); ct.refresh();
+      return key;
+    };
+    // 最外圈那一排（一欄）的格子，換掉只出現一兩格、又不能走的東西（停在邊上的小貨車）：用這條邊上最常見的那種格子補。
+    // 路、草這種走得進去的照舊延伸出去，看起來像接到地圖外面
+    const m = session.map, rows = m.rows, gw = rows[0].length, gh = rows.length;
+    const pick = (chars: string[]) => {
+      const cnt = new Map<string, number>();
+      for (const ch of chars) cnt.set(ch, (cnt.get(ch) ?? 0) + 1);
+      const mode = [...cnt].sort((a, b) => b[1] - a[1])[0][0];
+      return chars.map((ch, i) => {
+        if (m.legend[ch]?.walk || (cnt.get(ch) ?? 0) >= 3) return i;
+        let best = i;
+        for (let d = 1; d < chars.length && best === i; d++) {
+          if (chars[i - d] === mode) best = i - d; else if (chars[i + d] === mode) best = i + d;
+        }
+        return best;
+      });
+    };
+    const tile = (c: CanvasRenderingContext2D, sx: number, sy: number, dx: number, dy: number, flipX: boolean, flipY: boolean) => {
+      c.save();
+      c.translate(dx + (flipX ? cw : 0), dy + (flipY ? cw : 0));
+      c.scale(flipX ? -1 : 1, flipY ? -1 : 1);
+      c.drawImage(img, sx, sy, sw, sw, 0, 0, cw, cw);
+      c.restore();
+    };
+    // 左右：畫布從左到右排 N 格；離地圖邊第 i 格（0 = 貼著）i 是偶數時翻面，接縫兩邊都是同一條邊
+    const side = (key: string, col: number, right: boolean) => {
+      const src = pick(rows.map((r) => r[col]));
+      return make(key, cw * N, cw * gh, (c) => {
+        for (let j = 0; j < N; j++) {
+          const i = right ? j : N - 1 - j;
+          for (let y = 0; y < gh; y++) tile(c, col * sw, src[y] * sw, j * cw, y * cw, i % 2 === 0, false);
+        }
+      });
+    };
+    const band = (key: string, row: number, bottom: boolean) => {
+      const src = pick([...rows[row]]);
+      return make(key, cw * gw, cw * N, (c) => {
+        for (let j = 0; j < N; j++) {
+          const i = bottom ? j : N - 1 - j;
+          for (let x = 0; x < gw; x++) tile(c, src[x] * sw, row * sw, x * cw, j * cw, false, i % 2 === 0);
+        }
+      });
+    };
+    const E = N * T;
+    const r = side('edge_right', gw - 1, true), l = side('edge_left', 0, false);
+    const b = band('edge_bottom', gh - 1, true), t = band('edge_top', 0, false);
+    if (r) this.add.image(mw, 0, r).setOrigin(0, 0).setDepth(0).setDisplaySize(E, mh);
+    if (l) this.add.image(0, 0, l).setOrigin(1, 0).setDepth(0).setDisplaySize(E, mh);
+    if (b) this.add.image(0, mh, b).setOrigin(0, 0).setDepth(0).setDisplaySize(mw, E);
+    if (t) this.add.image(0, 0, t).setOrigin(0, 1).setDepth(0).setDisplaySize(mw, E);
+    // 再往外：整張地圖的鏡像（畫面比地圖寬很多時才看得到）
+    this.add.image(-E, 0, mapKey).setOrigin(1, 0).setFlipX(true).setDepth(0).setDisplaySize(mw, mh);
+    this.add.image(mw + E, 0, mapKey).setOrigin(0, 0).setFlipX(true).setDepth(0).setDisplaySize(mw, mh);
+    this.add.image(0, -E, mapKey).setOrigin(0, 1).setFlipY(true).setDepth(0).setDisplaySize(mw, mh);
+    this.add.image(0, mh + E, mapKey).setOrigin(0, 0).setFlipY(true).setDepth(0).setDisplaySize(mw, mh);
   }
 
   private makeNpc(def: NpcDef): Npc {
