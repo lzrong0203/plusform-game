@@ -1530,19 +1530,23 @@ test('減少動態的片尾：按一下 A 以後照樣自己往下換，最後�
 });
 
 // v1.1：走路動畫（Steve：「人物跟貓走路的時候感覺沒有走路的動作，只有貼圖晃動」）
-/** 在頁面裡每一格畫面記一次主角、阿橘在走第幾格（從外面一直截圖太慢，會漏掉） */
-async function sampleWalk(page: Page, dir: string, ms: number) {
+/** 在頁面裡每一格畫面記一次主角、阿橘在走第幾格（從外面一直截圖太慢，會漏掉）。
+ *  開始走以後記滿 frames 格才停：原本記 650 毫秒，機器忙（負載 25）的時候只記到 6–9 格，測試時過時不過（12/06） */
+async function sampleWalk(page: Page, dir: string, frames: number) {
   await pf(page, 'press', dir);
-  const rows = await page.evaluate(async (ms) => {
+  const rows = await page.evaluate(async (need) => {
     const out: { moving: boolean; hero: number; cat: number }[] = [];
-    const end = performance.now() + ms;
+    const end = performance.now() + 15000;
+    let first = -1;
     while (performance.now() < end) {
       await new Promise((r) => requestAnimationFrame(r));
       const s = (window as unknown as { __pf: { snapshot(): { moving: boolean; heroFrame: number; catFrame: number } } }).__pf.snapshot();
       out.push({ moving: s.moving, hero: s.heroFrame, cat: s.catFrame });
+      if (first < 0 && s.moving) first = out.length - 1;
+      if (first >= 0 && out.length - first >= need) break;
     }
     return out;
-  }, ms);
+  }, frames);
   await pf(page, 'release', dir);
   return rows;
 }
@@ -1551,7 +1555,7 @@ for (const reduced of [false, true]) {
     if (reduced) await page.emulateMedia({ reducedMotion: 'reduce' });
     await newGame(page, 4);
     await warp(page, 'temple_square', 8, 10);
-    const rows = await sampleWalk(page, 'right', 650);
+    const rows = await sampleWalk(page, 'right', 36); // 一般速度 650 毫秒大約 36 格
     const start = rows.findIndex((r) => r.moving);
     expect(start, '有開始走').toBeGreaterThanOrEqual(0);
     // 第一次更新還沒換格，之後一路走到放開為止
