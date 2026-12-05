@@ -39,3 +39,25 @@
 14. **替代畫風會混入正式版走路圖與地圖貼片。** 用 `?set=pixel-codex` 走一步再停下，主角會在 45×96 的像素站姿與 88×195 的正式版走路圖之間切換。這套沒有 `_w1`，但 `session.tex()` 回傳已載入的正式版 key，所以 `textures.exists()` 仍成立。同理，第二天用 `?set=ehon-gemini` 回村，窗戶與長椅會貼上帶有正式版背景的裁圖。建議走路格只接受與站姿同套的素材，缺格就沿用站姿；`artBox` 與前景遮罩也應比對實際使用的地圖底圖。[Overworld.ts:477](/Users/stevelai/Projects/plusform-game/src/scenes/Overworld.ts:477) · [session.ts:45](/Users/stevelai/Projects/plusform-game/src/session.ts:45) · [Overworld.ts:770](/Users/stevelai/Projects/plusform-game/src/scenes/Overworld.ts:770) · [props.ts:24](/Users/stevelai/Projects/plusform-game/src/ui/props.ts:24)
 
 15. **無效的網址參數也會啟用語音並寫入瀏覽器。** 用尚未參加試玩的瀏覽器開 `?voice=false` 或 `?voice=2`，兩者都會被解析為開啟；之後移除參數，語音仍然開著。建議只接受 `1`、`taigi` 與明確關閉用的 `0`，其餘值略過，也不要覆寫原本設定。[voice.ts:16](/Users/stevelai/Projects/plusform-game/src/voice.ts:16) · [voice.ts:21](/Users/stevelai/Projects/plusform-game/src/voice.ts:21)
+
+## 處理（12/05，v1.1.1-dev）
+
+15 條逐條對過程式或畫面，都成立，全修。
+
+| # | 對過 | 怎麼修 |
+|---|---|---|
+| 1 | 三格 v1.0 是草地、v1.1 是樹，四邊也是樹或廟 | 讀檔時 safeSpot()：那格不能走或走不出去，就搬到最近能走、有路出去的格子（不放在村民、路障上）。tests/safespot.test.ts |
+| 2 | 五個還東西的腳本設完 _back 都直接接下一段 | 設完旗標加一步存檔 |
+| 3 | 選單裡的對話也會問要不要放上方 | 選單、商店、作業紙開著時一律放下方 |
+| 4 | 640×360 實測：這句從 3 行變 5 行，「衝」在框外 28 像素 | 另一個看不見的文字物件量寬、排好行（laidOut），顯示的文字不開自動換行；「接下來」同樣。自動試玩多一組 640×360 的長句檢查 |
+| 5 | goal() 先檢查 page1、page2 | 先看章節；漏撿的作業另外列一行（missingPages） |
+| 6 | 借到土豆仔後還是「找會鑽洞的島獸」 | 有土豆仔（隊伍、島獸之家、借的）就指回坍方 |
+| 7 | relayout 沿用開啟時的上下 | 畫面大小變了，鏡頭更新後再問一次 |
+| 8 | 「接下來」只畫在畫面上 | 選單第一次打開時跟選項一起唸 |
+| 9 | 地圖場景關掉沒停說話聲；場景停了就不還原配樂音量 | 場景關掉時停；沒有場景時直接設回音量 |
+| 10 | 音效沒辦法中途停 | sfx() 回傳停掉的函式，說話聲換句時一起停 |
+| 11 | offered 看的是現在開不開 | 另外記「用 ?voice 打開過」 |
+| 12 | room() 的輸出只認第一次 | 每次放音效自己一個音量節點，接在共用殘響前面 |
+| 13 | Canvas 不畫 BitmapMask | Canvas 時把切下來的前景照底邊的深度直接畫上去 |
+| 14 | session.tex() 會退回正式版的 key | 站姿和走路圖不同套就用站姿；颱風準備貼圖、前景只在用正式版地圖時套 |
+| 15 | 不是 0 就當開 | 只認 1、taigi、0 |

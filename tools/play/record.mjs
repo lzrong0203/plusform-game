@@ -210,7 +210,8 @@ await wait(3500);
 await tap('confirm');
 await scene('overworld');
 mark('開場：怪風吹走作業（沒有字的小過場）');
-await until(async () => (await snap()).dialog);
+// 電腦很忙時過場會拖長（負載 36 時超過 20 秒，v1.1 手機版第一次錄在這裡斷掉）
+await until(async () => (await snap()).dialog, 60000);
 mark('「我的暑假作業！」、阿嬤');
 await read(1400);
 
