@@ -1,0 +1,74 @@
+// 大張的圖（地圖、戰鬥背景、插畫卡、作業頁、前景遮罩）用到才載入，換場景時放掉用不到的。
+// 12/05 Steve 用 iPhone Safari 打開「一直閃，還沒按開始」：一開始就把 97 張圖全載進來，解開約 250 MB，
+// 再加上傳到顯示卡那一份，Safari 會把分頁關掉自動重開，一直循環。現在開頭只載約 22 MB（人物、島獸、介面），
+// 每個場景在 preload() 裡載自己要的那幾張（地圖一張最多 26 MB）。
+// 只管正式版（session.sets 裡 key 是 game 的那套）；畫風實測（?styletest=1）照舊一開始全載。
+import Phaser from 'phaser';
+import { session } from '../session';
+
+const LAZY = /^(map|battlebg|ill|diary|occ)_/;
+
+/** 這張圖是不是等用到才載 */
+export const isLazy = (key: string) => LAZY.test(key);
+
+function pathOf(key: string): string | undefined {
+  return session.sets.find((s) => s.key === 'game')?.files[key];
+}
+
+/** 在 preload() 裡用：把還沒載的排進這個場景的載入器，Phaser 載完才跑 create() */
+export function queueImages(scene: Phaser.Scene, keys: string[]) {
+  for (const k of new Set(keys)) {
+    const p = pathOf(k);
+    if (p && !scene.textures.exists(k)) scene.load.image(k, p);
+  }
+}
+
+/** 場景已經在跑的時候用（插畫卡）：載完才回來；載不到也回來（呼叫的地方會跳過沒有的圖） */
+export function ensureImages(scene: Phaser.Scene, keys: string[]): Promise<void> {
+  const need = [...new Set(keys)].filter((k) => pathOf(k) && !scene.textures.exists(k));
+  if (!need.length) return Promise.resolve();
+  return new Promise((resolve) => {
+    let left = need.length;
+    const done = () => { if (--left === 0) resolve(); };
+    for (const k of need) {
+      scene.load.once(`filecomplete-image-${k}`, done);
+      scene.load.image(k, pathOf(k)!);
+    }
+    const fail = (f: { key: string }) => { if (need.includes(f.key)) done(); };
+    scene.load.on('loaderror', fail);
+    scene.load.once('complete', () => scene.load.off('loaderror', fail));
+    if (!scene.load.isLoading()) scene.load.start();
+  });
+}
+
+/**
+ * 放掉這個場景用不到的大圖（在 preload() 一開始呼叫：上一個場景的東西都已經拆掉了）。
+ * 換場景一律是 scene.start／restart，同時只有一個場景在用這些圖。
+ */
+export function keepOnly(scene: Phaser.Scene, keep: string[]) {
+  const k = new Set(keep);
+  for (const key of scene.textures.getTextureKeys()) {
+    if (isLazy(key) && !k.has(key)) scene.textures.remove(key);
+  }
+}
+
+/**
+ * 這一區（地圖場景和從這裡打的戰鬥）要的大圖：地圖、前景遮罩、戰鬥背景（燈塔頂的送別也用它）、作業頁（選單隨時能看），
+ * 燈塔以後再加插畫卡。戰鬥跟地圖留同一組，打完回地圖不用重載。最多約 70 MB（燈塔）。
+ */
+export function areaImages(): string[] {
+  const m = session.map, f = session.game.flags;
+  const files = session.sets.find((s) => s.key === 'game')?.files ?? {};
+  const keys = [m.art.map, m.art.battlebg, ...(m.occluders ?? []).map((o) => o.art), ...Object.keys(files).filter((k) => k.startsWith('diary_'))];
+  if (m.art.map === 'map_lighthouse' || f.sent_off) keys.push(...Object.keys(files).filter((k) => k.startsWith('ill_')));
+  return keys.map((k) => session.tex(k));
+}
+
+/** 在 preload() 一開始用：放掉別的、排好要的 */
+export function loadOnly(scene: Phaser.Scene, keys: string[]) {
+  keepOnly(scene, keys);
+  queueImages(scene, keys);
+}
+
+/** 開頭要載的正式版圖（扣掉等用到才載的） */
+export const bootFiles = (files: Record<string, string>) => Object.entries(files).filter(([k]) => !isLazy(k));

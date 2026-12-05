@@ -6,6 +6,7 @@ import { hasSave, savedFlags, session, startSession } from '../session';
 import { textStyle } from '../theme';
 import { DESIGN_H, DESIGN_W, DialogBox, Menu, uiOffset } from '../ui/widgets';
 import { flatCamera, viewSize } from '../ui/view';
+import { keepOnly } from '../ui/lazy';
 import { GAME_NAME, VERSION } from '../version';
 
 export class TitleScene extends Phaser.Scene {
@@ -16,6 +17,11 @@ export class TitleScene extends Phaser.Scene {
 
   constructor() {
     super('title');
+  }
+
+  /** 標題畫面只用開頭就載好的圖：大圖全放掉（src/ui/lazy.ts） */
+  preload() {
+    keepOnly(this, []);
   }
 
   create() {

@@ -2,6 +2,7 @@
 import Phaser from 'phaser';
 import { session } from '../session';
 import { flatCamera, RES, viewSize } from '../ui/view';
+import { bootFiles } from '../ui/lazy';
 
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -17,8 +18,9 @@ export class BootScene extends Phaser.Scene {
       bar.clear().fillStyle(0xf2c14e).fillRect(width / 2 - 200, height / 2, 400 * p, 12).lineStyle(2, 0xf3ecdc).strokeRect(width / 2 - 200, height / 2, 400, 12);
     });
     this.load.on('complete', () => label.destroy());
+    // 正式版的大圖（地圖、戰鬥背景、插畫、作業頁、前景）等用到才載（src/ui/lazy.ts：iPhone 一次全載會被 Safari 關掉重開）
     for (const s of session.sets) {
-      for (const [name, path] of Object.entries(s.files)) this.load.image(s.key === 'game' ? name : `${s.key}:${name}`, path);
+      for (const [name, path] of s.key === 'game' ? bootFiles(s.files) : Object.entries(s.files)) this.load.image(s.key === 'game' ? name : `${s.key}:${name}`, path);
     }
     // 音樂用到才下載（src/audio.ts）；標題那首先載，一進來就有聲音
     if (session.audio.bgm_title) this.load.audio('bgm_title', session.audio.bgm_title);

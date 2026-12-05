@@ -4,6 +4,7 @@ import Phaser from 'phaser';
 import { music } from '../audio';
 import { reducedMotion, takePressed } from '../input';
 import { saveGame, session } from '../session';
+import { loadOnly } from '../ui/lazy';
 import { textStyle } from '../theme';
 import { announce } from '../ui/announce';
 import { flatCamera, RES, viewSize } from '../ui/view';
@@ -60,6 +61,11 @@ export class CreditsScene extends Phaser.Scene {
     this.paged = false;
     this.pageTimer = undefined;
     this.spoken = -1;
+  }
+
+  /** 片尾的背景插畫和最後一張作業用到才載，其他大圖放掉（src/ui/lazy.ts） */
+  preload() {
+    loadOnly(this, ['ill_morning', 'diary_last'].map((k) => session.tex(k)));
   }
 
   create() {
