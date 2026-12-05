@@ -73,9 +73,9 @@ const shooter = phone ? (async () => {
 })() : Promise.resolve();
 
 const pf = (f, ...a) => (stopping ? new Promise(() => {}) : p.evaluate(([f, a]) => window.__pf?.[f]?.(...a), [f, a]));
-// 換場景時大圖用到才載（src/ui/lazy.ts），載入的那一下沒有場景在跑、拿到 null：等它載完（最多 5 秒）
+// 換場景時大圖用到才載（src/ui/lazy.ts），載入的那一下沒有場景在跑、拿到 null：等它載完（最多 15 秒）
 const snap = async () => {
-  for (let i = 0; i < 50; i++) {
+  for (let i = 0; i < 150; i++) {
     const s = await pf('snapshot');
     if (s !== null || (await pf('scene'))) return s;
     await wait(100);
