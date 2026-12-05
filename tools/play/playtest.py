@@ -5,7 +5,9 @@
 這支只負責：壓錄影、挑截圖、補上「截圖是第幾秒」、送出、存結果、印 Gemini 用量（記帳用）。
 
 用法：.venv/bin/python tools/play/playtest.py <版，例 v10> <錄影資料夾（record.mjs 的輸出：raw.webm 旁邊有 log.json、shot_*.png）> <成品 mp4（有配樂）>
-  [--only gemini|codex] [--gemini-stills 12] [--codex-stills 40]
+  [--only gemini|codex] [--gemini-stills 12] [--codex-stills 40] [--via agy]
+--via agy：Gemini 改用 Antigravity CLI（~/.gemini/bin/agy，Steve 個人 Google 帳號的額度，不走 API 專案）。
+  12/05 API 專案的每月支出上限用完（429「exceeded its monthly spending cap」），盲測改走這條；跟 gemini_view.py 共用鎖，同時只跑一支。
 輸出：docs/research/playtest_<版>_gemini.json、playtest_<版>_codex.json、dialogue_<版>.md
 """
 import argparse, json, os, shutil, subprocess, sys, tempfile
@@ -74,6 +76,59 @@ def gemini(ver, rec, mp4, n, prompt):
     print('GEMINI_OK', *usage)
 
 
+AGY = Path.home() / '.gemini/bin/agy'
+AGY_LOCK = Path('/tmp/plusform_gemini_view.lock')  # youtube_proj 的 gemini_view.py 也用這把鎖
+
+
+def agy_usage():
+    try:
+        return subprocess.run([str(AGY), 'usage'], capture_output=True, text=True, timeout=60).stdout.strip()[-600:]
+    except Exception as e:
+        return f'（查不到：{e}）'
+
+
+def gemini_agy(ver, rec, mp4, n, prompt, model='gemini-4-neon-medium'):
+    shots = rec['shots']; times = [x['t'] for x in rec['log'] if not x['what'].startswith('　')]
+    stills = pick(shots, times, n)
+    for _ in range(360):  # 最多等 60 分鐘
+        try:
+            AGY_LOCK.mkdir(); (AGY_LOCK / 'pid').write_text(str(os.getpid())); break
+        except FileExistsError:
+            import time; time.sleep(10)
+    else:
+        sys.exit('GEMINI_FAIL agy 的鎖等了 60 分鐘還在')
+    cwd = Path(tempfile.mkdtemp(prefix='playtest_agy.'))
+    try:
+        mb = shrink(mp4, cwd / 'video.mp4')
+        names = []
+        for x in stills:
+            nm = f"still_{int(round(x['t'])):04d}.png"; shutil.copy(rec['_dir'] / x['file'], cwd / nm); names.append(nm)
+        p = prompt + '\n\nFiles in the current folder: video.mp4 is the recording (with its audio track). ' + \
+            'The still images, in time order, are ' + ', '.join(f"{nm} ({x['t']:.0f}s)" for nm, x in zip(names, stills)) + '. ' + \
+            'Watch the whole video, listen to its audio, and look at every still before answering. ' + \
+            'If you cannot actually watch the video or hear its audio, say so at the start of first_impression. Do not modify any files.\n'
+        before = agy_usage()
+        r = subprocess.run(['nice', '-n', '10', str(AGY), '-p', p, '--model', model, '--sandbox', '--output-format', 'json',
+                            '--json-schema', str(SCHEMA), '--print-timeout', '1800s'],
+                           cwd=cwd, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=2000)
+        after = agy_usage()
+    finally:
+        shutil.rmtree(cwd, ignore_errors=True)
+        shutil.rmtree(AGY_LOCK, ignore_errors=True)
+    try:
+        outer = json.loads(r.stdout)
+        j = outer.get('structured_output')
+        if not isinstance(j, dict):
+            txt = outer.get('response', '')
+            j = json.loads(txt[txt.rindex('{', 0, txt.index('"first_impression"')):txt.rindex('}') + 1])
+    except Exception:
+        sys.exit('GEMINI_FAIL ' + (r.stderr or r.stdout)[-800:])
+    j['_stills'] = [x['t'] for x in stills]; j['_video_mb'] = round(mb, 1)
+    j['_usage'] = [f'agy {model}', f'before: {before}', f'after: {after}']
+    (RES / f'playtest_{ver}_gemini.json').write_text(json.dumps(j, ensure_ascii=False, indent=2) + '\n')
+    print('GEMINI_OK via agy', model)
+
+
 def codex(ver, rec, n, prompt):
     shots = rec['shots']; times = [x['t'] for x in rec['log']]
     stills = pick(shots, times, n)
@@ -102,6 +157,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('ver'); ap.add_argument('recdir'); ap.add_argument('mp4')
     ap.add_argument('--only'); ap.add_argument('--gemini-stills', type=int, default=12); ap.add_argument('--codex-stills', type=int, default=40)
+    ap.add_argument('--via', choices=['api', 'agy'], default='api')
     A = ap.parse_args()
     recdir = Path(A.recdir).expanduser()
     rec = json.loads((recdir / 'log.json').read_text()); rec['_dir'] = recdir
@@ -109,7 +165,8 @@ def main():
     dot = A.ver[:2] + '.' + A.ver[2:] if '.' not in A.ver else A.ver
     dlg.write_text(subprocess.run([sys.executable, str(ROOT / 'tools/dump_dialogue.py'), dot], capture_output=True, text=True, check=True).stdout)
     if A.only != 'codex':
-        gemini(A.ver, rec, Path(A.mp4).expanduser(), A.gemini_stills, (RES / f'playtest_prompt_{A.ver}_gemini.txt').read_text())
+        run = gemini_agy if A.via == 'agy' else gemini
+        run(A.ver, rec, Path(A.mp4).expanduser(), A.gemini_stills, (RES / f'playtest_prompt_{A.ver}_gemini.txt').read_text())
     if A.only != 'gemini':
         codex(A.ver, rec, A.codex_stills, (RES / f'playtest_prompt_{A.ver}_codex.txt').read_text())
 

@@ -53,6 +53,8 @@ export class BattleScene extends Phaser.Scene {
   private boxes: Record<Side, InfoBox> = {} as never;
   /** 對方的習性狀態（v0.5）：貼在對方體力框下面的小牌子，一直看得到 */
   private habitTag?: { g: Phaser.GameObjects.Graphics; text: Phaser.GameObjects.Text };
+  /** 最終戰上次顯示的已擋風次數：變多時小牌子跳一下 */
+  private shownBlocked = 0;
   private phase: 'intro' | 'command' | 'learn' | 'anim' | 'done' = 'intro';
   private theme!: Theme;
   private bg!: Phaser.GameObjects.Image;
@@ -90,6 +92,7 @@ export class BattleScene extends Phaser.Scene {
     // 場景物件每場戰鬥都是同一個：上一場畫的東西已經被清掉了，留著舊的參照，第二場一 setText 就當掉
     // （v0.5 習性牌子第一版就是這樣：第一場正常，第二場進不了戰鬥）
     this.habitTag = undefined;
+    this.shownBlocked = 0;
     this.daze = undefined;
     this.tremble = null;
     this.calmPulse = false;
@@ -110,6 +113,7 @@ export class BattleScene extends Phaser.Scene {
     this.bg = this.add.image(DESIGN_W / 2, DESIGN_H, session.tex(session.map.art.battlebg)).setOrigin(0.5, 1);
     const tr = this.trainer ? data().trainers.get(this.trainer) : undefined;
     this.st = startBattle(session.game.party, this.enemies, !tr, tr ? { name: tr.name, guardian: tr.guardian } : undefined);
+    this.st.firstCatch = !tr && session.game.party.length === 1 && session.game.storage.length === 0;
     for (const e of this.enemies) markSeen(session.game, e.species);
     music.play(this, tr?.bgm ?? 'bgm_battle');
 
@@ -283,7 +287,17 @@ export class BattleScene extends Phaser.Scene {
     }
     const { g, text } = this.habitTag;
     const r = this.boxes.enemy.rect;
+    // 最終戰的進度（已擋風 1／3）用一般字級，擋住一次就跳一下（v1.1.5 盲測 Codex：體力還是滿的，小字的進度一眼看不出來）
+    const spin = this.st.habit?.id === 'spin' ? this.st.habit : null;
+    text.setFontSize(spin ? t.fontSize : t.smallSize);
     text.setText(label).setVisible(true);
+    const blocked = spin?.blocked ?? 0;
+    if (blocked > this.shownBlocked && !reducedMotion()) {
+      this.tweens.killTweensOf(text);
+      text.setScale(1);
+      this.tweens.add({ targets: text, scale: 1.18, duration: 160, yoyo: true, repeat: 1, ease: 'Sine.inOut' });
+    }
+    this.shownBlocked = blocked;
     const w = text.width + 32, h = t.smallSize + 18, y = r.y + r.h + 6;
     g.clear().setVisible(true);
     drawPanel(g, t, r.x, y, w, h);
@@ -910,15 +924,16 @@ export class BattleScene extends Phaser.Scene {
     const rain = startRain(this, { x0: -o.x, x1: W - o.x, top: -o.y, bottom: DESIGN_H + o.y }, shelter, 690);
     await this.tweenTo({ targets: en, scale: hi * tuck, duration: 260, ease: 'Quad.out' });
     // 3. 猶豫：左右輪流從傘緣探頭
+    // 每次探頭之間的停頓縮短一點（v1.1.5 盲測 Gemini：收服一次要十秒，失敗幾次就很拖）
     for (let i = 0; i < shakes; i++) {
-      await this.wait(260);
+      await this.wait(190);
       const dx = (i % 2 === 0 ? -1 : 1) * cw * 0.27; // 探出半個身體就好，整隻跑出去像要走了
       sfx(this, 'peek');
       await this.tweenTo({ targets: en, x: ex + dx, y: ey - 10, duration: 170, ease: 'Quad.out' });
-      await this.wait(160);
+      await this.wait(120);
       await this.tweenTo({ targets: en, x: ex, y: ey, duration: 170, ease: 'Quad.in' });
     }
-    await this.wait(260);
+    await this.wait(200);
     if (success) {
       // 4. 收起戒備：不抖了、雨停了、身體鬆下來（往下沉一下再回來），傘邊冒一顆愛心
       //    v0.3 盲測（Codex）：「旺來仔躲進傘裡之後，我也想看到牠終於安心的樣子」
@@ -929,7 +944,7 @@ export class BattleScene extends Phaser.Scene {
       await this.tweenTo({ targets: en, scaleX: s0 * 1.06, scaleY: s0 * 0.9, duration: 260, ease: 'Sine.out' });
       void showEmote(this, this.theme, { x: ex + cw * 0.3, y: ey - monH * 0.35, displayHeight: monH * 0.3 }, 'heart', 1000, 1.7);
       await this.tweenTo({ targets: en, scaleX: s0, scaleY: s0, duration: 320, ease: 'Sine.inOut' });
-      await this.wait(480);
+      await this.wait(300);
       // 5. 跳進傘裡、傘收起來、冒亮光
       await this.tweenTo({ targets: en, y: canopyY + 10, scale: 0, alpha: 0, duration: 320, ease: 'Back.in' });
       en.setVisible(false);

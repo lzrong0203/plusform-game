@@ -32,6 +32,9 @@ export interface BattleState {
   calmHinted: boolean;
   /** 對方現在這隻的習性（v0.5，src/core/habit.ts）；換下一隻時重來 */
   habit: HabitState | null;
+  /** 還沒收服過任何島獸（隊伍只有阿橘、島獸之家空著）：傘的效果加倍。
+   *  v1.1.5 盲測 Gemini：第一隻旺來仔撐了四次傘才收到，教學那一場就拖了兩分多鐘 */
+  firstCatch?: boolean;
   result: null | 'win' | 'lose' | 'run' | 'caught';
 }
 
@@ -70,6 +73,9 @@ const STAGE_NAME: Record<StageKey, string> = { atk: '攻擊', def: '防禦', spd
 const STATUS_NAME: Record<StatusId, string> = { burn: '曬傷', soaked: '濕透' };
 
 const freshStages = (): Record<StageKey, number> => ({ atk: 0, def: 0, spd: 0, acc: 0 });
+
+/** 第一次收服時傘的效果幾倍：旺來仔體力剩一半時從 50% 變幾乎一定成功，滿血時約一半 */
+export const FIRST_CATCH_MUL = 2;
 
 export function startBattle(playerParty: Mon[], enemyParty: Mon[], wild: boolean, foe?: BattleState['foe']): BattleState {
   const first = playerParty.findIndex((m) => m.hp > 0);
@@ -514,7 +520,7 @@ export function resolveTurn(st: BattleState, action: Action, rng: Rng, bag: Reco
         ev.push({ t: 'msg', text: st.foe?.guardian ? `${st.foe.name}不肯躲進傘裡！` : '別人的島獸不能收服！' });
       } else {
         const target = activeMon(st.enemy);
-        const r = captureRoll(target, item.bonus, rng, d, habitCatchMul(st.habit));
+        const r = captureRoll(target, item.bonus * (st.firstCatch ? FIRST_CATCH_MUL : 1), rng, d, habitCatchMul(st.habit));
         ev.push({ t: 'msg', text: `撐開了${item.name}！` });
         ev.push({ t: 'throw', itemId: item.id, shakes: r.shakes, success: r.success });
         if (r.success) {

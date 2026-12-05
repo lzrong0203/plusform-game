@@ -1032,7 +1032,11 @@ export class OverworldScene extends Phaser.Scene {
     const go = () => this.scene.restart({ arrive: true } satisfies OverworldData);
     if (reducedMotion()) go();
     // 淡出成畫面底色（main.ts 的 #1f2d26）：下一張地圖用到才載（src/ui/lazy.ts），載入的那一下不會從黑色跳成深綠
-    else { this.cameras.main.fadeOut(220, 0x1f, 0x2d, 0x26); this.cameras.main.once('camerafadeoutcomplete', go); }
+    else {
+      // 介面那層（插畫卡）也一起淡出：颱風夜的插畫留到換地圖，不先收掉露出雨中的馬路（v1.1.5 盲測 Gemini）
+      for (const cam of this.cameras.cameras) if (cam !== this.cameras.main) cam.fadeOut(220, 0x1f, 0x2d, 0x26);
+      this.cameras.main.fadeOut(220, 0x1f, 0x2d, 0x26); this.cameras.main.once('camerafadeoutcomplete', go);
+    }
   }
 
   // ---------- 腳本與說話 ----------
@@ -1186,8 +1190,8 @@ export class OverworldScene extends Phaser.Scene {
     } else if (id === 'storm') {
       this.nightShow = new NightScene(this, T);
       await this.nightShow.storm(NIGHT_WINDOW, session.map.width * T, session.map.height * T);
-    } else if (id === 'radio') await this.nightShow?.radio();
-    else if (id === 'phone') await this.nightShow?.phone(NIGHT_DOOR);
+    } else if (id === 'radio') await this.nightShow?.radio(this.card?.pointAt(0.855, 0.22));
+    else if (id === 'phone') await this.nightShow?.phone(NIGHT_DOOR, this.card?.pointAt(0.065, 0.33));
     else {
       const ming = this.npcs.find((n) => n.def.id === 'ming');
       if (id === 'summit_look') { this.summitShow = new SummitScene(this, T); await this.summitShow.look(SUMMIT_WIND); }
@@ -1537,6 +1541,9 @@ export class OverworldScene extends Phaser.Scene {
   private dialogOnTop(lines: string[] = []) {
     // 選單、商店、作業紙開著（存檔結果、看作業的話）：上方是錢包、作業紙，對話框放回下方（v1.1 Codex review）
     if (this.pageOpen || this.menus.open || this.panels.length) return false;
+    // 燈塔送別：主角、阿橘、阿明都站在畫面下方（背影），對話框放下方會整個蓋住；傘和風颱仔在中間偏下，上方只有天空
+    // （v1.1.5 盲測 Gemini：送別第一句「傘撐在陽台上……」主角整個被對話框蓋住）。傘飛走之後（far、done）回到一般規則
+    if (this.sendoff && !this.card?.shown && (this.sendoff.stage === 'open' || this.sendoff.stage === 'kite' || this.sendoff.stage === 'line')) return true;
     const cam = this.cameras.main, v = cam.worldView, vs = viewSize(this), o = uiOffset(this), T = session.map.tileSize;
     const sy = (wy: number) => (wy - v.y) / v.height * vs.height;
     const hb = this.hero.sprite.getBounds();

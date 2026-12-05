@@ -1036,10 +1036,9 @@ test.describe('手機橫放（844×390）', () => {
     expect(Math.round(cv.width)).toBe(844); expect(Math.round(cv.height)).toBe(390);
     await expect(page.locator('#bar')).toBeHidden();
     await expect(page.locator('#help')).toBeHidden();
-    for (const sel of ['#dpad', '.ab .a', '.ab .b']) {
-      const b = (await page.locator(sel).boundingBox())!;
-      expect(b.x >= 0 && b.y >= 0 && b.x + b.width <= 844 && b.y + b.height <= 390, `${sel} 在畫面內`).toBe(true);
-    }
+    // 標題：選單直接點，方向鍵和 B 收起來（v1.1.5 盲測：B 擋到標題圖）；A 留著
+    await expect(page.locator('#dpad')).toBeHidden();
+    await expect(page.locator('.ab .b')).toBeHidden();
     expect(alphaOf(await page.locator('.ab .a').evaluate((el) => getComputedStyle(el).backgroundColor))).toBeLessThan(0.5);
 
     // 標題按 A 開始，A 翻開場對話
@@ -1048,6 +1047,10 @@ test.describe('手機橫放（844×390）', () => {
     await waitIntro(page);
     for (let i = 0; i < 24 && (await snap(page)).dialog; i++) { await holdPad(page, '.ab .a', 0.5, 0.5, 60); await page.waitForTimeout(120); }
     await waitFree(page);
+    for (const sel of ['#dpad', '.ab .a', '.ab .b']) {
+      const b = (await page.locator(sel).boundingBox())!;
+      expect(b.x >= 0 && b.y >= 0 && b.x + b.width <= 844 && b.y + b.height <= 390, `${sel} 在畫面內`).toBe(true);
+    }
 
     // 按住方向鍵下：走好幾格
     const before = await snap(page);

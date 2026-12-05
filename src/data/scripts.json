@@ -1041,13 +1041,9 @@
     "cutscene": "sendoff_kite"
    },
    {
-    "say": [
-     "是竹林那隻風吹仔，一路追著鐘聲飛上來。",
-     "它把自己的線解下一段，一頭綁在傘柄上，一頭交到你手上。"
-    ]
-   },
-   {
-    "next": "send_off_line"
+    "if": "seen:kite",
+    "then": "send_off_wild_seen",
+    "else": "send_off_wild_new"
    }
   ],
   "send_off_line": [
@@ -1087,9 +1083,6 @@
      "回到阿嬤家，停電了。",
      "阿嬤把昨晚剩的鹹粥熱了：「累了吧？趁熱吃。」"
     ]
-   },
-   {
-    "cutscene": "card_close"
    },
    {
     "cutscene": "radio"
@@ -1810,6 +1803,28 @@
    },
    {
     "next": "lost_hat_owner2"
+   }
+  ],
+  "send_off_wild_seen": [
+   {
+    "say": [
+     "是竹林那隻風吹仔，一路追著鐘聲飛上來。",
+     "它把自己的線解下一段，一頭綁在傘柄上，一頭交到你手上。"
+    ]
+   },
+   {
+    "next": "send_off_line"
+   }
+  ],
+  "send_off_wild_new": [
+   {
+    "say": [
+     "一隻風吹仔追著鐘聲飛上來，身上拖著長長的線。",
+     "它把自己的線解下一段，一頭綁在傘柄上，一頭交到你手上。"
+    ]
+   },
+   {
+    "next": "send_off_line"
    }
   ]
  }

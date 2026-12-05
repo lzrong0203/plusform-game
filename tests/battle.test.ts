@@ -267,6 +267,22 @@ describe('收服', () => {
     expect(st.result).toBe('caught');
     expect(ev.find((e) => e.t === 'throw')).toMatchObject({ shakes: 3, success: true });
   });
+  // v1.1.5 盲測 Gemini：第一隻撐了四次傘才收到
+  it('第一次收服：傘的效果加倍，旺來仔體力一半時幾乎一定成功', () => {
+    let first = 0, normal = 0;
+    for (let seed = 0; seed < 400; seed++) {
+      for (const fc of [true, false]) {
+        const pine = createMon('wanglai', 3, makeRng(2));
+        pine.hp = Math.ceil(maxHp(pine) / 2);
+        const st = startBattle([createMon('orange_cat', 5, makeRng(1))], [pine], true);
+        st.firstCatch = fc;
+        resolveTurn(st, { kind: 'item', itemId: 'paper_umbrella' }, makeRng(seed), { paper_umbrella: 1 });
+        if (st.result === 'caught') { if (fc) first++; else normal++; }
+      }
+    }
+    expect(first / 400).toBeGreaterThan(0.9);
+    expect(normal / 400).toBeLessThan(0.7);
+  });
   it('沒有道具不能用', () => {
     const st = startBattle([createMon('orange_cat', 5)], [createMon('wanglai', 3)], true);
     expect(() => resolveTurn(st, { kind: 'item', itemId: 'paper_umbrella' }, makeRng(1), {})).toThrow();

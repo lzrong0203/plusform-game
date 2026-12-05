@@ -350,7 +350,7 @@ Steve 截圖：主角站在電線桿上、貼在大樹上。地圖是一整張�
 
 | 檔案 | 用在哪 | 工具 | 原檔（plusform-game-media/） | 提示 | 誰挑的 | 循環 |
 |---|---|---|---|---|---|---|
-| public/assets/game/audio/bgm_mountain.opus、.m4a | 山上茶園 | Google Lyria（lyria-3.5，經 youtube_proj/motion/tools/lyria_gen.py） | music/v05/bgm_mountain_6.wav | art/music/v05/bgm_mountain.txt（第二批）＋_common.txt；第一批的提示存在 music/v05/bgm_mountain_1.prompt.txt | Claude（照檢核挑） | 原曲 1.231–62.102 秒，26 小節，60.87 秒 |
+| public/assets/game/audio/bgm_mountain.opus、.m4a | 山上茶園 | Google Lyria（lyria-3.5，經 youtube_proj/motion/tools/lyria_gen.py） | music/v05/bgm_mountain_6.wav | art/music/v05/bgm_mountain.txt（第二批）＋_common.txt；第一批的提示存在 music/v05/bgm_mountain_1.prompt.txt | Claude（照檢核挑） | 原曲 7.105–67.976 秒，26 小節，60.87 秒（v1.1.5 盲測後從 1.231 秒挪過來，避開前奏像打雷的一聲） |
 | public/assets/game/audio/bgm_sea.opus、.m4a | 海邊漁港 | Google Lyria（lyria-3.5，經 youtube_proj/motion/tools/lyria_gen.py） | music/v05/bgm_sea_6.wav | art/music/v05/bgm_sea.txt（第二批）＋_common.txt；第一批的提示存在 music/v05/bgm_sea_1.prompt.txt | Claude（照檢核挑） | 原曲 40.821–132.04 秒（跳過前 38 秒的前奏），38 小節，91.22 秒 |
 
 音效：還沒有，之後用程式合成，會記在這裡。
