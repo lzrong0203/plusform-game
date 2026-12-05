@@ -83,6 +83,16 @@ async function tap(k, hold = 60) { await pf('press', k); await wait(hold); await
  * 劇情中間會有沒有對話的空檔（阿橘頭上冒符號、開場過場）：地圖還在忙、也沒開選單時就等一下，不要當成講完了
  * （12/04：阿嬤補完體力冒愛心那 0.9 秒被當成講完，「隊伍的體力都恢復了！」卡在畫面上、主角走不動）。
  */
+/**
+ * 說話聲開著（REC_QUERY=voice=1）：像聽完再翻的玩家，等這句念完再停一下；說話聲關著時馬上回來。
+ * 試錄時照讀字的速度翻，阿嬤 8.5 秒的話只念了 2.9 秒；第一次錄全程時颱風夜那段的迴圈沒等，4 句被切掉。
+ */
+async function voiceWait() {
+  if (!(await pf('voice'))) return;
+  await until(async () => !(await pf('voice')), 15000).catch(() => {});
+  await wait(400);
+}
+
 async function read(pause = 1100) {
   const end = Date.now() + 90000;
   for (let i = 0; i < 40 && Date.now() < end;) {
@@ -93,8 +103,7 @@ async function read(pause = 1100) {
     }
     i++;
     await wait(pause + Math.min(1600, s.dialog.length * 35));
-    // 說話聲開著（REC_QUERY=voice=1）：像聽完再翻的玩家，等這句念完再停一下（試錄時照讀字的速度翻，阿嬤 8.5 秒的話只念了 2.9 秒）
-    if (await pf('voice')) { await until(async () => !(await pf('voice')), 15000).catch(() => {}); await wait(400); }
+    await voiceWait();
     await tap('confirm');
     await wait(150);
   }
@@ -158,7 +167,7 @@ async function readUntil(pred, ms = 90000, pause = 1300) {
   while (Date.now() < end) {
     if (await pred()) return;
     const s = await snap();
-    if (s?.dialog) { await wait(pause + Math.min(1600, s.dialog.length * 35)); await tap('confirm'); await wait(150); }
+    if (s?.dialog) { await wait(pause + Math.min(1600, s.dialog.length * 35)); await voiceWait(); await tap('confirm'); await wait(150); }
     else await wait(120);
   }
 }
@@ -429,7 +438,7 @@ await until(async () => {
   if (so && so.stage !== 'done' && Date.now() - lastSendShot > 900) { lastSendShot = Date.now(); await sendShot('畫面'); }
   if (s?.dialog) {
     if (so) await sendShot('對話');
-    await wait(1300 + Math.min(1600, s.dialog.length * 35)); await tap('confirm'); await wait(150);
+    await wait(1300 + Math.min(1600, s.dialog.length * 35)); await voiceWait(); await tap('confirm'); await wait(150);
     return false;
   }
   return flag('sent_off');

@@ -1466,15 +1466,17 @@ test('說話聲：開場依序念、阿嬤台語版、選單切換', async ({ pa
   await expect.poll(async () => (await snap(page)).menu).toBe(0);
   for (let i = 0; i < 5; i++) await tap(page, 'down');
   await tap(page, 'confirm');
-  expect(await page.evaluate(() => localStorage.getItem('plusform-voice'))).toBe('taigi');
+  expect(await page.evaluate(() => localStorage.getItem('plusform-voice')), '12/05 起不記在瀏覽器').toBeNull();
   await tap(page, 'cancel');
   await waitFree(page);
   expect(await pf(page, 'say', ['阿嬤把昨晚剩的鹹粥熱了：「累了吧？趁熱吃。」'])).toBe(true);
   await expect.poll(() => pf<string>(page, 'voice'), { timeout: 10000 }).toBe('vo_grandma_06_taigi');
 });
 
-// v1.1 Codex review：?voice=false、?voice=2 以前會被當成開；只認 1、taigi、0
-test('說話聲：看不懂的網址參數當作沒寫', async ({ page }) => {
+// v1.1 Codex review：?voice=false、?voice=2 以前會被當成開；只認 1、taigi
+// 12/05 試聽後收起來：v1.1–v1.1.1 記在瀏覽器的「開」不再算數，選單也沒有開關
+test('說話聲：看不懂的網址參數、以前記的開關都當作沒寫；關著時旁白音效照樣響', async ({ page }) => {
+  await page.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('plusform-voice', '1'); localStorage.setItem('plusform-voice-joined', '1'); sessionStorage.setItem('seeded', '1'); } });
   await page.goto('/?new=1&seed=5&skiptitle=1&voice=false');
   await waitScene(page, 'overworld');
   expect(await page.evaluate(() => localStorage.getItem('plusform-voice'))).toBeNull();
@@ -1487,4 +1489,15 @@ test('說話聲：看不懂的網址參數當作沒寫', async ({ page }) => {
   await expect.poll(async () => (await snap(page)).menu).toBe(0);
   const items = (await snap(page)).menuItems!.map((x) => x.label);
   expect(items.some((l) => l.startsWith('說話聲'))).toBe(false);
+  // 說話聲關著，旁白音效照樣響（Steve 要的是旁白有音效；說話聲才是試做）
+  await tap(page, 'cancel');
+  await waitFree(page);
+  await pf(page, 'audioEvents');
+  expect(await pf(page, 'say', ['回到阿嬤家，停電了。', '阿嬤把昨晚剩的鹹粥熱了：「累了吧？趁熱吃。」'])).toBe(true);
+  await expect.poll(async () => (await pf<{ k: string }[]>(page, 'audioEvents')).map((e) => e.k).join(','), { timeout: 10000 }).toContain('powerOut');
+  await tap(page, 'confirm'); await tap(page, 'confirm');
+  await page.waitForTimeout(1500);
+  const ks = (await pf<{ k: string }[]>(page, 'audioEvents')).map((e) => e.k);
+  expect(ks, '第二句的碗筷聲也響').toContain('bowl');
+  expect(ks.some((k) => k.startsWith('vo_')), '說話聲關著不念').toBe(false);
 });
