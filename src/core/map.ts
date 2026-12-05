@@ -271,8 +271,9 @@ export function actionVerb(m: MapDef, npc: NpcDef | undefined, talkable: boolean
  * 讀檔用（v1.1 Codex review）：改版把存檔的那一格改成不能走（地圖格子對齊畫的時候，樹下、牆邊幾格改掉了），
  * 或四邊都走不出去，就搬到最近一格能走、有路出去的格子；村民、路障站的格子不放。v1.0 在廟埕 (18,2) 存檔的人讀進來會卡在樹裡。
  */
-export function safeSpot(m: MapDef, x: number, y: number, flags: Record<string, boolean> = {}): { x: number; y: number } {
-  const npcAt = new Set((m.npcs ?? []).map((n) => { const p = npcPlace(n, flags); return `${p.x},${p.y}`; }));
+export function safeSpot(m: MapDef, x: number, y: number, flags: Record<string, boolean> = {}, shown: (n: NpcDef) => boolean = () => true): { x: number; y: number } {
+  // 不在地圖上的村民（借走的土豆仔）不佔格（v1.1.4 Codex review：在牠原本的格子存檔，讀回來被搬走一格）
+  const npcAt = new Set((m.npcs ?? []).filter(shown).map((n) => { const p = npcPlace(n, flags); return `${p.x},${p.y}`; }));
   const free = (a: number, b: number) => isWalkable(m, a, b) && !npcAt.has(`${a},${b}`) && !obstacleAt(m, flags, a, b);
   const open = (a: number, b: number) => free(a, b) && Object.values(DIRS).some((d) => free(a + d.dx, b + d.dy));
   // 從存檔的位置往外一圈一圈找（隔著樹也算近）

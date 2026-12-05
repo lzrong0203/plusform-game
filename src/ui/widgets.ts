@@ -82,8 +82,8 @@ export class DialogBox {
   /** 放在畫面上方（v1.1：v1.0 盲測，對話框蓋住正在講的東西，例如工寮門口的土豆仔） */
   private onTop = false;
   /** 每次開對話框時問一次要不要放上方（地圖場景給：主角或面前的東西會被下方的框蓋住就放上方）。first：第一句，看是誰在說話 */
-  chooseTop: ((first?: string) => boolean) | null = null;
-  private firstLine?: string;
+  chooseTop: ((lines: string[]) => boolean) | null = null;
+  private shownLines: string[] = [];
 
   /** 不給 rect 就放在畫面下方，觸控時避開兩邊的按鈕 */
   constructor(private scene: Phaser.Scene, private theme: Theme, private fixedRect?: { x: number; y: number; w: number; h: number }) {
@@ -145,15 +145,15 @@ export class DialogBox {
   /** 畫面大小變了（手機網址列收起、轉向）、鏡頭重算以後：開著的對話框再看一次要不要換到上方（v1.1 Codex review） */
   recheckTop() {
     if (this.fixedRect || !this.isOpen) return;
-    const top = this.chooseTop?.(this.firstLine) ?? false;
+    const top = this.chooseTop?.(this.shownLines) ?? false;
     if (top !== this.onTop) { this.onTop = top; this.relayout(); }
   }
 
   /** 顯示幾句話，全部看完後 resolve。autoMs > 0 時字出完等這麼久自動下一句（戰鬥訊息用）。 */
   show(lines: string[], autoMs = 0): Promise<void> {
     if (!this.fixedRect && !this.isOpen) {
-      this.firstLine = lines[0];
-      const top = this.chooseTop?.(lines[0]) ?? false;
+      this.shownLines = [...lines];
+      const top = this.chooseTop?.(lines) ?? false;
       if (top !== this.onTop) { this.onTop = top; this.relayout(); }
     }
     this.lines = [...lines];
@@ -236,6 +236,8 @@ export class Menu {
   onCancel: (() => void) | null = null;
   onMove: (i: number) => void = () => {};
   private spoken = -1;
+  /** 剛唸完整個選單的那一下（還沒真的送給螢幕閱讀器）：這時移游標要重唸整句，不然後一句會蓋掉前一句（v1.1.4 Codex review） */
+  private fullUntil = 0;
 
   constructor(scene: Phaser.Scene, private theme: Theme, private items: MenuItem[], private rect: { x: number; y: number; w: number; h: number },
     private cols = 2, private intro = '') {
@@ -337,7 +339,9 @@ export class Menu {
       const what = `${it.label}${it.sub ? `，${it.sub}` : ''}${it.disabled ? '，不能選' : ''}`;
       // 選單剛打開：先唸有哪些選項
       // intro：選單旁邊只畫在畫面上的字（「接下來」），跟選單合成一句唸，分兩次唸後一句會蓋掉前一句（v1.1 Codex review）
-      announce(this.spoken < 0 ? `${this.intro ? `${this.intro}。` : ''}選單：${this.items.map((x) => x.label).join('、')}。目前選${what}` : what);
+      const full = this.spoken < 0 || performance.now() < this.fullUntil;
+      announce(full ? `${this.intro ? `${this.intro}。` : ''}選單：${this.items.map((x) => x.label).join('、')}。目前選${what}` : what);
+      if (full) this.fullUntil = performance.now() + 60;
       this.spoken = i;
     }
     this.onMove(i);

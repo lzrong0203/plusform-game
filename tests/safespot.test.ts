@@ -24,3 +24,31 @@ describe('讀檔的位置變成牆', () => {
     }
   });
 });
+
+// v1.1.4 Codex review：借走土豆仔、坍方還沒推開時，牠原本那格是空的；在那格存檔，讀回來不要被搬走
+describe('不在地圖上的村民不佔格', () => {
+  it('借走的土豆仔', async () => {
+    const { npcShown } = await import('../src/core/script');
+    const { newGame } = await import('../src/core/game');
+    const m = MAPS.mountain_tea;
+    const g = newGame(m);
+    g.flags.borrowed_peanut = true;
+    expect(safeSpot(m, 6, 27, g.flags, (n) => npcShown(n, g))).toEqual({ x: 6, y: 27 });
+    g.flags.rockfall_cleared = true; // 推開坍方，土豆仔回門口打盹
+    expect(safeSpot(m, 6, 27, g.flags, (n) => npcShown(n, g))).not.toEqual({ x: 6, y: 27 });
+  });
+});
+
+describe('party: 只看隊伍', () => {
+  it('旺來仔在島獸之家時，阿伯不會說「你傘下的旺來仔」', async () => {
+    const { check } = await import('../src/core/script');
+    const { newGame } = await import('../src/core/game');
+    const g = newGame(MAPS.village_road);
+    const wl = { species: 'wanglai' } as unknown as (typeof g.party)[number];
+    g.storage.push(wl);
+    expect(check('has:wanglai', g)).toBe(true);
+    expect(check('party:wanglai&!wanglai_uncle', g)).toBe(false);
+    g.party.push(wl);
+    expect(check('party:wanglai&!wanglai_uncle', g)).toBe(true);
+  });
+});

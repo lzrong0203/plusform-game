@@ -32,16 +32,22 @@ export interface ScriptHost {
 }
 
 /**
- * if 的條件：旗標名；has:島獸 是隊伍或島獸之家裡有沒有這種（地圖上幫忙用）；用 | 隔開是「其中一個成立就好」
+ * if 的條件：旗標名；has:島獸 是隊伍或島獸之家裡有沒有這種（地圖上幫忙用）；party:島獸 只看隊伍（「你傘下的…」）；用 | 隔開是「其中一個成立就好」
  */
 export function check(cond: string, g: GameState): boolean {
   // a|b：其中一個成立；a&b：兩個都成立（& 比 | 先算）；!a：沒設（v1.1，颱風夜阿伯要躲進屋裡：sent_off&!storm_night）
   const one = (c: string): boolean => {
     if (c.startsWith('!')) return !one(c.slice(1));
     if (c.startsWith('has:')) { const sp = c.slice(4); return [...g.party, ...g.storage].some((m) => m.species === sp); }
+    if (c.startsWith('party:')) { const sp = c.slice(6); return g.party.some((m) => m.species === sp); }
     return !!g.flags[c];
   };
   return cond.split('|').some((alt) => alt.split('&').every(one));
+}
+
+/** 這個村民現在在不在地圖上（showIf 設了、hideIf 不成立）：地圖場景和讀檔找安全格共用（v1.1.4 Codex review） */
+export function npcShown(def: { showIf?: string; hideIf?: string }, g: GameState): boolean {
+  return (!def.showIf || !!g.flags[def.showIf]) && !(def.hideIf && check(def.hideIf, g));
 }
 
 /** 跑一個腳本。遇到 battle 就停（戰鬥是另一個畫面），回傳 'battle'；換地圖回傳 'goto'；跑完回傳 'done'。 */

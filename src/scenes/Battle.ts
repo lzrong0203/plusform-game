@@ -590,7 +590,8 @@ export class BattleScene extends Phaser.Scene {
         const s0 = en.scaleX;
         await this.tweenTo({ targets: en, scale: s0 * 1.08, duration: 200, yoyo: true, ease: 'Sine.out' });
         // 往傘這邊靠一點再回去：看得出這陣風替「牠」擋住了（v1.1.3 盲測 Codex：要猜「牠」是誰）
-        await this.tweenTo({ targets: en, x: en.x - 46, y: en.y + 10, duration: 280, yoyo: true, hold: 420, ease: 'Sine.inOut' });
+        // 演到一半打開「減少動態」就不靠了（v1.1.4 Codex review）
+        if (!reducedMotion()) await this.tweenTo({ targets: en, x: en.x - 46, y: en.y + 10, duration: 280, yoyo: true, hold: 420, ease: 'Sine.inOut' });
       }
       this.time.delayedCall(1400, () => { if (!this.st.habit?.calm) this.spinFace('front'); });
       this.dropShield();

@@ -1329,7 +1329,7 @@
   ],
   "lost_hat_owner": [
    {
-    "if": "has:wanglai&!wanglai_uncle",
+    "if": "party:wanglai&!wanglai_uncle",
     "then": "uncle_wanglai",
     "else": "lost_hat_owner2"
    }
@@ -1769,10 +1769,36 @@
   ],
   "uncle_wanglai": [
    {
+    "if": "storm_night",
+    "then": "uncle_wanglai_after",
+    "else": "uncle_wanglai_before"
+   }
+  ],
+  "uncle_wanglai_before": [
+   {
     "say": [
      "阿伯看到你傘下的旺來仔，眼睛一亮。",
      "阿伯：「欸，這不是我鳳梨田那隻旺來仔嗎？早上被風吹到不見了。」",
      "阿伯：「颱風要來，田裡也不安全。先跟著你，等颱風過了再回來。」"
+    ]
+   },
+   {
+    "emote": "uncle",
+    "icon": "heart"
+   },
+   {
+    "flag": "wanglai_uncle"
+   },
+   {
+    "next": "lost_hat_owner2"
+   }
+  ],
+  "uncle_wanglai_after": [
+   {
+    "say": [
+     "阿伯看到你傘下的旺來仔，眼睛一亮。",
+     "阿伯：「欸，這不是我鳳梨田那隻旺來仔嗎？颱風前被風吹到不見，我還以為找不回來了。」",
+     "阿伯：「田裡還在收拾，先跟著你吧。」"
     ]
    },
    {

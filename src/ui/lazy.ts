@@ -6,6 +6,7 @@
 import Phaser from 'phaser';
 import { session } from '../session';
 import { RES } from './view';
+import { announce } from './announce';
 
 const LAZY = /^(map|battlebg|ill|diary|occ)_/;
 
@@ -24,20 +25,17 @@ export function queueImages(scene: Phaser.Scene, keys: string[]) {
   }
 }
 
-/** 場景已經在跑的時候用（插畫卡）：載完才回來；載不到也回來（呼叫的地方會跳過沒有的圖） */
+/**
+ * 場景已經在跑的時候用（插畫卡）：載完才回來；載不到也回來（呼叫的地方會跳過沒有的圖）。
+ * 等整批的 complete：下載到了卻解不開的圖（壞掉的 webp、伺服器回了網頁），Phaser 不發 filecomplete 也不發 loaderror，
+ * 只發 complete（v1.1.4 Codex review：只等單張的話送別會永遠卡住）。
+ */
 export function ensureImages(scene: Phaser.Scene, keys: string[]): Promise<void> {
   const need = [...new Set(keys)].filter((k) => pathOf(k) && !scene.textures.exists(k));
   if (!need.length) return Promise.resolve();
   return new Promise((resolve) => {
-    let left = need.length;
-    const done = () => { if (--left === 0) resolve(); };
-    for (const k of need) {
-      scene.load.once(`filecomplete-image-${k}`, done);
-      scene.load.image(k, pathOf(k)!);
-    }
-    const fail = (f: { key: string }) => { if (need.includes(f.key)) done(); };
-    scene.load.on('loaderror', fail);
-    scene.load.once('complete', () => scene.load.off('loaderror', fail));
+    for (const k of need) scene.load.image(k, pathOf(k)!);
+    scene.load.once('complete', () => resolve());
     if (!scene.load.isLoading()) scene.load.start();
   });
 }
@@ -62,7 +60,8 @@ export function areaImages(): string[] {
   const m = session.map, f = session.game.flags;
   const files = session.sets.find((s) => s.key === 'game')?.files ?? {};
   const keys = [m.art.map, m.art.battlebg, ...(m.occluders ?? []).map((o) => o.art), ...Object.keys(files).filter((k) => k.startsWith('diary_'))];
-  if (m.art.map === 'map_lighthouse' || f.sent_off) keys.push(...Object.keys(files).filter((k) => k.startsWith('ill_')));
+  // 燈塔、送走風颱仔到看完片尾之間（颱風夜、隔天早上）先載插畫卡；破關後就不留（v1.1.4 Codex review：多 25 MB）
+  if (m.art.map === 'map_lighthouse' || (f.sent_off && !f.finished)) keys.push(...Object.keys(files).filter((k) => k.startsWith('ill_')));
   return keys.map((k) => session.tex(k));
 }
 
@@ -75,8 +74,10 @@ export function loadOnly(scene: Phaser.Scene, keys: string[]) {
   const label = scene.add.text(scene.scale.width / 2, scene.scale.height / 2, '載入中……', {
     fontFamily: 'Huninn, sans-serif', fontSize: `${Math.round(22 * RES)}px`, color: '#f3ecdc',
   }).setOrigin(0.5).setScrollFactor(0).setAlpha(0);
-  const t = window.setTimeout(() => label.setAlpha(0.85), 500);
-  scene.load.once('complete', () => { window.clearTimeout(t); label.destroy(); });
+  const center = () => label.setPosition(scene.scale.width / 2, scene.scale.height / 2);
+  scene.scale.on('resize', center);
+  const t = window.setTimeout(() => { label.setAlpha(0.85); announce('載入中'); }, 500);
+  scene.load.once('complete', () => { window.clearTimeout(t); scene.scale.off('resize', center); label.destroy(); });
 }
 
 /** 開頭要載的正式版圖（扣掉等用到才載的） */
