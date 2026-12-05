@@ -1,0 +1,191 @@
+{
+  "_說明": "v1.1 前景：會擋住人物的高東西（tools/make_occluders.py）。tiles：格子方框 [x0,y0,x1,y1]（含頭尾），框物件本身和它蓋到的可以走的格子；base：物件的腳在第幾格（格子單位，可以有小數），人物的腳比這條線高（在後面）就被蓋住。 方框不要框到最外圈第 0 列的樹：那些樹的腳在第 1 列，人物站在它們前面。 maxHead：細的東西（電線桿）擋到頭也看得出是人，放寬頭被蓋掉的上限。",
+  "village_road": [
+    {
+      "name": "pole_left",
+      "tiles": [
+        [
+          2,
+          5,
+          2,
+          8
+        ]
+      ],
+      "base": 8.8,
+      "scanfill": [
+        1.8,
+        2.75
+      ],
+      "maxHead": 0.7
+    },
+    {
+      "name": "pole_right",
+      "tiles": [
+        [
+          17,
+          5,
+          17,
+          8
+        ]
+      ],
+      "base": 8.8,
+      "scanfill": [
+        16.8,
+        17.75
+      ],
+      "maxHead": 0.7
+    },
+    {
+      "name": "banyan",
+      "tiles": [
+        [
+          11,
+          0,
+          15,
+          4
+        ],
+        [
+          10,
+          1,
+          10,
+          4
+        ],
+        [
+          16,
+          1,
+          16,
+          4
+        ]
+      ],
+      "base": 4.85
+    },
+    {
+      "name": "bush_right",
+      "tiles": [
+        [
+          22,
+          7,
+          22,
+          8
+        ]
+      ],
+      "base": 8.9
+    }
+  ],
+  "temple_square": [
+    {
+      "name": "trees_topleft",
+      "tiles": [
+        [
+          3,
+          0,
+          3,
+          2
+        ],
+        [
+          4,
+          1,
+          4,
+          2
+        ]
+      ],
+      "base": 3.0
+    }
+  ],
+  "mountain_tea": [
+    {
+      "name": "forest_topleft",
+      "tiles": [
+        [
+          0,
+          1,
+          8,
+          5
+        ],
+        [
+          4,
+          6,
+          8,
+          8
+        ]
+      ],
+      "base": 7.0
+    },
+    {
+      "name": "forest_topright",
+      "tiles": [
+        [
+          15,
+          1,
+          23,
+          8
+        ]
+      ],
+      "base": 9.3
+    }
+  ],
+  "sea_harbor": [
+    {
+      "name": "casuarina_top",
+      "tiles": [
+        [
+          12,
+          4,
+          17,
+          8
+        ]
+      ],
+      "base": 8.6
+    },
+    {
+      "name": "casuarina_left",
+      "tiles": [
+        [
+          12,
+          9,
+          12,
+          12
+        ]
+      ],
+      "base": 12.3
+    },
+    {
+      "name": "casuarina_right",
+      "tiles": [
+        [
+          16,
+          9,
+          17,
+          12
+        ]
+      ],
+      "base": 12.3
+    },
+    {
+      "name": "casuarina_bottom",
+      "tiles": [
+        [
+          11,
+          13,
+          18,
+          18
+        ]
+      ],
+      "base": 18.3
+    }
+  ],
+  "bamboo_path": [
+    {
+      "name": "bamboo_middle",
+      "tiles": [
+        [
+          6,
+          10,
+          10,
+          13
+        ]
+      ],
+      "base": 14.0
+    }
+  ]
+}

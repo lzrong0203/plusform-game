@@ -270,6 +270,30 @@ v0.5 盲測 Codex 說程式畫的色塊「太像圖示」，跟水彩地圖落�
 
 沒選上：Gemini 十二張（v11/gemini/，每個方向 2 張，盲審 2.75–4.0，每張至少一家判 reject：側面第一格畫成正面、背面幾格轉成側面、兩個跨步領同一隻腳、阿橘正面第一格坐著）。舊的站姿（v01 的三視圖切出來的）換掉了，原圖還在 styletest/codex/。
 
+### v11 零用錢：被風吹走的東西（2026-12-05，Codex、Gemini 各畫）
+
+五樣東西各畫三張（Codex 1 張、Gemini 2 張），畫法照 v0.6 的地圖物件（同一個俯視角度、白底；參考圖是放的那一格附近的地圖）。處理：tools/process_v11.py props（去白底，連繩圈、背帶圍起來的白底一起去掉；裁邊；長邊 160）。「營業中」三個字是遊戲字型寫在木牌上，不是生圖畫的。挑選理由在 art/review/v11/picks.md。
+
+| 遊戲裡的檔案（public/assets/game/） | 素材 | 生成工具 | 原始候選圖（plusform-game-media/art/v11/） | 提示詞 | 誰挑的 | 盲審分數（Gemini／Codex） |
+|---|---|---|---|---|---|---|
+| prop_hat | 阿伯的斗笠（村子田埂） | Gemini（gemini-3-pro-image） | props/gemini/prop_hat_2.png | art/prompts/v11/prop_hat_body.txt＋_style_prop.txt | Claude（盲審＋放進遊戲裡看） | 4.5／3.5 |
+| prop_sign | 柑仔店的木牌（竹林；還回去後掛在店門口） | Gemini（gemini-3-pro-image） | props/gemini/prop_sign_2.png | art/prompts/v11/prop_sign_body.txt＋_style_prop.txt | Claude（盲審＋放進遊戲裡看） | 4.75／4.0 |
+| prop_lantern | 廟口的燈籠（廟埕） | Gemini（gemini-3-pro-image） | props/gemini/prop_lantern_2.png | art/prompts/v11/prop_lantern_body.txt＋_style_prop.txt | Claude（盲審＋放進遊戲裡看） | 5.0／4.25 |
+| prop_basket | 茶園阿婆的茶簍（山上茶園） | Codex（codex exec 內建生圖工具） | props/codex/prop_basket.png | art/prompts/v11/prop_basket_body.txt＋_style_prop.txt | Claude（盲審＋程式檢查＋放進遊戲裡看） | 5.0／3.5 |
+| prop_float | 船長伯的浮球（海邊漁港） | Codex（codex exec 內建生圖工具） | props/codex/prop_float.png | art/prompts/v11/prop_float_body.txt＋_style_prop.txt | Claude（盲審＋放進遊戲裡看） | 4.0／3.75 |
+
+### v11 前景：電線桿、樹冠（2026-12-05，程式從地圖原圖切出來，不是新的生成圖）
+
+Steve 截圖：主角站在電線桿上、貼在大樹上。地圖是一整張畫，高的東西畫到可以走的格子上，人物還是畫在它們前面。tools/make_occluders.py 照 art/occluders.json 的方框，把電線桿、樹冠從各張地圖原圖（v0.2–v0.5 的地圖，出處見上面各張地圖）切下來，存成 occ_<地圖>_<名字>。遊戲裡不畫出來，只當遮罩：人物的腳在物件後面時，被擋到的部分不畫。誰挑的範圍：Claude（照格子圖框、程式檢查主角頭被蓋掉不超過一半、手機尺寸截圖看）。
+
+| 遊戲裡的檔案（public/assets/game/） | 從哪張地圖切 |
+|---|---|
+| occ_village_road_pole_left、pole_right、banyan、bush_right | map_village |
+| occ_temple_square_trees_topleft | map_temple |
+| occ_mountain_tea_forest_topleft、forest_topright | map_mountain |
+| occ_sea_harbor_casuarina_top、casuarina_left、casuarina_right、casuarina_bottom | map_sea |
+| occ_bamboo_path_bamboo_middle | map_bamboo |
+
 ## 字型
 
 | 檔案 | 字型 | 授權 | 來源 |

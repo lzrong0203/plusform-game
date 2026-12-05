@@ -5,7 +5,7 @@
 - 程式檢查（寫進 art/review/v11/auto_walk.md）：切得出四格、四格高度差多少、原圖裡腳底對不對齊、
   主角頭頂有沒有黃色（雨衣帽子被看成黃頭髮，Steve 問過）。
 輸出 public/assets/game/<hero|cat>_<front|side|back>.png（站姿）與 _w1、_w2、_w3（走路），再跑 build_manifest.py 轉 WebP。
-用法：.venv/bin/python tools/process_v11.py
+用法：.venv/bin/python tools/process_v11.py（走路動畫）；.venv/bin/python tools/process_v11.py props（零用錢的東西）
 """
 import colorsys, json, sys
 from pathlib import Path
@@ -85,7 +85,47 @@ def process(who: str, view: str, src: Path) -> dict:
     return rec
 
 
+def remove_bg_holes(im: Image.Image) -> Image.Image:
+    """去白底，連被繩子、背帶圍起來的白底一起去掉（remove_bg 只從四邊往內找，圍起來的白色會留著）。"""
+    from art_check import bg_mask  # noqa: E402
+    from scipy import ndimage
+    from PIL import ImageFilter
+    a = np.asarray(im.convert('RGB'))
+    seen, ref, _ = bg_mask(a, tol=24)
+    close = np.abs(a.astype(int) - ref).sum(axis=2) < 24 * 3
+    lab, n = ndimage.label(close & ~seen)
+    if n:
+        sizes = ndimage.sum(np.ones_like(lab), lab, index=range(1, n + 1))
+        holes = np.isin(lab, [i + 1 for i, sz in enumerate(sizes) if sz >= a.shape[0] * a.shape[1] * 0.0008])
+        seen = seen | holes
+    am = Image.fromarray(np.where(seen, 0, 255).astype(np.uint8)).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.8))
+    out = im.convert('RGBA'); out.putalpha(am)
+    return out
+
+
+PROP_SIZE = 160  # 長邊（遊戲裡畫 0.8 格＝38 像素，Retina 兩倍再留一點）
+
+
+def process_props():
+    """零用錢的五樣東西：去白底、裁邊、長邊縮到 PROP_SIZE。程式檢查：去背後主體只有一塊、四邊沒有切到。"""
+    from process_art import trim  # noqa: E402
+    from scipy import ndimage
+    for key in ('prop_hat', 'prop_sign', 'prop_lantern', 'prop_basket', 'prop_float'):
+        src = MEDIA / PICKS[key]['file']
+        im = trim(remove_bg_holes(Image.open(src).convert('RGB')))
+        a = np.asarray(im.getchannel('A')) > 128
+        lab, n_all = ndimage.label(a, structure=np.ones((3, 3)))
+        sizes = ndimage.sum(a, lab, index=range(1, n_all + 1)) if n_all else []
+        n = sum(1 for sz in sizes if sz >= a.sum() * 0.02)  # 小於 2% 的（草葉、碎葉）不算一塊
+        big = max(im.size); f = PROP_SIZE / big
+        out = im.resize((max(1, round(im.width * f)), max(1, round(im.height * f))), Image.LANCZOS)
+        out.save(OUT / f'{key}.png', optimize=True)
+        print('PROP', key, PICKS[key]['file'], out.size, f'主體 {n} 塊', '✓' if n <= 3 else '✗ 去背後碎成很多塊')
+
+
 def main():
+    if sys.argv[1:] == ['props']:
+        process_props(); print('PROCESS_V11_OK'); return
     recs = []
     for who in ('hero', 'cat'):
         for view in ('front', 'side', 'back'):

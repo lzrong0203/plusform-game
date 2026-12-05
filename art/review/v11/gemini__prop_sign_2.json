@@ -1,0 +1,52 @@
+{
+ "source": "gemini",
+ "file": "v11/props/gemini/prop_sign_2.png",
+ "asset": "prop",
+ "style": "prop",
+ "body": "prop_sign",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v11/props/gemini/prop_sign_2.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2048,
+    2048
+   ],
+   "bg_dev": 0.4,
+   "fg_frac": 0.214,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 5,
+  "style_fit": 5,
+  "game_ready": 5,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "麻繩圈弧度略顯僵挺，未完全呈現自然平攤於地面的垂墜重力感"
+  ],
+  "verdict": "keep",
+  "one_line": "水彩質地與溫暖鉛筆勾線完美契合地圖美術風格，留白精準且視角正確，可直接去背實裝。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 5,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 3,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "板面亮部偏白，與竹林地圖的陰天光線有落差。",
+   "左側兩道板縫刻得較深，縮小後容易看成三塊拼板。"
+  ],
+  "verdict": "maybe",
+  "one_line": "麻繩圈和斜放的空白木牌在一格大小仍好辨認，壓低板面亮度會更融入竹林。"
+ }
+}

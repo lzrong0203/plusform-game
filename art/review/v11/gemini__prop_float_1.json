@@ -1,0 +1,55 @@
+{
+ "source": "gemini",
+ "file": "v11/props/gemini/prop_float_1.png",
+ "asset": "prop",
+ "style": "prop",
+ "body": "prop_float",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v11/props/gemini/prop_float_1.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2048,
+    2048
+   ],
+   "bg_dev": 0.7,
+   "fg_frac": 0.188,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 3,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "物件透視角度略偏平視，與地圖俯視角度不完全一致",
+   "草叢底部帶有漸層柔邊陰影，去背時需額外修整"
+  ],
+  "verdict": "maybe",
+  "one_line": "玻璃浮球質感與麻繩細節表現良好，但視角比地圖略平，需微調透視與陰影。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 3,
+  "style_fit": 3,
+  "game_ready": 2,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "浮球近乎正面呈現，與地圖的高俯角有落差。",
+   "鬆繩拖得太長，整件道具縮到半格寬時，球體會顯得太小。",
+   "草叢底部有一片向外暈開的灰綠底色，去背時難以保留細草葉。",
+   "網繩的深褐描邊比地圖上的筆觸更重，縮小後容易蓋過玻璃質感。"
+  ],
+  "verdict": "maybe",
+  "one_line": "青綠玻璃與舊繩網很有漁村風味，調高俯視角度、縮短繩尾並收乾淨草底，會更適合半格寬的地圖道具。"
+ }
+}

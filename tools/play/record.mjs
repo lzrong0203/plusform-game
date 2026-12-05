@@ -105,6 +105,7 @@ async function hold(dir, n) {
 async function goTo(x, y, tries = 0) {
   const route = await pf('pathTo', x, y);
   if (!route) throw new Error(`走不到 (${x},${y})`);
+  const s0 = await snap();
   for (let i = 0; i < route.length;) {
     let j = i; while (j < route.length && route[j] === route[i]) j++;
     await hold(route[i], j - i);
@@ -116,6 +117,11 @@ async function goTo(x, y, tries = 0) {
       return goTo(x, y, tries + 1);
     }
     i = j;
+    // 負載高、畫格慢時放開方向鍵會晚一格（v1.0 手機版錄影兩次卡在柑仔店前）：沒走到這一段的終點就重新找路
+    const s = await snap();
+    let ex = s0.x, ey = s0.y;
+    for (const d of route.slice(0, i)) { ex += D[d][0]; ey += D[d][1]; }
+    if ((s.x !== ex || s.y !== ey) && !s.busy && !s.dialog && tries < 6) return goTo(x, y, tries + 1);
   }
 }
 /** 一直讀對話、等過場，直到 pred 成立而且地圖空下來（中場、山頂這種一長串的劇情） */

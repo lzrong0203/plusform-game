@@ -305,3 +305,60 @@ describe('v1.0 結局的存檔與重跑', () => {
     expect(load(st)?.pending).toBeUndefined();
   });
 });
+
+describe('v1.1 零用錢：把風吹走的東西還給鄰居', () => {
+  const ITEMS = [
+    ['hat', 'village_road', 'uncle', 150],
+    ['sign', 'bamboo_path', 'shop_village', 200],
+    ['lantern', 'temple_square', 'keeper', 150],
+    ['basket', 'mountain_tea', 'tea_granny', 150],
+    ['float', 'sea_harbor', 'fisher', 200],
+  ] as const;
+  it('五樣東西都在地上、有圖，主人的腳本先包一層（還東西、提一句），再接原本的對話', () => {
+    for (const [k, map, owner] of ITEMS) {
+      const m = MAPS[map];
+      const pk = (m.pickups ?? []).find((p) => p.id === `lost_${k}`);
+      expect(pk?.art, `${k} 有圖`).toBe(`prop_${k}`);
+      const wrapped = [...(m.npcs ?? []).map((n) => n.script), ...(m.interactions ?? []).map((i) => i.script)];
+      const ownerMap = Object.values(MAPS).find((mm) => [...(mm.npcs ?? []).map((n) => n.script), ...(mm.interactions ?? []).map((i) => i.script)].includes(`lost_${k}_owner`));
+      expect(ownerMap, `${k} 的主人在某張地圖上`).toBeTruthy();
+      expect(wrapped.includes(owner), `${owner} 不再直接掛在地圖上`).toBe(false);
+      expect(data().scripts[`lost_${k}_return`].some((st) => 'next' in st && st.next === owner), `${k} 還完接 ${owner}`).toBe(true);
+    }
+  });
+  it('還沒撿到：主人提一次就好；撿到以後還東西、拿零用錢，只拿一次', async () => {
+    for (const [k, , , money] of ITEMS) {
+      const { g, host, log } = fakeHost();
+      host.choose = async () => null;
+      const m0 = g.money;
+      await runScript(`lost_${k}_owner`, host);
+      const hint = data().scripts[`lost_${k}_hint`].find((st) => 'say' in st) as { say: string[] };
+      expect(log, `${k}：第一次講話有提`).toContain(hint.say[0]);
+      log.length = 0;
+      await runScript(`lost_${k}_owner`, host);
+      expect(log, `${k}：第二次不再提`).not.toContain(hint.say[0]);
+      expect(g.money).toBe(m0);
+      await runScript(`lost_${k}_get`, host);
+      expect(g.flags[`lost_${k}`]).toBe(true);
+      await runScript(`lost_${k}_owner`, host);
+      expect(g.money, `${k}：拿到 ${money} 元`).toBe(m0 + money);
+      expect(g.flags[`lost_${k}_back`]).toBe(true);
+      await runScript(`lost_${k}_owner`, host);
+      expect(g.money, `${k}：只拿一次`).toBe(m0 + money);
+    }
+  });
+  it('整場的錢：開局＋阿明兩場＋五樣東西 = 1800；第二天柑仔店賣好紙傘', () => {
+    const g = newGame(MAPS[START_MAP], makeRng(1));
+    const trainers = [...data().trainers.values()].reduce((a, t) => a + (t.money ?? 0), 0);
+    expect(g.money + trainers + ITEMS.reduce((a, [, , , m]) => a + m, 0)).toBe(1800);
+    const shop2 = data().scripts.shop_day2.find((st) => 'shop' in st) as { shop: string[] };
+    expect(shop2.shop).toContain('good_umbrella');
+    const shop1 = data().scripts.shop_d1.find((st) => 'shop' in st) as { shop: string[] };
+    expect(shop1.shop, '第一天還沒賣').not.toContain('good_umbrella');
+  });
+  it('柑仔店的木牌還回去才掛', () => {
+    const p = (MAPS.village_road.props ?? []).find((q) => q.kind === 'sign');
+    expect(p?.flag).toBe('lost_sign_back');
+    expect(p?.text).toBe('營業中');
+  });
+});

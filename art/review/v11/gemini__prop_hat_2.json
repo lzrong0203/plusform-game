@@ -1,0 +1,53 @@
+{
+ "source": "gemini",
+ "file": "v11/props/gemini/prop_hat_2.png",
+ "asset": "prop",
+ "style": "prop",
+ "body": "prop_hat",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v11/props/gemini/prop_hat_2.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2048,
+    2048
+   ],
+   "bg_dev": 0.7,
+   "fg_frac": 0.284,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 5,
+  "style_fit": 5,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "繫帶下垂弧度略顯懸空，未完全呈現斗笠倒臥地面時的重力貼地感"
+  ],
+  "verdict": "keep",
+  "one_line": "手繪水彩與鉛筆筆觸極佳，台灣鄉村意象鮮明且去背乾淨，微調陰影後可直接置入地圖。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 3,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "帽底露出大半，藍布帶懸成大弧，斗笠像吊在空中。",
+   "帽面亮部偏暖偏黃，與稻田偏灰的陰天光色有落差。",
+   "竹編線條細密，縮到三分之二格寬時難以辨認。"
+  ],
+  "verdict": "maybe",
+  "one_line": "斗笠的尖頂和褪色藍布帶容易辨認，讓布帶攤向一側會更有剛滾落田埂的感覺。"
+ }
+}

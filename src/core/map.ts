@@ -54,6 +54,8 @@ export interface MapDef {
   pickups?: Pickup[];
   /** 旗標設了才畫的東西（程式畫，v0.5 颱風倒數：窗戶釘木板、長椅綁繩子）。x、y、w、h 是格子，可以有小數 */
   props?: Prop[];
+  /** 會擋住人物的高東西（v1.1：電線桿、樹冠），從地圖原圖切出來（tools/make_occluders.py 產生，不要手改） */
+  occluders?: Occluder[];
   /** 擋路的東西（v0.5 地圖上幫忙）：旗標還沒設就擋住、對著按 A 跑 script；設了就不擋（畫成清掉以後的樣子） */
   obstacles?: Obstacle[];
   /** 自己一直響的鐘（v0.5 漁港的警鐘）：每 every 毫秒響一次、頭上冒「噹」；until 那個旗標設了就不響 */
@@ -65,9 +67,10 @@ export interface MapDef {
   gusts?: { lane: [number, number, number, number]; every: number; warn: number; push: number; from?: string; until?: string };
 }
 
-/** planks 窗戶釘木板、rope 長椅綁繩子（v0.5）；kite 廟口榕樹上接回去的風箏線，線的另一頭是風吹仔（v1.0） */
-export const PROP_KINDS = ['planks', 'rope', 'kite'] as const;
-export interface Prop { flag: string; kind: (typeof PROP_KINDS)[number]; x: number; y: number; w: number; h: number }
+/** planks 窗戶釘木板、rope 長椅綁繩子（v0.5）；kite 廟口榕樹上接回去的風箏線，線的另一頭是風吹仔（v1.0）；
+ * sign 柑仔店門口掛回去的木牌，字是程式寫的（v1.1，art 是木牌的圖、text 是牌子上的字） */
+export const PROP_KINDS = ['planks', 'rope', 'kite', 'sign'] as const;
+export interface Prop { flag: string; kind: (typeof PROP_KINDS)[number]; x: number; y: number; w: number; h: number; art?: string; text?: string }
 
 export const OBSTACLE_KINDS = ['rockfall', 'spring', 'pole'] as const;
 export type ObstacleKind = (typeof OBSTACLE_KINDS)[number];
@@ -95,11 +98,25 @@ export function encounterTable(m: MapDef, flags: Record<string, boolean>, x?: nu
   return (m.encounters?.table ?? []).filter((e) => (!e.flag || flags[e.flag]) && (!e.tile || here === undefined || e.tile === here));
 }
 
+/**
+ * v1.1 前景（Steve 12/05：主角站在電線桿上、貼在大樹上）。地圖是一整張畫，這塊是從原圖切出來的電線桿、樹冠。
+ * x、y、w、h 是切下來那塊的範圍（格子，可以有小數）；base 是物件的腳那條線：人物的腳在這條線上面（在物件後面）時，
+ * 被這塊蓋到的部分不畫。
+ */
+export interface Occluder { art: string; x: number; y: number; w: number; h: number; base: number }
+
+/** 人物（左右 left–right、頭頂 top、腳 foot，都是格子單位）被哪幾塊前景蓋住：人在物件後面、範圍又重疊的 */
+export function occludersCovering(m: MapDef, left: number, right: number, top: number, foot: number): Occluder[] {
+  return (m.occluders ?? []).filter((o) => foot < o.base && right > o.x && left < o.x + o.w && foot > o.y && top < o.y + o.h);
+}
+
 export interface Pickup {
   id: string;
   x: number;
   y: number;
   script: string;
+  /** 畫哪張圖（v1.1 被風吹走的東西：斗笠、木牌…）；沒寫就是作業紙。撿完 id 那個旗標設了就從地上拿走 */
+  art?: string;
 }
 
 export interface Decal {
@@ -162,10 +179,17 @@ export function validateMap(m: MapDef): string[] {
   }
   for (const p of m.pickups ?? []) {
     if (!isWalkable(m, p.x, p.y)) errs.push(`${m.id}：撿東西的地方 (${p.x},${p.y}) 不能走`);
+    if (interactionAt(m, p.x, p.y)) errs.push(`${m.id}：撿東西的地方 (${p.x},${p.y}) 跟互動點疊在一起`);
   }
   for (const p of m.props ?? []) {
     if (!PROP_KINDS.includes(p.kind)) errs.push(`${m.id}：不認得的 prop「${p.kind}」`);
     if (p.x < 0 || p.y < 0 || p.x + p.w > m.width || p.y + p.h > m.height) errs.push(`${m.id}：prop（${p.kind}）超出地圖`);
+    if (p.kind === 'sign' && (!p.art || !p.text)) errs.push(`${m.id}：木牌（${p.flag}）要有 art 和 text`);
+  }
+  for (const o of m.occluders ?? []) {
+    if (!o.art) errs.push(`${m.id}：前景沒有圖`);
+    if (o.x < 0 || o.y < 0 || o.x + o.w > m.width || o.y + o.h > m.height) errs.push(`${m.id}：前景 ${o.art} 超出地圖`);
+    if (!(o.base > o.y && o.base <= o.y + o.h + 1)) errs.push(`${m.id}：前景 ${o.art} 的 base ${o.base} 不在圖的範圍裡`);
   }
   for (const d of m.decals ?? []) {
     if (!inBounds(m, d.x, d.y)) errs.push(`${m.id}：地上的字 (${d.x},${d.y}) 在地圖外`);

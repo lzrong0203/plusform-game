@@ -85,17 +85,17 @@
   "~~~~~~~~~~~~CCCCCCXXXXXX==~~~T",
   "~~~~~~~~~~~~CCCCCCwwwwwX==~~~T",
   "~~BB~~~BBB~~CCCCCCwwXwwX==~~~T",
-  "T===========.CCCCCwwwwwX==~~~T",
-  "T.HHHHHH.....C,,,CwwwwwX==~~~T",
-  "T.HHHHHH.....C,,,C.....X==~~~T",
-  "T.HHHHHH.....C,,,C.....X==~~~T",
-  "T.HHDHHH.....C,,,C.....X==~~~T",
+  "T===========CCCCCCwwwwwX==~~~T",
+  "T.HHHHHH....C,,,,CwwwwwX==~~~T",
+  "T.HHHHHH....C,,,,C.....X==~~~T",
+  "T.HHHHHH....C,,,,C.....X==~~~T",
+  "T.HHDHHH....C,,,,C.....X==~~~T",
   "T............=============FFFT",
-  "T............=============FFFT",
-  "T............CCCCC........FFFT",
-  "T............CCCCC...........T",
-  "TVVV.........CCCCC...........T",
-  "T............CCCCC...........T",
+  "T...........CCCCCC========FFFT",
+  "T...........CCCCCC........FFFT",
+  "T...........CCCCCC...........T",
+  "TVVV........CCCCCC...........T",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
   "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
  ],
  "spawn": {
@@ -151,7 +151,7 @@
    "x": 5,
    "y": 8,
    "facing": "up",
-   "script": "fisher"
+   "script": "lost_float_owner"
   }
  ],
  "interactions": [
@@ -233,5 +233,48 @@
   "map": "map_sea_harbor",
   "battlebg": "battlebg_sea_harbor"
  },
- "bgm": "bgm_sea"
+ "bgm": "bgm_sea",
+ "pickups": [
+  {
+   "id": "lost_float",
+   "x": 23,
+   "y": 17,
+   "script": "lost_float_get",
+   "art": "prop_float"
+  }
+ ],
+ "occluders": [
+  {
+   "art": "occ_sea_harbor_casuarina_top",
+   "x": 12.0,
+   "y": 4.1042,
+   "w": 6.0,
+   "h": 4.8958,
+   "base": 8.6
+  },
+  {
+   "art": "occ_sea_harbor_casuarina_left",
+   "x": 12.0,
+   "y": 9.0,
+   "w": 1.0,
+   "h": 4.0,
+   "base": 12.3
+  },
+  {
+   "art": "occ_sea_harbor_casuarina_right",
+   "x": 16.0,
+   "y": 9.0,
+   "w": 2.0,
+   "h": 4.0,
+   "base": 12.3
+  },
+  {
+   "art": "occ_sea_harbor_casuarina_bottom",
+   "x": 11.8021,
+   "y": 13.3958,
+   "w": 6.5104,
+   "h": 4.6042,
+   "base": 18.3
+  }
+ ]
 }

@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import game from '../public/assets/game/manifest.json';
 import styletest from '../public/assets/styletest/manifest.json';
+import { MAPS } from '../src/core/world';
 
 // public/assets 底下實際有的檔案（只要路徑，不載入內容）
 const have = new Set(
@@ -25,6 +26,12 @@ describe('素材', () => {
       expect(list.filter((f) => !have.has(f)), '缺的檔案').toEqual([]);
     });
   }
+  it('地圖的前景（v1.1 電線桿、樹冠）都有圖', () => {
+    const keys = new Set(Object.keys((game as { images: Record<string, unknown> }).images));
+    const occ = Object.values(MAPS).flatMap((m) => (m.occluders ?? []).map((o) => o.art));
+    expect(occ.length).toBeGreaterThan(5);
+    expect(occ.filter((k) => !keys.has(k)), '沒有圖的前景').toEqual([]);
+  });
   it('每首配樂都有 opus 和 m4a 兩種', () => {
     for (const [k, v] of Object.entries(game.audio as Record<string, string[]>)) {
       expect(v.some((f) => f.endsWith('.opus')), `${k} 的 opus`).toBe(true);

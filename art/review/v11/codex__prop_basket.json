@@ -1,0 +1,52 @@
+{
+ "source": "codex",
+ "file": "v11/props/codex/prop_basket.png",
+ "asset": "prop",
+ "style": "prop",
+ "body": "prop_basket",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v11/props/codex/prop_basket.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    1254,
+    1254
+   ],
+   "bg_dev": 0.7,
+   "fg_frac": 0.413,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 5,
+  "style_fit": 5,
+  "game_ready": 5,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "手繪水彩質感極佳且完全契合台灣茶簍特徵，視角與純白底去背規格皆完美達標，可直接使用。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 3,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "籃口太朝向觀者，俯視角比地圖低。",
+   "竹篾亮部偏金黃，與地圖柔暗的陰天光線有落差。",
+   "縮到三分之二格寬時，籃內茶葉容易和編紋混在一起。",
+   "白底可見淡淡紙紋，去背時需清理布帶內圈。"
+  ],
+  "verdict": "maybe",
+  "one_line": "紅線布帶和灑出的茶葉讓側翻的採茶籃容易辨認，最需調整的是籃口角度與竹篾亮度。"
+ }
+}

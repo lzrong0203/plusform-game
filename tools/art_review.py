@@ -135,7 +135,7 @@ def main(rnd):
         if rnd == 'styletest': return MEDIA / rnd / 'village_road_guide.png'
         return MEDIA / rnd / (map_json(rec['body'], rnd).stem + '_guide.png')
     jobs = []
-    for src in ('gemini', 'codex', 'diary/gemini', 'diary/codex', 'ill/gemini', 'ill/codex'):
+    for src in ('gemini', 'codex', 'diary/gemini', 'diary/codex', 'ill/gemini', 'ill/codex', 'props/gemini', 'props/codex'):
         for p in sorted((MEDIA / rnd / src).glob('*.png')) if (MEDIA / rnd / src).exists() else []:
             asset, style, body = parse(p.name, rnd)
             if not asset: continue

@@ -1,9 +1,36 @@
 {
-  "_說明": "v1.1 走路動畫的入選圖（tools/process_v11.py 讀這份）。挑選理由在 art/review/v11/picks.md",
-  "hero_front": {"file": "codex/hero_walk_front.png"},
-  "hero_side": {"file": "codex/hero_walk_side.png"},
-  "hero_back": {"file": "codex/hero_walk_back.png"},
-  "cat_front": {"file": "codex/cat_walk_front.png"},
-  "cat_side": {"file": "codex/cat_walk_side.png"},
-  "cat_back": {"file": "codex/cat_walk_back.png"}
+  "_說明": "v1.1 的入選圖：走路動畫（tools/process_v11.py）、零用錢的東西（tools/process_v11.py props）。挑選理由在 art/review/v11/picks.md",
+  "hero_front": {
+    "file": "codex/hero_walk_front.png"
+  },
+  "hero_side": {
+    "file": "codex/hero_walk_side.png"
+  },
+  "hero_back": {
+    "file": "codex/hero_walk_back.png"
+  },
+  "cat_front": {
+    "file": "codex/cat_walk_front.png"
+  },
+  "cat_side": {
+    "file": "codex/cat_walk_side.png"
+  },
+  "cat_back": {
+    "file": "codex/cat_walk_back.png"
+  },
+  "prop_hat": {
+    "file": "props/gemini/prop_hat_2.png"
+  },
+  "prop_sign": {
+    "file": "props/gemini/prop_sign_2.png"
+  },
+  "prop_lantern": {
+    "file": "props/gemini/prop_lantern_2.png"
+  },
+  "prop_basket": {
+    "file": "props/codex/prop_basket.png"
+  },
+  "prop_float": {
+    "file": "props/codex/prop_float.png"
+  }
 }

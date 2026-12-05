@@ -1,0 +1,50 @@
+{
+ "source": "gemini",
+ "file": "v11/props/gemini/prop_lantern_1.png",
+ "asset": "prop",
+ "style": "prop",
+ "body": "prop_lantern",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v11/props/gemini/prop_lantern_1.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2048,
+    2048
+   ],
+   "bg_dev": 0.6,
+   "fg_frac": 0.15,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 5,
+  "style_fit": 5,
+  "game_ready": 5,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "完全符合需求與美術風格，皺褶與水彩筆觸自然，純白底可直接去背置入地圖。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 4,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "燈身中央凹得太深，縮到格寬的三分之二時，圓燈籠容易看成布袋。",
+   "燈紙亮面偏鮮紅，與地圖灰柔的陰天光色有落差。"
+  ],
+  "verdict": "maybe",
+  "one_line": "深木色端蓋和金流蘇讓廟口燈籠好辨認，修圓燈身輪廓、稍微調灰紅色，就更適合放進地圖。"
+ }
+}

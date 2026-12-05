@@ -63,7 +63,7 @@
   "TTTTTTTTTTTTTTTTTTTTTTTTTTT",
   "TT.HHHHHH..TTTTT...HHHHHHTT",
   "T..HHHHHH..TTTTT...HHHHHH.T",
-  "T..HHHHHH..TTTTT...HHHHHH.T",
+  "T..HHHHHH.TTTTTTT..HHHHHH.T",
   "T..HHHHHH...bTb....HHHHHH.T",
   "T..HHHDHHS.........HHHHDH.T",
   "===========================",
@@ -105,7 +105,7 @@
   {
    "x": 6,
    "y": 5,
-   "script": "shop_village",
+   "script": "lost_sign_owner",
    "hint": true,
    "verb": "買東西",
    "hintRange": 4
@@ -173,7 +173,7 @@
    "x": 13,
    "y": 5,
    "facing": "down",
-   "script": "uncle"
+   "script": "lost_hat_owner"
   }
  ],
  "bgm": "bgm_village",
@@ -183,6 +183,13 @@
    "x": 18,
    "y": 9,
    "script": "page1_get"
+  },
+  {
+   "id": "lost_hat",
+   "x": 1,
+   "y": 12,
+   "script": "lost_hat_get",
+   "art": "prop_hat"
   }
  ],
  "props": [
@@ -217,6 +224,50 @@
    "y": 5.14,
    "w": 0.82,
    "h": 0.5
+  },
+  {
+   "flag": "lost_sign_back",
+   "kind": "sign",
+   "x": 7.1,
+   "y": 4.05,
+   "w": 0.9,
+   "h": 0.75,
+   "art": "prop_sign",
+   "text": "營業中"
+  }
+ ],
+ "occluders": [
+  {
+   "art": "occ_village_road_pole_left",
+   "x": 2.0,
+   "y": 6.1042,
+   "w": 1.0,
+   "h": 2.8958,
+   "base": 8.8
+  },
+  {
+   "art": "occ_village_road_pole_right",
+   "x": 17.0,
+   "y": 6.1042,
+   "w": 1.0,
+   "h": 2.8958,
+   "base": 8.8
+  },
+  {
+   "art": "occ_village_road_banyan",
+   "x": 10.0,
+   "y": 0.0312,
+   "w": 7.0,
+   "h": 4.9688,
+   "base": 4.85
+  },
+  {
+   "art": "occ_village_road_bush_right",
+   "x": 22.0,
+   "y": 7.8333,
+   "w": 1.0,
+   "h": 1.1667,
+   "base": 8.9
   }
  ]
 }

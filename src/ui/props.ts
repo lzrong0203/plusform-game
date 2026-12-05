@@ -5,9 +5,21 @@ import { reducedMotion } from '../input';
 /** 旗標設了才畫的小東西（v0.5 第二天颱風倒數）。畫在地圖上、人物後面（depth 0.5），程式畫，不是新的生成圖。 */
 const WOOD = 0xa9784a, WOOD_DARK = 0x6e4a2c, LINE = 0x3d2a1a, NAIL = 0x2b2b2b, ROPE = 0xd8bf86, ROPE_DARK = 0x8a7040;
 
-export function drawProp(scene: Phaser.Scene, p: Prop, T: number, kiteKey?: string): Phaser.GameObjects.GameObject {
-  const g = scene.add.graphics().setDepth(0.5);
+export function drawProp(scene: Phaser.Scene, p: Prop, T: number, kiteKey?: string, artKey?: string, font?: Phaser.Types.GameObjects.Text.TextStyle): Phaser.GameObjects.GameObject {
   const x = p.x * T, y = p.y * T, w = p.w * T, h = p.h * T;
+  if (p.kind === 'sign') {
+    // 木牌掛回柑仔店門口：圖是空白木牌，字用遊戲字型寫（不讓生圖畫字）；風一吹輕輕晃
+    const c = scene.add.container(x + w / 2, y).setDepth(y + h);
+    if (artKey && scene.textures.exists(artKey)) {
+      const img = scene.add.image(0, 0, artKey).setOrigin(0.5, 0);
+      img.setScale(Math.min(w / img.width, h / img.height));
+      c.add(img);
+      if (p.text) c.add(scene.add.text(0, img.displayHeight * 0.56, p.text, { ...font, fontSize: `${Math.round(img.displayHeight * 0.3)}px`, color: '#5a2e14' }).setOrigin(0.5).setResolution(3));
+    }
+    if (!reducedMotion()) scene.tweens.add({ targets: c, angle: 3, duration: 1300, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    return c;
+  }
+  const g = scene.add.graphics().setDepth(0.5);
   if (p.kind === 'kite') {
     // 樹枝（右下角）綁著線，線往左上飄，另一頭是風吹仔，跟著風晃（畫在樹上面）
     g.setDepth(99000);

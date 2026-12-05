@@ -1389,3 +1389,45 @@ for (const reduced of [false, true]) {
     expect(s.x).toBeGreaterThan(9);
   });
 }
+
+// v1.1：前景（Steve 12/05 截圖：主角站在電線桿上、貼在大樹上）
+test('前景：走到電線桿北邊被電線桿擋住，走回前面就不擋；大榕樹旁邊被樹冠擋住', async ({ page }) => {
+  await newGame(page, 4);
+  const behind = async () => ((await snap(page)) as unknown as { heroBehind: string | null }).heroBehind;
+  await warp(page, 'village_road', 1, 7);
+  await expect.poll(behind).toBe(null);
+  await walk(page, 'right'); // (2,7)：電線桿在第 8 列，主角在它北邊
+  await waitFree(page);
+  await expect.poll(behind).toBe('occ_village_road_pole_left');
+  await walk(page, 'left');
+  await walk(page, 'down'); // (1,8)：跟電線桿同一列，在前面
+  await waitFree(page);
+  await expect.poll(behind).toBe(null);
+  await warp(page, 'village_road', 10, 2);
+  await expect.poll(behind).toBe('occ_village_road_banyan');
+});
+
+// v1.1：零用錢（Steve 12/05「那金錢系統呢？」）：把風吹走的東西撿回來還給鄰居
+test('零用錢：撿到阿伯的斗笠、還給阿伯拿 150 元，只拿一次', async ({ page }) => {
+  await newGame(page, 4);
+  await pf(page, 'flag', 'introSeen');
+  await warp(page, 'village_road', 2, 12);
+  await walk(page, 'left'); // (1,12) 田埂最左邊的斗笠
+  await clearDialog(page); // 「撿到一頂斗笠，帶子上用麥克筆寫著『阿伯』。」說完才記下撿到了
+  await waitFree(page);
+  expect((await game(page)).flags.lost_hat).toBe(true);
+  const money0 = (await game(page)).money;
+  await goTo(page, 13, 6);
+  await walk(page, 'up'); // 阿伯在 (13,5)：撞到就轉向他
+  await tap(page, 'confirm');
+  await clearDialog(page);
+  await waitFree(page);
+  let g = await game(page);
+  expect(g.flags.lost_hat_back).toBe(true);
+  expect(g.money - money0, '還斗笠拿到 150 元').toBe(150);
+  await tap(page, 'confirm'); // 再跟阿伯說一次話：不會再給
+  await clearDialog(page);
+  await waitFree(page);
+  g = await game(page);
+  expect(g.money - money0, '只給一次').toBe(150);
+});

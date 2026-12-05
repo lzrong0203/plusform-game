@@ -1,0 +1,51 @@
+{
+ "source": "gemini",
+ "file": "v11/props/gemini/prop_hat_1.png",
+ "asset": "prop",
+ "style": "prop",
+ "body": "prop_hat",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v11/props/gemini/prop_hat_1.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2048,
+    2048
+   ],
+   "bg_dev": 0.0,
+   "fg_frac": 0.197,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 5,
+  "style_fit": 5,
+  "game_ready": 5,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "水彩手繪質感與地圖風格完美契合，斗笠與藍色繫帶的傾倒姿態非常生動自然。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 3,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "帽口大幅朝向鏡頭，帽尖輪廓不明顯，縮到三分之二格寬時容易看成竹篩。",
+   "竹編細線密集，縮小後會糊成一片。",
+   "帽沿的淡金色亮部比地圖的陰天光線更亮、更暖。"
+  ],
+  "verdict": "maybe",
+  "one_line": "褪色藍布帶襯出舊斗笠的味道，若讓帽尖露出帽沿，玩家在田埂上會更容易一眼認出它。"
+ }
+}

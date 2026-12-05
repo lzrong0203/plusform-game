@@ -67,12 +67,16 @@ function sparkleTexture(scene: Phaser.Scene) {
  * 地上一張還沒撿的作業：放在格子中間，輕輕飄；下面有一圈光、偶爾閃一下（盲測 v0.2.1：紙太小、沒提示，容易錯過）。
  * 減少動態時不飄、不閃，光暈還在。光暈和星星跟著紙顯示／消失。
  */
-export function makePaper(scene: Phaser.Scene, x: number, y: number) {
-  const s = scene.add.image(x, y, paperTexture(scene)).setScale(1 / RES).setDepth(0.6).setAngle(-12);
+/** 地上撿得起來的東西：作業紙，或給了 art（v1.1 被風吹走的斗笠、木牌…）就畫那張圖，寬 size 個設計單位。一樣發光、輕輕晃 */
+export function makePaper(scene: Phaser.Scene, x: number, y: number, art?: string, size = 40) {
+  const item = !!art && scene.textures.exists(art);
+  const s = item ? scene.add.image(x, y, art) : scene.add.image(x, y, paperTexture(scene));
+  if (item) s.setScale(size / Math.max(s.width, s.height)).setDepth(0.6).setAngle(-6);
+  else s.setScale(1 / RES).setDepth(0.6).setAngle(-12);
   const glow = scene.add.image(x, y + 4, glowTexture(scene)).setScale(1 / RES).setDepth(0.55).setAlpha(1);
   const spark = scene.add.image(x + 9, y - 12, sparkleTexture(scene)).setScale(0).setDepth(0.62);
   if (!reducedMotion()) {
-    scene.tweens.add({ targets: s, angle: 10, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    scene.tweens.add({ targets: s, angle: item ? 6 : 10, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     scene.tweens.add({ targets: s, y: y - 3, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     scene.tweens.add({ targets: glow, scale: 1.25 / RES, alpha: 0.6, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     scene.tweens.add({ targets: spark, scale: 1.3 / RES, angle: 45, duration: 300, yoyo: true, repeat: -1, repeatDelay: 1300, ease: 'Sine.out' });
