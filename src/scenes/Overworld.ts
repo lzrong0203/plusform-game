@@ -130,7 +130,7 @@ export class OverworldScene extends Phaser.Scene {
   private stepsSinceSave = 0;
   private mapTex = '';
   /** 地上容易錯過的東西（門、商店）頭上的「…」 */
-  private spotBubbles: { x: number; y: number; range: number; g: Phaser.GameObjects.Graphics }[] = [];
+  private spotBubbles: { x: number; y: number; tiles: [number, number][]; range: number; g: Phaser.GameObjects.Graphics }[] = [];
   private actLabel: string | null = null;
   /** 草叢沙沙響了幾次（測試看的） */
   private rustleCount = 0;
@@ -253,8 +253,17 @@ export class OverworldScene extends Phaser.Scene {
     if (weather.rain) startRain(this, { x0: -80, x1: mw, top: -40, bottom: mh }, new Phaser.Geom.Rectangle(-9999, -9999, 1, 1), 8000, { alpha: weather.rain, quantity: 2, frequency: 14 });
 
     for (const def of m.npcs ?? []) if ((!def.showIf || g.flags[def.showIf]) && !(def.hideIf && check(def.hideIf, g))) this.npcs.push(this.makeNpc(def));
-    this.spotBubbles = (m.interactions ?? []).filter((it) => it.hint)
-      .map((it) => ({ x: it.x, y: it.y, range: it.hintRange ?? 2, g: makeBubble(this, session.theme, it.x * T + T / 2, it.y * T + 6).setDepth(9000) }));
+    // 同一件事佔兩格的（小貨車、燈塔的椅子）合成一個泡泡，放在中間（v1.1.4 截圖：小貨車上冒兩個「…」）
+    const spots: { x: number; y: number; script: string; tiles: [number, number][]; range: number }[] = [];
+    for (const it of (m.interactions ?? []).filter((q) => q.hint)) {
+      const same = spots.find((sp) => sp.script === it.script && sp.tiles.some(([x, y]) => Math.abs(x - it.x) + Math.abs(y - it.y) === 1));
+      if (same) same.tiles.push([it.x, it.y]);
+      else spots.push({ x: it.x, y: it.y, script: it.script ?? `${it.x},${it.y}`, tiles: [[it.x, it.y]], range: it.hintRange ?? 2 });
+    }
+    this.spotBubbles = spots.map((sp) => {
+      const cx = sp.tiles.reduce((a, t) => a + t[0], 0) / sp.tiles.length, top = Math.min(...sp.tiles.map((t) => t[1]));
+      return { x: sp.x, y: sp.y, tiles: sp.tiles, range: sp.range, g: makeBubble(this, session.theme, cx * T + T / 2, top * T + 6).setDepth(9000) };
+    });
     this.hero = this.makeWalker('hero', g.x, g.y, g.facing);
     // 橘貓跟在後面一格（那格不能走就疊在主角腳邊）
     const back = DIRS[g.facing];
@@ -473,11 +482,15 @@ export class OverworldScene extends Phaser.Scene {
       const mode = [...cnt].sort((a, b) => b[1] - a[1])[0][0];
       return chars.map((ch, i) => {
         if (m.legend[ch]?.walk || (cnt.get(ch) ?? 0) >= 3) return i;
-        let best = i;
-        for (let d = 1; d < chars.length && best === i; d++) {
-          if (chars[i - d] === mode) best = i - d; else if (chars[i + d] === mode) best = i + d;
+        // 挑兩邊也是同一種的那格：緊貼著車的那格邊上會沾到車身幾個像素
+        const clean = (j: number) => chars[j] === mode && (chars[j - 1] ?? mode) === mode && (chars[j + 1] ?? mode) === mode;
+        for (const ok of [clean, (j: number) => chars[j] === mode]) {
+          for (let d = 1; d < chars.length; d++) {
+            if (i - d >= 0 && ok(i - d)) return i - d;
+            if (i + d < chars.length && ok(i + d)) return i + d;
+          }
         }
-        return best;
+        return i;
       });
     };
     const tile = (c: CanvasRenderingContext2D, sx: number, sy: number, dx: number, dy: number, flipX: boolean, flipY: boolean) => {
@@ -810,7 +823,7 @@ export class OverworldScene extends Phaser.Scene {
       n.bubble.setPosition(n.sprite.x, n.sprite.y - n.sprite.displayHeight - 2);
       showBubble(this, n.bubble, free && this.talkable(n) && stepsApart(n.x, n.y, hx, hy) <= 2);
     }
-    for (const b of this.spotBubbles) showBubble(this, b.g, free && stepsApart(b.x, b.y, hx, hy) <= b.range);
+    for (const b of this.spotBubbles) showBubble(this, b.g, free && Math.min(...b.tiles.map(([x, y]) => stepsApart(x, y, hx, hy))) <= b.range);
     let verb: string | null = null;
     if (free && !this.hero.moving) {
       const d = DIRS[this.hero.facing];
