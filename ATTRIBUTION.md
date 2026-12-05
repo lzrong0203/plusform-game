@@ -181,6 +181,8 @@ v0.5 盲測 Codex 說程式畫的色塊「太像圖示」，跟水彩地圖落�
 - map_sea_harbor.webp 的色塊暫用版（2026-12-05 上午）：已換成上面 Codex 畫的正式版；配置圖留著當參考（plusform-game-media/art/v05/sea_harbor_guide.png）。
 - 燈塔門口纏在警鐘上的小風、警鐘頭上的「噹～」（2026-12-05）：src/ui/summit.ts、src/scenes/Overworld.ts 用程式畫。
 - 音效 alarm（漁港的警鐘，銅鐘噹兩下）：src/sfx.ts 程式合成。
+- map_mountain_tea、map_sea_harbor 的高草叢調色（2026-12-05，v1.3）：tools/grade_maps.py 從上面的 Codex 原圖重新縮，只把會遇到島獸的草叢格子（名字有「草」的）調亮到樹林和地面的中間、偏黃一點，只動綠色像素、格子邊緣羽化。量測與理由：docs/research/readability/terrain_contrast.py、docs/devlog.md 12/05 傍晚。村子、竹林試過不調。由 Claude 決定（對照圖＋手機尺寸截圖）。
+- 中場電視裡的新聞（台灣輪廓、颱風、標題、跑馬燈）：還是 src/ui/night.ts 用程式畫；外殼從 v1.3 起換成上面 v12 的手繪電視框。
 
 ## 音效（v0.3）
 
