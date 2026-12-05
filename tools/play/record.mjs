@@ -234,7 +234,10 @@ async function fight(plan) {
     if (ph === 'learn') { await wait(800); await tap('cancel'); continue; }
     if (ph === 'done') { await read(900); continue; }
     await wait(700);
+    // 等的這 0.7 秒戰鬥可能已經結束（收服成功、換場景）：回去重新看階段，不要拿地圖的狀態去出招（v1.1.13 錄影在茶米仔那場斷掉）
+    if ((await pf('scene')) !== 'battle') continue;
     const s = await snap();
+    if (!s?.enemy) continue;
     if (s.prompt === '換哪一隻上場？') { // 被打倒：選還能打的（v1.1.7 起遊戲會自己把游標放好；舊版要往下移）
       for (let k = 0; k < 6 && (await snap())?.menuItems?.[(await snap())?.menu ?? 0]?.disabled; k++) await tap('down');
       await tap('confirm'); continue;

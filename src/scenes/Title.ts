@@ -85,7 +85,7 @@ export class TitleScene extends Phaser.Scene {
         startSession(true);
       } else if (saved) startSession(false); // 按下去當下重新讀檔（別的分頁可能存了比較新的進度；網址有 ?new=1 也照讀存檔）
       else startSession(true);
-      this.go();
+      this.go(saved && i === 0);
     };
     this.menu = m;
   }
@@ -103,12 +103,12 @@ export class TitleScene extends Phaser.Scene {
     });
   }
 
-  private go() {
+  private go(resumed = false) {
     this.menu?.destroy();
     this.menu = null;
     this.cameras.main.fadeOut(300, 0, 0, 0);
     // 傳空的資料：不傳的話沿用上次進地圖的資料（例如看完片尾回村子的那次，會再演一次落葉）
-    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('overworld', {}));
+    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('overworld', resumed ? { resumed: true } : {}));
   }
 
   update(_t: number, dt: number) {

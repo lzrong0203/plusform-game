@@ -98,6 +98,17 @@ export class SummitScene {
     await tween(s, { targets: c, scale: 1, duration: 380, ease: 'Back.out' });
   }
 
+  /** 一陣風把小風往阿明那邊吹過去（v1.1.13 盲測 Codex 圖 22～24：第二場輸了才說「讓你先」，下一段卻是他自己衝去罩住；
+   *  他說過「它要是自己飛過來，我就不客氣了」，讓小風先飄過去，他接下來出手才說得通） */
+  async drift(ming: Phaser.GameObjects.Image) {
+    const s = this.scene, w = this.wind;
+    if (!w) return;
+    const x = w.x + (ming.x - w.x) * 0.55, y = w.y + (ming.y - this.T - w.y) * 0.55;
+    if (reducedMotion()) { w.setPosition(x, y).setDepth(y + this.T); return; }
+    sfx(s, 'gust');
+    await tween(s, { targets: w, x, y, duration: 900, ease: 'Sine.inOut', onUpdate: () => w.setDepth(w.y + this.T) });
+  }
+
   /** 阿明衝過去，把打開的好紙傘從上面罩下去；小風在傘下發抖、哭，天上打雷
    *（第一版用收起來的傘，掉下來只是立在小風旁邊，看不出「罩住」） */
   async catch(ming: Phaser.GameObjects.Image) {
