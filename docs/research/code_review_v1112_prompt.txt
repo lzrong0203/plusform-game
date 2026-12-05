@@ -1,0 +1,21 @@
+你是獨立的 code reviewer。這個 repo 是一款瀏覽器 RPG（Phaser 3＋TypeScript＋Vite，資料放 src/data/*.json），大部分玩家用手機橫著玩，很多人用 iPhone。請審查 v1.1.11 到目前工作目錄之間 src/ 和 tools/play/ 的改動：自己跑 `git diff v1.1.11 -- src tools/play` 看差異（有還沒 commit 的改動，也一起看；新檔 src/ambience.ts 用 cat 讀），需要時讀完整檔案。
+
+只找真正的問題，依嚴重程度排序：
+1. 正確性 bug：會讓遊戲卡住、狀態錯亂、存檔壞掉、場景切換後殘留物件或事件沒清掉、Promise 永遠不 resolve、重新進場景重複註冊事件。
+2. 聲音：新加的環境音（Web Audio 節點）會不會一直累積、沒停掉、換場景重複建、靜音沒跟上、iPhone Safari 上 AudioContext 被暫停或重建時出錯。
+3. 手機上的問題：觸控、全螢幕、畫面大小改變（轉向、網址列收起）後版面錯位。
+4. 無障礙：減少動態（prefers-reduced-motion）沒照顧到的動畫、螢幕閱讀器、鍵盤焦點。
+5. 效能：每一格都在做的昂貴工作。
+
+每一條請給：檔案與行號、問題是什麼、在什麼情況下會發生（具體步驟）、建議怎麼改。不確定的標「不確定」並說明要怎麼驗證。不要列風格偏好，不要稱讚。用繁體中文（台灣用語）。不要修改任何檔案。
+
+這一段的改動：
+- src/ambience.ts（新）：風雨的環境音，Web Audio 現場合成（循環噪音＋濾波＋很慢的振盪器帶陣風），四種強度；跨場景接著響、換強度慢慢滑過去，'none' 收掉後停節點；靜音、說話壓小跟著配樂（src/audio.ts 呼叫 ambience.mute／duck）。每次換強度記一筆 amb:<名字> 給錄影用。
+- src/core/weather.ts：ambienceFor(flags, map) 決定地圖上用哪種；src/scenes/Overworld.ts 進地圖時設，Battle.ts 風颱仔那一場設成最大，Title、Credits 設成 none。
+- src/scenes/Battle.ts、src/core/habit.ts：風颱仔那一場敵方的體力條換成「擋風」格（spinBlocks），擋住一陣亮一格並擴散一圈；牌子只寫現在該做什麼。學新招的選單寫新招屬性和威力、改三欄。
+- src/ui/fieldhelp.ts、src/core/script.ts、src/core/data.ts、src/data/scripts.json：腳本 help 步驟多一個 line（島獸冒出來站好以後才講那句）；島獸站位避開阿橘。
+- src/scenes/Overworld.ts：最後一張作業的落點避開阿橘那一格（pageAt）。
+- src/style.css：A 鍵的提示從 A 的左邊（B 的正上方）移到 A 的正上方，右邊對齊 A，小三角指著 A。
+- src/main.ts：測試掛鉤 ambience、ambCheck、ambWav、nearLevel、menuRect。
+- tools/play/record.mjs、tools/play/finish_recording.py：錄影時存環境音 wav，合成時照 amb: 時間接起來（交叉淡化、說話時壓小）。
+特別注意：ambience.set 在 AudioContext 還沒解鎖（suspended）時建節點，解鎖後會不會正常出聲？'none' 之後 3.6 秒內又 set 別的強度，stopTimer 的處理會不會把新的節點停掉或留下兩組？Phaser 的 sound manager 在場景之間是共用的嗎，ctxRef 比對夠不夠？擋風格的 shownBlocked 在戰鬥重新開始時有沒有歸零？help 的 line 在減少動態時有沒有講？

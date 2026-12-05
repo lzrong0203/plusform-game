@@ -19,7 +19,7 @@ export interface ScriptHost {
   /** 程式演的小過場（沒有畫面時跳過） */
   cutscene?(id: string): Promise<void>;
   /** 地圖上幫忙的動畫（沒有畫面時跳過） */
-  help?(kind: string, by: string): Promise<void>;
+  help?(kind: string, by: string, line?: string): Promise<void>;
   /** 問玩家，回傳選了第幾個；取消回傳 null（沒有畫面時選第一個） */
   choose?(question: string, labels: string[]): Promise<number | null>;
   /** 換地圖；腳本跟著結束 */
@@ -80,7 +80,7 @@ export async function runScript(id: string, host: ScriptHost, d: GameData = data
         jump = st.options[i].then;
         break;
       }
-      else if ('help' in st) await host.help?.(st.help, st.by);
+      else if ('help' in st) await host.help?.(st.help, st.by, st.line);
       else if ('goto' in st) { host.goto?.(st.goto, st.x, st.y, st.facing ?? 'down', st.then); return 'goto'; }
       else if ('emote' in st) await host.emote?.(st.emote, st.icon);
       else if ('cutscene' in st) await host.cutscene?.(st.cutscene);

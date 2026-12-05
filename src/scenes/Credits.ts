@@ -1,6 +1,7 @@
 // 片尾（v1.0，docs/design/v10_設計.md 第 6 節）：工作人員名單往上捲。from 'game'：看完回到村子（演榕樹梢那團落葉）；'title'：回標題畫面。
 // 按 A（確認）捲快一點。「減少動態」時不捲，一段一段換。
 import Phaser from 'phaser';
+import { ambience } from '../ambience';
 import { music } from '../audio';
 import { reducedMotion, takePressed } from '../input';
 import { saveGame, session } from '../session';
@@ -111,6 +112,7 @@ export class CreditsScene extends Phaser.Scene {
     this.stopY = H / 2 - (y + eh / 2);
 
     music.play(this, 'bgm_credits');
+    ambience.set(this, 'none');
     this.cameras.main.fadeIn(reducedMotion() ? 0 : 600, 0, 0, 0);
     this.paged = reducedMotion();
     if (this.paged) this.showPage(0);

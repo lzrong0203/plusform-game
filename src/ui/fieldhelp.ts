@@ -36,6 +36,12 @@ export interface HelpCtx {
   monKey: (species: string) => string;
   /** 主角和阿橘出力時頭上冒汗 */
   sweat: () => void;
+  /** 阿橘站的位置：島獸不要站在牠身上（v1.1.12 截圖：土豆仔、風吹仔都躲在阿橘後面，只露出一角） */
+  cat?: { x: number; y: number };
+  /** 這個位置（世界座標）能不能站：不能走的格子（山壁、水）不站（Codex review v1.1.12 第 7 點：換邊換進山壁） */
+  canStand?: (x: number, y: number) => boolean;
+  /** 島獸冒出來、站好以後講一句（講牠在做什麼）；講完才接著幫忙 */
+  say?: () => Promise<unknown>;
 }
 
 const ROCK = [0x8d8a82, 0x9c988f, 0x7b776f, 0xa7a297];
@@ -280,17 +286,31 @@ export async function playRescued(scene: Phaser.Scene, key: string, hero: { x: n
  * 演一次幫忙，演完 v 就是清掉以後的樣子。by：島獸 id，或 hero（主角和阿橘自己來）。
  * 擋路的旗標由腳本接著設（{"flag": ...}），這裡只管畫面。
  */
+/** 減少動態：不演，響一聲直接變成清掉的樣子 */
+async function quiet(scene: Phaser.Scene, v: ObstacleView) {
+  sfx(scene, v.ob.kind === 'rockfall' ? 'rumble' : v.ob.kind === 'spring' ? 'splash' : 'creak');
+  showCleared(v);
+  await wait(scene, 300);
+}
+
 export async function playHelp(scene: Phaser.Scene, v: ObstacleView, by: string, ctx: HelpCtx, T: number): Promise<void> {
   if (reducedMotion()) {
-    sfx(scene, v.ob.kind === 'rockfall' ? 'rumble' : v.ob.kind === 'spring' ? 'splash' : 'creak');
-    showCleared(v);
-    await wait(scene, 300);
-    return;
+    await ctx.say?.();
+    return quiet(scene, v);
   }
   // 島獸站的位置：障礙前面、主角旁邊那一格（站在主角正後面會被擋住：第一版截圖看不到土豆仔）
-  const side = ctx.hero.x <= v.x ? 1 : -1;
+  let side = ctx.hero.x <= v.x ? 1 : -1;
   const below = ctx.hero.y > v.y;
-  const near = below ? { x: ctx.hero.x + side * T, y: ctx.hero.y - T * 0.1 } : { x: v.x - side * (v.w / 2 + T * 0.5), y: v.y };
+  // 主角旁邊：先這一邊、再另一邊、再兩邊往下一格（斜前方）；不站阿橘那格、不站山壁（Codex review v1.1.12 第 7 點）。
+  // 坍方那條路只有兩格寬：左右都不行時站斜前方
+  let near = { x: v.x - side * (v.w / 2 + T * 0.5), y: v.y };
+  if (below) {
+    const catAt = (x: number, y: number) => !!ctx.cat && Math.abs(ctx.cat.x - x) < T * 0.6 && Math.abs(ctx.cat.y - y) < T * 0.6;
+    const spots = [[side, 0], [-side, 0], [-side, 1], [side, 1]].map(([sd, dy]) => ({ sd, x: ctx.hero.x + sd * T, y: ctx.hero.y + dy * T }));
+    const ok = spots.find((p) => !catAt(p.x, p.y) && (ctx.canStand?.(p.x, p.y - T * 0.1) ?? true)) ?? spots[0];
+    side = ok.sd;
+    near = { x: ok.x, y: ok.y - T * 0.1 };
+  }
   if (v.ob.kind === 'rockfall' && v.img) {
     if (by === 'hero') {
       // 主角和阿橘一起推：整堆晃三下才推開
@@ -303,6 +323,8 @@ export async function playHelp(scene: Phaser.Scene, v: ObstacleView, by: string,
       await crumble(scene, v, T);
     } else {
       const mon = await popMon(scene, ctx.monKey(by), ctx.hero, near, T);
+      await ctx.say?.();
+      if (reducedMotion()) { mon.destroy(); return quiet(scene, v); }
       // 跳到石頭堆底下的小洞，鑽進去
       await hop(scene, mon, { x: v.x, y: v.y - T * 0.05 }, 360);
       await tween(scene, { targets: mon, scaleY: 0, y: mon.y + 8, duration: 280, ease: 'Quad.in' });
@@ -325,6 +347,8 @@ export async function playHelp(scene: Phaser.Scene, v: ObstacleView, by: string,
       }
     } else {
       const mon = await popMon(scene, ctx.monKey(by), ctx.hero, near, T);
+      await ctx.say?.();
+      if (reducedMotion()) { mon.destroy(); return quiet(scene, v); }
       // 鑽進石頭堆：壓扁、往下沉
       await tween(scene, { targets: mon, scaleY: 0, y: mon.y + 8, duration: 280, ease: 'Quad.in' });
       sfx(scene, 'rumble');
@@ -357,6 +381,8 @@ export async function playHelp(scene: Phaser.Scene, v: ObstacleView, by: string,
       }
     } else {
       const mon = await popMon(scene, ctx.monKey(by), ctx.hero, near, T);
+      await ctx.say?.();
+      if (reducedMotion()) { mon.destroy(); return quiet(scene, v); }
       // 一滴一滴滴到泉眼，水慢慢冒出來
       const top = { x: mon.x, y: mon.y - mon.displayHeight * 0.7 };
       for (let i = 0; i < 6; i++) {
@@ -396,6 +422,8 @@ export async function playHelp(scene: Phaser.Scene, v: ObstacleView, by: string,
     } else {
       // 風吹仔飛上去，用線把竹竿拉起來
       const mon = await popMon(scene, ctx.monKey(by), ctx.hero, near, T);
+      await ctx.say?.();
+      if (reducedMotion()) { mon.destroy(); return quiet(scene, v); }
       const line = scene.add.graphics().setDepth(9000);
       const tip = () => {
         const a = Phaser.Math.DegToRad(poles.angle);

@@ -1,5 +1,6 @@
 // 標題畫面：插畫＋遊戲名＋「繼續／新遊戲」。新遊戲會蓋掉舊存檔，先問一次。
 import Phaser from 'phaser';
+import { ambience } from '../ambience';
 import { music } from '../audio';
 import { takePressed } from '../input';
 import { hasSave, savedFlags, session, startSession } from '../session';
@@ -58,6 +59,7 @@ export class TitleScene extends Phaser.Scene {
     this.events.once('shutdown', () => document.documentElement.classList.remove('on-title'));
     this.openMenu();
     music.play(this, 'bgm_title');
+    ambience.set(this, 'none');
     music.prefetch(this, 'bgm_village');
     this.events.once('shutdown', () => takePressed());
   }

@@ -90,7 +90,8 @@ export type ScriptStep =
   /** 用程式演的小過場（沒有字）：wind 是開場的怪風把作業吹走 */
   | { cutscene: Cutscene }
   /** 地圖上幫忙（v0.5）：kind 是哪一種障礙；by 是誰來幫：島獸 id，或 hero（主角和阿橘自己來，比較慢） */
-  | { help: ObstacleKind; by: string }
+  /** line：島獸冒出來以後才講的那句（講牠在做什麼，牠要先在畫面上；v1.1.11 盲測 Codex 圖 18） */
+  | { help: ObstacleKind; by: string; line?: string }
   /** 換地圖（坐阿伯的小貨車上山、下山；天黑回阿嬤家）：腳本到這裡結束；then：到了以後接著跑的腳本 */
   | { goto: string; x: number; y: number; facing?: Dir; then?: string }
   /** 問玩家（v0.5，阿伯問要去哪）：choose 是問句（左上角小框裡一直看得到），選了就接著跑那個選項的腳本；按取消就結束 */

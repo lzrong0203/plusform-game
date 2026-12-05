@@ -1,0 +1,227 @@
+// 風雨的環境音：一直在背後響、壓在配樂下面（v1.1.11 盲測 Gemini 963 秒：燈塔頂狂風暴雨，聽起來只有配樂）。
+// 全部用 Web Audio 現場合成，不用錄音檔：
+// - 風：低沉的棕色噪音過帶通濾波，濾波的中心頻率和音量各被一個很慢的波帶著走，一陣大一陣小；風大時再加一點呼嘯
+// - 雨：白噪音只留高頻的「沙」
+// - 在室內：整個再過一道低通，像隔著牆聽
+// 跟配樂一樣跨場景接著響（地圖 → 戰鬥 → 地圖不中斷），換強度時慢慢滑過去。靜音、說話時壓小都跟配樂一起。
+// 錄影沒有聲音：每次換強度記一筆 amb:<名字>（src/audiolog.ts），tools/play/finish_recording.py 照時間合回去。
+
+import Phaser from 'phaser';
+import { logAudio } from './audiolog';
+
+export type AmbienceName = 'none' | 'drizzle' | 'indoor' | 'storm' | 'rain';
+
+interface Preset {
+  /** 風的音量 */
+  wind: number;
+  /** 風大時的呼嘯（高一點、窄一點的那層）音量 */
+  howl: number;
+  /** 雨的音量 */
+  rain: number;
+  /** 整體低通（Hz）：室內低、室外高 */
+  lp: number;
+}
+
+/** 音量是乘在遊戲聲音總輸出上的倍率。量過（12/06，ffmpeg ebur128）：配樂乘 0.45 以後約 -25 LUFS；
+ *  燈塔頂約 -31.5（比配樂小 7 dB，聽得到、不搶配樂）、走回家的大雨約 -34、燈塔裡和漁港細雨約 -35～-37 */
+export const AMBIENCE: Record<Exclude<AmbienceName, 'none'>, Preset> = {
+  // 第二天的漁港：開始飄細雨，風也起來了
+  drizzle: { wind: 0.0816, howl: 0, rain: 0.0179, lp: 7000 },
+  // 燈塔裡：外面的風雨隔著牆，悶悶的；陣風時呼嘯
+  indoor: { wind: 0.153, howl: 0.032, rain: 0.0153, lp: 900 },
+  // 燈塔頂、陽台上送它回去：最大
+  storm: { wind: 0.158, howl: 0.055, rain: 0.0308, lp: 9000 },
+  // 送它回去以後走回家、颱風夜：大雨
+  rain: { wind: 0.0924, howl: 0.0192, rain: 0.0308, lp: 6000 },
+};
+
+/** 換強度滑過去的時間常數（秒） */
+const GLIDE = 0.6;
+const DUCK = 0.5;
+
+interface Graph {
+  out: GainNode;
+  wind: GainNode;
+  howl: GainNode;
+  rain: GainNode;
+  lp: BiquadFilterNode;
+  stoppers: AudioScheduledSourceNode[];
+}
+
+/** 會循環的噪音：多生一小段，頭尾交叉淡化，接縫不會「啪」一聲 */
+function noiseBuffer(c: BaseAudioContext, seconds: number, brown: boolean, seed: number) {
+  const n = Math.floor(c.sampleRate * seconds), m = Math.floor(c.sampleRate * 0.25);
+  const x = new Float32Array(n + m);
+  let s = seed >>> 0, last = 0;
+  for (let i = 0; i < n + m; i++) {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    const w = (s / 4294967296) * 2 - 1;
+    if (brown) { last = (last + 0.02 * w) / 1.02; x[i] = last * 3.5; } else x[i] = w;
+  }
+  const b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = i < m ? x[i] * (i / m) + x[n + i] * (1 - i / m) : x[i];
+  return b;
+}
+
+/** 很慢的波：接到某個參數上，讓它在原本的值附近上下走。phase：晚幾個週期開始（幾個波不要同時到頂） */
+function lfo(c: BaseAudioContext, hz: number, depth: number, target: AudioParam, phase: number, starts: Start[]) {
+  const o = c.createOscillator();
+  o.frequency.value = hz;
+  const g = c.createGain();
+  g.gain.value = depth;
+  o.connect(g).connect(target);
+  starts.push({ node: o, at: phase / hz });
+}
+
+/** 建好以後才一起開始的聲源 */
+interface Start { node: AudioScheduledSourceNode; at: number }
+
+function build(c: BaseAudioContext, dst: AudioNode): Graph {
+  const starts: Start[] = [];
+  const out = c.createGain();
+  out.gain.value = 1;
+  const lp = c.createBiquadFilter();
+  lp.type = 'lowpass'; lp.frequency.value = 9000; lp.Q.value = 0.5;
+  lp.connect(out);
+
+  // 風：棕色噪音 → 帶通（中心 380 Hz 上下 200 走）→ 音量一陣一陣
+  const windSrc = c.createBufferSource();
+  windSrc.buffer = noiseBuffer(c, 7.1, true, 11); windSrc.loop = true;
+  const bp = c.createBiquadFilter();
+  bp.type = 'bandpass'; bp.frequency.value = 380; bp.Q.value = 0.7;
+  lfo(c, 0.071, 200, bp.frequency, 0, starts);
+  // 一陣一陣：風和呼嘯先各自調音量，再一起過這一層（1 上下 0.8，大約差 19 dB；第一版上下 0.55 聽起來幾乎平的）
+  const gust = c.createGain(); gust.gain.value = 1;
+  lfo(c, 0.113, 0.5, gust.gain, 0.3, starts);
+  lfo(c, 0.043, 0.3, gust.gain, 0.7, starts);
+  gust.connect(lp);
+  // 50 Hz 以下手機放不出來，只會吃掉音量：切掉
+  const low = c.createBiquadFilter(); low.type = 'highpass'; low.frequency.value = 90; low.Q.value = 0.5;
+  const wind = c.createGain(); wind.gain.value = 0;
+  windSrc.connect(bp).connect(low).connect(wind).connect(gust);
+  starts.push({ node: windSrc, at: 0 });
+
+  // 呼嘯：白噪音 → 窄帶通（900 Hz 上下 350 走），跟著同一個陣風
+  const howlSrc = c.createBufferSource();
+  howlSrc.buffer = noiseBuffer(c, 5.3, false, 23); howlSrc.loop = true;
+  const hbp = c.createBiquadFilter();
+  hbp.type = 'bandpass'; hbp.frequency.value = 900; hbp.Q.value = 5;
+  lfo(c, 0.091, 350, hbp.frequency, 0.5, starts);
+  const howl = c.createGain(); howl.gain.value = 0;
+  howlSrc.connect(hbp).connect(howl).connect(gust);
+
+  // 雨：白噪音只留高頻
+  const rainSrc = c.createBufferSource();
+  rainSrc.buffer = noiseBuffer(c, 6.7, false, 37); rainSrc.loop = true;
+  const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1800; hp.Q.value = 0.5;
+  const rlp = c.createBiquadFilter(); rlp.type = 'lowpass'; rlp.frequency.value = 9500; rlp.Q.value = 0.5;
+  const rain = c.createGain(); rain.gain.value = 0;
+  rainSrc.connect(hp).connect(rlp).connect(rain).connect(lp);
+  starts.push({ node: rainSrc, at: 0 }, { node: howlSrc, at: 0 });
+
+  // 全部建好了才接上喇叭、開始響；開到一半失敗就把開了的停掉
+  const stoppers: AudioScheduledSourceNode[] = [];
+  try {
+    for (const st of starts) { st.node.start(c.currentTime + st.at); stoppers.push(st.node); }
+    out.connect(dst);
+  } catch (e) {
+    for (const n of stoppers) { try { n.stop(); } catch { /* 已經停了 */ } }
+    try { out.disconnect(); } catch { /* */ }
+    throw e;
+  }
+  return { out, wind, howl, rain, lp, stoppers };
+}
+
+/** 把某個強度設上去：glide 是滑過去的時間常數（秒），0 就直接設 */
+function apply(c: BaseAudioContext, g: Graph, name: AmbienceName, glide: number) {
+  const p = name === 'none' ? { wind: 0, howl: 0, rain: 0, lp: 9000 } : AMBIENCE[name];
+  const t = c.currentTime;
+  const set = (a: AudioParam, v: number) => { if (glide > 0) { a.cancelScheduledValues(t); a.setTargetAtTime(v, t, glide); } else a.value = v; };
+  set(g.wind.gain, p.wind); set(g.howl.gain, p.howl); set(g.rain.gain, p.rain); set(g.lp.frequency, p.lp);
+}
+
+let graph: Graph | null = null;
+let ctxRef: AudioContext | null = null;
+let current: AmbienceName = 'none';
+let muted = false;
+let ducked = false;
+let stopTimer: ReturnType<typeof setTimeout> | null = null;
+
+/** 停掉一組節點 */
+function drop(g: Graph) {
+  for (const n of g.stoppers) { try { n.stop(); } catch { /* 已經停了 */ } }
+  try { g.out.disconnect(); } catch { /* */ }
+}
+
+function outLevel() { return muted ? 0 : ducked ? DUCK : 1; }
+
+export const ambience = {
+  /** 換強度（同一個就不動）。'none' 慢慢收掉，收完把節點停掉 */
+  set(scene: Phaser.Scene, name: AmbienceName) {
+    const sm = scene.sound as Phaser.Sound.WebAudioSoundManager;
+    const c = (sm as unknown as { context?: AudioContext }).context ?? null;
+    // 同一個強度：同一個 context、節點也還在才略過（context 被換掉時要在新的上面重建；Codex review v1.1.12 第 3 點）
+    if (name === current && (name === 'none' || !c || (graph && ctxRef === c))) return;
+    if (name !== current) logAudio(`amb:${name}`, 1);
+    current = name;
+    if (!c) return; // 不支援 Web Audio：安靜
+    if (stopTimer) { clearTimeout(stopTimer); stopTimer = null; }
+    if (graph && ctxRef !== c) { drop(graph); graph = null; }
+    if (name === 'none') {
+      if (graph && ctxRef) {
+        apply(ctxRef, graph, 'none', GLIDE);
+        const g = graph;
+        stopTimer = setTimeout(() => { drop(g); if (graph === g) graph = null; }, GLIDE * 6000);
+      }
+      return;
+    }
+    if (!graph || ctxRef !== c) {
+      const dst = (sm as unknown as { destination?: AudioNode }).destination ?? c.destination;
+      // 建不起來：安靜，下次換強度再試（current 改回 none，同一個強度再叫一次也會重試）
+      try { graph = build(c, dst); ctxRef = c; } catch { graph = null; current = 'none'; return; }
+      graph.out.gain.value = outLevel();
+      apply(c, graph, 'none', 0);
+    }
+    apply(c, graph, name, GLIDE);
+  },
+  get name() { return current; },
+  mute(v: boolean) {
+    muted = v;
+    if (graph && ctxRef) graph.out.gain.setTargetAtTime(outLevel(), ctxRef.currentTime, 0.05);
+  },
+  duck(v: boolean) {
+    ducked = v;
+    if (graph && ctxRef) graph.out.gain.setTargetAtTime(outLevel(), ctxRef.currentTime, 0.1);
+  },
+};
+
+/** 檢查用：離線合成一段，量音量（跟配樂比） */
+export async function measureAmbience(name: Exclude<AmbienceName, 'none'>, seconds = 20) {
+  const rate = 44100;
+  const c = new OfflineAudioContext(1, Math.ceil(rate * seconds), rate);
+  const g = build(c, c.destination);
+  apply(c, g, name, 0);
+  const d = (await c.startRendering()).getChannelData(0);
+  let peak = 0, sum = 0;
+  for (let i = 0; i < d.length; i++) { const v = Math.abs(d[i]); if (v > peak) peak = v; sum += d[i] * d[i]; }
+  return { peak, rms: Math.sqrt(sum / d.length) };
+}
+
+/** 錄影用：離線合成一段（16-bit WAV，base64），finish_recording.py 循環接起來 */
+export async function ambienceWav(name: Exclude<AmbienceName, 'none'>, seconds = 40) {
+  const rate = 48000;
+  const c = new OfflineAudioContext(1, Math.ceil(rate * seconds), rate);
+  const g = build(c, c.destination);
+  apply(c, g, name, 0);
+  const d = (await c.startRendering()).getChannelData(0);
+  const buf = new DataView(new ArrayBuffer(44 + d.length * 2));
+  const str = (o: number, s: string) => { for (let i = 0; i < s.length; i++) buf.setUint8(o + i, s.charCodeAt(i)); };
+  str(0, 'RIFF'); buf.setUint32(4, 36 + d.length * 2, true); str(8, 'WAVE'); str(12, 'fmt ');
+  buf.setUint32(16, 16, true); buf.setUint16(20, 1, true); buf.setUint16(22, 1, true); buf.setUint32(24, rate, true);
+  buf.setUint32(28, rate * 2, true); buf.setUint16(32, 2, true); buf.setUint16(34, 16, true); str(36, 'data'); buf.setUint32(40, d.length * 2, true);
+  for (let i = 0; i < d.length; i++) buf.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i])) * 32767, true);
+  let bin = '';
+  const bytes = new Uint8Array(buf.buffer);
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}

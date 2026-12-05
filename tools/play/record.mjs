@@ -509,11 +509,18 @@ async function finish() {
   await poller;
   await shooter;
   // 用到的音效各合成一個 wav（遊戲的音效是即時合成的，沒有檔案）
-  const used = [...new Set(audio.map((e) => e.k).filter((k) => !k.startsWith('vo_') && !k.startsWith('stop:')))];
+  const used = [...new Set(audio.map((e) => e.k).filter((k) => !k.startsWith('vo_') && !k.startsWith('stop:') && !k.startsWith('amb:')))];
   if (used.length) fs.mkdirSync(path.join(out, 'sfx'), { recursive: true });
   for (const n of used) {
     try { fs.writeFileSync(path.join(out, 'sfx', `${n}.wav`), Buffer.from(await p.evaluate((n) => window.__pf.sfxWav(n), n), 'base64')); }
     catch (e) { errors.push(`sfxWav ${n}: ${e.message}`); }
+  }
+  // 風雨的環境音（v1.1.12）：用到的強度各合成 40 秒，finish_recording.py 循環接起來
+  const amb = [...new Set(audio.map((e) => e.k).filter((k) => k.startsWith('amb:') && k !== 'amb:none').map((k) => k.slice(4)))];
+  if (amb.length) fs.mkdirSync(path.join(out, 'sfx'), { recursive: true });
+  for (const n of amb) {
+    try { fs.writeFileSync(path.join(out, 'sfx', `amb_${n}.wav`), Buffer.from(await p.evaluate((n) => window.__pf.ambWav(n), n), 'base64')); }
+    catch (e) { errors.push(`ambWav ${n}: ${e.message}`); }
   }
   const video = p.video();
   await ctx.close();
