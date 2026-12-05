@@ -90,15 +90,69 @@ export function drawPanel(g: Phaser.GameObjects.Graphics, t: Theme, x: number, y
   g.fillStyle(t.panel, t.panelAlpha);
   g.lineStyle(t.borderWidth, t.border, 1);
   if (t.radius) {
-    g.fillRoundedRect(x, y, w, h, t.radius);
+    if (PLAIN) {
+      g.fillRoundedRect(x, y, w, h, t.radius);
+      paperGrain(g, x, y, w, h, t.radius);
+      g.lineStyle(t.borderWidth, t.border, 1);
+      g.strokeRoundedRect(x, y, w, h, t.radius);
+      return;
+    }
+    // 紙放在畫面上的淡影子，再畫紙、紙質、手畫的框線
+    g.fillStyle(0x2a1d12, 0.16).fillRoundedRect(x + 3, y + 4, w, h, t.radius);
+    g.fillStyle(t.panel, t.panelAlpha).fillRoundedRect(x, y, w, h, t.radius);
     paperGrain(g, x, y, w, h, t.radius);
-    g.lineStyle(t.borderWidth, t.border, 1);
-    g.strokeRoundedRect(x, y, w, h, t.radius);
+    sketchBorder(g, x, y, w, h, t.radius, t.border, t.borderWidth);
   } else {
     g.fillRect(x, y, w, h);
     g.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3);
     g.lineStyle(3, 0x5b6c9a, 1);
     g.strokeRect(x + 6, y + 6, w - 12, h - 12);
+  }
+}
+
+/** ?panel=plain：框線用回一條平平的圓角線（v1.1.10 前的樣子），做前後對照用 */
+const PLAIN = typeof location !== 'undefined' && new URLSearchParams(location.search).get('panel') === 'plain';
+
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+/** 圓角框的路徑，大約每 step 像素一個點（順時針，從左上直邊開始） */
+function roundedPath(x: number, y: number, w: number, h: number, r: number, step: number) {
+  const pts: { x: number; y: number }[] = [];
+  const edge = (x0: number, y0: number, x1: number, y1: number) => {
+    const n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / step));
+    for (let i = 0; i < n; i++) pts.push({ x: x0 + ((x1 - x0) * i) / n, y: y0 + ((y1 - y0) * i) / n });
+  };
+  const arc = (cx: number, cy: number, a0: number) => {
+    for (let i = 0; i < 3; i++) { const a = a0 + (i / 3) * (Math.PI / 2); pts.push({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r }); }
+  };
+  edge(x + r, y, x + w - r, y); arc(x + w - r, y + r, -Math.PI / 2);
+  edge(x + w, y + r, x + w, y + h - r); arc(x + w - r, y + h - r, 0);
+  edge(x + w - r, y + h, x + r, y + h); arc(x + r, y + h - r, Math.PI / 2);
+  edge(x, y + h - r, x, y + r); arc(x + r, y + r, Math.PI);
+  return pts;
+}
+
+/**
+ * 手畫的框線（v1.1.7 盲測 Gemini：對話框、戰鬥選單太基本，像現成的預設介面）：
+ * 照圓角框走，線的位置和粗細慢慢地抖（隨機漫步，不是每段亂跳），再錯開一點描一條細的淡線，像鉛筆描兩次。
+ * 用框的大小當種子，每次重畫都一樣。段數控制在一圈約 150 段：WebGL 每格都要重播圖形指令。
+ */
+function sketchBorder(g: Phaser.GameObjects.Graphics, x: number, y: number, w: number, h: number, r: number, color: number, width: number) {
+  let seed = (Math.round(w) * 2654435761) ^ (Math.round(h) * 40503) ^ 0x5bd1e995;
+  const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+  const pts = roundedPath(x, y, w, h, r, Math.max(10, (2 * (w + h)) / 150));
+  for (const pass of [0, 1]) {
+    let dx = 0, dy = 0, k = 1;
+    const P = pts.map((q) => {
+      dx = clamp(dx * 0.8 + (rnd() - 0.5) * 0.9, -1.4, 1.4);
+      dy = clamp(dy * 0.8 + (rnd() - 0.5) * 0.9, -1.4, 1.4);
+      return pass ? { x: q.x + dx * 1.8 + 1.2, y: q.y + dy * 1.8 + 1 } : { x: q.x + dx, y: q.y + dy };
+    });
+    for (let i = 0; i < P.length; i++) {
+      k = clamp(k + (rnd() - 0.5) * 0.18, 0.7, 1.25);
+      const a = P[i], b = P[(i + 1) % P.length];
+      g.lineStyle(pass ? width * 0.4 : width * k, color, pass ? 0.45 : 1).lineBetween(a.x, a.y, b.x, b.y);
+    }
   }
 }
 

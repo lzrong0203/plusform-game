@@ -1094,6 +1094,9 @@ test.describe('手機橫放（844×390）', () => {
     await expect(page.locator('#dpad')).toBeHidden();
     await expect(page.locator('.ab .b')).toBeHidden();
     await expect(page.locator('#menuBtn'), '右上角「選單」留著：全螢幕、加入主畫面的說明在裡面').toBeVisible();
+    // 載入用的 class 都拿掉了：畫布看得到、按鍵出來了（index.html 一開始帶 booting、prepaint）
+    expect(await page.evaluate(() => document.documentElement.className)).not.toMatch(/booting|prepaint/);
+    expect(await page.locator('#game canvas').evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
     expect(alphaOf(await page.locator('.ab .a').evaluate((el) => getComputedStyle(el).backgroundColor))).toBeLessThan(0.5);
 
     // 標題按 A 開始，A 翻開場對話
