@@ -227,6 +227,13 @@ function exposeTestHooks(game: Phaser.Game) {
         restore(m);
       }
     },
+    /** 隊伍每隻差 1 點經驗就升到 level（測升級學新招） */
+    nearLevel: (level: number) => {
+      for (const m of session.game.party) {
+        if (m.level < level - 1) gainExp(m, expForLevel(level - 1) - m.exp);
+        if (m.level === level - 1) m.exp = expForLevel(level) - 1;
+      }
+    },
     /** 隊伍體力剩 1（測打輸） */
     weaken: () => { for (const m of session.game.party) m.hp = 1; },
     /** 隊伍加一隻（測隊伍選單、換上場、習性用；已經 6 隻就不加） */

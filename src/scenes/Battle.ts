@@ -866,10 +866,13 @@ export class BattleScene extends Phaser.Scene {
   /** 招式滿四個了：問要忘掉哪一招，或不學 */
   private async learnMove(m: Mon, moveId: string) {
     const d = data();
-    const name = d.moves.get(moveId)!.name;
-    await this.dialog.show([`${displayName(m)}想學${name}，可是已經會四招了。`, '要忘掉哪一招？'], 0);
+    const mv = d.moves.get(moveId)!;
+    const name = mv.name;
+    // 新招的屬性和威力：跟選單裡現在四招的寫法一樣，選的時候比得出來（之前選單只列舊的四招）
+    const info = `${d.types.get(mv.type)!.name}　威力 ${mv.power || '—'}`;
+    await this.dialog.show([`${displayName(m)}想學${name}（${info}），可是已經會四招了。`, '要忘掉哪一招？'], 0);
     const pick = await new Promise<number | null>((resolve) => {
-      const items = [...m.moves.map((s) => ({ label: d.moves.get(s.id)!.name, sub: `${d.types.get(d.moves.get(s.id)!.type)!.name}　威力 ${d.moves.get(s.id)!.power || '—'}` })), { label: `不學${name}` }];
+      const items = [...m.moves.map((s) => ({ label: d.moves.get(s.id)!.name, sub: `${d.types.get(d.moves.get(s.id)!.type)!.name}　威力 ${d.moves.get(s.id)!.power || '—'}` })), { label: `不學${name}`, sub: `新招：${info}` }];
       const build = () => {
         const menu = new Menu(this, this.theme, items, this.wideRect(), 2);
         this.setMenu(menu);

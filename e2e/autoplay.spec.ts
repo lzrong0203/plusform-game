@@ -822,6 +822,40 @@ test('招式選單：每一招下面寫打牠很有效／不太有效', async ({
   }
 });
 
+// 招式滿四個又要學新招：選單只列舊的四招，看不到新招多強（12/06 補上）
+test('招式滿了要學新招：寫出新招的屬性和威力，選一招忘掉就學會', async ({ page }) => {
+  await newGame(page, 11);
+  await pf(page, 'nearLevel', 12); // 橘貓 12 級學「一陣風」，這時已經會四招
+  await goTo(page, 12, 8);
+  await pf(page, 'forceEncounter', 'peanut', 3);
+  await stepIntoGrass(page);
+  await waitScene(page, 'battle');
+  let seen = '';
+  for (let t = 0; t < 200; t++) {
+    if ((await pf(page, 'scene')) !== 'battle') throw new Error('沒有跳出學新招的選單');
+    const st = await snap(page);
+    if (st?.phase === 'learn') break;
+    const d = st?.dialog ?? '';
+    if (d.includes('想學')) { seen = d; await tap(page, 'confirm'); continue; } // 這兩句等玩家按 A
+    if (d.includes('要忘掉')) { await tap(page, 'confirm'); continue; }
+    if (st?.phase === 'command') { await tap(page, 'confirm'); await page.waitForTimeout(80); await tap(page, 'confirm'); continue; }
+    if (st?.phase === 'done') { await tap(page, 'confirm'); continue; }
+    await page.waitForTimeout(150);
+  }
+  expect((await snap(page)).phase).toBe('learn');
+  expect(seen, '先講要學的新招多強').toContain('想學一陣風（風　威力 40）');
+  const items = (await snap(page)).menuItems!;
+  expect(items.map((m) => m.label)).toEqual(['撞一下', '瞪你喔', '貓貓拳', '理毛', '不學一陣風']);
+  expect(items[4].sub, '最後一項寫新招').toBe('新招：風　威力 40');
+  expect(items[3].sub, '舊招照樣寫屬性和威力').toBe('平　威力 —');
+  await tap(page, 'down'); await tap(page, 'right'); // 理毛（第二排右邊）
+  await tap(page, 'confirm');
+  await expect.poll(async () => (await snap(page)).dialog ?? '', { timeout: 10000 }).toContain('忘掉了理毛，學會了一陣風');
+  await fightToEnd(page);
+  const moves = ((await pf(page, 'game')) as { party: { moves: { id: string }[] }[] }).party[0].moves.map((m) => m.id);
+  expect(moves).toEqual(['bump', 'glare', 'cat_punch', 'gust']);
+});
+
 // 12/05 v1.1.6 錄影卡住：上場的被打倒、跳出「換哪一隻上場？」，游標停在倒下那隻上，按 A 沒反應
 test('上場的被打倒：游標直接在還能打的那隻上，按 A 就換上去', async ({ page }) => {
   await newGame(page, 11);
