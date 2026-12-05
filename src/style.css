@@ -251,6 +251,10 @@ html.cinema .dpad, html.cinema .menu-btn, html.cinema .ab .b { visibility: hidde
   color: #2a2216;
 }
 .start p { margin: 0; font-size: 15px; opacity: 0.85; max-width: 26em; }
+/* 拿直的：「把手機轉成橫的」在中間，開始鈕放到下面，不要疊在一起（12/05 手機直拿截圖：按鈕壓在字上） */
+@media (orientation: portrait) {
+  html.touch .start { justify-content: flex-end; padding-bottom: 14vh; background: transparent; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
