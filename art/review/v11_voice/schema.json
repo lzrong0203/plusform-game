@@ -1,0 +1,14 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["heard", "character_fit", "natural", "taiwan", "accuracy", "problems", "one_line"],
+  "properties": {
+    "heard": {"type": "string", "description": "實際聽到的逐字內容"},
+    "character_fit": {"type": "integer", "minimum": 1, "maximum": 5},
+    "natural": {"type": "integer", "minimum": 1, "maximum": 5},
+    "taiwan": {"type": "integer", "minimum": 1, "maximum": 5},
+    "accuracy": {"type": "integer", "minimum": 1, "maximum": 5},
+    "problems": {"type": "array", "maxItems": 8, "items": {"type": "string"}},
+    "one_line": {"type": "string"}
+  }
+}

@@ -1,0 +1,1863 @@
+{
+ "qwen/hero_01_t1": {
+  "say": "我的暑假作業！",
+  "ma_tone": null,
+  "method": "qwen",
+  "line": "hero_01",
+  "char": "hero",
+  "take": "t1",
+  "file": "qwen/hero_01_t1.wav",
+  "asr": "我的暑假作业",
+  "cer": 0.0,
+  "err": 0,
+  "ops": [],
+  "dur": 3.12,
+  "speech": 2.86,
+  "cps": 2.1,
+  "type_s": 0.2,
+  "lufs": -18.8,
+  "peak": -5.5,
+  "lead": 0.03,
+  "tail": 0.22,
+  "issues": [],
+  "spk_sim": 0.898,
+  "ref_sim": 0.594
+ },
+ "qwen/hero_01_t2": {
+  "say": "我的暑假作業！",
+  "ma_tone": null,
+  "method": "qwen",
+  "line": "hero_01",
+  "char": "hero",
+  "take": "t2",
+  "file": "qwen/hero_01_t2.wav",
+  "asr": "我的暑假作业",
+  "cer": 0.0,
+  "err": 0,
+  "ops": [],
+  "dur": 1.44,
+  "speech": 1.21,
+  "cps": 4.96,
+  "type_s": 0.2,
+  "lufs": -18.4,
+  "peak": -6.8,
+  "lead": 0.03,
+  "tail": 0.19,
+  "issues": [],
+  "spk_sim": 0.944,
+  "ref_sim": 0.563
+ },
+ "qwen/hero_01_t3": {
+  "say": "我的暑假作業！",
+  "ma_tone": null,
+  "method": "qwen",
+  "line": "hero_01",
+  "char": "hero",
+  "take": "t3",
+  "file": "qwen/hero_01_t3.wav",
+  "asr": "我的暑假作业",
+  "cer": 0.0,
+  "err": 0,
+  "ops": [],
+  "dur": 2.24,
+  "speech": 1.04,
+  "cps": 5.77,
+  "type_s": 0.2,
+  "lufs": -18.3,
+  "peak": -5.8,
+  "lead": 0.04,
+  "tail": 1.15,
+  "issues": [],
+  "spk_sim": 0.895,
+  "ref_sim": 0.565
+ },
+ "qwen/grandma_01_t1": {
+  "say": "哎喲，那是什麼風，怎麼在轉圈圈？",
+  "ma_tone": null,
+  "method": "qwen",
+  "line": "grandma_01",
+  "char": "grandma",
+  "take": "t1",
+  "file": "qwen/grandma_01_t1.wav",
+  "asr": "啊嘻那是什么风怎么再转圈圈",
+  "cer": 0.231,
+  "err": 3,
+  "ops": [
+   [
+    "replace",
+    "哎哟",
+    "啊嘻"
+   ],
+   [
+    "replace",
+    "在",
+    "再"
+   ]
+  ],
+  "dur": 8.96,
+  "speech": 6.42,
+  "cps": 2.02,
+  "type_s": 0.45,
+  "lufs": -20.4,
+  "peak": -8.9,
+  "lead": 1.21,
+  "tail": 1.32,
+  "issues": [],
+  "spk_sim": 0.304,
+  "ref_sim": 0.224
+ },
+ "qwen/grandma_01_t2": {
+  "say": "哎喲，那是什麼風，怎麼在轉圈圈？",
+  "ma_tone": null,
+  "method": "qwen",
+  "line": "grandma_01",
+  "char": "grandma",
+  "take": "t2",
+  "file": "qwen/grandma_01_t2.wav",
+  "asr": "像那是什么风怎么在转圈圈",
+  "cer": 0.154,
+  "err": 2,
+  "ops": [
+   [
+    "replace",
+    "哎哟",
+    "像"
+   ]
+  ],
+  "dur": 6.56,
+  "speech": 6.25,
+  "cps": 2.08,
+  "type_s": 0.45,
+  "lufs": -33.5,
+  "peak": -12.6,
+  "lead": 0.1,
+  "tail": 0.2,
+  "issues": [],
+  "spk_sim": 0.898,
+  "ref_sim": 0.614
+ },
+ "qwen/grandma_01_t3": {
+  "say": "哎喲，那是什麼風，怎麼在轉圈圈？",
+  "ma_tone": null,
+  "method": "qwen",
+  "line": "grandma_01",
+  "char": "grandma",
+  "take": "t3",
+  "file": "qwen/grandma_01_t3.wav",
+  "asr": "屌那是什么风怎么在转圈圈",
+  "cer": 0.154,
+  "err": 2,
+  "ops": [
+   [
+    "replace",
+    "哎哟",
+    "屌"
+   ]
+  ],
+  "dur": 14.24,
+  "speech": 12.27,
+  "cps": 1.06,
+  "type_s": 0.45,
+  "lufs": -35.8,
+  "peak": -18.0,
+  "lead": 0.91,
+  "tail": 1.05,
+  "issues": [],
+  "spk_sim": 0.845,
+  "ref_sim": 0.821
+ },
+ "qwen/grandma_02_t1": {
+  "say": "阿孫，收音機說颱風明天傍晚就到了。",
+  "ma_tone": null,
+  "method": "qwen",
+  "line": "grandma_02",
+  "char": "grandma",
+  "take": "t1",
+  "file": "qwen/grandma_02_t1.wav",
+  "asr": "阿算收音机说老风明天傍晚就到了",
+  "cer": 0.133,
+  "err": 2,
+  "ops": [
+   [
+    "replace",
+    "孙",
+    "算"
+   ],
+   [
+    "replace",
+    "台",
+    "老"
+   ]
+  ],
+  "dur": 7.52,
+  "speech": 4.75,
+  "cps": 3.16,
+  "type_s": 0.48,
+  "lufs": -30.8,
+  "peak": -11.4,
+  "lead": 1.18,
+  "tail": 1.58,
+  "issues": [],
+  "spk_sim": 0.783,
+  "ref_sim": 0.402
+ },
+ "qwen/grandma_02_t2": {
+  "say": "阿孫，收音機說颱風明天傍晚就到了。",
+  "ma_tone": null,
+  "method": "qwen",
+  "line": "grandma_02",
+  "char": "grandma",
+  "take": "t2",
+  "file": "qwen/grandma_02_t2.wav",
+  "asr": "阿选收音机树了峰明天傍晚就到了",
+  "cer": 0.267,
+  "err": 4,
+  "ops": [
+   [
+    "replace",
+    "孙",
+    "选"
+   ],
+   [
+    "replace",
+    "说台风",
+    "树了峰"
+   ]
+  ],
+  "dur": 6.0,
+  "speech": 5.43,
+  "cps": 2.76,
+  "type_s": 0.48,
+  "lufs": -29.8,
+  "peak": -11.8,
+  "lead": 0.25,
+  "tail": 0.31,
+  "issues": [],
+  "spk_sim": 0.831,
+  "ref_sim": 0.657
+ },
+ "qwen/grandma_02_t3": {
+  "say": "阿孫，收音機說颱風明天傍晚就到了。",
+  "ma_tone": null,
+  "method": "qwen",
+  "line": "grandma_02",
+  "char": "grandma",
+  "take": "t3",
+  "file": "qwen/grandma_02_t3.wav",
+  "asr": "阿算收音机说好风明天傍晚就到了",
+  "cer": 0.133,
+  "err": 2,
+  "ops": [
+   [
+    "replace",
+    "孙",
+    "算"
+   ],
+   [
+    "replace",
+    "台",
+    "好"
+   ]
+  ],
+  "dur": 6.16,
+  "speech": 4.55,
+  "cps": 3.3,
+  "type_s": 0.48,
+  "lufs": -30.1,
+  "peak": -10.3,
+  "lead": 0.74,
+  "tail": 0.86,
+  "issues": [],
+  "spk_sim": 0.86,
+  "ref_sim": 0.579
+ },
+ "qwen/grandma_03_t1": {
+  "say": "剛剛那陣怪風，把島上的守護小獸都吹散了。牠們躲在草叢裡會害怕。",
+  "ma_tone": null,
+  "method": "qwen",
+  "line": "grandma_03",
+  "char": "grandma",
+  "take": "t1",
+  "file": "qwen/grandma_03_t1.wav",
+  "asr": "刚刚呢阵怪风把岛上的守护小兽都吹散啊他们躲仔草丛里会害怕",
+  "cer": 0.107,
+  "err": 3,
+  "ops": [
+   [
+    "replace",
+    "那",
+    "呢"
+   ],
+   [
+    "replace",
+    "了",
+    "啊"
+   ],
+   [
+    "replace",
+    "在",
+    "仔"
+   ]
+  ],
+  "dur": 11.36,
+  "speech": 9.47,
+  "cps": 2.96,
+  "type_s": 0.87,
+  "lufs": -36.4,
+  "peak": -14.3,
+  "lead": 1.2,
+  "tail": 0.68,
+  "issues": [],
+  "spk_sim": 0.736,
+  "ref_sim": 0.403
+ },
+ "qwen/grandma_03_t2": {
+  "say": "剛剛那陣怪風，把島上的守護小獸都吹散了。牠們躲在草叢裡會害怕。",
+  "ma_tone": null,
+  "method": "qwen",
+  "line": "grandma_03",
+  "char": "grandma",
+  "take": "t2",
+  "file": "qwen/grandma_03_t2.wav",
+  "asr": "刚刚那阵怪风把岛上的守护小兽都吹散啊他们躲在草丛里会害怕",
+  "cer": 0.036,
+  "err": 1,
+  "ops": [
+   [
+    "replace",
+    "了",
+    "啊"
+   ]
+  ],
+  "dur": 10.96,
+  "speech": 9.73,
+  "cps": 2.88,
+  "type_s": 0.87,
+  "lufs": -28.0,
+  "peak": -7.0,
+  "lead": 0.53,
+  "tail": 0.69,
+  "issues": [],
+  "spk_sim": 0.859,
+  "ref_sim": 0.744
+ },
+ "qwen/grandma_03_t3": {
+  "say": "剛剛那陣怪風，把島上的守護小獸都吹散了。牠們躲在草叢裡會害怕。",
+  "ma_tone": null,
+  "method": "qwen",
+  "line": "grandma_03",
+  "char": "grandma",
+  "take": "t3",
+  "file": "qwen/grandma_03_t3.wav",
+  "asr": "刚刚呢阵怪风把岛上的守护小兽都吹散了他们躲在草丛里会害怕爹话抢讲会害怕",
+  "cer": 0.286,
+  "err": 8,
+  "ops": [
+   [
+    "replace",
+    "那",
+    "呢"
+   ],
+   [
+    "insert",
+    "",
+    "爹话抢讲会害怕"
+   ]
+  ],
+  "dur": 17.84,
+  "speech": 15.67,
+  "cps": 1.79,
+  "type_s": 0.87,
+  "lufs": -28.0,
+  "peak": -9.1,
+  "lead": 1.01,
+  "tail": 1.15,
+  "issues": [],
+  "spk_sim": 0.865,
+  "ref_sim": 0.902
+ },
+ "qwen/grandma_04_t1": {
+  "say": "你跟阿橘去把牠們找回來，作業順便撿回來，好不好？",
+  "ma_tone": null,
+  "method": "qwen",
+  "line": "grandma_04",
+  "char": "grandma",
+  "take": "t1",
+  "file": "qwen/grandma_04_t1.wav",
+  "asr": "你家阿举去把他们找回来作业信便寄回来好不好",
+  "cer": 0.19,
+  "err": 4,
+  "ops": [
+   [
+    "replace",
+    "跟",
+    "家"
+   ],
+   [
+    "replace",
+    "橘",
+    "举"
+   ],
+   [
+    "replace",
+    "顺",
+    "信"
+   ],
+   [
+    "replace",
+    "捡",
+    "寄"
+   ]
+  ],
+  "dur": 5.36,
+  "speech": 4.55,
+  "cps": 4.62,
+  "type_s": 0.67,
+  "lufs": -34.1,
+  "peak": -13.7,
+  "lead": 0.28,
+  "tail": 0.52,
+  "issues": [],
+  "spk_sim": 0.83,
+  "ref_sim": 0.485
+ },
+ "qwen/grandma_04_t2": {
+  "say": "你跟阿橘去把牠們找回來，作業順便撿回來，好不好？",
+  "ma_tone": null,
+  "method": "qwen",
+  "line": "grandma_04",
+  "char": "grandma",
+  "take": "t2",
+  "file": "qwen/grandma_04_t2.wav",
+  "asr": "你跟阿骨去把他们找回来作业顺便倾回来好不好",
+  "cer": 0.095,
+  "err": 2,
+  "ops": [
+   [
+    "replace",
+    "橘",
+    "骨"
+   ],
+   [
+    "replace",
+    "捡",
+    "倾"
+   ]
+  ],
+  "dur": 8.56,
+  "speech": 6.07,
+  "cps": 3.46,
+  "type_s": 0.67,
+  "lufs": -26.2,
+  "peak": -8.7,
+  "lead": 1.02,
+  "tail": 1.46,
+  "issues": [],
+  "spk_sim": 0.86,
+  "ref_sim": 0.749
+ },
+ "qwen/grandma_04_t3": {
+  "say": "你跟阿橘去把牠們找回來，作業順便撿回來，好不好？",
+  "ma_tone": null,
+  "method": "qwen",
+  "line": "grandma_04",
+  "char": "grandma",
+  "take": "t3",
+  "file": "qwen/grandma_04_t3.wav",
+  "asr": "你跟阿掘去把他们找回来作业顺便几回来好不好",
+  "cer": 0.095,
+  "err": 2,
+  "ops": [
+   [
+    "replace",
+    "橘",
+    "掘"
+   ],
+   [
+    "replace",
+    "捡",
+    "几"
+   ]
+  ],
+  "dur": 7.6,
+  "speech": 6.07,
+  "cps": 3.46,
+  "type_s": 0.67,
+  "lufs": -28.3,
+  "peak": -8.1,
+  "lead": 0.91,
+  "tail": 0.61,
+  "issues": [],
+  "spk_sim": 0.926,
+  "ref_sim": 0.687
+ },
+ "qwen/grandma_05_t1": {
+  "say": "有一張飄到左邊去了。累了就回來，阿嬤幫你們補一補。",
+  "ma_tone": {
+   "heard": "啱",
+   "contour": "平",
+   "st": 0.8,
+   "span": [
+    6.35,
+    6.65
+   ]
+  },
+  "method": "qwen",
+  "line": "grandma_05",
+  "char": "grandma",
+  "take": "t1",
+  "file": "qwen/grandma_05_t1.wav",
+  "asr": "有一张飘到左边去了累了就回来阿啱帮你咁补一补",
+  "cer": 0.091,
+  "err": 2,
+  "ops": [
+   [
+    "replace",
+    "嬷",
+    "啱"
+   ],
+   [
+    "replace",
+    "们",
+    "咁"
+   ]
+  ],
+  "dur": 10.0,
+  "speech": 6.89,
+  "cps": 3.19,
+  "type_s": 0.7,
+  "lufs": -29.2,
+  "peak": -13.2,
+  "lead": 0.99,
+  "tail": 2.11,
+  "issues": [],
+  "spk_sim": 0.856,
+  "ref_sim": 0.679
+ },
+ "qwen/grandma_05_t2": {
+  "say": "有一張飄到左邊去了。累了就回來，阿嬤幫你們補一補。",
+  "ma_tone": {
+   "heard": "嬲",
+   "contour": "上升",
+   "st": 2.5,
+   "span": [
+    7.97,
+    8.39
+   ]
+  },
+  "method": "qwen",
+  "line": "grandma_05",
+  "char": "grandma",
+  "take": "t2",
+  "file": "qwen/grandma_05_t2.wav",
+  "asr": "又一张飘到左边去了累了就回来啊阿嬲帮你们补一补",
+  "cer": 0.136,
+  "err": 3,
+  "ops": [
+   [
+    "replace",
+    "有",
+    "又"
+   ],
+   [
+    "insert",
+    "",
+    "啊"
+   ],
+   [
+    "replace",
+    "嬷",
+    "嬲"
+   ]
+  ],
+  "dur": 11.28,
+  "speech": 9.81,
+  "cps": 2.24,
+  "type_s": 0.7,
+  "lufs": -35.6,
+  "peak": -16.3,
+  "lead": 0.82,
+  "tail": 0.64,
+  "issues": [],
+  "spk_sim": 0.938,
+  "ref_sim": 0.792
+ },
+ "qwen/grandma_05_t3": {
+  "say": "有一張飄到左邊去了。累了就回來，阿嬤幫你們補一補。",
+  "ma_tone": {
+   "heard": "欧",
+   "contour": "上升",
+   "st": 2.2,
+   "span": [
+    6.95,
+    7.43
+   ]
+  },
+  "method": "qwen",
+  "line": "grandma_05",
+  "char": "grandma",
+  "take": "t3",
+  "file": "qwen/grandma_05_t3.wav",
+  "asr": "有一张飘到左边去了累了就回来阿欧帮你们补一补",
+  "cer": 0.045,
+  "err": 1,
+  "ops": [
+   [
+    "replace",
+    "嬷",
+    "欧"
+   ]
+  ],
+  "dur": 10.08,
+  "speech": 8.21,
+  "cps": 2.68,
+  "type_s": 0.7,
+  "lufs": -27.3,
+  "peak": -7.4,
+  "lead": 0.99,
+  "tail": 0.87,
+  "issues": [],
+  "spk_sim": 0.866,
+  "ref_sim": 0.517
+ },
+ "qwen/grandma_06_t1": {
+  "say": "累了吧？趁熱吃。",
+  "ma_tone": null,
+  "method": "qwen",
+  "line": "grandma_06",
+  "char": "grandma",
+  "take": "t1",
+  "file": "qwen/grandma_06_t1.wav",
+  "asr": "累了吧亲热戚",
+  "cer": 0.333,
+  "err": 2,
+  "ops": [
+   [
+    "replace",
+    "趁",
+    "亲"
+   ],
+   [
+    "replace",
+    "吃",
+    "戚"
+   ]
+  ],
+  "dur": 5.68,
+  "speech": 3.48,
+  "cps": 1.72,
+  "type_s": 0.22,
+  "lufs": -34.1,
+  "peak": -16.5,
+  "lead": 0.76,
+  "tail": 1.43,
+  "issues": [
+   "辨識最後一字是「戚」不是「吃」"
+  ],
+  "spk_sim": 0.875,
+  "ref_sim": 0.722
+ },
+ "qwen/grandma_06_t2": {
+  "say": "累了吧？趁熱吃。",
+  "ma_tone": null,
+  "method": "qwen",
+  "line": "grandma_06",
+  "char": "grandma",
+  "take": "t2",
+  "file": "qwen/grandma_06_t2.wav",
+  "asr": "累了吧趁热赤",
+  "cer": 0.167,
+  "err": 1,
+  "ops": [
+   [
+    "replace",
+    "吃",
+    "赤"
+   ]
+  ],
+  "dur": 2.96,
+  "speech": 2.36,
+  "cps": 2.54,
+  "type_s": 0.22,
+  "lufs": -31.3,
+  "peak": -11.2,
+  "lead": 0.34,
+  "tail": 0.25,
+  "issues": [
+   "辨識最後一字是「赤」不是「吃」"
+  ],
+  "spk_sim": 0.63,
+  "ref_sim": 0.397
+ },
+ "qwen/grandma_06_t3": {
+  "say": "累了吧？趁熱吃。",
+  "ma_tone": null,
+  "method": "qwen",
+  "line": "grandma_06",
+  "char": "grandma",
+  "take": "t3",
+  "file": "qwen/grandma_06_t3.wav",
+  "asr": "嚟了吧橙意识",
+  "cer": 0.667,
+  "err": 4,
+  "ops": [
+   [
+    "replace",
+    "累",
+    "嚟"
+   ],
+   [
+    "replace",
+    "趁热吃",
+    "橙意识"
+   ]
+  ],
+  "dur": 6.64,
+  "speech": 5.23,
+  "cps": 1.15,
+  "type_s": 0.22,
+  "lufs": -26.7,
+  "peak": -13.9,
+  "lead": 0.26,
+  "tail": 1.14,
+  "issues": [
+   "辨識最後一字是「识」不是「吃」"
+  ],
+  "spk_sim": 0.622,
+  "ref_sim": 0.734
+ },
+ "qwen/grandma_07_t1": {
+  "say": "早點睡。",
+  "ma_tone": null,
+  "method": "qwen",
+  "line": "grandma_07",
+  "char": "grandma",
+  "take": "t1",
+  "file": "qwen/grandma_07_t1.wav",
+  "asr": "早点睡",
+  "cer": 0.0,
+  "err": 0,
+  "ops": [],
+  "dur": 3.04,
+  "speech": 1.79,
+  "cps": 1.68,
+  "type_s": 0.11,
+  "lufs": -29.6,
+  "peak": -12.1,
+  "lead": 0.77,
+  "tail": 0.47,
+  "issues": [],
+  "spk_sim": 0.784,
+  "ref_sim": 0.535
+ },
+ "qwen/grandma_07_t2": {
+  "say": "早點睡。",
+  "ma_tone": null,
+  "method": "qwen",
+  "line": "grandma_07",
+  "char": "grandma",
+  "take": "t2",
+  "file": "qwen/grandma_07_t2.wav",
+  "asr": "早点睡",
+  "cer": 0.0,
+  "err": 0,
+  "ops": [],
+  "dur": 6.0,
+  "speech": 2.42,
+  "cps": 1.24,
+  "type_s": 0.11,
+  "lufs": -28.0,
+  "peak": -14.6,
+  "lead": 0.14,
+  "tail": 3.43,
+  "issues": [],
+  "spk_sim": 0.586,
+  "ref_sim": 0.385
+ },
+ "qwen/grandma_07_t3": {
+  "say": "早點睡。",
+  "ma_tone": null,
+  "method": "qwen",
+  "line": "grandma_07",
+  "char": "grandma",
+  "take": "t3",
+  "file": "qwen/grandma_07_t3.wav",
+  "asr": "早点睡",
+  "cer": 0.0,
+  "err": 0,
+  "ops": [],
+  "dur": 3.44,
+  "speech": 1.51,
+  "cps": 1.99,
+  "type_s": 0.11,
+  "lufs": -30.6,
+  "peak": -18.0,
+  "lead": 0.77,
+  "tail": 1.15,
+  "issues": [],
+  "spk_sim": 0.378,
+  "ref_sim": 0.501
+ },
+ "qwen/radio_01_t1": {
+  "say": "颱風往北偏了，暴風圈擦過北邊的海面。",
+  "ma_tone": null,
+  "method": "qwen",
+  "line": "radio_01",
+  "char": "radio",
+  "take": "t1",
+  "file": "qwen/radio_01_t1.wav",
+  "asr": "逆风往北偏啊暴风圈擦过北边的海面",
+  "cer": 0.125,
+  "err": 2,
+  "ops": [
+   [
+    "replace",
+    "台",
+    "逆"
+   ],
+   [
+    "replace",
+    "了",
+    "啊"
+   ]
+  ],
+  "dur": 6.16,
+  "speech": 4.22,
+  "cps": 3.79,
+  "type_s": 0.5,
+  "lufs": -28.6,
+  "peak": -7.4,
+  "lead": 0.72,
+  "tail": 1.21,
+  "issues": [],
+  "spk_sim": 0.897,
+  "ref_sim": 0.775
+ },
+ "qwen/radio_01_t2": {
+  "say": "颱風往北偏了，暴風圈擦過北邊的海面。",
+  "ma_tone": null,
+  "method": "qwen",
+  "line": "radio_01",
+  "char": "radio",
+  "take": "t2",
+  "file": "qwen/radio_01_t2.wav",
+  "asr": "福风往北边暴风圈擦过北边的海面",
+  "cer": 0.188,
+  "err": 3,
+  "ops": [
+   [
+    "replace",
+    "台",
+    "福"
+   ],
+   [
+    "replace",
+    "偏了",
+    "边"
+   ]
+  ],
+  "dur": 6.16,
+  "speech": 4.46,
+  "cps": 3.59,
+  "type_s": 0.5,
+  "lufs": -33.8,
+  "peak": -13.9,
+  "lead": 0.58,
+  "tail": 1.11,
+  "issues": [],
+  "spk_sim": 0.889,
+  "ref_sim": 0.772
+ },
+ "qwen/radio_01_t3": {
+  "say": "颱風往北偏了，暴風圈擦過北邊的海面。",
+  "ma_tone": null,
+  "method": "qwen",
+  "line": "radio_01",
+  "char": "radio",
+  "take": "t3",
+  "file": "qwen/radio_01_t3.wav",
+  "asr": "掠风往北偏了暴风圈擦过北边的海面",
+  "cer": 0.062,
+  "err": 1,
+  "ops": [
+   [
+    "replace",
+    "台",
+    "掠"
+   ]
+  ],
+  "dur": 5.28,
+  "speech": 4.14,
+  "cps": 3.86,
+  "type_s": 0.5,
+  "lufs": -26.7,
+  "peak": -6.8,
+  "lead": 0.48,
+  "tail": 0.65,
+  "issues": [],
+  "spk_sim": 0.794,
+  "ref_sim": 0.705
+ },
+ "qwen/radio_02_t1": {
+  "say": "外圍環流整夜都會下大雨，請大家不要出門。",
+  "ma_tone": null,
+  "method": "qwen",
+  "line": "radio_02",
+  "char": "radio",
+  "take": "t1",
+  "file": "qwen/radio_02_t1.wav",
+  "asr": "外围环流整夜都会下大雨请大家不要出门",
+  "cer": 0.0,
+  "err": 0,
+  "ops": [],
+  "dur": 4.96,
+  "speech": 4.06,
+  "cps": 4.43,
+  "type_s": 0.56,
+  "lufs": -28.8,
+  "peak": -7.2,
+  "lead": 0.45,
+  "tail": 0.44,
+  "issues": [],
+  "spk_sim": 0.926,
+  "ref_sim": 0.791
+ },
+ "qwen/radio_02_t2": {
+  "say": "外圍環流整夜都會下大雨，請大家不要出門。",
+  "ma_tone": null,
+  "method": "qwen",
+  "line": "radio_02",
+  "char": "radio",
+  "take": "t2",
+  "file": "qwen/radio_02_t2.wav",
+  "asr": "外围环流整夜都会下大雨请大家不要出门",
+  "cer": 0.0,
+  "err": 0,
+  "ops": [],
+  "dur": 4.48,
+  "speech": 3.68,
+  "cps": 4.89,
+  "type_s": 0.56,
+  "lufs": -30.8,
+  "peak": -6.7,
+  "lead": 0.46,
+  "tail": 0.33,
+  "issues": [],
+  "spk_sim": 0.904,
+  "ref_sim": 0.771
+ },
+ "qwen/radio_02_t3": {
+  "say": "外圍環流整夜都會下大雨，請大家不要出門。",
+  "ma_tone": null,
+  "method": "qwen",
+  "line": "radio_02",
+  "char": "radio",
+  "take": "t3",
+  "file": "qwen/radio_02_t3.wav",
+  "asr": "外围环流整夜都会下大雨请大家不要出门",
+  "cer": 0.0,
+  "err": 0,
+  "ops": [],
+  "dur": 5.28,
+  "speech": 4.4,
+  "cps": 4.09,
+  "type_s": 0.56,
+  "lufs": -35.0,
+  "peak": -13.9,
+  "lead": 0.38,
+  "tail": 0.49,
+  "issues": [],
+  "spk_sim": 0.882,
+  "ref_sim": 0.782
+ },
+ "qwen/ming_01_t1": {
+  "say": "我爸剛剛打電話回來，問新聞上那支飛上天的傘，是不是我們的。",
+  "ma_tone": null,
+  "method": "qwen",
+  "line": "ming_01",
+  "char": "ming",
+  "take": "t1",
+  "file": "qwen/ming_01_t1.wav",
+  "asr": "爸刚刚打电话回嚟又问新闻上那支飞上天的咒是不是我问的",
+  "cer": 0.192,
+  "err": 5,
+  "ops": [
+   [
+    "delete",
+    "我",
+    ""
+   ],
+   [
+    "replace",
+    "来",
+    "嚟又"
+   ],
+   [
+    "replace",
+    "伞",
+    "咒"
+   ],
+   [
+    "replace",
+    "们",
+    "问"
+   ]
+  ],
+  "dur": 7.04,
+  "speech": 5.97,
+  "cps": 4.36,
+  "type_s": 0.81,
+  "lufs": -20.2,
+  "peak": -4.1,
+  "lead": 0.49,
+  "tail": 0.57,
+  "issues": [],
+  "spk_sim": 0.775,
+  "ref_sim": 0.567
+ },
+ "qwen/ming_01_t2": {
+  "say": "我爸剛剛打電話回來，問新聞上那支飛上天的傘，是不是我們的。",
+  "ma_tone": null,
+  "method": "qwen",
+  "line": "ming_01",
+  "char": "ming",
+  "take": "t2",
+  "file": "qwen/ming_01_t2.wav",
+  "asr": "爸更刚打电话回礼问新问上呢支飞上天嘅肠是不是我们的",
+  "cer": 0.269,
+  "err": 7,
+  "ops": [
+   [
+    "delete",
+    "我",
+    ""
+   ],
+   [
+    "replace",
+    "刚",
+    "更"
+   ],
+   [
+    "replace",
+    "来",
+    "礼"
+   ],
+   [
+    "replace",
+    "闻",
+    "问"
+   ],
+   [
+    "replace",
+    "那",
+    "呢"
+   ],
+   [
+    "replace",
+    "的伞",
+    "嘅肠"
+   ]
+  ],
+  "dur": 6.72,
+  "speech": 5.85,
+  "cps": 4.44,
+  "type_s": 0.81,
+  "lufs": -20.8,
+  "peak": -5.2,
+  "lead": 0.45,
+  "tail": 0.41,
+  "issues": [],
+  "spk_sim": 0.806,
+  "ref_sim": 0.464
+ },
+ "qwen/ming_01_t3": {
+  "say": "我爸剛剛打電話回來，問新聞上那支飛上天的傘，是不是我們的。",
+  "ma_tone": null,
+  "method": "qwen",
+  "line": "ming_01",
+  "char": "ming",
+  "take": "t3",
+  "file": "qwen/ming_01_t3.wav",
+  "asr": "我怕刚刚打电话回来问新闻上呢支飞上天的杀是不是我们的",
+  "cer": 0.115,
+  "err": 3,
+  "ops": [
+   [
+    "replace",
+    "爸",
+    "怕"
+   ],
+   [
+    "replace",
+    "那",
+    "呢"
+   ],
+   [
+    "replace",
+    "伞",
+    "杀"
+   ]
+  ],
+  "dur": 5.44,
+  "speech": 4.99,
+  "cps": 5.21,
+  "type_s": 0.81,
+  "lufs": -22.8,
+  "peak": -4.5,
+  "lead": 0.12,
+  "tail": 0.32,
+  "issues": [],
+  "spk_sim": 0.604,
+  "ref_sim": 0.222
+ },
+ "gemini/hero_01_t1": {
+  "say": "我的暑假作業！",
+  "ma_tone": null,
+  "method": "gemini",
+  "line": "hero_01",
+  "char": "hero",
+  "take": "t1",
+  "file": "gemini/hero_01_t1.wav",
+  "asr": "我的暑假作业",
+  "cer": 0.0,
+  "err": 0,
+  "ops": [],
+  "dur": 1.98,
+  "speech": 1.7,
+  "cps": 3.53,
+  "type_s": 0.2,
+  "lufs": -11.2,
+  "peak": -1.1,
+  "lead": 0.01,
+  "tail": 0.26,
+  "issues": [
+   "開頭沒有留白，可能被切掉"
+  ],
+  "spk_sim": 0.865
+ },
+ "gemini/hero_01_t2": {
+  "say": "我的暑假作業！",
+  "ma_tone": null,
+  "method": "gemini",
+  "line": "hero_01",
+  "char": "hero",
+  "take": "t2",
+  "file": "gemini/hero_01_t2.wav",
+  "asr": "我的暑假作业",
+  "cer": 0.0,
+  "err": 0,
+  "ops": [],
+  "dur": 2.13,
+  "speech": 1.6,
+  "cps": 3.75,
+  "type_s": 0.2,
+  "lufs": -11.2,
+  "peak": -0.8,
+  "lead": 0.01,
+  "tail": 0.51,
+  "issues": [
+   "開頭沒有留白，可能被切掉"
+  ],
+  "spk_sim": 0.865
+ },
+ "gemini/grandma_01_t1": {
+  "say": "哎喲，那是什麼風，怎麼在轉圈圈？",
+  "ma_tone": null,
+  "method": "gemini",
+  "line": "grandma_01",
+  "char": "grandma",
+  "take": "t1",
+  "file": "gemini/grandma_01_t1.wav",
+  "asr": "哎呦那是什么风怎么在转圈圈",
+  "cer": 0.077,
+  "err": 1,
+  "ops": [
+   [
+    "replace",
+    "哟",
+    "呦"
+   ]
+  ],
+  "dur": 3.86,
+  "speech": 3.59,
+  "cps": 3.62,
+  "type_s": 0.45,
+  "lufs": -14.6,
+  "peak": -1.0,
+  "lead": 0.0,
+  "tail": 0.26,
+  "issues": [
+   "開頭沒有留白，可能被切掉"
+  ],
+  "spk_sim": 0.636
+ },
+ "gemini/grandma_01_t2": {
+  "say": "哎喲，那是什麼風，怎麼在轉圈圈？",
+  "ma_tone": null,
+  "method": "gemini",
+  "line": "grandma_01",
+  "char": "grandma",
+  "take": "t2",
+  "file": "gemini/grandma_01_t2.wav",
+  "asr": "啊哟那是什么风怎么在转圈圈",
+  "cer": 0.077,
+  "err": 1,
+  "ops": [
+   [
+    "replace",
+    "哎",
+    "啊"
+   ]
+  ],
+  "dur": 4.89,
+  "speech": 4.28,
+  "cps": 3.04,
+  "type_s": 0.45,
+  "lufs": -18.2,
+  "peak": -2.3,
+  "lead": 0.01,
+  "tail": 0.59,
+  "issues": [
+   "開頭沒有留白，可能被切掉"
+  ],
+  "spk_sim": 0.716
+ },
+ "gemini/grandma_02_t1": {
+  "say": "阿孫，收音機說颱風明天傍晚就到了。",
+  "ma_tone": null,
+  "method": "gemini",
+  "line": "grandma_02",
+  "char": "grandma",
+  "take": "t1",
+  "file": "gemini/grandma_02_t1.wav",
+  "asr": "啊叔嗯收音机说台风明天傍晚就到了",
+  "cer": 0.2,
+  "err": 3,
+  "ops": [
+   [
+    "replace",
+    "阿孙",
+    "啊叔嗯"
+   ]
+  ],
+  "dur": 6.09,
+  "speech": 5.71,
+  "cps": 2.63,
+  "type_s": 0.48,
+  "lufs": -16.3,
+  "peak": -2.0,
+  "lead": 0.0,
+  "tail": 0.37,
+  "issues": [
+   "開頭沒有留白，可能被切掉"
+  ],
+  "spk_sim": 0.707
+ },
+ "gemini/grandma_02_t2": {
+  "say": "阿孫，收音機說颱風明天傍晚就到了。",
+  "ma_tone": null,
+  "method": "gemini",
+  "line": "grandma_02",
+  "char": "grandma",
+  "take": "t2",
+  "file": "gemini/grandma_02_t2.wav",
+  "asr": "阿孙收音机说台风明天傍晚就到了",
+  "cer": 0.0,
+  "err": 0,
+  "ops": [],
+  "dur": 5.2,
+  "speech": 4.33,
+  "cps": 3.46,
+  "type_s": 0.48,
+  "lufs": -15.6,
+  "peak": -1.8,
+  "lead": 0.0,
+  "tail": 0.86,
+  "issues": [
+   "開頭沒有留白，可能被切掉"
+  ],
+  "spk_sim": 0.805
+ },
+ "gemini/grandma_03_t1": {
+  "say": "剛剛那陣怪風，把島上的守護小獸都吹散了。牠們躲在草叢裡會害怕。",
+  "ma_tone": null,
+  "method": "gemini",
+  "line": "grandma_03",
+  "char": "grandma",
+  "take": "t1",
+  "file": "gemini/grandma_03_t1.wav",
+  "asr": "刚刚那阵怪风哦把岛上的守护小兽都吹散了他们躲在草丛里会害怕",
+  "cer": 0.036,
+  "err": 1,
+  "ops": [
+   [
+    "insert",
+    "",
+    "哦"
+   ]
+  ],
+  "dur": 8.4,
+  "speech": 7.95,
+  "cps": 3.52,
+  "type_s": 0.87,
+  "lufs": -20.9,
+  "peak": -4.7,
+  "lead": 0.0,
+  "tail": 0.44,
+  "issues": [
+   "開頭沒有留白，可能被切掉"
+  ],
+  "spk_sim": 0.772
+ },
+ "gemini/grandma_03_t2": {
+  "say": "剛剛那陣怪風，把島上的守護小獸都吹散了。牠們躲在草叢裡會害怕。",
+  "ma_tone": null,
+  "method": "gemini",
+  "line": "grandma_03",
+  "char": "grandma",
+  "take": "t2",
+  "file": "gemini/grandma_03_t2.wav",
+  "asr": "刚刚那阵怪风哦把岛上的守护小兽都吹散了他们躲在草丛里会害怕",
+  "cer": 0.036,
+  "err": 1,
+  "ops": [
+   [
+    "insert",
+    "",
+    "哦"
+   ]
+  ],
+  "dur": 8.2,
+  "speech": 7.83,
+  "cps": 3.58,
+  "type_s": 0.87,
+  "lufs": -17.4,
+  "peak": -1.5,
+  "lead": 0.0,
+  "tail": 0.36,
+  "issues": [
+   "開頭沒有留白，可能被切掉"
+  ],
+  "spk_sim": 0.824
+ },
+ "gemini/grandma_04_t1": {
+  "say": "你跟阿橘去把牠們找回來，作業順便撿回來，好不好？",
+  "ma_tone": null,
+  "method": "gemini",
+  "line": "grandma_04",
+  "char": "grandma",
+  "take": "t1",
+  "file": "gemini/grandma_04_t1.wav",
+  "asr": "你跟阿朱去把他们找回来周呀顺便捡回来好不好",
+  "cer": 0.143,
+  "err": 3,
+  "ops": [
+   [
+    "replace",
+    "橘",
+    "朱"
+   ],
+   [
+    "replace",
+    "作业",
+    "周呀"
+   ]
+  ],
+  "dur": 5.78,
+  "speech": 5.08,
+  "cps": 4.13,
+  "type_s": 0.67,
+  "lufs": -18.1,
+  "peak": -3.0,
+  "lead": 0.16,
+  "tail": 0.53,
+  "issues": [],
+  "spk_sim": 0.758
+ },
+ "gemini/grandma_04_t2": {
+  "say": "你跟阿橘去把牠們找回來，作業順便撿回來，好不好？",
+  "ma_tone": null,
+  "method": "gemini",
+  "line": "grandma_04",
+  "char": "grandma",
+  "take": "t2",
+  "file": "gemini/grandma_04_t2.wav",
+  "asr": "你跟阿菊去把他们找回来啊作业顺便捡回来好不好",
+  "cer": 0.095,
+  "err": 2,
+  "ops": [
+   [
+    "replace",
+    "橘",
+    "菊"
+   ],
+   [
+    "insert",
+    "",
+    "啊"
+   ]
+  ],
+  "dur": 5.77,
+  "speech": 5.44,
+  "cps": 3.86,
+  "type_s": 0.67,
+  "lufs": -18.2,
+  "peak": -1.4,
+  "lead": 0.0,
+  "tail": 0.32,
+  "issues": [
+   "開頭沒有留白，可能被切掉"
+  ],
+  "spk_sim": 0.812
+ },
+ "gemini/grandma_05_s1": {
+  "say": "有一張飄到左邊去了。累了就回來，阿罵幫你們補一補。",
+  "ma_tone": {
+   "heard": "妈",
+   "contour": "下降",
+   "st": -2.1,
+   "span": [
+    8.81,
+    9.11
+   ]
+  },
+  "method": "gemini",
+  "line": "grandma_05",
+  "char": "grandma",
+  "take": "s1",
+  "file": "gemini/grandma_05_s1.wav",
+  "asr": "哦有一张飘到左边去了累了就回来阿妈帮你们补一补",
+  "cer": 0.045,
+  "err": 1,
+  "ops": [
+   [
+    "insert",
+    "",
+    "哦"
+   ]
+  ],
+  "dur": 10.6,
+  "speech": 10.24,
+  "cps": 2.15,
+  "type_s": 0.7,
+  "lufs": -16.6,
+  "peak": -1.2,
+  "lead": 0.0,
+  "tail": 0.35,
+  "issues": [
+   "開頭沒有留白，可能被切掉"
+  ],
+  "spk_sim": 0.808
+ },
+ "gemini/grandma_05_s2": {
+  "say": "有一張飄到左邊去了。累了就回來，阿罵幫你們補一補。",
+  "ma_tone": {
+   "heard": "妈",
+   "contour": "平",
+   "st": -1.3,
+   "span": [
+    4.55,
+    4.85
+   ]
+  },
+  "method": "gemini",
+  "line": "grandma_05",
+  "char": "grandma",
+  "take": "s2",
+  "file": "gemini/grandma_05_s2.wav",
+  "asr": "有一张哦飘到左边去了累了就回来阿妈帮你们补一补啊",
+  "cer": 0.091,
+  "err": 2,
+  "ops": [
+   [
+    "insert",
+    "",
+    "哦"
+   ],
+   [
+    "insert",
+    "",
+    "啊"
+   ]
+  ],
+  "dur": 7.31,
+  "speech": 7.05,
+  "cps": 3.12,
+  "type_s": 0.7,
+  "lufs": -18.6,
+  "peak": -1.4,
+  "lead": 0.0,
+  "tail": 0.25,
+  "issues": [
+   "開頭沒有留白，可能被切掉",
+   "辨識最後一字是「啊」不是「补」"
+  ],
+  "spk_sim": 0.803
+ },
+ "gemini/grandma_05_t1": {
+  "say": "有一張飄到左邊去了。累了就回來，阿嬤幫你們補一補。",
+  "ma_tone": {
+   "heard": "妈",
+   "contour": "上升",
+   "st": 2.1,
+   "span": [
+    5.51,
+    5.81
+   ]
+  },
+  "method": "gemini",
+  "line": "grandma_05",
+  "char": "grandma",
+  "take": "t1",
+  "file": "gemini/grandma_05_t1.wav",
+  "asr": "有一张飘到左边去了妈累了就回来阿妈帮你们补一补",
+  "cer": 0.045,
+  "err": 1,
+  "ops": [
+   [
+    "insert",
+    "",
+    "嬷"
+   ]
+  ],
+  "dur": 7.27,
+  "speech": 6.87,
+  "cps": 3.2,
+  "type_s": 0.7,
+  "lufs": -18.0,
+  "peak": -1.8,
+  "lead": 0.01,
+  "tail": 0.38,
+  "issues": [
+   "開頭沒有留白，可能被切掉"
+  ],
+  "spk_sim": 0.757
+ },
+ "gemini/grandma_05_t2": {
+  "say": "有一張飄到左邊去了。累了就回來，阿嬤幫你們補一補。",
+  "ma_tone": {
+   "heard": "妈",
+   "contour": "上升",
+   "st": 3.6,
+   "span": [
+    5.15,
+    5.45
+   ]
+  },
+  "method": "gemini",
+  "line": "grandma_05",
+  "char": "grandma",
+  "take": "t2",
+  "file": "gemini/grandma_05_t2.wav",
+  "asr": "哦有一张飘到左边去啦啊累了就回来阿妈帮你们补一补",
+  "cer": 0.136,
+  "err": 3,
+  "ops": [
+   [
+    "insert",
+    "",
+    "哦"
+   ],
+   [
+    "replace",
+    "了",
+    "啦啊"
+   ]
+  ],
+  "dur": 7.19,
+  "speech": 6.52,
+  "cps": 3.37,
+  "type_s": 0.7,
+  "lufs": -16.2,
+  "peak": -1.7,
+  "lead": 0.06,
+  "tail": 0.6,
+  "issues": [],
+  "spk_sim": 0.774
+ },
+ "gemini/grandma_06_t1": {
+  "say": "累了吧？趁熱吃。",
+  "ma_tone": null,
+  "method": "gemini",
+  "line": "grandma_06",
+  "char": "grandma",
+  "take": "t1",
+  "file": "gemini/grandma_06_t1.wav",
+  "asr": "你阿爸趁热吃",
+  "cer": 0.5,
+  "err": 3,
+  "ops": [
+   [
+    "replace",
+    "累了吧",
+    "你阿爸"
+   ]
+  ],
+  "dur": 2.77,
+  "speech": 2.34,
+  "cps": 2.56,
+  "type_s": 0.22,
+  "lufs": -14.6,
+  "peak": -1.6,
+  "lead": 0.01,
+  "tail": 0.41,
+  "issues": [
+   "開頭沒有留白，可能被切掉"
+  ],
+  "spk_sim": 0.793
+ },
+ "gemini/grandma_06_t2": {
+  "say": "累了吧？趁熱吃。",
+  "ma_tone": null,
+  "method": "gemini",
+  "line": "grandma_06",
+  "char": "grandma",
+  "take": "t2",
+  "file": "gemini/grandma_06_t2.wav",
+  "asr": "累了吧蹭热词",
+  "cer": 0.333,
+  "err": 2,
+  "ops": [
+   [
+    "replace",
+    "趁",
+    "蹭"
+   ],
+   [
+    "replace",
+    "吃",
+    "词"
+   ]
+  ],
+  "dur": 3.88,
+  "speech": 3.54,
+  "cps": 1.69,
+  "type_s": 0.22,
+  "lufs": -18.7,
+  "peak": -4.2,
+  "lead": 0.0,
+  "tail": 0.33,
+  "issues": [
+   "開頭沒有留白，可能被切掉",
+   "辨識最後一字是「词」不是「吃」"
+  ],
+  "spk_sim": 0.603
+ },
+ "gemini/grandma_07_t1": {
+  "say": "早點睡。",
+  "ma_tone": null,
+  "method": "gemini",
+  "line": "grandma_07",
+  "char": "grandma",
+  "take": "t1",
+  "file": "gemini/grandma_07_t1.wav",
+  "asr": "早点睡",
+  "cer": 0.0,
+  "err": 0,
+  "ops": [],
+  "dur": 1.37,
+  "speech": 1.26,
+  "cps": 2.38,
+  "type_s": 0.11,
+  "lufs": -15.7,
+  "peak": -1.2,
+  "lead": 0.0,
+  "tail": 0.1,
+  "issues": [
+   "開頭沒有留白，可能被切掉"
+  ],
+  "spk_sim": 0.793
+ },
+ "gemini/grandma_07_t2": {
+  "say": "早點睡。",
+  "ma_tone": null,
+  "method": "gemini",
+  "line": "grandma_07",
+  "char": "grandma",
+  "take": "t2",
+  "file": "gemini/grandma_07_t2.wav",
+  "asr": "早点睡",
+  "cer": 0.0,
+  "err": 0,
+  "ops": [],
+  "dur": 1.78,
+  "speech": 1.5,
+  "cps": 2.0,
+  "type_s": 0.11,
+  "lufs": -17.3,
+  "peak": -2.7,
+  "lead": 0.01,
+  "tail": 0.26,
+  "issues": [
+   "開頭沒有留白，可能被切掉"
+  ],
+  "spk_sim": 0.687
+ },
+ "gemini/radio_01_t1": {
+  "say": "颱風往北偏了，暴風圈擦過北邊的海面。",
+  "ma_tone": null,
+  "method": "gemini",
+  "line": "radio_01",
+  "char": "radio",
+  "take": "t1",
+  "file": "gemini/radio_01_t1.wav",
+  "asr": "台风往北偏了暴风圈擦过北边的海面",
+  "cer": 0.0,
+  "err": 0,
+  "ops": [],
+  "dur": 4.45,
+  "speech": 4.09,
+  "cps": 3.91,
+  "type_s": 0.5,
+  "lufs": -17.3,
+  "peak": -1.3,
+  "lead": 0.0,
+  "tail": 0.35,
+  "issues": [
+   "開頭沒有留白，可能被切掉"
+  ],
+  "spk_sim": 0.789
+ },
+ "gemini/radio_01_t2": {
+  "say": "颱風往北偏了，暴風圈擦過北邊的海面。",
+  "ma_tone": null,
+  "method": "gemini",
+  "line": "radio_01",
+  "char": "radio",
+  "take": "t2",
+  "file": "gemini/radio_01_t2.wav",
+  "asr": "台风往北偏了暴风圈擦过北边的海面",
+  "cer": 0.0,
+  "err": 0,
+  "ops": [],
+  "dur": 4.81,
+  "speech": 4.37,
+  "cps": 3.66,
+  "type_s": 0.5,
+  "lufs": -19.9,
+  "peak": -2.5,
+  "lead": 0.0,
+  "tail": 0.43,
+  "issues": [
+   "開頭沒有留白，可能被切掉"
+  ],
+  "spk_sim": 0.822
+ },
+ "gemini/radio_02_t1": {
+  "say": "外圍環流整夜都會下大雨，請大家不要出門。",
+  "ma_tone": null,
+  "method": "gemini",
+  "line": "radio_02",
+  "char": "radio",
+  "take": "t1",
+  "file": "gemini/radio_02_t1.wav",
+  "asr": "外围环流整夜都会下大雨请大家不要出门",
+  "cer": 0.0,
+  "err": 0,
+  "ops": [],
+  "dur": 4.33,
+  "speech": 4.0,
+  "cps": 4.5,
+  "type_s": 0.56,
+  "lufs": -16.2,
+  "peak": -0.9,
+  "lead": 0.0,
+  "tail": 0.32,
+  "issues": [
+   "開頭沒有留白，可能被切掉"
+  ],
+  "spk_sim": 0.815
+ },
+ "gemini/radio_02_t2": {
+  "say": "外圍環流整夜都會下大雨，請大家不要出門。",
+  "ma_tone": null,
+  "method": "gemini",
+  "line": "radio_02",
+  "char": "radio",
+  "take": "t2",
+  "file": "gemini/radio_02_t2.wav",
+  "asr": "外围环流整夜都会下大雨请大家不要出门",
+  "cer": 0.0,
+  "err": 0,
+  "ops": [],
+  "dur": 4.11,
+  "speech": 3.66,
+  "cps": 4.92,
+  "type_s": 0.56,
+  "lufs": -19.9,
+  "peak": -3.2,
+  "lead": 0.0,
+  "tail": 0.44,
+  "issues": [
+   "開頭沒有留白，可能被切掉"
+  ],
+  "spk_sim": 0.876
+ },
+ "gemini/ming_01_t1": {
+  "say": "我爸剛剛打電話回來，問新聞上那支飛上天的傘，是不是我們的。",
+  "ma_tone": null,
+  "method": "gemini",
+  "line": "ming_01",
+  "char": "ming",
+  "take": "t1",
+  "file": "gemini/ming_01_t1.wav",
+  "asr": "我爸刚刚打电话回来问新闻上那只飞上天的伞是不是我们的",
+  "cer": 0.038,
+  "err": 1,
+  "ops": [
+   [
+    "replace",
+    "支",
+    "只"
+   ]
+  ],
+  "dur": 5.03,
+  "speech": 4.3,
+  "cps": 6.05,
+  "type_s": 0.81,
+  "lufs": -15.7,
+  "peak": -1.3,
+  "lead": 0.0,
+  "tail": 0.72,
+  "issues": [
+   "開頭沒有留白，可能被切掉"
+  ],
+  "spk_sim": 0.807
+ },
+ "gemini/ming_01_t2": {
+  "say": "我爸剛剛打電話回來，問新聞上那支飛上天的傘，是不是我們的。",
+  "ma_tone": null,
+  "method": "gemini",
+  "line": "ming_01",
+  "char": "ming",
+  "take": "t2",
+  "file": "gemini/ming_01_t2.wav",
+  "asr": "诶我爸刚刚打电话回来问新闻上那只飞上天的伞是不是我们的",
+  "cer": 0.077,
+  "err": 2,
+  "ops": [
+   [
+    "insert",
+    "",
+    "诶"
+   ],
+   [
+    "replace",
+    "支",
+    "只"
+   ]
+  ],
+  "dur": 4.41,
+  "speech": 3.91,
+  "cps": 6.65,
+  "type_s": 0.81,
+  "lufs": -15.5,
+  "peak": -1.0,
+  "lead": 0.0,
+  "tail": 0.49,
+  "issues": [
+   "開頭沒有留白，可能被切掉"
+  ],
+  "spk_sim": 0.807
+ }
+}

@@ -1236,7 +1236,7 @@ export class OverworldScene extends Phaser.Scene {
       const got = [...data().pages.values()].filter((p) => g.flags[p.id]).length;
       // 說話聲試做期間（?voice=1 打開過）多一個開關，放在音樂下面
       const items = [{ label: '隊伍' }, { label: '背包' }, { label: `作業　${got}/${data().pages.size}` }, { label: '存檔' }, { label: music.muted ? '音樂：關' : '音樂：開' }];
-      if (voice.offered) items.push({ label: voice.on ? '說話聲：開' : '說話聲：關' });
+      if (voice.offered) items.push({ label: voice.mode === 'off' ? '說話聲：關' : voice.mode === 'taigi' ? '說話聲：開（阿嬤台語）' : '說話聲：開' });
       items.push({ label: '關閉' });
       const i = await this.menus.ask(items, { x: b.right - 260, y: 84, w: 260, h: voice.offered ? 440 : 390 }, 1, last);
       if (i !== null) last = i;
@@ -1250,7 +1250,7 @@ export class OverworldScene extends Phaser.Scene {
         await this.dialog.show(saveGame() ? ['存好了。'] : ['存不起來……', '這個瀏覽器不讓網頁存資料（可能是無痕模式，或儲存空間滿了）。可以繼續玩，但關掉網頁進度就不見了。']);
       }
       else if (i === 4) music.setMuted(this, !music.muted);
-      else if (i === 5 && voice.offered) voice.setOn(!voice.on);
+      else if (i === 5 && voice.offered) voice.cycle();
       else break;
       panel.set(info());
     }

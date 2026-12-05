@@ -1,0 +1,2070 @@
+{
+ "c84449b8a": {
+  "heard": "我爸剛剛打電話回來，問新聞上那支飛上天的傘，是不是我們的。",
+  "character_fit": 4,
+  "natural": 4,
+  "taiwan": 5,
+  "accuracy": 5,
+  "problems": [],
+  "one_line": "口音道地且情緒生動，但聲音聽起來稍嫌成熟，不太像十歲小孩。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c178ad62c": {
+  "heard": "欸我爸剛剛打電話回來，問新聞上那支飛上天的傘是不是我們的。",
+  "character_fit": 4,
+  "natural": 4,
+  "taiwan": 5,
+  "accuracy": 4,
+  "problems": [
+   "00:00處開頭多念了一個「欸」字"
+  ],
+  "one_line": "語調興奮自然，符合十歲小男孩的設定與台灣口音，但句首多了一個字。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c2f1b8732": {
+  "heard": "我的暑假作業！",
+  "character_fit": 2,
+  "natural": 2,
+  "taiwan": 1,
+  "accuracy": 5,
+  "problems": [
+   "口音偏向大陸腔",
+   "語氣太平淡，缺乏驚叫的情緒",
+   "聲音有明顯的AI合成感"
+  ],
+  "one_line": "口音偏向大陸且像AI，缺乏作業被吹走時的驚叫情緒。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c57bf0de1": {
+  "heard": "我的暑假作業！",
+  "character_fit": 3,
+  "natural": 3,
+  "taiwan": 2,
+  "accuracy": 5,
+  "problems": [
+   "口音明顯偏向中國大陸腔調，捲舌音較重",
+   "語氣過於平穩，沒有表現出作業突然被風吹走的驚訝與焦急感",
+   "聽起來有些微AI生成的生硬感，不夠生動"
+  ],
+  "one_line": "雖然聲音有小女孩的特質，但口音非台灣腔且缺乏情境所需的驚嚇與焦急情緒。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c1bdbcbf8": {
+  "heard": "我的暑假作業",
+  "character_fit": 2,
+  "natural": 2,
+  "taiwan": 2,
+  "accuracy": 5,
+  "problems": [
+   "語氣太平淡，沒有作業被風吹走的驚嚇或慌張感",
+   "「暑」字捲舌音過重，整體咬字偏向大陸腔",
+   "聲音缺乏真實人聲的動態起伏，有明顯的AI合成感"
+  ],
+  "one_line": "語氣毫無驚呼感，且咬字帶有大陸腔與AI合成感，不適合這個情境。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c57fcfd5c": {
+  "heard": "哎喲，奈什麼風，怎麼在轉圈圈",
+  "character_fit": 1,
+  "natural": 2,
+  "taiwan": 2,
+  "accuracy": 3,
+  "problems": [
+   "聲音性別完全錯誤，聽起來像老爺爺而非阿嬤",
+   "00:01 處將「那」念成類似「奈」的音",
+   "整體聲音略微發悶，帶有AI合成的電子感",
+   "00:04「轉圈圈」的咬字方式偏向大陸口音，缺乏台灣味"
+  ],
+  "one_line": "聲音性別錯誤聽起來像阿公，且咬字發音帶有合成感與非台灣口音。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c1618aa80": {
+  "heard": "哎喲，那是什麼風，怎麼在轉圈圈",
+  "character_fit": 1,
+  "natural": 4,
+  "taiwan": 2,
+  "accuracy": 5,
+  "problems": [
+   "聲音明顯是男性（老爺爺），與阿嬤的性別設定完全不符",
+   "咬字與語調偏向中國大陸口音，缺乏台灣國語的特色"
+  ],
+  "one_line": "配音聽起來是老爺爺而不是阿嬤，且口音偏向大陸腔，與角色設定嚴重不符。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "cf00b735d": {
+  "heard": "哎喲，那是什麼風，怎麼在轉圈圈？",
+  "character_fit": 2,
+  "natural": 2,
+  "taiwan": 2,
+  "accuracy": 5,
+  "problems": [
+   "00:00 聲音聽起來缺乏七十歲阿嬤該有的沙啞感與年紀感",
+   "00:02 句間停頓略顯生硬，銜接不夠自然",
+   "整體咬字過於字正腔圓，缺少台灣國語的在地口音與輕鬆感"
+  ],
+  "one_line": "雖然台詞準確且語速有放慢，但聲音質地與咬字太過標準生硬，缺乏台灣鄉下阿嬤的溫暖與在地韻味。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c8c703ae0": {
+  "heard": "阿孫，收音機說颱風明天傍晚就到了。",
+  "character_fit": 2,
+  "natural": 3,
+  "taiwan": 2,
+  "accuracy": 3,
+  "problems": [
+   "00:00 『阿孫』念成華語發音，不符合台灣人習慣",
+   "聲音聽起來比較像中年婦女，不像七十歲老奶奶",
+   "整體咬字偏字正腔圓，缺乏台灣國語口音與阿嬤的隨性怠感"
+  ],
+  "one_line": "聲音偏年輕且缺少台灣國語口音，『阿孫』念成華語，不太符合阿嬤角色。",
+  "taigi_words": [
+   {
+    "word": "阿孫",
+    "heard_as": "華語念法",
+    "sounds_like": "ㄚ ㄙㄨㄣ"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c6f041e3d": {
+  "heard": "阿孫，收音機說颱風明天傍晚就到了。",
+  "character_fit": 2,
+  "natural": 3,
+  "taiwan": 2,
+  "accuracy": 3,
+  "problems": [
+   "00:00「阿孫」使用了華語發音，不符合台灣阿嬤習慣",
+   "聲音聽起來像中年人刻意壓低聲音裝老，缺乏70歲老奶奶自然的沙啞與溫暖感",
+   "整體的咬字與語調偏向中國大陸口音，台灣味不足"
+  ],
+  "one_line": "聲音過於年輕且帶有大陸腔調，加上『阿孫』未使用台語發音，整體不像台灣阿嬤。",
+  "taigi_words": [
+   {
+    "word": "阿孫",
+    "heard_as": "華語念法",
+    "sounds_like": "ㄚ ㄙㄨㄣ"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "cc8c422f1": {
+  "heard": "阿孫，收音機說颱風明天傍晚就到了。",
+  "character_fit": 1,
+  "natural": 2,
+  "taiwan": 2,
+  "accuracy": 3,
+  "problems": [
+   "00:00 「阿孫」念成標準華語，沒有使用台灣人習慣的台語發音",
+   "聲音過於年輕、平淡，缺乏七十歲老奶奶該有的沙啞與溫暖感",
+   "整體聽起來像機器念稿，帶有標準腔調，缺乏台灣鄉下的在地感"
+  ],
+  "one_line": "聲音太年輕且帶有標準播音腔，把「阿孫」念成華語，完全不符合台灣鄉下阿嬤的設定。",
+  "taigi_words": [
+   {
+    "word": "阿孫",
+    "heard_as": "華語念法",
+    "sounds_like": "ā sūn"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c23dc31be": {
+  "heard": "剛剛，那陣怪風，把島上的守護小獸，都吹散了。他們躲在草叢裡，會害怕。",
+  "character_fit": 1,
+  "natural": 2,
+  "taiwan": 2,
+  "accuracy": 5,
+  "problems": [
+   "00:00 聽起來是老年男性的聲音，性別完全錯誤，不像阿嬤",
+   "00:00-00:13 語速過慢且語氣陰森，像在講鬼故事，缺乏溫暖的感覺",
+   "咬字偏向中國大陸口音，完全沒有台灣國語的特色"
+  ],
+  "one_line": "聲音聽起來像是講鬼故事的老爺爺，完全不符合溫暖台灣阿嬤的角色設定。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c4a635f1f": {
+  "heard": "剛剛那陣怪風，把島上的守護小獸都吹散了。牠們躲在草叢裡會害怕。",
+  "character_fit": 1,
+  "natural": 3,
+  "taiwan": 1,
+  "accuracy": 5,
+  "problems": [
+   "聲音為年輕男性，完全不符合七十歲阿嬤的設定",
+   "帶有明顯的大陸口音，缺乏台灣國語的特色"
+  ],
+  "one_line": "年輕男聲且帶大陸口音，與七十歲台灣阿嬤的設定完全不符。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "cc1c3e07b": {
+  "heard": "剛剛那陣怪風，把島上的守護小獸都吹散了。牠們躲在草叢裡會害怕。",
+  "character_fit": 1,
+  "natural": 2,
+  "taiwan": 3,
+  "accuracy": 5,
+  "problems": [
+   "全段氣音過重，聽起來像恐怖遊戲裡的幽靈或老巫婆，缺乏阿嬤的溫暖感",
+   "聲音聽起來像年輕人刻意壓低裝老，甚至有些男聲感",
+   "語速雖然慢，但停頓顯得刻意做作，不自然"
+  ],
+  "one_line": "全段氣聲過重且刻意壓低裝老，聽起來像恐怖遊戲裡的幽靈，完全沒有溫暖阿嬤的感覺。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c41719a04": {
+  "heard": "你跟阿橘去把牠們找回來，作業順便撿回來，好不好？",
+  "character_fit": 2,
+  "natural": 2,
+  "taiwan": 2,
+  "accuracy": 5,
+  "problems": [
+   "00:07後有明顯的雜訊與氣流聲",
+   "聲音聽起來像年輕女性，不符合70歲老奶奶的設定",
+   "咬字過於標準字正腔圓，缺乏台灣國語的口音與隨性感"
+  ],
+  "one_line": "音色太年輕且口音太過標準，結尾還有明顯的雜訊，完全不像台灣鄉下的阿嬤。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c9681cd65": {
+  "heard": "那個阿橘去把牠們找回來，作業順便撿回來，好不好",
+  "character_fit": 1,
+  "natural": 1,
+  "taiwan": 2,
+  "accuracy": 3,
+  "problems": [
+   "00:00 將「你跟」唸錯成「那個」",
+   "整體聲音聽起來像年輕女性，完全沒有七十歲阿嬤的感覺",
+   "語速刻意放慢，字與字之間的斷句與氣聲極度不自然，AI電子音感很重",
+   "咬字與發音方式沒有台灣國語的味道，也缺乏設定要求的沙啞感"
+  ],
+  "one_line": "聲音過於年輕且充滿AI合成的不自然感，完全不符合七十歲台灣阿嬤的設定，且開頭還唸錯字。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c9e0b9ddc": {
+  "heard": "你跟阿橘 去把它們找回來 作業 順便 撿回來 好不好",
+  "character_fit": 1,
+  "natural": 1,
+  "taiwan": 2,
+  "accuracy": 4,
+  "problems": [
+   "00:06 「作業」前後出現極不合理的斷句與停頓",
+   "聲音聽起來像生硬的機器合成，缺乏七十歲阿嬤的年紀感與沙啞感",
+   "咬字過於死板，沒有台灣國語輕鬆自然的連音與發音特徵",
+   "語速與節奏零碎，無法呈現溫暖拜託孫子的情緒"
+  ],
+  "one_line": "充滿機器感的聲音且斷句支離破碎，完全不符合台灣阿嬤的設定。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c0eec10d1": {
+  "heard": "有一張飄到左邊去了。累了就回來，阿媽幫你們補一補。",
+  "character_fit": 1,
+  "natural": 2,
+  "taiwan": 2,
+  "accuracy": 3,
+  "problems": [
+   "聲音明顯是中老年男性，完全不符合阿嬤的角色設定",
+   "「阿嬤」在 00:05 念成了華語的 ā mā",
+   "整體語氣過於虛弱且節奏不自然"
+  ],
+  "one_line": "聲音為男性且帶有非台灣口音，阿嬤念成華語，完全不符合角色設定。",
+  "taigi_words": [
+   {
+    "word": "阿嬤",
+    "heard_as": "華語念法",
+    "sounds_like": "ㄚ ㄇㄚ"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c94996cdd": {
+  "heard": "有一張飄到左邊去了。累了就回來，阿嬤幫你們補一補。",
+  "character_fit": 2,
+  "natural": 3,
+  "taiwan": 2,
+  "accuracy": 3,
+  "problems": [
+   "00:03處『阿嬤』念成華語的ā mā",
+   "聲音偏年輕，沒有七十歲阿嬤的沙啞與老態感"
+  ],
+  "one_line": "聲音過於年輕且帶有非台灣口音，『阿嬤』也念成了華語發音。",
+  "taigi_words": [
+   {
+    "word": "阿嬤",
+    "heard_as": "華語念法",
+    "sounds_like": "ā mā"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c8bd5b2a0": {
+  "heard": "有一張飄到左邊去了。累了就回來，阿摩幫你們補一補。",
+  "character_fit": 1,
+  "natural": 3,
+  "taiwan": 2,
+  "accuracy": 2,
+  "problems": [
+   "約 00:05 處將「阿嬤」念成「阿摩」"
+  ],
+  "one_line": "聲音為男性，完全不符合阿嬤的設定，且將「阿嬤」念錯成「阿摩」。",
+  "taigi_words": [
+   {
+    "word": "阿嬤",
+    "heard_as": "念錯或聽不出來",
+    "sounds_like": "阿摩"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "cc9e8953f": {
+  "heard": "有一張飄到左邊兒去了。累了就回來，阿摩幫你們補一補。",
+  "character_fit": 1,
+  "natural": 2,
+  "taiwan": 1,
+  "accuracy": 2,
+  "problems": [
+   "聲音聽起來像老爺爺或男性，完全不像老奶奶",
+   "「左邊」帶有明顯的大陸腔兒化音（左邊兒）",
+   "將「阿嬤」念錯成「阿摩」（00:07）"
+  ],
+  "one_line": "聲音像男性且帶有濃厚的大陸腔及兒化音，完全不符合台灣阿嬤的設定，並將阿嬤念成阿摩。",
+  "taigi_words": [
+   {
+    "word": "阿嬤",
+    "heard_as": "念錯或聽不出來",
+    "sounds_like": "ㄚ ㄇㄛˊ (a-mo)"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c5ec4b1e4": {
+  "heard": "有一張飄到左邊去了。累了就回來，阿摩幫你們補一補。",
+  "character_fit": 1,
+  "natural": 2,
+  "taiwan": 2,
+  "accuracy": 2,
+  "problems": [
+   "聲音為成年男性的聲音，完全不符合阿嬤角色",
+   "約在 0:04 處，將『阿嬤』念成了『阿摩』"
+  ],
+  "one_line": "聲音為男聲且嚴重念錯『阿嬤』的發音，完全偏離角色設定。",
+  "taigi_words": [
+   {
+    "word": "阿嬤",
+    "heard_as": "念錯或聽不出來",
+    "sounds_like": "ㄚ ㄇㄛˊ"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "cae8bc8f9": {
+  "heard": "累了吧，趁熱吃。",
+  "character_fit": 1,
+  "natural": 2,
+  "taiwan": 1,
+  "accuracy": 5,
+  "problems": [
+   "聲音極度低沉，聽起來像男性老人，完全不符合阿嬤的設定",
+   "00:01 的停頓略顯生硬，整體帶有明顯的 AI 電子感",
+   "00:02 的「趁熱吃」捲舌音太重，沒有台灣國語的口音特徵"
+  ],
+  "one_line": "聲音像男性老人且捲舌音重，帶有電子感，完全無法對應台灣阿嬤的角色。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c74e936bb": {
+  "heard": "累了吧，趁熱吃。",
+  "character_fit": 2,
+  "natural": 3,
+  "taiwan": 2,
+  "accuracy": 5,
+  "problems": [
+   "聲音聽起來像中青年女性刻意壓低放慢，不像七十歲阿嬤",
+   "咬字太過字正腔圓，缺乏台灣國語口音",
+   "「熱」和「吃」的捲舌音較明顯，不符合台灣阿嬤的說話習慣"
+  ],
+  "one_line": "聲音太年輕且咬字過於標準，沒有台灣阿嬤的滄桑感與特有口音。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c1e5cbad4": {
+  "heard": "累了吧？趁熱吃。",
+  "character_fit": 1,
+  "natural": 2,
+  "taiwan": 1,
+  "accuracy": 5,
+  "problems": [
+   "聲音明顯是年輕或中年男性，完全不是老奶奶",
+   "「趁熱吃」捲舌音過於明顯，帶有大陸腔"
+  ],
+  "one_line": "聲音是男聲且帶有大陸腔的捲舌音，完全不符合台灣阿嬤的角色設定。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "cc6dd97c8": {
+  "heard": "早點睡。",
+  "character_fit": 3,
+  "natural": 2,
+  "taiwan": 4,
+  "accuracy": 5,
+  "problems": [
+   "氣音過於誇張，聽起來像虛弱生病或恐怖片角色，缺乏溫暖的感覺",
+   "00:02 句尾有明顯的雜音與不自然的氣息聲"
+  ],
+  "one_line": "聲音過度沙啞與充滿氣音，聽起來偏向虛弱恐怖而非溫暖，且結尾帶有明顯雜音。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "cd54750b8": {
+  "heard": "早點睡。",
+  "character_fit": 3,
+  "natural": 4,
+  "taiwan": 2,
+  "accuracy": 5,
+  "problems": [
+   "咬字過於標準，缺乏台灣國語的在地口音",
+   "尾音氣音過重，聽起來有點陰森，不像溫暖的阿嬤"
+  ],
+  "one_line": "聲音雖有老態，但氣音過重顯得陰森，且咬字太過標準不像台灣阿嬤。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "cc8a284a1": {
+  "heard": "早點睡",
+  "character_fit": 4,
+  "natural": 4,
+  "taiwan": 5,
+  "accuracy": 5,
+  "problems": [],
+  "one_line": "語調緩慢且帶有溫暖感，符合阿嬤關心孫子的情境。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c7ff1741a": {
+  "heard": "颱風往北偏了，暴風圈擦過北邊的海面。",
+  "character_fit": 1,
+  "natural": 3,
+  "taiwan": 2,
+  "accuracy": 5,
+  "problems": [
+   "語氣過於慵懶散漫，毫無新聞播報的專業感",
+   "整體口音偏向中國大陸腔調，不符合台灣播音習慣"
+  ],
+  "one_line": "語氣太過慵懶隨便，完全沒有新聞播報員的專業沉穩感，且帶有明顯的大陸口音。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c27b02da8": {
+  "heard": "颱風往北偏了，暴風圈擦過北邊的海面。",
+  "character_fit": 3,
+  "natural": 3,
+  "taiwan": 1,
+  "accuracy": 5,
+  "problems": [
+   "口音有明顯的大陸配音腔",
+   "語速過慢且帶有戲劇化的停頓，不像一般新聞播報員的節奏"
+  ],
+  "one_line": "聲音雖然沉穩，但大陸配音腔太重，且語氣過於戲劇化不像真實的新聞廣播。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c816bab73": {
+  "heard": "颱風往北偏了，暴風圈擦過北邊的海面。",
+  "character_fit": 2,
+  "natural": 3,
+  "taiwan": 1,
+  "accuracy": 5,
+  "problems": [
+   "整體帶有強烈的大陸播音腔，不符合台灣新聞播報的習慣",
+   "咬字過於字正腔圓，缺乏台灣口音的自然感"
+  ],
+  "one_line": "濃厚的大陸播音腔，完全不像台灣的新聞廣播，不適合此情境。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c2b5098d1": {
+  "heard": "外圍環流整夜都會下大雨，請大家不要出門。",
+  "character_fit": 3,
+  "natural": 4,
+  "taiwan": 1,
+  "accuracy": 5,
+  "problems": [
+   "整體口音為明顯的大陸腔，不符合台灣在地設定",
+   "語調偏向戲劇旁白，不太像台灣廣播新聞播報員"
+  ],
+  "one_line": "濃厚的陸腔且語調像戲劇旁白，完全不適合台灣鄉下廣播的情境。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c37fb71dc": {
+  "heard": "外圍環流整夜都會下大雨，請大家不要出門",
+  "character_fit": 4,
+  "natural": 4,
+  "taiwan": 3,
+  "accuracy": 5,
+  "problems": [],
+  "one_line": "聲音沉穩符合廣播員設定，台詞正確無誤，但略帶大陸播音腔，少了一點台灣在地廣播的親切感。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c167cd33b": {
+  "heard": "外圍環流整夜都會下大雨，請大家不要出門。",
+  "character_fit": 2,
+  "natural": 3,
+  "taiwan": 1,
+  "accuracy": 5,
+  "problems": [
+   "整體帶有明顯的中國大陸播音腔，共鳴方式與台灣不同",
+   "「整夜」與「出門」的咬字過於用力且帶捲舌感"
+  ],
+  "one_line": "雖然有沉穩的播報感，但濃厚的中國大陸播音腔完全不符合台灣鄉下收音機的情境。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "cfcefeaf0": {
+  "heard": "我爸剛剛打電話回來，問新聞上那支飛上天的傘，是不是我們的",
+  "character_fit": 2,
+  "natural": 3,
+  "taiwan": 2,
+  "accuracy": 5,
+  "problems": [
+   "聲音聽起來像小女孩而不是十歲男孩",
+   "咬字帶有大陸配音腔，不像台灣口音",
+   "語氣偏軟，缺乏小男孩看到新聞的興奮感"
+  ],
+  "one_line": "聲音像小女孩且帶有大陸配音腔，不像十歲的台灣小男孩。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c12793477": {
+  "heard": "我爸剛剛打電話回來，問新聞上那支飛上天的傘，是不是我們的。",
+  "character_fit": 3,
+  "natural": 2,
+  "taiwan": 2,
+  "accuracy": 5,
+  "problems": [
+   "整體有明顯的AI機械音與合成感",
+   "「傘」字（約第3秒）的音調上揚不自然",
+   "「是不是我們的」（約第3到4秒）語速和音調生硬，像機器念稿",
+   "口音偏向一般標準童音，缺乏台灣小孩自然的咬字與語氣"
+  ],
+  "one_line": "雖然聲音符合小孩設定，但機械合成感太重，且口音缺乏台灣味。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c990787c0": {
+  "heard": "我爸剛剛打電話回來，問新聞上那支飛上天的傘，是不是我們的。",
+  "character_fit": 3,
+  "natural": 3,
+  "taiwan": 2,
+  "accuracy": 4,
+  "problems": [
+   "00:01 「問」字聽起來像「為」，發音含糊",
+   "整體語調與咬字偏向大陸兒童配音腔，不夠台灣在地",
+   "句尾「我們的」輕聲處理方式非典型台灣習慣"
+  ],
+  "one_line": "小男孩的聲音太像大陸配音腔，缺少台灣鄉下小孩的自然感，且有含糊吞字的情況。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c49d8b805": {
+  "heard": "呃，我的暑假作業！",
+  "character_fit": 2,
+  "natural": 2,
+  "taiwan": 3,
+  "accuracy": 4,
+  "problems": [
+   "開頭多了一個『呃』的聲音",
+   "聲音有明顯的機器合成感",
+   "聽起來像大人捏著嗓子裝小孩，驚叫的情緒不自然"
+  ],
+  "one_line": "開頭多出語氣詞且電子合成感重，聽起來像大人刻意裝小孩，無法表現真實的驚叫感。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "cb0830d49": {
+  "heard": "啊！我的暑假作業！",
+  "character_fit": 4,
+  "natural": 4,
+  "taiwan": 4,
+  "accuracy": 4,
+  "problems": [
+   "開頭多念了「啊」"
+  ],
+  "one_line": "驚呼的情緒表達生動，但開頭多出了一聲「啊」，且語氣略帶動漫配音感。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "cdb1a7aca": {
+  "heard": "哎喲，阿那是什麼風怎麼在轉圈圈",
+  "character_fit": 3,
+  "natural": 4,
+  "taiwan": 5,
+  "accuracy": 4,
+  "problems": [
+   "00:00 在「那」之前多念了「阿」字",
+   "句子中間缺乏明顯的停頓，沒有表現出逗號的節奏",
+   "語速可能偏快，缺乏老奶奶慢慢說話的感覺"
+  ],
+  "one_line": "口音相當道地自然，但多念了「阿」字，且語速與節奏不太像七十歲的阿嬤。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "cb52ae972": {
+  "heard": "哎喲，那是什麼風，怎麼在轉圈圈？",
+  "character_fit": 2,
+  "natural": 4,
+  "taiwan": 5,
+  "accuracy": 5,
+  "problems": [
+   "聲音聽起來像三四十歲的女性，缺乏七十歲阿嬤該有的沙啞感與蒼老感",
+   "00:02「怎麼」後面有一個稍顯突兀的停頓"
+  ],
+  "one_line": "咬字與口音都很自然且道地，但音色太過年輕，沒有詮釋出七十歲阿嬤的感覺。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "cadd26c1a": {
+  "heard": "阿孫，收音機說颱風明天傍晚就到了耶。",
+  "character_fit": 2,
+  "natural": 3,
+  "taiwan": 4,
+  "accuracy": 3,
+  "problems": [
+   "00:00 「阿孫」念成華語發音",
+   "00:04 句尾多念了「耶」",
+   "整體音色太年輕，沒有七十歲老奶奶的沙啞感與年紀感"
+  ],
+  "one_line": "聲音太年輕不像阿嬤，且「阿孫」沒有使用台語發音，句尾還多加了字。",
+  "taigi_words": [
+   {
+    "word": "阿孫",
+    "heard_as": "華語念法",
+    "sounds_like": "ㄚ ㄙㄨㄣ"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "cd203fee0": {
+  "heard": "阿孫，收音機說颱風明天傍晚就到了。",
+  "character_fit": 1,
+  "natural": 3,
+  "taiwan": 4,
+  "accuracy": 3,
+  "problems": [
+   "聲音聽起來像年輕女性刻意放慢語速，完全沒有七十歲阿嬤的沙啞感與滄桑感",
+   "「阿孫」唸成華語的發音（00:00）"
+  ],
+  "one_line": "聲音過於年輕，聽起來像年輕人裝老，且「阿孫」唸成了華語發音。",
+  "taigi_words": [
+   {
+    "word": "阿孫",
+    "heard_as": "華語念法",
+    "sounds_like": "ㄚ ㄙㄨㄣ"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c6779fd6d": {
+  "heard": "剛剛哦那陣怪風，把島上的守護小獸都吹散了。牠們哦躲在草叢裡會害怕。",
+  "character_fit": 4,
+  "natural": 5,
+  "taiwan": 5,
+  "accuracy": 3,
+  "problems": [
+   "00:00 多念了「哦」",
+   "00:05 多念了「哦」"
+  ],
+  "one_line": "語氣非常生動自然且充滿台灣味，像親切的長輩，但自行加入了語氣詞導致未完全照稿念。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c2f031af2": {
+  "heard": "阿公，剛剛那陣怪風哦，把島上的守護小獸都吹散了。牠們躲在草叢裡會害怕。",
+  "character_fit": 2,
+  "natural": 4,
+  "taiwan": 5,
+  "accuracy": 2,
+  "problems": [
+   "00:00 開頭多唸了「阿公」",
+   "00:02 「怪風」後多加了語氣詞「哦」",
+   "整體聲音聽起來偏向年輕或中年女性，缺乏七十歲老奶奶的沙啞與蒼老感"
+  ],
+  "one_line": "口吻自然且有台灣生活感，但自行增添了字詞，且聲線過於年輕不符合阿嬤設定。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "cf1fb4b47": {
+  "heard": "啊，你跟阿竹去把牠們找回來，作業順便撿回來，好不好？",
+  "character_fit": 1,
+  "natural": 2,
+  "taiwan": 2,
+  "accuracy": 2,
+  "problems": [
+   "00:00 開頭多念了「啊」",
+   "00:01 將「阿橘」念成「阿竹」"
+  ],
+  "one_line": "除了開頭多出贅字與將名字念錯外，聲音聽起來不像七十歲的台灣阿嬤，缺乏該有的沙啞感與真實台灣口音。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c4c1bc7af": {
+  "heard": "阿嬤，你跟阿橘去把牠們找回來，這會兒順便撿回來，好不好？",
+  "character_fit": 1,
+  "natural": 3,
+  "taiwan": 1,
+  "accuracy": 1,
+  "problems": [
+   "聲音聽起來像年輕女孩或小孩，完全不符合七十歲阿嬤的設定",
+   "開頭多念了「阿嬤」，導致情境變成孫輩在講話",
+   "將「作業」錯念成帶有中國腔兒化音的「這會兒」",
+   "整體口音偏向對岸，沒有台灣鄉下阿嬤的在地感"
+  ],
+  "one_line": "聲音過於年輕且帶有中國口音，不僅多念台詞還把字念錯，完全不符合台灣阿嬤的角色設定。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c420f871f": {
+  "heard": "有一張飄到左邊去了。累了就回來，阿嬤幫你們補一補。",
+  "character_fit": 1,
+  "natural": 3,
+  "taiwan": 3,
+  "accuracy": 5,
+  "problems": [
+   "聲音聽起來像20至30歲的年輕女性，完全不符合70歲阿嬤設定",
+   "咬字過於清晰字正腔圓，沒有台灣國語口音",
+   "語氣像是在念童書，缺乏生活感"
+  ],
+  "one_line": "聲音過於年輕且咬字太標準，完全不符合七十歲阿嬤的角色設定。",
+  "taigi_words": [
+   {
+    "word": "阿嬤",
+    "heard_as": "台語念法",
+    "sounds_like": "a-má"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c0b1f68a5": {
+  "heard": "有一張飄到左邊去了。累了就回來，阿嬤幫你們補一補。",
+  "character_fit": 2,
+  "natural": 4,
+  "taiwan": 4,
+  "accuracy": 5,
+  "problems": [
+   "00:00 聲音聽起來像中年女性，缺乏七十歲老奶奶的沙啞感與老態。",
+   "00:02 兩句台詞之間多了一聲明顯的嘆氣聲，雖然自然但未在台詞中。"
+  ],
+  "one_line": "口條自然流暢，但聲線太過年輕，不像七十歲的阿嬤。",
+  "taigi_words": [
+   {
+    "word": "阿嬤",
+    "heard_as": "台語念法",
+    "sounds_like": "a-má"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c3f8bf2bd": {
+  "heard": "有一張飄到左邊去了。累了就回來，阿嬤幫你們補一補。",
+  "character_fit": 3,
+  "natural": 4,
+  "taiwan": 5,
+  "accuracy": 5,
+  "problems": [
+   "聲音聽起來像中年婦女，不夠老成，不像七十歲的阿嬤"
+  ],
+  "one_line": "咬字與口音是自然的台灣腔，但音色較年輕，缺乏七十歲老奶奶的沙啞與滄桑感。",
+  "taigi_words": [
+   {
+    "word": "阿嬤",
+    "heard_as": "台語念法",
+    "sounds_like": "a-má"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "ceb673d25": {
+  "heard": "哎，有一張齁，飄到左邊去了欸。累了就回來，阿嬤幫你們補一補。",
+  "character_fit": 4,
+  "natural": 5,
+  "taiwan": 5,
+  "accuracy": 3,
+  "problems": [
+   "00:00 開頭多了一聲嘆氣",
+   "00:01 「有一張」後面多念了語助詞「齁」",
+   "00:03 「去了」後面多念了語助詞「欸」"
+  ],
+  "one_line": "自行加入了許多語助詞，雖然未完全照台詞念，但語氣非常自然，很有台灣阿嬤的感覺。",
+  "taigi_words": [
+   {
+    "word": "阿嬤",
+    "heard_as": "台語念法",
+    "sounds_like": "a-má"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c8f4164d5": {
+  "heard": "累了吧？趁熱吃",
+  "character_fit": 1,
+  "natural": 2,
+  "taiwan": 1,
+  "accuracy": 5,
+  "problems": [
+   "00:00 聲音聽起來像年輕女性，不符合阿嬤設定",
+   "00:01 趁熱吃：捲舌音過重，帶有大陸腔",
+   "整體語氣生硬，像機器念稿"
+  ],
+  "one_line": "聲音過於年輕且帶有大陸口音，缺乏台灣阿嬤溫暖、沙啞的真實感。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "cc88b5883": {
+  "heard": "累了吧，趁熱吃。",
+  "character_fit": 1,
+  "natural": 1,
+  "taiwan": 2,
+  "accuracy": 5,
+  "problems": [
+   "整體有極其明顯的機器合成電子音",
+   "語氣平淡生硬，完全沒有溫暖關心孫子的情緒",
+   "聲音聽起來像年輕或中年女性，不符合七十歲阿嬤設定",
+   "咬字僵硬，缺乏台灣國語的自然感"
+  ],
+  "one_line": "嚴重的機器合成音，完全沒有老奶奶的年紀感與溫暖情緒。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "cc8b61371": {
+  "heard": "早點睡。",
+  "character_fit": 1,
+  "natural": 2,
+  "taiwan": 3,
+  "accuracy": 5,
+  "problems": [
+   "聲音聽起來像年輕女性，完全沒有70歲老奶奶的沙啞與滄桑感",
+   "語速偏快，不符合阿嬤講話慢慢的設定",
+   "語調生硬死板，缺乏對孫子說話的溫暖與關心"
+  ],
+  "one_line": "聲音太年輕且語調生硬像機器人，完全無法說服玩家這是70歲阿嬤在說話。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "cb481fa3d": {
+  "heard": "早點睡。",
+  "character_fit": 5,
+  "natural": 5,
+  "taiwan": 5,
+  "accuracy": 5,
+  "problems": [],
+  "one_line": "語氣溫暖且帶點沙啞，充滿長輩的關心，非常適合阿嬤的角色設定。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c3b048792": {
+  "heard": "颱風往北偏了，暴風圈擦過北邊的海面。",
+  "character_fit": 4,
+  "natural": 4,
+  "taiwan": 4,
+  "accuracy": 5,
+  "problems": [],
+  "one_line": "語氣沉穩，符合新聞播報員的設定，咬字清晰且無明顯錯誤。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "cb7dcdf94": {
+  "heard": "颱風往北偏了，暴風圈擦過北邊的海面。",
+  "character_fit": 2,
+  "natural": 3,
+  "taiwan": 2,
+  "accuracy": 5,
+  "problems": [],
+  "one_line": "雖然聲音沉穩且具備廣播腔，但咬字帶有明顯的大陸播音腔，不符合台灣在地鄉下收音機的情境。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c8d27f64a": {
+  "heard": "外圍環流整夜都會下大雨，請大家不要出門。",
+  "character_fit": 4,
+  "natural": 3,
+  "taiwan": 2,
+  "accuracy": 5,
+  "problems": [
+   "咬字偏向大陸腔，不夠貼近台灣本地的新聞播報習慣",
+   "語調稍嫌平鋪直敘，缺少廣播播報員特有的抑揚頓挫與專業感"
+  ],
+  "one_line": "聲線沉穩符合中年男性設定，但口音非台灣在地習慣，且播報語調略顯生硬。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "ca49350b4": {
+  "heard": "外圍環流整夜都會下大雨，請大家不要出門。",
+  "character_fit": 4,
+  "natural": 3,
+  "taiwan": 4,
+  "accuracy": 5,
+  "problems": [
+   "整體語氣稍嫌平淡，帶有一點AI合成的機械感"
+  ],
+  "one_line": "符合中年男性廣播員的沉穩設定，但語調略顯生硬，缺乏真人播報的自然韻律。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c924b4b88": {
+  "heard": "啊！我的暑假作業！",
+  "character_fit": 5,
+  "natural": 5,
+  "taiwan": 5,
+  "accuracy": 4,
+  "problems": [
+   "00:00 開頭多了一聲「啊」"
+  ],
+  "one_line": "驚呼的情緒非常生動自然，完美契合情境與小女孩的角色，僅開頭多了一聲驚呼。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c1f4d7d9a": {
+  "heard": "ㄏㄜ 我的暑假作業！",
+  "character_fit": 4,
+  "natural": 3,
+  "taiwan": 4,
+  "accuracy": 5,
+  "problems": [
+   "00:00 開頭的驚呼聲聽起來略顯生硬"
+  ],
+  "one_line": "聲音符合小女孩的設定且口音自然，但驚恐的情緒轉折可以更生動。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c7c345cdd": {
+  "heard": "哎喲，那是什麼風啊，怎麼在轉圈圈？",
+  "character_fit": 2,
+  "natural": 4,
+  "taiwan": 5,
+  "accuracy": 4,
+  "problems": [
+   "聲音聽起來太年輕，不像七十歲的阿嬤",
+   "語速偏快，缺乏老人講話慢慢的感覺",
+   "多念了「啊」字"
+  ],
+  "one_line": "口音道地且語氣自然，但聲音太年輕且語速偏快，不像七十歲的阿嬤。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c93735a7b": {
+  "heard": "哎喲，欸是啥，欸是啥風，啊怎麼在轉圈圈",
+  "character_fit": 4,
+  "natural": 3,
+  "taiwan": 5,
+  "accuracy": 1,
+  "problems": [
+   "00:00 未照稿念，將「那是什麼風」擅自改成類似台語發音的「欸是啥，欸是啥風」",
+   "00:00 出現重複跳針的狀況（欸是啥，欸是啥風）",
+   "00:03 句首多念了「啊」"
+  ],
+  "one_line": "雖然擅自將台詞改成台語口吻且出現重複跳針，但意外地滿符合台灣鄉下阿嬤說話的感覺，可惜準確度太低。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c9fac9dc9": {
+  "heard": "阿孫，收音機說颱風明天傍晚就到了。",
+  "character_fit": 1,
+  "natural": 1,
+  "taiwan": 2,
+  "accuracy": 4,
+  "problems": [
+   "整體聲音太過年輕，完全沒有七十歲老奶奶的感覺",
+   "語調極度生硬且機械化，像沒有感情的AI合成語音",
+   "0:01 的「收音機」發音怪異，聽起來像「所音機」"
+  ],
+  "one_line": "聲音過於年輕且語調極度機械化，完全不符合台灣老奶奶的角色設定。",
+  "taigi_words": [
+   {
+    "word": "阿孫",
+    "heard_as": "台語念法",
+    "sounds_like": "a-sun"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "ce4fbc2db": {
+  "heard": "阿孫啊，收音機說喔，颱風明天傍晚就到了。",
+  "character_fit": 2,
+  "natural": 4,
+  "taiwan": 5,
+  "accuracy": 3,
+  "problems": [
+   "聲音聽起來太年輕，不像七十多歲的老奶奶",
+   "多念了語助詞「啊」和「喔」"
+  ],
+  "one_line": "語氣自然且富有台灣味，但聲線過於年輕不像阿嬤，並自行加入了語助詞。",
+  "taigi_words": [
+   {
+    "word": "阿孫",
+    "heard_as": "台語念法",
+    "sounds_like": "a-sun"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c96b48235": {
+  "heard": "吼，阿孫，剛剛那陣怪風吼，把島上的守護小獸都吹散了。牠們躲在草叢裡會害怕。",
+  "character_fit": 4,
+  "natural": 4,
+  "taiwan": 5,
+  "accuracy": 3,
+  "problems": [
+   "00:00 開頭多唸了「吼，阿孫」",
+   "00:03 多唸了「吼」"
+  ],
+  "one_line": "口音非常道地且生動，有抓到阿嬤的神韻，但自行增加了語氣詞導致台詞不完全準確。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "ce403131a": {
+  "heard": "哎，剛剛那陣怪風，把島上的守護小獸都吹散了哎。他們躲在草叢裡，會害怕。",
+  "character_fit": 2,
+  "natural": 3,
+  "taiwan": 4,
+  "accuracy": 2,
+  "problems": [
+   "00:00 句首多唸了『哎』",
+   "00:04 句中多唸了『哎』",
+   "語氣詞過多，聽起來偏向年輕人的說話習慣",
+   "聲線不夠沙啞，缺乏70歲阿嬤的年紀感與溫暖沉穩"
+  ],
+  "one_line": "多唸了不必要的語氣詞，且語氣與聲線偏年輕，不太符合70歲台灣阿嬤的設定。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "caaa44fa1": {
+  "heard": "你跟阿橘去把牠們找回來，作業順便撿回來好不好",
+  "character_fit": 2,
+  "natural": 2,
+  "taiwan": 3,
+  "accuracy": 5,
+  "problems": [
+   "整體聽起來像AI合成語音，缺乏真實人聲的溫度",
+   "聲音比較像年輕人刻意壓低聲音裝老，沒有70歲老奶奶自然的沙啞感",
+   "00:01「你跟阿橘」後面的停頓稍顯生硬"
+  ],
+  "one_line": "合成機器感重，且缺乏真實老奶奶的年齡感與溫暖度。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "cb92f1f13": {
+  "heard": "你跟阿吉要去把它們找回來，阿足雅順便撿回來好不好",
+  "character_fit": 1,
+  "natural": 1,
+  "taiwan": 1,
+  "accuracy": 1,
+  "problems": [
+   "在 00:00 處「阿橘」聽起來像「阿吉」",
+   "在 00:00 處多念了「要」字（變成「要去」）",
+   "在 00:02 處將「作業」完全念錯，聽起來像「阿足雅」",
+   "整體語調生硬，明顯是機器合成錯誤，缺乏真人說話的節奏與停頓"
+  ],
+  "one_line": "嚴重的機器合成語音錯誤，將「作業」念成「阿足雅」，且毫無台灣阿嬤的溫暖感與口音。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "cc514e85d": {
+  "heard": "有一張飄到左邊去了。唉，累了就回來，阿嬤幫你們補一補。",
+  "character_fit": 2,
+  "natural": 3,
+  "taiwan": 4,
+  "accuracy": 4,
+  "problems": [
+   "聲音聽起來太過年輕，不像七十歲的阿嬤",
+   "00:02 台詞中間多了一聲嘆氣「唉」"
+  ],
+  "one_line": "音色太過年輕，完全不像七十歲的老奶奶，且中途多出了嘆氣聲。",
+  "taigi_words": [
+   {
+    "word": "阿嬤",
+    "heard_as": "台語念法",
+    "sounds_like": "a-má"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "cc3cef457": {
+  "heard": "哦，有一張飄到左邊去了。累了就回來，阿嬤幫你們補一補。",
+  "character_fit": 2,
+  "natural": 4,
+  "taiwan": 5,
+  "accuracy": 4,
+  "problems": [
+   "00:00 開頭多念了「哦」",
+   "聲音聽起來像中年女性，不像七十歲老奶奶"
+  ],
+  "one_line": "口音道地且語氣自然，但音色太年輕不像七十歲阿嬤，且開頭多念了一個字。",
+  "taigi_words": [
+   {
+    "word": "阿嬤",
+    "heard_as": "台語念法",
+    "sounds_like": "a-má"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c4fd15cff": {
+  "heard": "累了吧？趁著吃。",
+  "character_fit": 2,
+  "natural": 2,
+  "taiwan": 2,
+  "accuracy": 2,
+  "problems": [
+   "將「趁熱吃」念錯成了「趁著吃」",
+   "聲音聽起來太年輕，不像七十歲的阿嬤",
+   "口音沒有台灣國語的味道，語調稍顯生硬與機械"
+  ],
+  "one_line": "聲音不夠老且缺乏台灣口音，更將「熱」錯念成「著」。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c04ea89fb": {
+  "heard": "內了吧 趁熱吃",
+  "character_fit": 5,
+  "natural": 5,
+  "taiwan": 5,
+  "accuracy": 4,
+  "problems": [
+   "00:00 「累」聽起來像「內」"
+  ],
+  "one_line": "展現了極其道地的台灣國語口音（L與N不分），完美契合台灣鄉下阿嬤的背景與溫暖特質，僅因口音導致首字讀音微偏。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "cf8030c20": {
+  "heard": "腳點睡",
+  "character_fit": 3,
+  "natural": 3,
+  "taiwan": 3,
+  "accuracy": 1,
+  "problems": [
+   "00:00 將「早」嚴重錯念成「腳」"
+  ],
+  "one_line": "第一個字發音完全錯誤，把「早」念成了「腳」，影響台詞原意。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c9d29dad2": {
+  "heard": "早點睡",
+  "character_fit": 3,
+  "natural": 4,
+  "taiwan": 3,
+  "accuracy": 5,
+  "problems": [],
+  "one_line": "聲音聽起來比較像一般中年女性，缺乏七十歲阿嬤特有的沙啞感與台灣國語口音。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c3ec58009": {
+  "heard": "颱風往北偏了，暴風圈擦過北邊的海面。",
+  "character_fit": 2,
+  "natural": 2,
+  "taiwan": 2,
+  "accuracy": 5,
+  "problems": [
+   "整體聲音有明顯的AI合成感，語調生硬",
+   "咬字帶有大陸口音，不符合台灣在地感"
+  ],
+  "one_line": "AI合成感重且帶有大陸口音，缺乏台灣新聞播報員的專業沉穩感。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c9c67bae6": {
+  "heard": "颱風往北偏了，暴風圈擦過北邊的海面。",
+  "character_fit": 4,
+  "natural": 4,
+  "taiwan": 4,
+  "accuracy": 5,
+  "problems": [],
+  "one_line": "語氣沉穩且咬字清晰，符合廣播員的播報情境，台詞完全準確。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c98b28dd5": {
+  "heard": "外圍環流整夜都會下大雨，請大家不要出門。",
+  "character_fit": 4,
+  "natural": 3,
+  "taiwan": 4,
+  "accuracy": 5,
+  "problems": [
+   "語調稍嫌平淡生硬，帶有些微AI合成感"
+  ],
+  "one_line": "符合播報員的沉穩語調，但咬字與語氣略顯生硬且帶有機器感。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "cec28bf3b": {
+  "heard": "哎喲，那是什麼風，怎麼在轉圈圈",
+  "character_fit": 4,
+  "natural": 4,
+  "taiwan": 5,
+  "accuracy": 5,
+  "problems": [],
+  "one_line": "語氣自然且符合情境，具備台灣長輩的親切感，口音道地。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c6cfb26ca": {
+  "heard": "哎喲，啊是啥咪款的風，啊怎麼在轉圈圈",
+  "character_fit": 4,
+  "natural": 2,
+  "taiwan": 4,
+  "accuracy": 1,
+  "problems": [
+   "未照原台詞念，將「那是什麼」擅自改為台語「啊是啥咪款的」",
+   "「怎麼」前面多念了「啊」",
+   "語句節奏帶有AI合成的生硬感，不夠自然"
+  ],
+  "one_line": "雖然聲音有台灣阿嬤的味道，但擅自把台詞改成中台夾雜，且AI合成感偏重。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c2943209c": {
+  "heard": "阿孫，收音機說颱風明天傍晚就到了。",
+  "character_fit": 4,
+  "natural": 5,
+  "taiwan": 5,
+  "accuracy": 5,
+  "problems": [],
+  "one_line": "語氣溫暖親切，帶有道地的台灣國語口音，『阿孫』的台語發音也很標準，唯聲線稍微年輕一點。",
+  "taigi_words": [
+   {
+    "word": "阿孫",
+    "heard_as": "台語念法",
+    "sounds_like": "a-sun"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c74dcd8ed": {
+  "heard": "阿孫，收音機說 颱風明天傍晚就到了。",
+  "character_fit": 2,
+  "natural": 3,
+  "taiwan": 3,
+  "accuracy": 3,
+  "problems": [
+   "00:00 「阿孫」念成華語的 ā sūn",
+   "聲音聽起來偏年輕，缺乏七十歲老奶奶特有的沙啞感與歷練感",
+   "語氣較為平淡生硬，像在念稿，缺少與孫子說話的溫暖與自然停頓"
+  ],
+  "one_line": "音色過於年輕且缺乏真實感，未能展現台灣阿嬤的在地口音，且將「阿孫」念成華語。",
+  "taigi_words": [
+   {
+    "word": "阿孫",
+    "heard_as": "華語念法",
+    "sounds_like": "ā sūn"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "cb9dd81dc": {
+  "heard": "剛剛那陣怪風，把島上的守護小獸都吹散了。牠們躲在草叢裡會害怕。",
+  "character_fit": 1,
+  "natural": 2,
+  "taiwan": 2,
+  "accuracy": 5,
+  "problems": [
+   "聲音太年輕，完全不像70歲的阿嬤",
+   "沒有台灣國語口音，咬字帶有輕微大陸腔",
+   "語氣生硬，像AI唸稿，缺乏阿嬤溫暖擔心的情緒",
+   "『草叢』等字音有刻意捲舌感"
+  ],
+  "one_line": "聲音太過年輕且像AI生硬唸稿，完全沒有70歲台灣阿嬤的特質與口音。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c1bf35980": {
+  "heard": "剛剛那陣怪風，把島上的守護小獸都吹散了。牠們躲在草叢裡會害怕欸",
+  "character_fit": 5,
+  "natural": 5,
+  "taiwan": 5,
+  "accuracy": 4,
+  "problems": [
+   "句尾「害怕」後面多出了「欸」的語氣詞 (00:07)"
+  ],
+  "one_line": "台灣國語口音非常道地，阿嬤的擔憂語氣自然生動，只有句尾多了一個語氣詞。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "ce85303e6": {
+  "heard": "你跟阿局去把它們找回來，作業順便撿回來，好不好",
+  "character_fit": 3,
+  "natural": 3,
+  "taiwan": 3,
+  "accuracy": 4,
+  "problems": [
+   "「阿橘」聽起來像「阿局」（00:00）"
+  ],
+  "one_line": "咬字清晰但缺乏七十歲阿嬤特有的沙啞感與台灣國語韻味，整體聲線聽起來較像年輕人。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c24a887a9": {
+  "heard": "你跟阿橘去把牠們找回來，作業順便撿回來，好不好？",
+  "character_fit": 5,
+  "natural": 5,
+  "taiwan": 5,
+  "accuracy": 5,
+  "problems": [],
+  "one_line": "聲音充滿溫暖慈祥的長輩感，說話節奏與台灣國語口音極其自然，完美契合阿嬤的角色設定。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c67d434e4": {
+  "heard": "有一張飄到左邊去了。累了就回來，阿嬤幫你們補一補。",
+  "character_fit": 5,
+  "natural": 5,
+  "taiwan": 5,
+  "accuracy": 5,
+  "problems": [],
+  "one_line": "聲音溫暖親切且語調自然，充滿阿嬤關心孫子的氛圍，口音道地。",
+  "taigi_words": [
+   {
+    "word": "阿嬤",
+    "heard_as": "台語念法",
+    "sounds_like": "a-má"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c7c6f274a": {
+  "heard": "有一張飄到左邊去了。累了就回來，阿嬤幫你們補一補。",
+  "character_fit": 4,
+  "natural": 4,
+  "taiwan": 5,
+  "accuracy": 5,
+  "problems": [],
+  "one_line": "聲線溫暖且帶有台灣長輩說話的親切感，語調自然，阿嬤的台語發音標準。",
+  "taigi_words": [
+   {
+    "word": "阿嬤",
+    "heard_as": "台語念法",
+    "sounds_like": "a-má"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c90bcc656": {
+  "heard": "累了吧？趁熱吃。",
+  "character_fit": 4,
+  "natural": 4,
+  "taiwan": 4,
+  "accuracy": 5,
+  "problems": [],
+  "one_line": "發音準確、咬字自然，整體語調能傳達出阿嬤溫暖關心孫子的氛圍。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c87a8a067": {
+  "heard": "累了吧？趁熱吃。",
+  "character_fit": 2,
+  "natural": 3,
+  "taiwan": 3,
+  "accuracy": 5,
+  "problems": [
+   "聲音聽起來太年輕，不像七十歲的阿嬤",
+   "情緒稍顯平淡，缺乏溫暖關懷的感覺",
+   "吃的發音偏向雌(ci)，雖然是常見口音但整體不夠自然"
+  ],
+  "one_line": "聲音過於年輕且語氣平淡，缺乏老奶奶溫暖與沙啞的特質。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c70700751": {
+  "heard": "早點睡",
+  "character_fit": 3,
+  "natural": 4,
+  "taiwan": 4,
+  "accuracy": 5,
+  "problems": [],
+  "one_line": "有念對台詞且算自然，但缺乏七十歲阿嬤應有的沙啞感與台灣國語口音。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c2f596f95": {
+  "heard": "早點歲",
+  "character_fit": 1,
+  "natural": 3,
+  "taiwan": 4,
+  "accuracy": 4,
+  "problems": [
+   "聲音聽起來太年輕，完全不像七十歲的阿嬤",
+   "00:00 的「睡」唸成「歲」，雖符合台灣國語設定，但聲音年齡不符"
+  ],
+  "one_line": "雖然把「睡」唸成「歲」有台灣國語的味道，但聲音過於年輕，完全不符合阿嬤的設定。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c608b01bf": {
+  "heard": "我的暑假作縮",
+  "character_fit": 2,
+  "natural": 2,
+  "taiwan": 3,
+  "accuracy": 1,
+  "problems": [
+   "00:00 將「作業」念錯成「作縮」",
+   "00:00 缺乏驚叫的真實情緒，聽起來不像作業被吹走的反應"
+  ],
+  "one_line": "最後的「作業」發音完全錯誤，且情緒過於平淡，未能傳達出突發狀況的驚恐感。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c417eb370": {
+  "heard": "我的暑假作縮",
+  "character_fit": 2,
+  "natural": 1,
+  "taiwan": 2,
+  "accuracy": 1,
+  "problems": [
+   "最後一個字「業」發音錯誤，聽起來像「縮」或「錯」",
+   "有很嚴重的AI電子音與機器感",
+   "情緒表現極度不自然，像劣質的卡通配音"
+  ],
+  "one_line": "合成感極重的電子音，且把「作業」念錯，完全無法使用。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c75399fcd": {
+  "heard": "我的暑假作說",
+  "character_fit": 2,
+  "natural": 1,
+  "taiwan": 2,
+  "accuracy": 1,
+  "problems": [
+   "最後一個字「業」念錯，聽起來像「說」或「suo」",
+   "完全沒有被怪風吹走作業的驚叫情緒",
+   "聲音帶有明顯的AI機器感與電子音"
+  ],
+  "one_line": "語氣平淡毫無驚叫感，且結尾字嚴重念錯，機器感太重。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c373fad7a": {
+  "heard": "哎喲，那是什麼風，怎麼在轉圈圈？",
+  "character_fit": 3,
+  "natural": 3,
+  "taiwan": 2,
+  "accuracy": 5,
+  "problems": [
+   "咬字過於標準，缺乏台灣阿嬤的台灣國語口音",
+   "「是」和「轉」等字發音太過字正腔圓",
+   "語速雖然慢，但語調略顯生硬，不夠溫暖自然"
+  ],
+  "one_line": "聲音符合老年人的年紀，但咬字太過標準且帶有大陸腔，缺乏台灣阿嬤獨特的親切感與口音。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "cbbd03d6b": {
+  "heard": "哎喲，那是什麼風，怎麼在轉圈圈？",
+  "character_fit": 3,
+  "natural": 3,
+  "taiwan": 3,
+  "accuracy": 5,
+  "problems": [],
+  "one_line": "台詞念得完全正確，但語氣稍微平淡，口音偏向標準國語，少了點台灣阿嬤特有的道地感與沙啞韻味。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c6b4951af": {
+  "heard": "哎喲，那是什麼風，怎麼在轉圈圈",
+  "character_fit": 2,
+  "natural": 2,
+  "taiwan": 2,
+  "accuracy": 5,
+  "problems": [
+   "00:01到00:04之間停頓時間過長，顯得不自然",
+   "咬字過於字正腔圓，缺乏台灣國語的口音與隨性感",
+   "聲音聽起來不像七十歲的沙啞老奶奶，情緒也較為平淡"
+  ],
+  "one_line": "台詞念得很準確，但口音太過標準且句間停頓不自然，沒有台灣鄉下阿嬤的真實感。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c6aec655f": {
+  "heard": "阿孫，收音機說，颱風明天傍晚就到了。",
+  "character_fit": 4,
+  "natural": 3,
+  "taiwan": 2,
+  "accuracy": 2,
+  "problems": [
+   "00:00 阿孫念成華語的 ā sūn",
+   "00:03 颱風發音錯誤，聽起來像「太風（tài fēng）」",
+   "00:04 傍晚發音錯誤，聽起來像「幫晚（bāng wǎn）」"
+  ],
+  "one_line": "雖然音色與語速符合老奶奶的設定，但沒有台灣口音，且出現多處明顯的AI生成誤讀。",
+  "taigi_words": [
+   {
+    "word": "阿孫",
+    "heard_as": "華語念法",
+    "sounds_like": "ā sūn"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "ca3eec468": {
+  "heard": "阿孫，收音機說颱風明天傍晚就到了。",
+  "character_fit": 2,
+  "natural": 2,
+  "taiwan": 2,
+  "accuracy": 3,
+  "problems": [
+   "00:00 「阿孫」念成華語的發音",
+   "整體氣音過重，有刻意裝老的做作感，不像真正的老奶奶"
+  ],
+  "one_line": "刻意壓低聲音並使用大量氣音裝老，極不自然，且缺乏台灣國語口音。",
+  "taigi_words": [
+   {
+    "word": "阿孫",
+    "heard_as": "華語念法",
+    "sounds_like": "ㄚ ㄙㄨㄣ"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "ce62e43be": {
+  "heard": "阿孫，收音機說颱風明天傍晚就到了。",
+  "character_fit": 3,
+  "natural": 3,
+  "taiwan": 2,
+  "accuracy": 3,
+  "problems": [
+   "00:00的「阿孫」念成了華語，沒有台語發音的感覺",
+   "00:03的「說」有明顯的捲舌音，整體口音偏向大陸腔，缺乏台灣國語的在地感"
+  ],
+  "one_line": "雖然有呈現出老太太的沙啞感，但口音偏向大陸腔，且「阿孫」未以台語發音，不符合台灣阿嬤的說話習慣。",
+  "taigi_words": [
+   {
+    "word": "阿孫",
+    "heard_as": "華語念法",
+    "sounds_like": "ㄚ ㄙㄨㄣ"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "ca0925502": {
+  "heard": "剛剛那陣怪風，把島上的守護小獸都吹散了。他們躲在草叢裡會害怕。",
+  "character_fit": 3,
+  "natural": 3,
+  "taiwan": 1,
+  "accuracy": 5,
+  "problems": [
+   "整體口音偏向大陸腔，缺乏台灣國語的親切感",
+   "『獸』、『吹』等字捲舌音過於標準，不符合台灣阿嬤的咬字習慣"
+  ],
+  "one_line": "雖然聲音年齡符合老奶奶，但大陸口音太重，完全沒有台灣鄉下阿嬤的感覺。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c1449b3fa": {
+  "heard": "剛剛那陣怪風，把島上的守護小獸都吹散了。牠們躲在草叢裡會害怕。",
+  "character_fit": 2,
+  "natural": 2,
+  "taiwan": 1,
+  "accuracy": 4,
+  "problems": [
+   "00:00 的「剛剛」發音怪異，聽起來像「康康」",
+   "整體咬字與口音為明顯的大陸腔，缺乏台灣國語的特色",
+   "斷句和語調過於生硬，有明顯的機器生成感"
+  ],
+  "one_line": "雖然音色有老人的感覺，但強烈的大陸腔與生硬的機器人語調完全不符合台灣阿嬤的設定。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c81d48fbb": {
+  "heard": "剛剛那陣怪風，把島上的守護小獸都吹散了。牠們躲在草叢裡會害怕。",
+  "character_fit": 2,
+  "natural": 2,
+  "taiwan": 1,
+  "accuracy": 5,
+  "problems": [
+   "00:01 「陣」、00:04「獸」有明顯捲舌音，沒有台灣國語口音的感覺",
+   "00:05-00:09 刻意放慢、嘆氣加上顫音的說話方式太像舞台劇或年輕人裝老，不自然"
+  ],
+  "one_line": "捲舌音明顯且語調帶有大陸戲劇腔，刻意裝老的氣音太過做作，缺乏台灣鄉下阿嬤真實樸素的感覺。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "cd8486823": {
+  "heard": "你跟阿橘去把牠們找回來，作若順便撿回來，好不好？",
+  "character_fit": 3,
+  "natural": 3,
+  "taiwan": 1,
+  "accuracy": 2,
+  "problems": [
+   "約 0:04 處，將「作業」念成了「作若」",
+   "整體充滿濃厚的大陸口音（如「回來」、「好不好」的輕聲與語調），完全不像台灣阿嬤"
+  ],
+  "one_line": "年紀聽起來有到位，但明顯是大陸配音腔的老奶奶，且「作業」發音嚴重錯誤。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "ceca71aba": {
+  "heard": "你跟阿橘去把它們找回來，昨入順便撿回來，好不好？",
+  "character_fit": 2,
+  "natural": 2,
+  "taiwan": 1,
+  "accuracy": 1,
+  "problems": [
+   "00:03 將『作業』唸成類似『昨入』的音",
+   "整體發音帶有中國大陸腔，捲舌音明顯",
+   "語氣做作，不像真實的台灣阿嬤說話"
+  ],
+  "one_line": "口音帶有明顯大陸腔，且將『作業』嚴重唸錯，完全不像台灣阿嬤。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "cdee8e87b": {
+  "heard": "你跟阿橘去把它們找回來，作若順便撿回來，好不好",
+  "character_fit": 2,
+  "natural": 3,
+  "taiwan": 1,
+  "accuracy": 1,
+  "problems": [
+   "00:04 「作業」聽起來像「作若」，嚴重念錯字",
+   "聽起來像大陸腔，沒有台灣國語阿嬤的親切與在地感"
+  ],
+  "one_line": "台詞念錯字且缺乏台灣在地口音，不符合台灣阿嬤的角色設定。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "ca2698303": {
+  "heard": "有一張，飄到左邊去了。累了就回來，阿媽幫你們補一補。",
+  "character_fit": 3,
+  "natural": 3,
+  "taiwan": 2,
+  "accuracy": 3,
+  "problems": [
+   "在約5.5秒處，將「阿嬤」唸成了華語的「阿媽」",
+   "整體的咬字和發音偏向大陸口音，缺乏台灣國語的在地感",
+   "雖然語速慢，但字詞間的停頓稍顯刻意與生硬"
+  ],
+  "one_line": "雖然具有老奶奶的沙啞音色，但口音偏向大陸腔且將阿嬤唸成華語發音，不夠道地。",
+  "taigi_words": [
+   {
+    "word": "阿嬤",
+    "heard_as": "華語念法",
+    "sounds_like": "ㄚ ㄇㄚ"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "caf8151fc": {
+  "heard": "有一張飄到左邊去了。累了就回來，阿冒幫你們補一補。",
+  "character_fit": 2,
+  "natural": 3,
+  "taiwan": 1,
+  "accuracy": 2,
+  "problems": [
+   "0:06處把「阿嬤」念錯成「阿冒」",
+   "整體口音偏向中國大陸的說書或配音腔調，沒有台灣國語的味道"
+  ],
+  "one_line": "口音非台灣腔，且將「阿嬤」嚴重念錯成「阿冒」，不符合台灣阿嬤的形象。",
+  "taigi_words": [
+   {
+    "word": "阿嬤",
+    "heard_as": "念錯或聽不出來",
+    "sounds_like": "阿冒（a-mao）"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c9a63fc97": {
+  "heard": "有一張飄到左邊去了。累了就回來，阿媽幫你們補一補。",
+  "character_fit": 2,
+  "natural": 3,
+  "taiwan": 1,
+  "accuracy": 3,
+  "problems": [
+   "整句充滿濃厚的中國大陸腔調，毫無台灣國語的感覺。",
+   "00:06 處的「阿嬤」念成了華語的「ā mā」，不符合台灣人講話習慣。"
+  ],
+  "one_line": "雖然音色像老奶奶，但濃厚的中國大陸口音及錯誤的「阿嬤」發音嚴重脫離台灣鄉下阿嬤的設定。",
+  "taigi_words": [
+   {
+    "word": "阿嬤",
+    "heard_as": "華語念法",
+    "sounds_like": "ā mā"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c31462ccc": {
+  "heard": "有一張飄到左邊去了。累了就回來，阿嬤幫你們補一補。",
+  "character_fit": 4,
+  "natural": 4,
+  "taiwan": 2,
+  "accuracy": 3,
+  "problems": [
+   "「阿嬤」念成華語發音 ā mā（約00:04）",
+   "整體咬字與發音偏向中國大陸腔，不像台灣國語口音"
+  ],
+  "one_line": "聲音年齡與沙啞感符合阿嬤設定，但口音偏向中國大陸腔，且「阿嬤」念成華語，缺乏台灣味。",
+  "taigi_words": [
+   {
+    "word": "阿嬤",
+    "heard_as": "華語念法",
+    "sounds_like": "ā mā"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c959a4cff": {
+  "heard": "有一張飄到左邊去了。累了就回來，阿嬤幫你們補一補。",
+  "character_fit": 4,
+  "natural": 3,
+  "taiwan": 3,
+  "accuracy": 3,
+  "problems": [
+   "00:05 處的「阿嬤」念成了華語的 ā mā，而不是台語發音。",
+   "整體的語調與斷句略為生硬，稍微帶有一點 AI 朗讀的機器感。"
+  ],
+  "one_line": "聲音的年紀和沙啞感符合阿嬤設定，但阿嬤念成華語發音，且語調略顯生硬不夠自然。",
+  "taigi_words": [
+   {
+    "word": "阿嬤",
+    "heard_as": "華語念法",
+    "sounds_like": "ā mā"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "caed53972": {
+  "heard": "累了吧，趁熱吃。",
+  "character_fit": 3,
+  "natural": 3,
+  "taiwan": 2,
+  "accuracy": 5,
+  "problems": [
+   "「趁熱吃」的捲舌音太過明顯（00:01），不符合台灣鄉下阿嬤的台灣國語口音"
+  ],
+  "one_line": "發音過於標準且帶有明顯捲舌音，少了台灣阿嬤特有的親切感與在地腔調。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c72283f8e": {
+  "heard": "累了吧，趁熱吃。",
+  "character_fit": 3,
+  "natural": 3,
+  "taiwan": 2,
+  "accuracy": 5,
+  "problems": [
+   "『熱』和『吃』捲舌音太標準，像大陸口音"
+  ],
+  "one_line": "聲音年紀符合老奶奶，但捲舌音太重聽起來像大陸老太太，缺乏台灣阿嬤的親切口音。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c8af48fd1": {
+  "heard": "累了吧，趁熱吃。",
+  "character_fit": 3,
+  "natural": 3,
+  "taiwan": 2,
+  "accuracy": 5,
+  "problems": [
+   "「趁熱吃」的捲舌音太標準，明顯是大陸口音，不像台灣國語",
+   "語調平淡，缺乏溫暖關懷的情感",
+   "聲音聽起來有點機器合成的生硬感"
+  ],
+  "one_line": "雖然是老奶奶的聲音，但捲舌音太標準帶有大陸腔，且語氣過於平淡生硬。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c0f69a512": {
+  "heard": "早點睡",
+  "character_fit": 2,
+  "natural": 3,
+  "taiwan": 2,
+  "accuracy": 5,
+  "problems": [
+   "咬字過於標準，缺乏台灣國語的自然感",
+   "聲音聽起來像刻意裝老，不夠親切"
+  ],
+  "one_line": "雖然有表現出年紀感，但咬字太過標準，缺乏台灣阿嬤特有的溫暖與口音。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "ca4634f98": {
+  "heard": "早點睡",
+  "character_fit": 2,
+  "natural": 3,
+  "taiwan": 3,
+  "accuracy": 5,
+  "problems": [
+   "聲音聽起來像年輕女性刻意壓低聲音裝老，缺乏老年人真實的聲線特徵",
+   "咬字偏標準，沒有台灣鄉下阿嬤常有的台灣國語口音"
+  ],
+  "one_line": "雖然台詞念得準確，但音色太年輕且咬字過於標準，不像七十歲的台灣阿嬤。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "cc5bce85d": {
+  "heard": "早點睡。",
+  "character_fit": 2,
+  "natural": 3,
+  "taiwan": 2,
+  "accuracy": 5,
+  "problems": [
+   "00:00 『睡』字帶有明顯的捲舌音，不符合台灣阿嬤的台灣國語口音",
+   "00:00 聲音聽起來較像年輕人刻意壓低裝老，缺乏七十歲老奶奶真實的沙啞與溫暖感"
+  ],
+  "one_line": "咬字過於標準且帶有捲舌音，加上聲線像年輕人裝老，缺乏台灣阿嬤特有的沙啞與台灣國語韻味。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c07494824": {
+  "heard": "颱風往北偏了，暴風圈擦過北邊的海面。",
+  "character_fit": 4,
+  "natural": 4,
+  "taiwan": 2,
+  "accuracy": 5,
+  "problems": [
+   "整體帶有明顯的大陸播音腔，特別是咬字過於圓潤字正腔圓，不像台灣新聞廣播的口音與節奏"
+  ],
+  "one_line": "聲音有新聞播報員的沉穩感，但大陸播音腔太重，缺乏台灣在地廣播的氛圍。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c1bfaf40b": {
+  "heard": "颱風往北偏了，暴風圈擦過北邊的海面。",
+  "character_fit": 3,
+  "natural": 3,
+  "taiwan": 2,
+  "accuracy": 5,
+  "problems": [
+   "整體咬字過於字正腔圓，帶有明顯的大陸播報腔",
+   "句尾「海面」後有不自然的電子雜音"
+  ],
+  "one_line": "雖符合廣播員設定但帶有明顯的大陸播報腔，且句尾有電子雜音破綻。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c13fc56c5": {
+  "heard": "颱風往北偏了，暴風圈擦過北邊的海面",
+  "character_fit": 2,
+  "natural": 2,
+  "taiwan": 1,
+  "accuracy": 5,
+  "problems": [
+   "帶有明顯的大陸播音腔，缺乏台灣在地口音",
+   "語調生硬，像機器念稿，缺乏真實播報員的沉穩感"
+  ],
+  "one_line": "聲音生硬且帶有大陸播音腔，不符合台灣鄉下廣播員的在地設定。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c40359ad9": {
+  "heard": "外圍環流，整夜都會下大雨，請大家不要出門。",
+  "character_fit": 3,
+  "natural": 3,
+  "taiwan": 2,
+  "accuracy": 5,
+  "problems": [
+   "整體語調帶有明顯的大陸播音腔",
+   "咬字過於字正腔圓，缺乏台灣廣播播報的自然口音"
+  ],
+  "one_line": "雖然聲音沉穩且有廣播感，但大陸播音腔過重，不符合台灣鄉下收音機的情境。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c23196193": {
+  "heard": "外圍環流整夜都會下大雨，請大家不要出門。",
+  "character_fit": 4,
+  "natural": 4,
+  "taiwan": 4,
+  "accuracy": 5,
+  "problems": [],
+  "one_line": "具備廣播員的沉穩感，咬字清晰，符合颱風夜新聞播報的情境。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "cff0d67df": {
+  "heard": "外圍環流整夜都會下大雨，請大家不要出門。",
+  "character_fit": 2,
+  "natural": 2,
+  "taiwan": 1,
+  "accuracy": 5,
+  "problems": [
+   "整體的咬字和語調是非常明顯的大陸腔",
+   "聲音具有強烈的AI合成感，缺乏真人的自然起伏",
+   "「整夜」等字的捲舌音過於刻意，不符合台灣口音"
+  ],
+  "one_line": "口音為強烈的大陸腔且具有明顯的機器人合成感，完全無法帶入台灣在地的情境。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c3c8f1a63": {
+  "heard": "我爸剛剛打電話回來，問新聞上那支飛上天的傘，是不是我們的。",
+  "character_fit": 2,
+  "natural": 2,
+  "taiwan": 2,
+  "accuracy": 5,
+  "problems": [
+   "聲音音色像小女孩，不像十歲男生",
+   "語調像機器人朗讀，缺乏自然的興奮感",
+   "咬字帶有中國兒童配音腔，不夠在地"
+  ],
+  "one_line": "聲音聽起來像女童且語氣生硬像朗讀，帶有中國配音腔，不符合十歲台灣男生的設定。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "ce568745f": {
+  "heard": "我爸剛剛打電話回來，問新聞上那支飛上天的傘，是不是我們的。",
+  "character_fit": 2,
+  "natural": 2,
+  "taiwan": 1,
+  "accuracy": 4,
+  "problems": [
+   "聲音聽起來像小女孩，不像十歲的台灣小男生",
+   "語調過於做作，像幼教節目的配音，不自然",
+   "「傘」的發音不標準，聽起來像「傻」或「賞」",
+   "句尾的「的」及整體咬字帶有明顯的大陸腔"
+  ],
+  "one_line": "聲音像小女孩且帶有明顯的大陸腔，語氣過於做作，不適合台灣十歲小男孩的角色。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "cf59f7a51": {
+  "heard": "我爸剛剛打電話回來，問新聞上那支飛上天的傘，是不是我們的。",
+  "character_fit": 2,
+  "natural": 3,
+  "taiwan": 2,
+  "accuracy": 5,
+  "problems": [
+   "聲音聽起來像小女孩或女性裝小孩，不太符合十歲小男生的設定",
+   "語調有明顯的大陸兒童配音腔，缺乏台灣在地說話的自然輕鬆感",
+   "「那支飛上天的傘」咬字較為刻意用力，略有念稿感"
+  ],
+  "one_line": "聲音偏向小女孩且帶有大陸兒童配音腔，不適合台灣鄉下小男生的設定。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "cc8b34da4": {
+  "heard": "哎喲，那是什麼風，怎麼在轉圈圈？",
+  "character_fit": 2,
+  "natural": 4,
+  "taiwan": 4,
+  "accuracy": 5,
+  "problems": [
+   "音色聽起來像中年女性，缺乏七十歲阿嬤的沙啞與滄桑感",
+   "語速偏快，沒有阿嬤講話慢慢的感覺"
+  ],
+  "one_line": "發音自然且有台灣味，但音色太過年輕，不符合阿嬤的角色設定。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c78526e86": {
+  "heard": "哎喲，那是什麼風，怎麼在轉圈圈？",
+  "character_fit": 3,
+  "natural": 3,
+  "taiwan": 5,
+  "accuracy": 5,
+  "problems": [
+   "00:01 『怎麼』節奏略顯生硬",
+   "00:02 『轉圈圈』語調過於平淡，缺乏看到怪風的驚奇感",
+   "聲音聽起來較像五六十歲的中年婦女，缺乏七十歲老奶奶的沙啞感"
+  ],
+  "one_line": "口音道地符合台灣背景，但聲線較年輕且語氣過於平淡，缺乏看見異象的驚訝感。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c14195f00": {
+  "heard": "阿孫，收音機說颱風明天傍晚就到了。",
+  "character_fit": 5,
+  "natural": 5,
+  "taiwan": 5,
+  "accuracy": 5,
+  "problems": [],
+  "one_line": "聲音完美詮釋台灣阿嬤的形象，語速適中且充滿溫暖感，台語「阿孫」發音也很自然道地。",
+  "taigi_words": [
+   {
+    "word": "阿孫",
+    "heard_as": "台語念法",
+    "sounds_like": "a-sun"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c76f6bb59": {
+  "heard": "阿孫，收音機說颱風明天傍晚就到了。",
+  "character_fit": 1,
+  "natural": 3,
+  "taiwan": 3,
+  "accuracy": 3,
+  "problems": [
+   "00:00 聲音聽起來像是年輕女性，完全沒有七十歲阿嬤的沙啞與老態",
+   "00:00 「阿孫」念成了華語發音"
+  ],
+  "one_line": "聲音太過年輕，不像老奶奶，且「阿孫」使用了華語發音而非台語。",
+  "taigi_words": [
+   {
+    "word": "阿孫",
+    "heard_as": "華語念法",
+    "sounds_like": "ㄚ ㄙㄨㄣ"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c3f11c7f5": {
+  "heard": "剛剛那陣怪風，把島上的守護小獸多吹散了。他們躲在草叢裡會害怕。",
+  "character_fit": 1,
+  "natural": 2,
+  "taiwan": 1,
+  "accuracy": 2,
+  "problems": [
+   "把「都」念成了「多」（約 00:04 處）",
+   "聲音聽起來像年輕的機器人念稿，完全沒有七十歲阿嬤的沙啞與溫暖",
+   "咬字與語調偏向大陸腔，缺乏台灣國語的自然口音"
+  ],
+  "one_line": "聲線太過年輕且帶有大陸腔，完全不符合台灣阿嬤的設定，還把「都」念錯成了「多」。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "cc7f7a4ed": {
+  "heard": "剛剛那陣怪風，把島上的守護小獸都吹散了。他們躲在草叢裡會害怕。",
+  "character_fit": 2,
+  "natural": 3,
+  "taiwan": 3,
+  "accuracy": 5,
+  "problems": [],
+  "one_line": "咬字與讀音完全正確，但聲音明顯偏向年輕人，缺乏七十歲阿嬤應有的沙啞感與溫暖、心疼的情緒。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c370cfe40": {
+  "heard": "你跟阿橘去把牠們找回來，作業順便撿回來，好不好？",
+  "character_fit": 2,
+  "natural": 3,
+  "taiwan": 2,
+  "accuracy": 5,
+  "problems": [
+   "聲音聽起來太年輕，像四十幾歲的中年女性，不像七十歲的阿嬤",
+   "咬字太過標準清晰，沒有台灣國語口音與阿嬤說話的沙啞感"
+  ],
+  "one_line": "聲音過於年輕且字正腔圓，缺乏台灣阿嬤特有的沙啞聲線與口音。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "cd45f7b46": {
+  "heard": "你跟阿橘去把牠們找回來，作業順便撿回來，好不好？",
+  "character_fit": 1,
+  "natural": 3,
+  "taiwan": 3,
+  "accuracy": 5,
+  "problems": [
+   "聲音聽起來像二三十歲的年輕女性，完全不像七十歲的老奶奶",
+   "咬字過於清晰標準，缺乏阿嬤特有的台灣國語口音與沙啞感",
+   "語氣中帶有些微的AI機器朗讀感，不夠生動自然"
+  ],
+  "one_line": "聲音太過年輕且咬字過於標準，完全沒有七十歲台灣阿嬤該有的沙啞感與口音。",
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c4cb0837e": {
+  "heard": "有一張飄到左邊去了。累了就回來，阿嬤幫你們補一補。",
+  "character_fit": 3,
+  "natural": 2,
+  "taiwan": 2,
+  "accuracy": 3,
+  "problems": [
+   "「阿嬤」念成華語「ā mā」而非台語「a-má」（約第 05 秒）",
+   "聲線帶有不自然的機械式顫抖與刻意擠出來的老態音，聽起來像機器合成",
+   "語調偏話劇念白感，缺乏台灣鄉下長輩親切隨和的口氣"
+  ],
+  "one_line": "刻意營造的老年顫音很不自然，「阿嬤」念成華語，缺乏台灣鄉土長輩的親切感。",
+  "taigi_words": [
+   {
+    "word": "阿嬤",
+    "heard_as": "華語念法",
+    "sounds_like": "ā-mā"
+   }
+  ],
+  "_model": "gemini-3.8-flash"
+ },
+ "cf239a185": {
+  "heard": "有一張飄到左邊去了。累了就回來，阿嬤幫你們補一補。",
+  "character_fit": 2,
+  "natural": 2,
+  "taiwan": 3,
+  "accuracy": 5,
+  "problems": [
+   "整體聲音有明顯的機器合成感，缺乏真實說話的自然起伏",
+   "聲線偏向中年女性，不夠蒼老，不像70歲的阿嬤",
+   "語速偏快且平鋪直敘，沒有表現出阿嬤講話慢慢的、溫暖的情境"
+  ],
+  "one_line": "聲音像生硬的AI合成中年女性，缺乏70歲阿嬤的蒼老感與溫暖節奏。",
+  "taigi_words": [
+   {
+    "word": "阿嬤",
+    "heard_as": "台語念法",
+    "sounds_like": "a-má"
+   }
+  ],
+  "_model": "gemini-3.1-pro-preview"
+ },
+ "c552d1883": {
+  "heard": "累了吧？趁熱吃。",
+  "character_fit": 1,
+  "natural": 3,
+  "taiwan": 3,
+  "accuracy": 5,
+  "problems": [
+   "聲音聽起來像20至30歲年輕女性，完全不符合七十歲阿嬤的年齡設定",
+   "咬字過於清晰標準，缺乏老人家自然的台灣國語口音與滄桑沙啞感"
+  ],
+  "one_line": "字音完全正確，但聲音是字正腔圓的年輕女性，完全沒有七十歲鄉下阿嬤的聲線與口吻。",
+  "_model": "gemini-3.8-flash"
+ },
+ "c370b7d3d": {
+  "heard": "累了吧？趁熱吃。",
+  "character_fit": 2,
+  "natural": 2,
+  "taiwan": 3,
+  "accuracy": 5,
+  "problems": [
+   "聲音像機器合成或年輕人刻意裝老，缺乏真實阿嬤的滄桑與溫暖感",
+   "語氣缺乏關心孫子的生活感，偏向卡通化念稿"
+  ],
+  "one_line": "字音雖正確，但聲音具有明顯合成感與刻意扮老的腔調，不符台灣鄉下阿嬤自然溫暖的形象。",
+  "_model": "gemini-3.8-flash"
+ },
+ "c5794507b": {
+  "heard": "早點睡。",
+  "character_fit": 2,
+  "natural": 4,
+  "taiwan": 4,
+  "accuracy": 5,
+  "problems": [
+   "聲線偏年輕女性，缺乏70歲老人的年齡感與微沙啞特徵",
+   "缺少台灣鄉下阿嬤常有的台灣國語腔調與說話慢條斯理的韻味"
+  ],
+  "one_line": "咬字準確且語氣溫和，但聲線明顯屬於年輕或輕熟女性，完全沒有七十歲鄉下阿嬤的歲月感。",
+  "_model": "gemini-3.8-flash"
+ },
+ "c0b20f8e4": {
+  "heard": "早點睡",
+  "character_fit": 2,
+  "natural": 4,
+  "taiwan": 4,
+  "accuracy": 5,
+  "problems": [
+   "語速偏快，不符合阿嬤講話慢慢的設定",
+   "聲線聽起來太年輕，缺乏七十歲老奶奶的沙啞感與台灣國語口音"
+  ],
+  "one_line": "雖然發音正確且自然，但聲音太過年輕且語速偏快，缺乏七十歲阿嬤該有的溫暖與沙啞感。",
+  "_model": "gemini-3.1-pro-preview"
+ }
+}

@@ -1435,3 +1435,27 @@ test('零用錢：撿到阿伯的斗笠、還給阿伯拿 150 元，只拿一次
   g = await game(page);
   expect(g.money - money0, '只給一次').toBe(150);
 });
+
+// v1.1 說話聲試做：?voice=1 開場依序念主角、阿嬤；?voice=taigi 颱風夜那句換成台語版；選單切換三種
+test('說話聲：開場依序念、阿嬤台語版、選單切換', async ({ page }) => {
+  await page.goto('/?new=1&seed=5&skiptitle=1&voice=1');
+  await waitScene(page, 'overworld');
+  await page.locator('.start button').click({ timeout: 3000 }).catch(() => {});
+  await waitDialog(page, '暑假作業', 45000);
+  await expect.poll(() => pf<string>(page, 'voice'), { timeout: 10000 }).toBe('vo_hero_01');
+  await tap(page, 'confirm'); await tap(page, 'confirm');
+  await waitDialog(page, '哎喲');
+  await expect.poll(() => pf<string>(page, 'voice'), { timeout: 10000 }).toBe('vo_grandma_01');
+  await clearDialog(page);
+  await waitFree(page);
+  // 選單：說話聲 開 → 開（阿嬤台語）
+  await tap(page, 'cancel');
+  await expect.poll(async () => (await snap(page)).menu).toBe(0);
+  for (let i = 0; i < 5; i++) await tap(page, 'down');
+  await tap(page, 'confirm');
+  expect(await page.evaluate(() => localStorage.getItem('plusform-voice'))).toBe('taigi');
+  await tap(page, 'cancel');
+  await waitFree(page);
+  expect(await pf(page, 'say', ['阿嬤把昨晚剩的鹹粥熱了：「累了吧？趁熱吃。」'])).toBe(true);
+  await expect.poll(() => pf<string>(page, 'voice'), { timeout: 10000 }).toBe('vo_grandma_06_taigi');
+});

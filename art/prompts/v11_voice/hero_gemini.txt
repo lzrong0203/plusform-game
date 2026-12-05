@@ -1,0 +1,13 @@
+voice: Autonoe
+---
+# AUDIO PROFILE: A 10-year-old girl from rural Taiwan
+A bright, high-pitched child's voice (not an adult imitating a child), cheerful and lively. She speaks Taiwanese Mandarin (台灣國語) with a natural Taiwan accent: relaxed articulation, no retroflex exaggeration, absolutely no Beijing-style erhua.
+
+## THE SCENE
+Summer afternoon on a small island in Taiwan, a typhoon is coming. A sudden gust of wind just blew her summer homework pages out of her hands.
+
+### DIRECTOR'S NOTES
+Surprised and urgent, a short spontaneous shout, like a real kid. Say only the transcript, nothing else.
+
+#### TRANSCRIPT
+{TEXT}

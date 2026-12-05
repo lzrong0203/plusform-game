@@ -142,6 +142,58 @@
   "bgm_village": [
    "assets/game/audio/bgm_village.opus",
    "assets/game/audio/bgm_village.m4a"
+  ],
+  "vo_grandma_01": [
+   "assets/game/audio/vo_grandma_01.opus",
+   "assets/game/audio/vo_grandma_01.m4a"
+  ],
+  "vo_grandma_02": [
+   "assets/game/audio/vo_grandma_02.opus",
+   "assets/game/audio/vo_grandma_02.m4a"
+  ],
+  "vo_grandma_03": [
+   "assets/game/audio/vo_grandma_03.opus",
+   "assets/game/audio/vo_grandma_03.m4a"
+  ],
+  "vo_grandma_04": [
+   "assets/game/audio/vo_grandma_04.opus",
+   "assets/game/audio/vo_grandma_04.m4a"
+  ],
+  "vo_grandma_05": [
+   "assets/game/audio/vo_grandma_05.opus",
+   "assets/game/audio/vo_grandma_05.m4a"
+  ],
+  "vo_grandma_06": [
+   "assets/game/audio/vo_grandma_06.opus",
+   "assets/game/audio/vo_grandma_06.m4a"
+  ],
+  "vo_grandma_06_taigi": [
+   "assets/game/audio/vo_grandma_06_taigi.opus",
+   "assets/game/audio/vo_grandma_06_taigi.m4a"
+  ],
+  "vo_grandma_07": [
+   "assets/game/audio/vo_grandma_07.opus",
+   "assets/game/audio/vo_grandma_07.m4a"
+  ],
+  "vo_grandma_07_taigi": [
+   "assets/game/audio/vo_grandma_07_taigi.opus",
+   "assets/game/audio/vo_grandma_07_taigi.m4a"
+  ],
+  "vo_hero_01": [
+   "assets/game/audio/vo_hero_01.opus",
+   "assets/game/audio/vo_hero_01.m4a"
+  ],
+  "vo_ming_01": [
+   "assets/game/audio/vo_ming_01.opus",
+   "assets/game/audio/vo_ming_01.m4a"
+  ],
+  "vo_radio_01": [
+   "assets/game/audio/vo_radio_01.opus",
+   "assets/game/audio/vo_radio_01.m4a"
+  ],
+  "vo_radio_02": [
+   "assets/game/audio/vo_radio_02.opus",
+   "assets/game/audio/vo_radio_02.m4a"
   ]
  }
 }
