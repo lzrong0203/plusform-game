@@ -1,0 +1,19 @@
+你是獨立的 code reviewer。這個 repo 是一款瀏覽器 RPG（Phaser 3＋TypeScript＋Vite，資料放 src/data/*.json），大部分玩家用手機橫著玩，很多人用 iPhone。請審查 v1.1.1 到目前分支（v1.1-dev）之間 src/ 的改動：自己跑 `git diff v1.1.1..v1.1-dev -- src` 看差異，需要時讀完整檔案。
+
+只找真正的問題，依嚴重程度排序：
+1. 正確性 bug：會讓遊戲卡住、狀態錯亂、存檔壞掉、場景切換後殘留物件或事件沒清掉、Promise 永遠不 resolve、重新進場景重複註冊事件。
+2. 記憶體：iPhone Safari 一個分頁的記憶體很有限（v1.1.2 一開始全載 97 張圖、解開約 250 MB，Safari 一直重開分頁）。檢查圖片和配樂有沒有該放沒放、放了又用到（例如換地圖時、戰鬥回來時、插畫卡、片尾、標題畫面、讀檔）、CanvasTexture 有沒有重複建立沒移除。
+3. 手機上的問題：觸控、全螢幕、畫面大小改變（轉向、網址列收起）後版面或鏡頭錯位。
+4. 無障礙：減少動態（prefers-reduced-motion）沒照顧到的動畫、螢幕閱讀器、鍵盤焦點。
+5. 效能：每一格都在做的昂貴工作。
+
+每一條請給：檔案與行號、問題是什麼、在什麼情況下會發生（具體步驟）、建議怎麼改。不確定的標「不確定」並說明要怎麼驗證。不要列風格偏好，不要稱讚。用繁體中文（台灣用語）。不要修改任何檔案。
+
+這一段的改動：
+- src/ui/lazy.ts（新）：地圖、戰鬥背景、插畫卡、作業頁、前景遮罩用到才載入；每個場景的 preload() 先放掉用不到的（keepOnly）、排好要的（queueImages），載超過半秒寫「載入中……」；插畫卡用 ensureImages 在場景跑的時候載。Boot 只載小圖。
+- src/audio.ts：配樂快取最多留 3 首（touch），正在播的不放。
+- src/core/habit.ts、src/scenes/Battle.ts：最終戰的狀態字、傘鍵名稱、大風要來時游標停在傘鍵、擋住時風颱仔往傘靠。
+- src/scenes/Overworld.ts：對話框上下要看說話的人在哪（speakerSprite）；地圖上講話時方向鍵淡下去（html.talking，在 update() 裡切）；hideIf 中途成立的村民淡出移除、解除時淡入（spawnShown）；地圖四邊補邊改成邊緣一格的 CanvasTexture（drawMapMargins）；同一個腳本相鄰的提示格合成一個泡泡。
+- src/ui/night.ts：電視的台灣輪廓、固定字、跑馬燈。
+- src/core/data.ts：條件檢查拆 & 和 !。
+特別注意：lazy 載入和 keepOnly 會不會在某個流程把正在用的圖放掉（例如在燈塔頂從戰鬥直接進送別、片尾從遊戲進來、讀檔直接進某張地圖、插畫卡疊在一起）；loadOnly 的「載入中」字在載入失敗或沒有要載的時候會不會留在畫面上；drawMapMargins 每次進場景重建 CanvasTexture 會不會跟還在用的圖衝突。
