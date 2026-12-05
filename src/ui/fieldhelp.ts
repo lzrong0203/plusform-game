@@ -41,6 +41,7 @@ export interface HelpCtx {
 const ROCK = [0x8d8a82, 0x9c988f, 0x7b776f, 0xa7a297];
 const ROCK_EDGE = 0x4f4c46;
 const DIRT = 0x8a6a48;
+const DUST = [0xece3d0, 0xdcd0b8, 0xf3ecdf];
 const BAMBOO = 0xc2a868, BAMBOO_NODE = 0x8c7a45;
 const WATER = 0x6fb3e0, WATER_HI = 0xbfe3f7;
 
@@ -177,10 +178,26 @@ function setWater(v: ObstacleView, k: number) {
   else v.water?.setScale(k);
 }
 
-/** 正式圖的坍方被推開：碎石往兩邊飛、整堆塌下去淡掉 */
+/** 一團灰塵從 (x, y) 往兩邊、往上散開淡掉（v1.1.7 盲測 Gemini：推石頭、扶竹竿「缺乏推動的物理感」） */
+function dust(scene: Phaser.Scene, x: number, y: number, T: number, n = 8, spread = 1) {
+  for (let i = 0; i < n; i++) {
+    const dir = i % 2 ? 1 : -1;
+    const r = T * (0.4 + (i % 3) * 0.1);
+    // 蓋在主角前面（主角站在坍方前一格）：灰是往人身上撲過來的
+    const d = scene.add.ellipse(x + dir * T * 0.18 * (i % 4), y - T * 0.45, r, r * 0.75, DUST[i % DUST.length], 0.72).setDepth(y + T * 1.5);
+    scene.tweens.add({
+      targets: d, x: d.x + dir * T * spread * (0.6 + (i % 3) * 0.3), y: d.y - T * (0.4 + (i % 4) * 0.15),
+      scale: 1.9, alpha: 0, duration: 700 + (i % 3) * 140, ease: 'Quad.out', onComplete: () => d.destroy(),
+    });
+  }
+}
+
+/** 正式圖的坍方被推開：碎石往兩邊飛、整堆塌下去淡掉，揚起一團灰、地面震一下 */
 async function crumble(scene: Phaser.Scene, v: ObstacleView, T: number) {
   const img = v.img!;
   sfx(scene, 'rumble');
+  scene.cameras.main.shake(260, 0.004);
+  dust(scene, v.x, v.y - T * 0.2, T, 10, 1.3);
   const bits = Array.from({ length: 9 }, (_, i) => {
     const r = T * (0.2 + (i % 3) * 0.07);
     const b = scene.add.ellipse(v.x + ((i % 5) - 2) * T * 0.3, v.y - T * (0.35 + (i % 3) * 0.3), r, r * 0.8, ROCK[i % ROCK.length])
@@ -313,6 +330,8 @@ export async function playHelp(scene: Phaser.Scene, v: ObstacleView, by: string,
       sfx(scene, 'rumble');
       await tween(scene, { targets: v.c, x: v.x + 4, duration: 50, yoyo: true, repeat: 5 });
       // 從裡面把石頭推開：往兩邊飛、淡掉
+      scene.cameras.main.shake(260, 0.004);
+      dust(scene, v.x, v.y - T * 0.2, T, 10, 1.3);
       await Promise.all(v.rocks.map((r, i) => tween(scene, {
         targets: r, x: r.x + (r.x < 0 ? -1 : 1) * T * (0.9 + (i % 3) * 0.25), y: r.y - T * 0.2, alpha: 0, duration: 420, ease: 'Quad.out',
       })));
@@ -368,9 +387,12 @@ export async function playHelp(scene: Phaser.Scene, v: ObstacleView, by: string,
       ctx.sweat();
       for (let k = 1; k <= 3; k++) {
         sfx(scene, 'creak');
+        if (k === 1) dust(scene, v.x, v.y, T, 6, 0.8);
         await tween(scene, { targets: poles, angle: -26 * k, duration: 380, ease: 'Back.out' });
         await wait(scene, 220);
       }
+      // 立起來那一下：多晃一點再回正
+      await tween(scene, { targets: poles, angle: -84, duration: 140, ease: 'Sine.out', yoyo: true });
     } else {
       // 風吹仔飛上去，用線把竹竿拉起來
       const mon = await popMon(scene, ctx.monKey(by), ctx.hero, near, T);
@@ -383,7 +405,11 @@ export async function playHelp(scene: Phaser.Scene, v: ObstacleView, by: string,
       const draw = () => { const t = tip(); line.clear().lineStyle(1.5, 0xf3efe2, 0.95).lineBetween(mon.x, mon.y - mon.displayHeight * 0.5, t.x, t.y); };
       await tween(scene, { targets: mon, x: v.x + v.w * 0.1, y: v.y - T * 2.4, duration: 520, ease: 'Sine.inOut', onUpdate: draw });
       sfx(scene, 'creak');
-      await tween(scene, { targets: poles, angle: -78, duration: 900, ease: 'Sine.inOut', onUpdate: draw });
+      // 竹竿離地那一刻揚起一點灰；拉到頭多晃一下再回正（原本平平地轉上去，Gemini：只是簡單的圖片旋轉）
+      dust(scene, v.x, v.y, T, 6, 0.9);
+      await tween(scene, { targets: poles, angle: -64, duration: 700, ease: 'Sine.in', onUpdate: draw });
+      await tween(scene, { targets: poles, angle: -86, duration: 220, ease: 'Quad.out', onUpdate: draw });
+      await tween(scene, { targets: poles, angle: -78, duration: 260, ease: 'Back.out', onUpdate: draw });
       line.destroy();
       await heart(scene, mon.x, mon.y - mon.displayHeight - 8);
       await goHome(scene, mon, ctx.hero);

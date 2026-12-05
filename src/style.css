@@ -165,6 +165,10 @@ html.cinema .dpad, html.cinema .menu-btn, html.cinema .ab .b { visibility: hidde
 html.on-title .dpad, html.on-title .ab .b { visibility: hidden; }
 /* 載入中：還不能操作，按鍵和選單先不出來（載入畫面是米色紙底，灰色的鍵浮在上面很雜） */
 html.booting .pad, html.booting .menu-btn { visibility: hidden; }
+/* 網頁一打開、遊戲程式還沒畫出載入畫面之前（index.html 一開始就帶 booting）：一樣是米色紙底，操作說明也先不出來
+   （v1.1.8 錄影第 1.2 秒還是深色底加按鍵；手機網路慢時這段更久）。Boot 場景 create() 時拿掉 */
+html.booting, html.booting body, html.booting #game { background: #f1e6cc; }
+html.booting .help { visibility: hidden; }
 .dpad .cross { fill: rgba(16, 22, 19, 0.32); stroke: rgba(255, 255, 255, 0.55); stroke-width: 1.6; }
 .dpad .hl { fill: rgba(255, 255, 255, 0.34); opacity: 0; }
 .dpad .hl.on { opacity: 1; }
