@@ -282,6 +282,17 @@ v0.5 盲測 Codex 說程式畫的色塊「太像圖示」，跟水彩地圖落�
 | prop_basket | 茶園阿婆的茶簍（山上茶園） | Codex（codex exec 內建生圖工具） | props/codex/prop_basket.png | art/prompts/v11/prop_basket_body.txt＋_style_prop.txt | Claude（盲審＋程式檢查＋放進遊戲裡看） | 5.0／3.5 |
 | prop_float | 船長伯的浮球（海邊漁港） | Codex（codex exec 內建生圖工具） | props/codex/prop_float.png | art/prompts/v11/prop_float_body.txt＋_style_prop.txt | Claude（盲審＋放進遊戲裡看） | 4.0／3.75 |
 
+### v11 第二天的颱風準備：窗戶釘木板、長椅和木牌綁繩子（2026-12-05，Codex、Gemini 各畫）
+
+原本是程式畫的平塗色塊、粗黑邊（v1.0 盲測 Codex：「壓在水彩老屋上很突兀」）。做法：從村子地圖原圖（map_village）裁下那一小塊（5:4），請 Gemini、Codex「只加木板／繩子，其他不動」。tools/storm_props.py 把生回來的圖縮回原大小、跟原圖比對：框外的色差中位數都在 ΔE 3 以下，所以整塊允許範圍貼回去、邊緣羽化 8 像素，第二天疊在地圖上。每樣 Gemini 2 張、Codex 1 張，程式檢查全部過；盲審（tools/storm_review.py，匿名排 A、B、C）兩家都選同一張。檢查表、盲審在 art/review/v11_storm/。
+
+| 遊戲裡的檔案（public/assets/game/） | 素材 | 生成工具 | 原始候選圖（plusform-game-media/art/v11/storm/） | 提示詞 | 誰挑的 | 盲審（Gemini／Codex，無縫／看懂／像真的） |
+|---|---|---|---|---|---|---|
+| storm_window | 阿嬤家窗戶釘兩片木板 | Codex（codex exec 內建生圖工具），參考圖是地圖原圖裁切 ref/ref_window_big.png | codex/storm_window.png | art/prompts/v11_storm/storm_window_body.txt＋_style_edit.txt | Claude（程式檢查＋盲審兩家都選＋放進遊戲裡看） | 5/5/5／5/5/4 |
+| storm_bench_l | 榕樹下左邊的長椅綁在樹根上 | Codex（同上），ref/ref_bench_l_big.png | codex/storm_bench_l.png | art/prompts/v11_storm/storm_bench_body.txt＋_style_edit.txt | 同上 | 5/5/5／5/4/5 |
+| storm_bench_r | 榕樹下右邊的長椅綁在樹根上 | Codex（同上），ref/ref_bench_r_big.png | codex/storm_bench_r.png | 同上 | 同上 | 5/5/5／5/4/5 |
+| storm_post | 路口的木牌綁在柱子上 | Gemini（gemini-3-pro-image，2K），ref/ref_post_big.png | gemini/storm_post_1.png | art/prompts/v11_storm/storm_post_body.txt＋_style_edit.txt | 同上 | 5/5/5／4/5/5 |
+
 ### v11 前景：電線桿、樹冠（2026-12-05，程式從地圖原圖切出來，不是新的生成圖）
 
 Steve 截圖：主角站在電線桿上、貼在大樹上。地圖是一整張畫，高的東西畫到可以走的格子上，人物還是畫在它們前面。tools/make_occluders.py 照 art/occluders.json 的方框，把電線桿、樹冠從各張地圖原圖（v0.2–v0.5 的地圖，出處見上面各張地圖）切下來，存成 occ_<地圖>_<名字>。遊戲裡不畫出來，只當遮罩：人物的腳在物件後面時，被擋到的部分不畫。誰挑的範圍：Claude（照格子圖框、程式檢查主角頭被蓋掉不超過一半、手機尺寸截圖看）。

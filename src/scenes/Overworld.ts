@@ -767,7 +767,7 @@ export class OverworldScene extends Phaser.Scene {
     for (const p of session.map.props ?? []) {
       if (!g.flags[p.flag] || this.propsDrawn.has(p)) continue;
       this.propsDrawn.add(p);
-      drawProp(this, p, T, session.tex(data().species.get('kite')?.art.front ?? ''), p.art ? session.tex(p.art) : undefined, textStyle(session.theme, 20, '#5a2e14'));
+      drawProp(this, p, T, session.tex(data().species.get('kite')?.art.front ?? ''), p.art && !(p.artBox && session.set.pixelArt) ? session.tex(p.art) : undefined, textStyle(session.theme, 20, '#5a2e14'));
     }
   }
 

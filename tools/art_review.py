@@ -89,10 +89,10 @@ def auto(path, asset, style, rnd, body=None):
     return [json.loads(l[10:]) for l in buf.getvalue().splitlines() if l.startswith('ART_CHECK ')]
 
 
-def gemini_review(prompt, imgs):
+def gemini_review(prompt, imgs, schema=None):
     with tempfile.NamedTemporaryFile('w', suffix='.txt', delete=False) as f:
         f.write(prompt); pf = f.name
-    r = subprocess.run([str(YT / '.venv/bin/python'), str(YT / 'motion/tools/gemini_vision.py'), '--json', '--model', 'gemini-flash-latest', '--schema', str(ROOT / 'art/review/schema.json'), '--prompt-file', pf, *map(str, imgs)],
+    r = subprocess.run([str(YT / '.venv/bin/python'), str(YT / 'motion/tools/gemini_vision.py'), '--json', '--model', 'gemini-flash-latest', '--schema', str(schema or ROOT / 'art/review/schema.json'), '--prompt-file', pf, *map(str, imgs)],
                        capture_output=True, text=True, timeout=900)
     os.unlink(pf)
     txt = r.stdout.strip()
@@ -104,13 +104,13 @@ def gemini_review(prompt, imgs):
     return j
 
 
-def codex_review(prompt, imgs):
+def codex_review(prompt, imgs, schema=None):
     with tempfile.TemporaryDirectory() as d:
         out = Path(d) / 'out.json'
         args = ['codex', 'exec', '--sandbox', 'read-only', '--skip-git-repo-check', '--ephemeral', '-C', d,
                 '-c', 'web_search="disabled"', '--disable', 'browser_use', '--disable', 'browser_use_external', '--disable', 'in_app_browser',
                 '--disable', 'computer_use', '--disable', 'apps', '--disable', 'plugins', '--disable', 'image_generation',
-                '--output-schema', str(ROOT / 'art/review/schema.json'), '-o', str(out),
+                '--output-schema', str(schema or ROOT / 'art/review/schema.json'), '-o', str(out),
                 prompt + '\n\nDo not read files or run commands; just look at the attached image(s) and answer.']
         for i in imgs: args += ['-i', str(i)]
         r = subprocess.run(['nice', '-n', '10', *args], stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=1200)

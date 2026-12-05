@@ -1,0 +1,7 @@
+{
+  "_說明": "第二天的颱風準備（tools/storm_props.py build）。三道檢核：程式檢查全部過；盲審兩家都選同一張（art/review/v11_storm/review.md）；放進遊戲裡手機尺寸看過。",
+  "window": { "file": "codex/storm_window.png" },
+  "bench_l": { "file": "codex/storm_bench_l.png" },
+  "bench_r": { "file": "codex/storm_bench_r.png" },
+  "post": { "file": "gemini/storm_post_1.png" }
+}

@@ -1,0 +1,62 @@
+{
+ "labels": {
+  "A": "gemini/storm_bench_r_1.png",
+  "B": "gemini/storm_bench_r_2.png",
+  "C": "codex/storm_bench_r.png"
+ },
+ "gemini": {
+  "candidates": [
+   {
+    "label": "A",
+    "seamless": 5,
+    "readable": 4,
+    "natural": 4,
+    "problems": "右側麻繩僅單獨綑在凳面上而未連結樹根或固定物，防颱固定邏輯稍弱；左側樹根處的繩頭較瑣碎，縮小後辨識度略有下降。"
+   },
+   {
+    "label": "B",
+    "seamless": 4,
+    "readable": 3,
+    "natural": 3,
+    "problems": "繩索由右側大跨度斜拉至左側樹根，受力不均且容易絆腳，視覺焦點鬆散且不符防颱固定的常理。"
+   },
+   {
+    "label": "C",
+    "seamless": 5,
+    "readable": 5,
+    "natural": 5,
+    "problems": "長凳僅固定靠近樹根的一側，但線條緊繃受力明確，視覺簡潔俐落。"
+   }
+  ],
+  "best": "C",
+  "why": "C 的麻繩張力表現最出色，繩索自左側凳腳緊繃拉至粗壯樹根，力學與防颱邏輯合理；雙圈綑綁與俐落的斜拉線條在手機小螢幕上對比鮮明、一目了然，且水彩筆觸與色調完美融入原圖。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "candidates": [
+   {
+    "label": "A",
+    "seamless": 4,
+    "readable": 3,
+    "natural": 3,
+    "problems": "左椅腳旁的繩頭和細根交疊，縮小後很難看出繩子綁在哪裡。右側繩圈與左側綁點的關係也不清楚。"
+   },
+   {
+    "label": "B",
+    "seamless": 4,
+    "readable": 5,
+    "natural": 4,
+    "problems": "淺色繩索橫過椅下暗部，一眼就能辨認，但中段下垂，綁緊防颱的力道稍弱。右側繩結的亮邊也略突出。"
+   },
+   {
+    "label": "C",
+    "seamless": 5,
+    "readable": 4,
+    "natural": 5,
+    "problems": "前景繩結和樹皮色調接近，手機上較難看清纏繞的細節。"
+   }
+  ],
+  "best": "C",
+  "why": "C 的兩圈麻繩順著椅面前緣折下，在左椅腳收緊，再斜拉到粗樹根。這條斜線讓人看得出長椅固定在哪裡，繩索柔和的邊緣和灰褐色也與原畫最合。"
+ }
+}
