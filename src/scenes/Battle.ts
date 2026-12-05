@@ -342,7 +342,9 @@ export class BattleScene extends Phaser.Scene {
     if (m.hp <= 0 || this.st.result) return null;
     const d = data();
     // 第一次收服（還沒收過任何島獸）：打到一半以下，提示現在可以撐傘（v1.1.13 盲測 Codex 圖 4：怕把牠打倒、不知道什麼時候撐傘）
-    if (!this.st.habit && this.st.firstCatch && m.hp * 2 <= maxHp(m, d)) return '牠累了：從「道具」撐傘讓牠躲進來';
+    // 傘用完了就不提示（Codex review v1.1.14：最後一把傘沒收成，牌子還叫你去「道具」）
+    const hasUmbrella = Object.entries(session.game.bag).some(([id, n]) => (n ?? 0) > 0 && d.items.get(id)?.kind === 'capture');
+    if (!this.st.habit && this.st.firstCatch && hasUmbrella && m.hp * 2 <= maxHp(m, d)) return '牠累了：從「道具」撐傘讓牠躲進來';
     return habitLabel(this.st.habit, m.status === 'soaked', (id) => d.moves.get(id)?.name ?? id);
   }
 
@@ -898,6 +900,7 @@ export class BattleScene extends Phaser.Scene {
         }
         case 'miss':
           sfx(this, 'miss');
+          this.heavyNext = false; // 大招落空：回合末的扣血（曬傷）不要用重音效（Codex review v1.1.14）
           break;
         case 'stat':
         case 'status':

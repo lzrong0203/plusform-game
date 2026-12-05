@@ -237,12 +237,13 @@ async function fight(plan) {
     // 等的這 0.7 秒戰鬥可能已經結束（收服成功、換場景）：回去重新看階段，不要拿地圖的狀態去出招（v1.1.13 錄影在茶米仔那場斷掉）
     if ((await pf('scene')) !== 'battle') continue;
     const s = await snap();
-    if (!s?.enemy) continue;
+    // 同一份快照要是指令階段、有敵人，才交給 plan（Codex review v1.1.14：plan 再讀一次可能已經回到地圖）
+    if (!s?.enemy || (s.phase !== 'command' && s.prompt !== '換哪一隻上場？')) continue;
     if (s.prompt === '換哪一隻上場？') { // 被打倒：選還能打的（v1.1.7 起遊戲會自己把游標放好；舊版要往下移）
       for (let k = 0; k < 6 && (await snap())?.menuItems?.[(await snap())?.menu ?? 0]?.disabled; k++) await tap('down');
       await tap('confirm'); continue;
     }
-    await plan(turn);
+    await plan(turn, s);
   }
 }
 
@@ -368,12 +369,12 @@ await hold('down', 1);
 await scene('battle');
 // 第一回合趁睡著撐傘；沒成功就打一下（牠醒了，先削血）再撐；傘用完了就一直打
 let teaFull = 0;
-await fight(async (turn) => {
+await fight(async (turn, s) => {
   const bag = (await pf('game')).bag;
   const id = bag.paper_umbrella > 0 ? 'paper_umbrella' : bag.good_umbrella > 0 ? 'good_umbrella' : null;
   // 先打到剩一半再撐傘（12/05：一直撐傘沒中，兩隻都被打倒，錄影輸掉回村子）
   // v1.1.6 以前的狀態沒有 max：野生的一開始是滿的，拿看過最高的體力當最大值
-  const e = (await snap())?.enemy;
+  const e = s.enemy;
   teaFull = Math.max(teaFull, e.hp);
   if (!id || (turn >= 1 && e.hp * 2 > (e.max ?? teaFull))) return useMove(0);
   return useItem(await itemIndex(id));

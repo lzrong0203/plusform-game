@@ -209,6 +209,11 @@ export class OverworldScene extends Phaser.Scene {
     this.panels = [];
     this.obstacles = [];
     this.nightShow = undefined;
+    // 過場跑到一半被換地圖（測試的 warp）：舊的過場名字和「接下來」不帶到新場景（Codex review v1.1.14）
+    this.cutsceneOn = null;
+    this.resumeText = null;
+    this.dropResumeNote = undefined;
+    this.homeMon = undefined; this.homeFrom = undefined;
     this.summitShow = undefined;
     this.guide = undefined;
     this.gusts = undefined;
@@ -382,7 +387,12 @@ export class OverworldScene extends Phaser.Scene {
     const n = new NotePanel(this, session.theme, 16, 16, Math.min(560, b.right - 260 - 32), [`接下來：${line}`]);
     this.panels.push(n);
     this.resumeText = line;
-    const drop = () => { if (!this.panels.includes(n)) return; n.destroy(); this.panels = this.panels.filter((x) => x !== n); this.resumeText = null; };
+    announce(`接下來：${line}`); // 螢幕閱讀器也唸一次（Codex review v1.1.14）
+    const drop = () => {
+      this.dropResumeNote = undefined;
+      if (!this.panels.includes(n)) return;
+      n.destroy(); this.panels = this.panels.filter((x) => x !== n); this.resumeText = null;
+    };
     this.dropResumeNote = drop;
     this.time.delayedCall(5000, drop);
   }
@@ -454,6 +464,9 @@ export class OverworldScene extends Phaser.Scene {
     };
     if (this.hero) apply(this.hero.sprite, this.hero.feet);
     if (this.cat) apply(this.cat.sprite, this.cat.feet);
+    // 隔天早上跑來跑去的島獸也會被電線桿這些前景擋住（Codex review v1.1.14：旺來仔畫在電線桿上面）
+    if (this.partner?.active) apply(this.partner);
+    if (this.homeMon?.active && this.homeMon !== this.partner) apply(this.homeMon);
     for (const n of this.npcs) apply(n.sprite);
   }
 
@@ -1227,7 +1240,7 @@ export class OverworldScene extends Phaser.Scene {
       if (uncle && this.textures.exists(key)) {
         const mine = this.partnerSpecies === 'wanglai' && this.partner?.active ? this.partner : null;
         this.homeFrom = mine ? { x: mine.x, y: mine.y, stay: true } : { x: this.hero.sprite.x, y: this.hero.sprite.y, stay: false };
-        this.homeMon = await runToOwner(this, key, mine, this.hero.sprite, uncle.sprite, T);
+        this.homeMon = await runToOwner(this, key, mine, this.hero.sprite, uncle.sprite, T, (img) => { this.homeMon = img; });
         await this.emote('uncle', 'heart', 1000);
       }
     } else if (id === 'wanglai_back') {

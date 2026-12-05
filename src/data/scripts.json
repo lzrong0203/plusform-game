@@ -1145,7 +1145,7 @@
     "cutscene": "partner_back"
    },
    {
-    "if": "has:wanglai",
+    "if": "party:wanglai",
     "then": "morning_wanglai",
     "else": "morning_kite_check"
    }

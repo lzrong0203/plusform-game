@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { data } from '../src/core/data';
 import { load, newGame, save } from '../src/core/game';
 import { exitAt, npcPlace, trainerSees, type MapDef } from '../src/core/map';
-import { maxHp } from '../src/core/monster';
+import { createMon, maxHp } from '../src/core/monster';
 import { makeRng } from '../src/core/rng';
 import { check, runScript, type ScriptHost } from '../src/core/script';
 import { gotos, MAPS, START_MAP, validateWorld } from '../src/core/world';
@@ -319,6 +319,18 @@ describe('v1.0 結局的存檔與重跑', () => {
     await runScript('grandma_home', host);
     expect(log.join('')).toContain('颱風過後');
     expect(log.join('')).not.toContain('接近');
+  });
+  it('隔天早上：旺來仔在隊伍裡才跑去找阿伯；寄放在島獸之家的不會從傘裡跑出來（Codex review v1.1.14）', async () => {
+    for (const where of ['party', 'storage'] as const) {
+      const { g, host, log } = fakeHost();
+      g.flags.finished = false;
+      g[where].push(createMon('wanglai', 8));
+      host.choose = async () => 0;
+      await runScript('last_morning', host);
+      const ran = log.includes('cutscene:wanglai_home');
+      expect(ran, `旺來仔在 ${where}`).toBe(where === 'party');
+      expect(!!g.flags.wanglai_uncle, `旺來仔在 ${where}：相認旗標`).toBe(where === 'party');
+    }
   });
   it('開發中的存檔（看完片尾、待辦還留著隔天早上）讀進來時清掉待辦', () => {
     const { g } = v10();

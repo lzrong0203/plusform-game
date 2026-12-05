@@ -1,0 +1,20 @@
+你是獨立的 code reviewer。這個 repo 是一款瀏覽器 RPG（Phaser 3＋TypeScript＋Vite，資料放 src/data/*.json），大部分玩家用手機橫著玩，很多人用 iPhone。請審查 v1.1.12 到 v1.1.14 之間 src/ 和 tools/play/ 的改動：自己跑 `git diff v1.1.12 v1.1.14 -- src tools/play` 看差異，需要時讀完整檔案。
+
+只找真正的問題，依嚴重程度排序：
+1. 正確性 bug：會讓遊戲卡住、狀態錯亂、存檔壞掉、場景切換後殘留物件或事件沒清掉、Promise 永遠不 resolve、重新進場景重複註冊事件。
+2. 聲音：環境音改了合成方式（較長的循環緩衝、低取樣率 11025／24000 Hz 的 AudioBuffer、一個振盪器接好幾個參數），在 iPhone Safari 上會不會出錯、記憶體會不會累積；新的重音效 hitHeavy。
+3. 手機上的問題：觸控、全螢幕、畫面大小改變（轉向、網址列收起）後版面錯位。
+4. 無障礙：減少動態（prefers-reduced-motion）沒照顧到的動畫、螢幕閱讀器、鍵盤焦點。
+5. 效能：每一格都在做的昂貴工作。
+
+每一條請給：檔案與行號、問題是什麼、在什麼情況下會發生（具體步驟）、建議怎麼改。不確定的標「不確定」並說明要怎麼驗證。不要列風格偏好，不要稱讚。用繁體中文（台灣用語）。不要修改任何檔案。
+
+這一段的改動：
+- src/ambience.ts：循環噪音改用 loopBuffer（11–19 秒、低取樣率）；lfo 一個振盪器同時推陣風音量和濾波頻率；雨回到白噪音只留高頻。
+- src/ui/morning.ts、src/scenes/Overworld.ts、src/data/scripts.json、src/core/data.ts：隔天早上旺來仔跑回阿伯身邊（runToOwner、runBack，新過場 wanglai_home、wanglai_back）。
+- src/sfx.ts、src/scenes/Battle.ts：蓄力大招打到用 hitHeavy（heavyNext 旗子）；我方島獸的位置改成 BAND.y − 32；第一次收服時對手體力一半以下顯示「牠累了」提示（habitText）。
+- src/ui/page.ts：作業攤開後漩渦放大一下再縮回（第五張不跳）。
+- src/scenes/Title.ts、src/scenes/Overworld.ts：從標題按「繼續」進來，左上角顯示「接下來」約 5 秒（resumeNote），開選單或開始腳本時收掉。
+- src/ui/summit.ts：山頂新過場 wind_drift（小風先飄向阿明）。
+- src/ui/tower.ts：燈塔陣風紙片放大、加影子。
+- tools/play/record.mjs：fight() 出招前確認還在戰鬥裡。
