@@ -786,6 +786,28 @@ test('習性：對方體力框下面寫狀態，連續兩場都進得了戰鬥',
   expect(errors).toEqual([]);
 });
 
+// v1.1.5 盲測 Gemini：招式打牠有沒有效要直接看得到（手機上點一下就出招，左邊的說明只看得到游標那一招）
+test('招式選單：每一招下面寫打牠很有效／不太有效', async ({ page }) => {
+  await newGame(page, 11);
+  await pf(page, 'boost', 12);
+  await pf(page, 'addMon', 'kite', 12);
+  await pf(page, 'fight', 'ming2'); // 第一隻是蓮霧（雨）：風剋雨
+  await waitScene(page, 'battle');
+  expect(await battleTurn(page)).toBe('command');
+  await tap(page, 'down'); await tap(page, 'confirm'); // 隊伍
+  await expect.poll(async () => (await snap(page)).menuItems?.map((m) => m.label).join() ?? '').toContain('風吹仔');
+  await tap(page, 'right'); await tap(page, 'confirm'); // 換風吹仔
+  expect(await battleTurn(page)).toBe('command');
+  await tap(page, 'confirm'); // 招式
+  await expect.poll(async () => (await snap(page)).menuItems?.[0]?.label ?? '').toBe('撞一下');
+  const items = (await snap(page)).menuItems!;
+  for (const m of items) {
+    if (m.label === '一陣風' || m.label === '落山風') expect(m.sub, m.label).toBe('風　很有效');
+    if (m.label === '撞一下') expect(m.sub).toMatch(/^平　\d+\/\d+ 次$/);
+    if (m.label === '纏線') expect(m.sub, '不會造成傷害的招式不標').toMatch(/^風　\d+\/\d+ 次$/);
+  }
+});
+
 // v0.3 盲測：新夥伴要有用、要看得出來 → 戰鬥換島獸的選單寫「對牠有利／不利」
 test('戰鬥隊伍選單：每隻旁邊寫對上現在這隻有利還是不利', async ({ page }) => {
   await newGame(page, 11);

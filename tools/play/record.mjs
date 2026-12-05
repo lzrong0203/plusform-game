@@ -153,6 +153,8 @@ async function goTo(x, y, tries = 0) {
     i = j;
     // 負載高、畫格慢時放開方向鍵會晚一格（v1.0 手機版錄影兩次卡在柑仔店前）：沒走到這一段的終點就重新找路
     const s = await snap();
+    // 目的地在出口那格、多走一步就出了地圖邊：已經換到下一張地圖，當作走到了（v1.1.6 錄影在竹林小路 (26,3) 停過）
+    if (s.map !== s0.map) return;
     let ex = s0.x, ey = s0.y;
     for (const d of route.slice(0, i)) { ex += D[d][0]; ey += D[d][1]; }
     if ((s.x !== ex || s.y !== ey) && !s.busy && !s.dialog && tries < 6) return goTo(x, y, tries + 1);
@@ -261,7 +263,7 @@ await readNext();
 
 mark('走出村子，到竹林小路');
 await goTo(26, 7);
-await hold('right', 1);
+if ((await snap()).map === 'village_road') await hold('right', 1); // 走過頭已經到下一張地圖就不用再走
 await until(async () => (await snap()).map === 'bamboo_path' && !(await snap()).busy, 8000);
 await wait(1500);
 await pf('boost', 12);
@@ -288,7 +290,7 @@ await read(1600);
 
 mark('過橋到廟埕');
 await goTo(26, 3);
-await hold('right', 1);
+if ((await snap()).map === 'bamboo_path') await hold('right', 1); // 走過頭已經到下一張地圖就不用再走
 await until(async () => (await snap()).map === 'temple_square' && !(await snap()).busy, 8000);
 await wait(1500);
 

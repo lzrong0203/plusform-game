@@ -389,24 +389,31 @@ export class BattleScene extends Phaser.Scene {
     const d = data();
     const me = activeMon(this.st.player);
     const out = outOfMoves(me);
+    const foeType = d.species.get(activeMon(this.st.enemy).species)!.type;
+    // 打牠有沒有效直接寫在每一招下面（v1.1.5 盲測 Gemini；手機上點一下就出招，左邊的說明只看得到游標那一招）。
+    // 格子放不下「屬性、次數、有效」三樣：有效的時候寫屬性和有效，次數移到左邊的說明，剩 5 次以下才擠回來
     const items = out
       ? [{ label: d.moves.get(STRUGGLE)!.name, sub: '招式都用完了　自己也會受傷' }]
       : me.moves.map((s) => {
         const mv = d.moves.get(s.id)!;
-        return { label: mv.name, sub: `${d.types.get(mv.type)!.name}　${s.pp}/${mv.pp} 次`, disabled: s.pp <= 0 };
+        const e = mv.power ? effectiveness(mv.type, foeType, d) : 1;
+        const tag = e > 1 ? '很有效' : e < 1 ? '不太有效' : '';
+        const tn = d.types.get(mv.type)!.name;
+        const sub = !tag ? `${tn}　${s.pp}/${mv.pp} 次` : s.pp <= 5 ? `${tag}　剩 ${s.pp} 次` : `${tn}　${tag}`;
+        return { label: mv.name, sub, subColor: e > 1 ? this.theme.textGood : e < 1 ? this.theme.textDim : undefined, disabled: s.pp <= 0 };
       });
     this.reopenMenu = () => this.moveMenu();
     // 招式選單放右邊（跟主指令一樣寬），左邊的提示框寫游標停的那一招做什麼、打牠有沒有效
     // （v0.5 盲測 Codex：撐傘的機會寫得很清楚，招式卻只有名字、屬性、次數，沒辦法照這個決定出招或換隊）
     const b = bottomBand(this);
     const m = new Menu(this, this.theme, items, { x: b.right - 384, y: BAND.y, w: 384, h: BAND.h });
-    const foeType = d.species.get(activeMon(this.st.enemy).species)!.type;
     const explain = (i: number) => {
       if (out) return '招式都用完了，只能硬撞一下，\n自己也會受傷。';
-      const mv = d.moves.get(me.moves[i].id)!;
-      if (!mv.power) return `${mv.text}\n不會造成傷害`;
+      const s = me.moves[i], mv = d.moves.get(s.id)!;
+      const left = `還能用 ${s.pp} 次`;
+      if (!mv.power) return `${mv.text}\n不會造成傷害　${left}`;
       const e = effectiveness(mv.type, foeType, d);
-      return `${mv.text}\n威力 ${mv.power}${e > 1 ? '　對牠效果很好' : e < 1 ? '　對牠效果不好' : ''}`;
+      return `${mv.text}\n威力 ${mv.power}　${left}${e > 1 ? '　對牠效果很好' : e < 1 ? '　對牠效果不好' : ''}`;
     };
     m.onMove = (i) => this.showPrompt(explain(i), true);
     this.showPrompt(explain(0), true);
