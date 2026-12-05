@@ -41,8 +41,9 @@ async function waitDialog(page: Page, text: string, timeout = 10000) {
 }
 
 /** 開場：先演怪風吹走作業（約 5 秒，沒有字），第一句是「我的暑假作業！」 */
+/** 開場的怪風過場：平常 10–15 秒；電腦很忙時 Phaser 會限制每格前進的時間，過場跟著變長（12/05 負載 25 時超過 25 秒） */
 async function waitIntro(page: Page) {
-  await waitDialog(page, '暑假作業', 25000);
+  await waitDialog(page, '暑假作業', 45000);
 }
 
 /**
@@ -1139,6 +1140,7 @@ for (const [w, h, dpr] of [[1440, 900, 2], [1280, 720, 2], [1920, 1080, 1]] as c
 // 研究第五節：四種畫法用網址 ?look= 切換，讓 Steve 在手機上比
 test.describe('畫法切換（手機橫放）', () => {
   test.use({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
+  test.setTimeout(90_000); // 3 倍像素密度、2 倍畫布，開場最慢
   for (const look of ['a', 'b', 'c', 'd']) {
     test(`?look=${look} 進得了地圖、換對圖`, async ({ page }) => {
       await page.goto(`/?new=1&seed=5&skiptitle=1&nostart=1&look=${look}`);
