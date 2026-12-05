@@ -84,7 +84,7 @@ async function tap(k, hold = 60) { await pf('press', k); await wait(hold); await
  * （12/04：阿嬤補完體力冒愛心那 0.9 秒被當成講完，「隊伍的體力都恢復了！」卡在畫面上、主角走不動）。
  */
 async function read(pause = 1100) {
-  const end = Date.now() + 40000;
+  const end = Date.now() + 90000;
   for (let i = 0; i < 40 && Date.now() < end;) {
     const s = await snap();
     if (!s?.dialog) {
@@ -93,6 +93,8 @@ async function read(pause = 1100) {
     }
     i++;
     await wait(pause + Math.min(1600, s.dialog.length * 35));
+    // 說話聲開著（REC_QUERY=voice=1）：像聽完再翻的玩家，等這句念完再停一下（試錄時照讀字的速度翻，阿嬤 8.5 秒的話只念了 2.9 秒）
+    if (await pf('voice')) { await until(async () => !(await pf('voice')), 15000).catch(() => {}); await wait(400); }
     await tap('confirm');
     await wait(150);
   }
