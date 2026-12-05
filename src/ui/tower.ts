@@ -137,9 +137,13 @@ export class Gusts {
     for (let i = 0; i < 6; i++) {
       const x = (x0 + Math.random() * (x1 - x0 + 1)) * T, y = (y0 + Math.random() * (y1 - y0 + 1)) * T + T * 0.6;
       const p = this.scene.add.rectangle(x, y, T * 0.22, T * 0.16, 0xf4ecd8).setStrokeStyle(1.5, 0x8a7a5a).setDepth(y + T).setAngle(Math.random() * 60 - 30);
+      // 紙翻面（左右壓扁再張開）、左右飄，像真的紙被風掀起來（v1.1.7 盲測 Gemini：紙片飛起來有點僵硬）
+      const flip = this.scene.tweens.add({ targets: p, scaleX: -1, duration: 150 + Math.random() * 120, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+      const sway = this.scene.tweens.add({ targets: p, x: x + (i % 2 ? 1 : -1) * T * 0.3, duration: 260 + Math.random() * 140, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+      const done = () => { flip.remove(); sway.remove(); p.destroy(); };
       this.scene.tweens.add({
-        targets: p, y: y - T * 0.5, angle: p.angle + 140, duration: this.def.warn, ease: 'Sine.out',
-        onComplete: () => this.scene.tweens.add({ targets: p, y: y + T * 2.5, alpha: 0, duration: 420, ease: 'Quad.in', onComplete: () => p.destroy() }),
+        targets: p, y: y - T * 0.6, angle: p.angle + 120 + Math.random() * 80, duration: this.def.warn, ease: 'Sine.out',
+        onComplete: () => this.scene.tweens.add({ targets: p, y: y + T * 2.5, alpha: 0, duration: 420, ease: 'Quad.in', onComplete: done }),
       });
     }
   }
