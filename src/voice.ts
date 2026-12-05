@@ -6,6 +6,7 @@ import Phaser from 'phaser';
 import { session } from './session';
 import { music } from './audio';
 import { sfx, type Sfx } from './sfx';
+import { logAudio } from './audiolog';
 import table from './data/voice.json';
 
 interface VoiceLine { vo?: string; voTaigi?: string; sfx?: Sfx; sfxVol?: number; voDelay?: number }
@@ -33,7 +34,7 @@ let duckScene: Phaser.Scene | null = null;
 
 function stopNow() {
   wanted = '';
-  if (current) { current.stop(); current.destroy(); current = null; }
+  if (current) { if (current.isPlaying) logAudio(`stop:${currentKey}`, 0); current.stop(); current.destroy(); current = null; }
   if (currentKey) { currentKey = ''; if (duckScene?.sys.isActive()) music.duck(duckScene, false); }
 }
 
@@ -49,6 +50,7 @@ function start(scene: Phaser.Scene, key: string) {
     if (scene.sys.isActive()) music.duck(scene, false);
   });
   current.play();
+  logAudio(key, 0.9);
 }
 
 export const voice = {

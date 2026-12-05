@@ -1446,6 +1446,9 @@ test('說話聲：開場依序念、阿嬤台語版、選單切換', async ({ pa
   await tap(page, 'confirm'); await tap(page, 'confirm');
   await waitDialog(page, '哎喲');
   await expect.poll(() => pf<string>(page, 'voice'), { timeout: 10000 }).toBe('vo_grandma_01');
+  // 錄影要靠這份紀錄把聲音合回去（tools/play/record.mjs）
+  const ev = await pf<{ k: string; ago: number }[]>(page, 'audioEvents');
+  expect(ev.map((e) => e.k)).toEqual(expect.arrayContaining(['vo_hero_01', 'vo_grandma_01']));
   await clearDialog(page);
   await waitFree(page);
   // 選單：說話聲 開 → 開（阿嬤台語）

@@ -1,6 +1,7 @@
 // 音效：全部用程式合成（Web Audio 的振盪器＋白噪音＋濾波器），不用音效檔，也不用現成音效包。
 // 企劃：「音效用程式合成（自己寫類似 sfxr 的產生器）」。每個音效是幾段「音」和「噪音」疊起來，參數都在這個檔案。
 // 跟音樂共用同一個開關（選單的「音樂」關掉，音效也不出聲）。手機要先點一下才會出聲（Phaser 第一次點擊時解鎖）。
+import { logAudio } from './audiolog';
 import Phaser from 'phaser';
 import { music } from './audio';
 
@@ -249,6 +250,7 @@ export function sfx(scene: Phaser.Scene, name: Sfx, vol = 1) {
   sfxLog.push(name);
   if (sfxLog.length > 30) sfxLog.shift();
   if (music.muted) return;
+  logAudio(name, vol);
   const sm = scene.sound as Phaser.Sound.WebAudioSoundManager;
   const c = (sm as unknown as { context?: AudioContext }).context;
   if (!c || c.state !== 'running') return;

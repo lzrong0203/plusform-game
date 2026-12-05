@@ -1,6 +1,8 @@
 """把 record.mjs 錄的畫面合上配樂，轉成 16:9 與直式（9:16）mp4。
 Playwright 錄影沒有聲音：照 log.json 的 bgm 時間表（每首配樂開始的秒數），從 public/assets/game/audio/ 拿同一首循環接起來。
 換曲時從頭放（跟遊戲一樣：換曲才重頭，同一首接著放）。
+v1.1 起 log.json 有 audioLog 的話，音效、說話聲也照時間合進去（音效用 record.mjs 存的 sfx/<名字>.wav，說話聲用 public 裡的 vo_*.opus），
+音量照遊戲裡的比例（配樂 0.45、說話時配樂再乘 0.4、說話聲 0.9、音效照各自的倍率），最後整段調到 -16 LUFS。舊的 log 照舊只合配樂。
 用法：python3 tools/play/finish_recording.py <錄影資料夾> <輸出檔名開頭，例 ~/Projects/plusform-game-media/recordings/v0.1_全程自動試玩>
 """
 import json, subprocess, sys, tempfile
@@ -16,6 +18,67 @@ def ff(*a):
 
 def duration(f):
     return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(f)], capture_output=True, text=True, check=True).stdout)
+
+
+RATE = 48000
+MUSIC_VOL, DUCK, TARGET_LUFS = 0.45, 0.4, -16.0  # 跟 src/audio.ts 一樣
+
+
+def decode(f):
+    """任何聲音檔 → 48 kHz 單聲道 float32"""
+    import numpy as np
+    r = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(f), '-f', 'f32le', '-ac', '1', '-ar', str(RATE), '-'], capture_output=True, check=True)
+    return np.frombuffer(r.stdout, dtype=np.float32)
+
+
+def fx_track(rec, events, total, path):
+    """音效、說話聲照時間放進一條單聲道音軌；說話聲被下一句打斷（stop:）就切掉。回傳說話聲響的區間（配樂要壓小）和找不到檔案的名字"""
+    import numpy as np
+    from scipy.io import wavfile
+    buf = np.zeros(int((total + 1) * RATE), dtype=np.float32)
+    cache, spans, missing = {}, [], set()
+    for i, e in enumerate(events):
+        k = e['k']
+        if k.startswith('stop:'): continue
+        f = AUDIO / f'{k}.opus' if k.startswith('vo_') else rec / 'sfx' / f'{k}.wav'
+        if not f.exists(): missing.add(k); continue
+        if k not in cache: cache[k] = decode(f)
+        x = cache[k] * float(e['v'])
+        if k.startswith('vo_'):
+            for g in events[i + 1:]:
+                if g['k'] == k: break  # 同一句又念了一次：前一次是自己念完的
+                if g['k'] == f'stop:{k}': x = x[:max(0, int((g['t'] - e['t']) * RATE))]; break
+            spans.append((e['t'], e['t'] + len(x) / RATE))
+        a = int(e['t'] * RATE)
+        if a < 0 or a >= len(buf): continue
+        n = min(len(x), len(buf) - a)
+        buf[a:a + n] += x[:n]
+    wavfile.write(path, RATE, buf)
+    return spans, missing
+
+
+def loudness(f):
+    r = subprocess.run(['ffmpeg', '-hide_banner', '-i', str(f), '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True)
+    lines = [l for l in r.stderr.splitlines() if l.strip().startswith('I:')]
+    return float(lines[-1].split()[1])
+
+
+def mix_audio(rec, log, total, music, d):
+    """配樂＋音效＋說話聲 → 一條立體聲音軌，回傳路徑和說明"""
+    fx = f'{d}/fx.wav'
+    spans, missing = fx_track(rec, log.get('audio', []), total, fx)
+    duck = '+'.join(f'between(t,{a:.2f},{b:.2f})' for a, b in spans)
+    mf = f'volume={MUSIC_VOL}' + (f",volume='if({duck},{DUCK},1)':eval=frame" if duck else '')
+    mix = f'{d}/mix.wav'
+    ff('-i', music, '-i', fx, '-filter_complex', f'[0:a]{mf}[m];[1:a]pan=stereo|c0=c0|c1=c0[f];[m][f]amix=inputs=2:normalize=0:duration=first[a]',
+       '-map', '[a]', '-c:a', 'pcm_f32le', mix)
+    lufs = loudness(mix)
+    final = f'{d}/final.wav'
+    ff('-i', mix, '-af', f'volume={TARGET_LUFS - lufs:.2f}dB,alimiter=limit=0.89:level=disabled', '-ar', '48000', final)
+    n_vo = sum(1 for e in log.get('audio', []) if e['k'].startswith('vo_'))
+    n_fx = sum(1 for e in log.get('audio', []) if not e['k'].startswith(('vo_', 'stop:')))
+    note = f'音效 {n_fx} 次、說話聲 {n_vo} 句（原本 {lufs:.1f} LUFS，調到 {TARGET_LUFS}）' + (f'；找不到：{"、".join(sorted(missing))}' if missing else '')
+    return final, note
 
 
 def main(rec, out):
@@ -51,6 +114,9 @@ def main(rec, out):
         Path(lst).write_text(''.join(f"file '{x}'\n" for x in parts))
         music = f'{d}/music.wav'
         ff('-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', music)
+        note = ''
+        if log.get('audioLog'):
+            music, note = mix_audio(rec, log, total, music, d)
         wide = out.with_name(out.name + '_16x9.mp4')
         ff('-i', str(raw), '-i', music, '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p',
            '-r', '30', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', str(wide))
@@ -59,7 +125,7 @@ def main(rec, out):
            '[0:v]split[a][b];[a]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,gblur=sigma=40,eq=brightness=-0.12[bg];'
            '[b]scale=1080:-2[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2[v]',
            '-map', '[v]', '-map', '0:a', '-c:v', 'libx264', '-preset', 'medium', '-crf', '21', '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', str(tall))
-    print('RECORDING_OK', wide, tall, f'{total:.1f} 秒', '配樂段數', len(segs))
+    print('RECORDING_OK', wide, tall, f'{total:.1f} 秒', '配樂段數', len(segs), note)
 
 
 if __name__ == '__main__':
