@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 type Snap = {
   map?: string; x: number; y: number; dialog: string | null; busy?: boolean; menu?: number | null; money?: number;
   npcs?: { id: string; x: number; y: number }[];
-  phase?: string; result?: string | null; enemy?: { hp: number; species: string }; sfx?: string[]; daze?: boolean; enemyShown?: boolean; rustles?: number; habit?: string | null; obstacles?: Record<string, boolean>; act?: string | null;
+  phase?: string; result?: string | null; enemy?: { hp: number; max?: number; species: string }; player?: { hp: number; max?: number; species: string }; sfx?: string[]; daze?: boolean; enemyShown?: boolean; rustles?: number; habit?: string | null; obstacles?: Record<string, boolean>; act?: string | null;
   /** 最近冒過的頭上符號，例 'cat:heart'（v0.2 阿橘的反應） */
   emotes?: string[];
   /** 地上還沒撿的作業（'page1@18,9'）、現在攤開的作業 */
@@ -806,6 +806,24 @@ test('招式選單：每一招下面寫打牠很有效／不太有效', async ({
     if (m.label === '撞一下') expect(m.sub).toMatch(/^平　\d+\/\d+ 次$/);
     if (m.label === '纏線') expect(m.sub, '不會造成傷害的招式不標').toMatch(/^風　\d+\/\d+ 次$/);
   }
+});
+
+// 12/05 v1.1.6 錄影卡住：上場的被打倒、跳出「換哪一隻上場？」，游標停在倒下那隻上，按 A 沒反應
+test('上場的被打倒：游標直接在還能打的那隻上，按 A 就換上去', async ({ page }) => {
+  await newGame(page, 11);
+  await pf(page, 'weaken'); // 橘貓剩 1
+  await pf(page, 'addMon', 'kite', 12); // 風吹仔是滿的
+  await goTo(page, 12, 8);
+  await pf(page, 'forceEncounter', 'wanglai', 10);
+  await stepIntoGrass(page);
+  await waitScene(page, 'battle');
+  expect(await battleTurn(page)).toBe('command');
+  await tap(page, 'confirm'); await tap(page, 'confirm'); // 隨便出一招，被打一下就倒
+  await expect.poll(async () => (await snap(page)).prompt ?? '', { timeout: 30_000 }).toBe('換哪一隻上場？');
+  const s = await snap(page);
+  expect(s.menuItems![s.menu!].label).toContain('風吹仔');
+  await tap(page, 'confirm');
+  await expect.poll(async () => (await snap(page)).player?.species, { timeout: 15_000 }).toBe('kite');
 });
 
 // v0.3 盲測：新夥伴要有用、要看得出來 → 戰鬥換島獸的選單寫「對牠有利／不利」

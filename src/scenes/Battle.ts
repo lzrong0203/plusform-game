@@ -487,6 +487,8 @@ export class BattleScene extends Phaser.Scene {
       } else this.act({ kind: 'switch', index: i });
     };
     if (!forced) m.onCancel = () => this.commandMenu();
+    // 被打倒要換上場：游標放在第一隻還能打的（12/05 錄影卡住：游標停在倒下那隻上，按 A 沒反應）
+    if (forced) m.setIndex(Math.max(0, items.findIndex((x) => !x.disabled)));
     this.setMenu(m);
   }
 
@@ -1042,7 +1044,7 @@ export class BattleScene extends Phaser.Scene {
       prompt: this.prompt.visible ? this.prompt.text : null,
       itemColor: this.phase === 'command' ? this.menu?.colorOf(1) ?? null : null,
       charging: this.st.enemy.charging !== null,
-      player: { species: p.species, hp: p.hp, level: p.level }, enemy: { species: e.species, hp: e.hp, level: e.level },
+      player: { species: p.species, hp: p.hp, max: maxHp(p), level: p.level }, enemy: { species: e.species, hp: e.hp, max: maxHp(e), level: e.level },
     };
   }
 }

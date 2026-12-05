@@ -220,6 +220,11 @@ async function fight(plan) {
     if (ph === 'learn') { await wait(800); await tap('cancel'); continue; }
     if (ph === 'done') { await read(900); continue; }
     await wait(700);
+    const s = await snap();
+    if (s.prompt === '換哪一隻上場？') { // 被打倒：選還能打的（v1.1.7 起遊戲會自己把游標放好；舊版要往下移）
+      for (let k = 0; k < 6 && (await snap()).menuItems?.[(await snap()).menu ?? 0]?.disabled; k++) await tap('down');
+      await tap('confirm'); continue;
+    }
     await plan(turn);
   }
 }
@@ -348,7 +353,9 @@ await scene('battle');
 await fight(async (turn) => {
   const bag = (await pf('game')).bag;
   const id = bag.paper_umbrella > 0 ? 'paper_umbrella' : bag.good_umbrella > 0 ? 'good_umbrella' : null;
-  if (!id || turn === 1) return useMove(0);
+  // 先打到剩一半再撐傘（12/05：一直撐傘沒中，橘貓被打倒，錄影卡在換上場）
+  const e = (await snap()).enemy;
+  if (!id || (turn >= 1 && e.hp * 2 > e.max)) return useMove(0);
   return useItem(await itemIndex(id));
 });
 await scene('overworld');
