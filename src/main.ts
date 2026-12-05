@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { initInput, isTouch, testInput, type Key } from './input';
 import { BootScene } from './scenes/Boot';
 import { music } from './audio';
+import { audioEvents } from './audiolog';
 import { measureSfx, sfxWav, SFX_NAMES, type Sfx } from './sfx';
 import { OverworldScene } from './scenes/Overworld';
 import { CreditsScene } from './scenes/Credits';
@@ -237,6 +238,8 @@ function exposeTestHooks(game: Phaser.Game) {
     bgm: () => music.playing,
     /** 現在在講哪一句的聲音（vo_…，沒有就空字串） */
     voice: () => voice.playing,
+    /** 錄影用：上次收過以後放的音效、說話聲（ago：幾秒前），收完清掉 */
+    audioEvents: () => { const now = performance.now(); return audioEvents.splice(0).map((e) => ({ ago: (now - e.t) / 1000, k: e.k, v: e.v })); },
     /** 直接傳送到某張地圖（存檔也跟著改） */
     warp: (map: string, x: number, y: number) => {
       const g = session.game;

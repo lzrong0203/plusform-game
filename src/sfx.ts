@@ -1,6 +1,7 @@
 // 音效：全部用程式合成（Web Audio 的振盪器＋白噪音＋濾波器），不用音效檔，也不用現成音效包。
 // 企劃：「音效用程式合成（自己寫類似 sfxr 的產生器）」。每個音效是幾段「音」和「噪音」疊起來，參數都在這個檔案。
 // 跟音樂共用同一個開關（選單的「音樂」關掉，音效也不出聲）。手機要先點一下才會出聲（Phaser 第一次點擊時解鎖）。
+import { logAudio } from './audiolog';
 import Phaser from 'phaser';
 import { music } from './audio';
 
@@ -195,8 +196,11 @@ function room(c: BaseAudioContext, dst: AudioNode) {
   return input;
 }
 
-function play(c: BaseAudioContext, out: AudioNode, parts: Part[]) {
-  const dst = room(c, out);
+/** 合成一個音效。每次有自己的音量節點，接到共用的殘響前面（以前把 vol 的節點當輸出傳給 room()，殘響只認第一次的輸出，之後的音量都沒效，v1.1 Codex review） */
+function play(c: BaseAudioContext, out: AudioNode, parts: Part[], vol = 1) {
+  const dst = c.createGain();
+  dst.gain.value = vol;
+  dst.connect(room(c, out));
   const now = c.currentTime + 0.01;
   for (const p of parts) {
     const t0 = now + (p.at ?? 0);
@@ -239,25 +243,37 @@ function play(c: BaseAudioContext, out: AudioNode, parts: Part[]) {
       src.start(t0);
     }
   }
+  return dst;
 }
+
+const noop = () => {};
 
 /** 最近放過的音效（自動試玩看得到；不出聲的環境也會記） */
 export const sfxLog: string[] = [];
 
-/** 放一個音效。靜音、瀏覽器不支援 Web Audio、還沒解鎖時安靜跳過。vol：音量倍率（遠處的警鐘小聲一點） */
-export function sfx(scene: Phaser.Scene, name: Sfx, vol = 1) {
+/** 放一個音效。靜音、瀏覽器不支援 Web Audio、還沒解鎖時安靜跳過。vol：音量倍率（遠處的警鐘小聲一點）。
+ * 回傳停掉它的函式（說話聲換句時，上一句的收音機沙沙聲要一起停，v1.1 Codex review） */
+export function sfx(scene: Phaser.Scene, name: Sfx, vol = 1): () => void {
   sfxLog.push(name);
   if (sfxLog.length > 30) sfxLog.shift();
-  if (music.muted) return;
+  if (music.muted) return noop;
+  logAudio(name, vol);
   const sm = scene.sound as Phaser.Sound.WebAudioSoundManager;
   const c = (sm as unknown as { context?: AudioContext }).context;
-  if (!c || c.state !== 'running') return;
+  if (!c || c.state !== 'running') return noop;
   const dst = (sm as unknown as { destination?: AudioNode }).destination ?? c.destination;
   try {
-    let out: AudioNode = dst;
-    if (vol !== 1) { const g = c.createGain(); g.gain.value = vol; g.connect(dst); out = g; }
-    play(c, out, BANK[name]);
+    const bus = play(c, dst, BANK[name], vol);
+    const seconds = Math.max(...BANK[name].map(partEnd)) + 0.5;
+    const off = () => { try { bus.disconnect(); } catch { /* 已經斷了 */ } };
+    const timer = setTimeout(off, seconds * 1000);
+    return () => {
+      clearTimeout(timer);
+      try { bus.gain.setTargetAtTime(0, c.currentTime, 0.02); } catch { /* 少數瀏覽器 */ }
+      setTimeout(off, 150);
+    };
   } catch { /* 少數瀏覽器不支援某個參數：不出聲就好 */ }
+  return noop;
 }
 
 export const SFX_NAMES = Object.keys(BANK) as Sfx[];

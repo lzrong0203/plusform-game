@@ -6,20 +6,30 @@ import Phaser from 'phaser';
 import { session } from './session';
 import { music } from './audio';
 import { sfx, type Sfx } from './sfx';
+import { logAudio } from './audiolog';
 import table from './data/voice.json';
 
 interface VoiceLine { vo?: string; voTaigi?: string; sfx?: Sfx; sfxVol?: number; voDelay?: number }
 type Mode = 'off' | 'on' | 'taigi';
 const LINES = table.lines as Record<string, VoiceLine>;
 const KEY = 'plusform-voice';
+/** 用 ?voice 打開過一次：選單就一直有「說話聲」（切到關也不會消失，v1.1 Codex review） */
+const JOINED = 'plusform-voice-joined';
 
-const asMode = (v: string | null): Mode | null => (v === null ? null : v === '0' ? 'off' : v === 'taigi' ? 'taigi' : 'on');
+/** 只認 1（開）、taigi（開，阿嬤講台語）、0（關）；其他值當作沒寫（v1.1 Codex review：?voice=false 會被當成開） */
+const asMode = (v: string | null): Mode | null => (v === '1' ? 'on' : v === 'taigi' ? 'taigi' : v === '0' ? 'off' : null);
 const store = (m: Mode) => { try { localStorage.setItem(KEY, m === 'off' ? '0' : m === 'taigi' ? 'taigi' : '1'); } catch { /* 無痕 */ } };
 /** 網址有 ?voice（=1 開、=taigi 開而且阿嬤講台語、=0 關）就照它，也記下來；沒有就看上次記的；都沒有：試做期間預設關 */
 const fromUrl = (() => { try { return asMode(new URLSearchParams(location.search).get('voice')); } catch { return null; } })();
 let mode: Mode = (() => {
   if (fromUrl !== null) { store(fromUrl); return fromUrl; }
   try { return asMode(localStorage.getItem(KEY)) ?? 'off'; } catch { return 'off'; }
+})();
+const joined = (() => {
+  try {
+    if (fromUrl !== null || mode !== 'off') localStorage.setItem(JOINED, '1');
+    return localStorage.getItem(JOINED) === '1';
+  } catch { return fromUrl !== null || mode !== 'off'; }
 })();
 
 /** 這句要念哪個檔：阿嬤講台語模式有台語版就用台語版 */
@@ -30,11 +40,14 @@ let currentKey = '';
 let wanted = '';
 
 let duckScene: Phaser.Scene | null = null;
+/** 這句的音效（收音機沙沙聲有 1.4 秒）：換句時一起停 */
+let stopSfx: () => void = () => {};
 
 function stopNow() {
   wanted = '';
-  if (current) { current.stop(); current.destroy(); current = null; }
-  if (currentKey) { currentKey = ''; if (duckScene?.sys.isActive()) music.duck(duckScene, false); }
+  stopSfx(); stopSfx = () => {};
+  if (current) { if (current.isPlaying) logAudio(`stop:${currentKey}`, 0); current.stop(); current.destroy(); current = null; }
+  if (currentKey) { currentKey = ''; music.duck(duckScene?.sys.isActive() ? duckScene : null, false); }
 }
 
 function start(scene: Phaser.Scene, key: string) {
@@ -46,14 +59,15 @@ function start(scene: Phaser.Scene, key: string) {
   current.once('complete', () => {
     if (currentKey !== key) return;
     current?.destroy(); current = null; currentKey = '';
-    if (scene.sys.isActive()) music.duck(scene, false);
+    music.duck(scene.sys.isActive() ? scene : null, false);
   });
   current.play();
+  logAudio(key, 0.9);
 }
 
 export const voice = {
   /** 選單要不要出現「說話聲」開關：試做期間只有打開過的人看得到 */
-  get offered() { return fromUrl !== null || mode !== 'off'; },
+  get offered() { return joined || fromUrl !== null || mode !== 'off'; },
   get on() { return mode !== 'off'; },
   get mode() { return mode; },
   /** 選單的切換：關 → 開 → 開（阿嬤講台語）→ 關 */
@@ -70,7 +84,7 @@ export const voice = {
     if (mode === 'off') return;
     const v = LINES[text];
     if (!v) return;
-    if (v.sfx) sfx(scene, v.sfx, v.sfxVol ?? 0.8);
+    if (v.sfx) stopSfx = sfx(scene, v.sfx, v.sfxVol ?? 0.8);
     const vo = pick(v);
     if (!vo) return;
     const key = `vo_${vo}`;

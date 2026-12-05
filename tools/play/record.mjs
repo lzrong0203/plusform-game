@@ -6,6 +6,8 @@
 //   加 phone：照手機橫拿錄（例 844 390 phone），有觸控鍵、手機版面的字，給 AI 試玩員評手機清晰度用（v0.2 盲測：電腦版面縮小會誤判字太小）
 // 輸出 <輸出資料夾>/raw.webm（Playwright 錄的畫面，沒有聲音）與 log.json（每一段開始的秒數，剪片用；bgm 是每首配樂開始的秒數）。
 // 接著跑 tools/play/finish_recording.py 合上配樂、轉成 16:9 與直式 mp4。
+// v1.1 起也記每個音效、說話聲放的時間（log.json 的 audio），音效另外合成成 sfx/<名字>.wav，finish_recording.py 一起合進去。
+// 環境變數：REC_QUERY 加在網址後面（例 voice=1）；REC_STOP 錄到名字含這幾個字的那一段開頭就收（例 撿第一張作業），試錄一小段用。
 // 為了讓影片不要太長，打阿明和石獅仔之前用測試掛鉤把隊伍等級拉高（boost），log 裡會記下來。
 import { chromium } from '@playwright/test';
 import fs from 'node:fs';
@@ -13,6 +15,9 @@ import path from 'node:path';
 
 const [url = 'http://localhost:5189/', out = 'rec', W = '1280', H = '720', mode = ''] = process.argv.slice(2);
 const phone = mode === 'phone';
+const EXTRA = process.env.REC_QUERY ?? '';
+const STOP = process.env.REC_STOP ?? '';
+let stopping = false;
 fs.mkdirSync(out, { recursive: true });
 const browser = await chromium.launch();
 const ctx = await browser.newContext({
@@ -25,9 +30,16 @@ p.on('pageerror', (e) => errors.push(e.message));
 p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 const t0 = Date.now();
 const log = [];
-const mark = (what) => { log.push({ t: +((Date.now() - t0) / 1000).toFixed(1), what }); console.log(log.at(-1).t, what); };
+const mark = (what) => {
+  log.push({ t: +((Date.now() - t0) / 1000).toFixed(1), what }); console.log(log.at(-1).t, what);
+  // 試錄一小段：到這裡就收，後面的步驟全部停住（pf、wait 不再回來）
+  if (STOP && !stopping && what.includes(STOP)) { stopping = true; finish().then(() => process.exit(0)); }
+};
 // 每 0.1 秒記一次現在放哪首配樂（Playwright 錄影沒有聲音，錄完照這份時間表把配樂合進去：tools/play/finish_recording.py）
 const bgm = [];
+// 音效、說話聲（遊戲裡 src/audiolog.ts 記的）：t 是錄影的秒數
+const audio = [];
+let audioLog = false;
 let polling = true;
 // 長劇情裡的過場一開始就記一筆（讀對話的迴圈會一路讀過去，在迴圈外面標記會標晚）
 const CUTS = { night: '　過場：天黑，阿嬤家', tv: '　過場：電視的颱風路徑', swirl: '　過場：窗外的小風', chase: '　過場：阿橘追出去',
@@ -39,6 +51,8 @@ const poller = (async () => {
     try {
       const k = await p.evaluate(() => window.__pf?.bgm?.() ?? '');
       if (k !== last) { bgm.push({ t: +((Date.now() - t0) / 1000).toFixed(2), key: k }); last = k; }
+      const ev = await p.evaluate(() => window.__pf?.audioEvents?.() ?? null);
+      if (ev) { audioLog = true; const now = (Date.now() - t0) / 1000; for (const e of ev) audio.push({ t: +(now - e.ago).toFixed(3), k: e.k, v: e.v }); }
       const c = await p.evaluate(() => window.__pf?.snapshot?.()?.cutscene ?? null);
       if (c !== lastCut) { if (c && CUTS[c]) mark(CUTS[c]); lastCut = c; }
     } catch { /* 換頁中 */ }
@@ -58,9 +72,9 @@ const shooter = phone ? (async () => {
   }
 })() : Promise.resolve();
 
-const pf = (f, ...a) => p.evaluate(([f, a]) => window.__pf?.[f]?.(...a), [f, a]);
+const pf = (f, ...a) => (stopping ? new Promise(() => {}) : p.evaluate(([f, a]) => window.__pf?.[f]?.(...a), [f, a]));
 const snap = () => pf('snapshot');
-const wait = (ms) => p.waitForTimeout(ms);
+const wait = (ms) => (stopping ? new Promise(() => {}) : p.waitForTimeout(ms));
 async function until(fn, ms = 20000) { const end = Date.now() + ms; while (Date.now() < end) { if (await fn()) return true; await wait(40); } throw new Error('等太久：' + fn); }
 async function tap(k, hold = 60) { await pf('press', k); await wait(hold); await pf('release', k); await wait(60); }
 
@@ -70,7 +84,7 @@ async function tap(k, hold = 60) { await pf('press', k); await wait(hold); await
  * （12/04：阿嬤補完體力冒愛心那 0.9 秒被當成講完，「隊伍的體力都恢復了！」卡在畫面上、主角走不動）。
  */
 async function read(pause = 1100) {
-  const end = Date.now() + 40000;
+  const end = Date.now() + 90000;
   for (let i = 0; i < 40 && Date.now() < end;) {
     const s = await snap();
     if (!s?.dialog) {
@@ -79,6 +93,8 @@ async function read(pause = 1100) {
     }
     i++;
     await wait(pause + Math.min(1600, s.dialog.length * 35));
+    // 說話聲開著（REC_QUERY=voice=1）：像聽完再翻的玩家，等這句念完再停一下（試錄時照讀字的速度翻，阿嬤 8.5 秒的話只念了 2.9 秒）
+    if (await pf('voice')) { await until(async () => !(await pf('voice')), 15000).catch(() => {}); await wait(400); }
     await tap('confirm');
     await wait(150);
   }
@@ -189,14 +205,15 @@ async function fight(plan) {
 }
 
 // 電腦版：record=1 只留遊戲畫面；手機版：留觸控鍵，nostart 跳過「開始玩」（錄影不能切全螢幕）
-await p.goto(`${url}?new=1&seed=20261204&${phone ? 'nostart=1' : 'record=1'}`);
+await p.goto(`${url}?new=1&seed=20261204&${phone ? 'nostart=1' : 'record=1'}${EXTRA ? `&${EXTRA}` : ''}`);
 await scene('title');
 mark('標題畫面');
 await wait(3500);
 await tap('confirm');
 await scene('overworld');
 mark('開場：怪風吹走作業（沒有字的小過場）');
-await until(async () => (await snap()).dialog);
+// 電腦很忙時過場會拖長（負載 36 時超過 20 秒，v1.1 手機版第一次錄在這裡斷掉）
+await until(async () => (await snap()).dialog, 60000);
 mark('「我的暑假作業！」、阿嬤');
 await read(1400);
 
@@ -441,12 +458,23 @@ await wait(400); await tap('cancel'); await wait(400); await tap('cancel');
 await wait(2500);
 mark('結束');
 
-polling = false;
-await poller;
-await shooter;
-const video = p.video();
-await ctx.close();
-await browser.close();
-fs.renameSync(await video.path(), path.join(out, 'raw.webm'));
-fs.writeFileSync(path.join(out, 'log.json'), JSON.stringify({ url, size: [+W, +H], errors, log, bgm, shots }, null, 1));
-console.log('RECORD_OK', path.join(out, 'raw.webm'), 'errors', errors.length);
+await finish();
+
+async function finish() {
+  polling = false;
+  await poller;
+  await shooter;
+  // 用到的音效各合成一個 wav（遊戲的音效是即時合成的，沒有檔案）
+  const used = [...new Set(audio.map((e) => e.k).filter((k) => !k.startsWith('vo_') && !k.startsWith('stop:')))];
+  if (used.length) fs.mkdirSync(path.join(out, 'sfx'), { recursive: true });
+  for (const n of used) {
+    try { fs.writeFileSync(path.join(out, 'sfx', `${n}.wav`), Buffer.from(await p.evaluate((n) => window.__pf.sfxWav(n), n), 'base64')); }
+    catch (e) { errors.push(`sfxWav ${n}: ${e.message}`); }
+  }
+  const video = p.video();
+  await ctx.close();
+  await browser.close();
+  fs.renameSync(await video.path(), path.join(out, 'raw.webm'));
+  fs.writeFileSync(path.join(out, 'log.json'), JSON.stringify({ url, query: EXTRA, size: [+W, +H], errors, log, bgm, audioLog, audio, shots }, null, 1));
+  console.log('RECORD_OK', path.join(out, 'raw.webm'), 'errors', errors.length, 'audio', audio.length, STOP && stopping ? `（試錄到「${STOP}」）` : '');
+}

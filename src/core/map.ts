@@ -267,6 +267,30 @@ export function actionVerb(m: MapDef, npc: NpcDef | undefined, talkable: boolean
   return null;
 }
 
+/**
+ * 讀檔用（v1.1 Codex review）：改版把存檔的那一格改成不能走（地圖格子對齊畫的時候，樹下、牆邊幾格改掉了），
+ * 或四邊都走不出去，就搬到最近一格能走、有路出去的格子；村民、路障站的格子不放。v1.0 在廟埕 (18,2) 存檔的人讀進來會卡在樹裡。
+ */
+export function safeSpot(m: MapDef, x: number, y: number, flags: Record<string, boolean> = {}): { x: number; y: number } {
+  const npcAt = new Set((m.npcs ?? []).map((n) => { const p = npcPlace(n, flags); return `${p.x},${p.y}`; }));
+  const free = (a: number, b: number) => isWalkable(m, a, b) && !npcAt.has(`${a},${b}`) && !obstacleAt(m, flags, a, b);
+  const open = (a: number, b: number) => free(a, b) && Object.values(DIRS).some((d) => free(a + d.dx, b + d.dy));
+  // 從存檔的位置往外一圈一圈找（隔著樹也算近）
+  const seen = new Set([`${x},${y}`]);
+  const q: [number, number][] = [[x, y]];
+  while (q.length) {
+    const [a, b] = q.shift()!;
+    if (open(a, b)) return { x: a, y: b };
+    for (const d of Object.values(DIRS)) {
+      const nx = a + d.dx, ny = b + d.dy, k = `${nx},${ny}`;
+      if (nx < 0 || ny < 0 || nx >= m.width || ny >= m.height || seen.has(k)) continue;
+      seen.add(k);
+      q.push([nx, ny]);
+    }
+  }
+  return { x: m.spawn.x, y: m.spawn.y };
+}
+
 /** 從起點出發走得到的所有格子（測試用：確認地圖沒有被擋住的死區、互動點走得到旁邊） */
 export function reachable(m: MapDef, sx: number, sy: number): Set<string> {
   const seen = new Set<string>([`${sx},${sy}`]);

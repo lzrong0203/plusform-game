@@ -1,0 +1,26 @@
+import { describe, expect, it } from 'vitest';
+import { DIRS, isWalkable, npcPlace, obstacleAt, safeSpot } from '../src/core/map';
+import { MAPS } from '../src/core/world';
+
+// v1.1 Codex review：地圖格子對齊畫的時候改掉幾格，v1.0 存在那裡的存檔讀進來會卡在樹裡
+describe('讀檔的位置變成牆', () => {
+  const open = (map: string, x: number, y: number) =>
+    isWalkable(MAPS[map], x, y) && Object.values(DIRS).some((d) => isWalkable(MAPS[map], x + d.dx, y + d.dy));
+
+  it.each([['temple_square', 18, 2], ['mountain_tea', 17, 26], ['sea_harbor', 12, 18]])('%s (%i,%i) 搬到旁邊走得出去的格子', (map, x, y) => {
+    expect(isWalkable(MAPS[map], x, y)).toBe(false); // v1.0 能走、v1.1 改成樹
+    const s = safeSpot(MAPS[map], x, y);
+    expect(open(map, s.x, s.y)).toBe(true);
+    expect(Math.abs(s.x - x) + Math.abs(s.y - y)).toBeLessThanOrEqual(4);
+  });
+
+  it('本來就站得好好的不動', () => {
+    for (const [id, m] of Object.entries(MAPS)) {
+      for (let y = 0; y < m.height; y += 3) for (let x = 0; x < m.width; x += 3) {
+        // 村民站的、路障（還沒搬開的竹竿、坍方）擋住的格子本來就站不上去
+        if (!open(id, x, y) || obstacleAt(m, {}, x, y) || (m.npcs ?? []).some((n) => { const q = npcPlace(n, {}); return Math.abs(q.x - x) + Math.abs(q.y - y) <= 1; })) continue;
+        expect(safeSpot(m, x, y), `${id} (${x},${y})`).toEqual({ x, y });
+      }
+    }
+  });
+});

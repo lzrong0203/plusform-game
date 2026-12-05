@@ -9,6 +9,15 @@ import { COMPACT, viewSize } from './view';
 import { voice } from '../voice';
 import { kinsoku } from '../core/kinsoku';
 
+/**
+ * 照標點規則排好行（core/kinsoku.ts），每一行都不超過 measure 的換行寬度。
+ * 顯示用的文字物件不要再開自動換行：已經排好的行剛好滿寬時，Phaser 會再換一次，多出一行空白、最後幾個字掉到框外（v1.1 Codex review）。
+ */
+export function laidOut(measure: Phaser.GameObjects.Text, s: string) {
+  const fit = (l: string) => { const w = measure.getWrappedText(l); while (w.length > 1 && w[w.length - 1] === '') w.pop(); return w; };
+  return kinsoku(s, fit).split('\n').flatMap(fit).join('\n');
+}
+
 /** 介面設計尺寸。手機橫放時畫布會比這個寬（Phaser EXPAND），介面放在正中間這塊。 */
 export const DESIGN_W = 960;
 export const DESIGN_H = 640;
@@ -52,6 +61,8 @@ export function bottomBand(scene: Phaser.Scene) {
 export class DialogBox {
   private g: Phaser.GameObjects.Graphics;
   private txt: Phaser.GameObjects.Text;
+  /** 量字寬、排行用（看不見）；txt 本身不自動換行 */
+  private measure: Phaser.GameObjects.Text;
   private more: Phaser.GameObjects.Text;
   private hint: Phaser.GameObjects.Text;
   /** 玩家自己翻過幾句對話（全部對話框一起算）：翻過幾句就知道怎麼翻了，提示不再出現 */
@@ -77,7 +88,8 @@ export class DialogBox {
   constructor(private scene: Phaser.Scene, private theme: Theme, private fixedRect?: { x: number; y: number; w: number; h: number }) {
     this.rect = fixedRect ?? { x: 16, y: BAND.y, w: 928, h: BAND.h };
     this.g = scene.add.graphics();
-    this.txt = scene.add.text(0, 0, '', { ...textStyle(theme), wordWrap: { width: 100, useAdvancedWrap: true } });
+    this.txt = scene.add.text(0, 0, '', textStyle(theme));
+    this.measure = scene.add.text(0, 0, '', { ...textStyle(theme), wordWrap: { width: 100, useAdvancedWrap: true } }).setVisible(false);
     this.more = scene.add.text(0, 0, '▼', textStyle(theme, theme.smallSize));
     this.hint = scene.add.text(0, 0, isTouch() ? '點一下繼續' : '按 Z 或空白鍵繼續', textStyle(theme, theme.smallSize)).setOrigin(1, 0).setAlpha(0.75).setVisible(false);
     this.container = scene.add.container(0, 0, [this.g, this.txt, this.more, this.hint]).setDepth(1000).setVisible(false);
@@ -98,7 +110,8 @@ export class DialogBox {
     const r = this.rect;
     this.g.clear();
     drawPanel(this.g, this.theme, r.x, r.y, r.w, r.h);
-    this.txt.setPosition(r.x + 28, r.y + 24).setWordWrapWidth(r.w - 70, true);
+    this.txt.setPosition(r.x + 28, r.y + 24);
+    this.measure.setWordWrapWidth(r.w - 70, true);
     if (this.full) { const done = this.shown >= this.laid.length; this.laid = this.layout(this.full); if (done) this.shown = this.laid.length; this.txt.setText(this.laid.slice(0, this.shown)); }
     this.more.setPosition(r.x + r.w - 40, r.y + r.h - 40);
     this.hint.setPosition(r.x + r.w - 52, r.y + r.h - 40);
@@ -122,10 +135,17 @@ export class DialogBox {
     return { x: b.x, y: b.y, w: b.width, h: b.height };
   }
 
-  private layout(line: string) { return kinsoku(line, (r) => this.txt.getWrappedText(r)); }
+  private layout(line: string) { return laidOut(this.measure, line); }
 
   get currentText() {
     return this.full;
+  }
+
+  /** 畫面大小變了（手機網址列收起、轉向）、鏡頭重算以後：開著的對話框再看一次要不要換到上方（v1.1 Codex review） */
+  recheckTop() {
+    if (this.fixedRect || !this.isOpen) return;
+    const top = this.chooseTop?.() ?? false;
+    if (top !== this.onTop) { this.onTop = top; this.relayout(); }
   }
 
   /** 顯示幾句話，全部看完後 resolve。autoMs > 0 時字出完等這麼久自動下一句（戰鬥訊息用）。 */
@@ -216,7 +236,7 @@ export class Menu {
   private spoken = -1;
 
   constructor(scene: Phaser.Scene, private theme: Theme, private items: MenuItem[], private rect: { x: number; y: number; w: number; h: number },
-    private cols = 2) {
+    private cols = 2, private intro = '') {
     // 手機上每一列至少 MIN_ROW 高：框不夠高就加高，超出畫面下緣就往上移
     const rows0 = Math.ceil(items.length / cols);
     if ((rect.h - 24) / rows0 < MIN_ROW) {
@@ -314,7 +334,8 @@ export class Menu {
       const it = this.items[i];
       const what = `${it.label}${it.sub ? `，${it.sub}` : ''}${it.disabled ? '，不能選' : ''}`;
       // 選單剛打開：先唸有哪些選項
-      announce(this.spoken < 0 ? `選單：${this.items.map((x) => x.label).join('、')}。目前選${what}` : what);
+      // intro：選單旁邊只畫在畫面上的字（「接下來」），跟選單合成一句唸，分兩次唸後一句會蓋掉前一句（v1.1 Codex review）
+      announce(this.spoken < 0 ? `${this.intro ? `${this.intro}。` : ''}選單：${this.items.map((x) => x.label).join('、')}。目前選${what}` : what);
       this.spoken = i;
     }
     this.onMove(i);

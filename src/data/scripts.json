@@ -1360,6 +1360,9 @@
     "flag": "lost_hat_back"
    },
    {
+    "save": true
+   },
+   {
     "next": "uncle"
    }
   ],
@@ -1429,6 +1432,9 @@
    },
    {
     "flag": "lost_sign_back"
+   },
+   {
+    "save": true
    },
    {
     "next": "shop_village"
@@ -1501,6 +1507,9 @@
     "flag": "lost_lantern_back"
    },
    {
+    "save": true
+   },
+   {
     "next": "keeper"
    }
   ],
@@ -1571,6 +1580,9 @@
     "flag": "lost_basket_back"
    },
    {
+    "save": true
+   },
+   {
     "next": "tea_granny"
    }
   ],
@@ -1639,6 +1651,9 @@
    },
    {
     "flag": "lost_float_back"
+   },
+   {
+    "save": true
    },
    {
     "next": "fisher"
