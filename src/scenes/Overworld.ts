@@ -1308,7 +1308,7 @@ export class OverworldScene extends Phaser.Scene {
   private async trainerBattle(id: string, after?: string) {
     this.busy = true;
     const tr = data().trainers.get(id)!;
-    await this.dialog.show(tr.intro);
+    if (!tr.introInBattle) await this.dialog.show(tr.intro);
     saveGame();
     this.transition(() => this.scene.start('battle', { trainer: id, after }));
   }
@@ -1565,6 +1565,12 @@ export class OverworldScene extends Phaser.Scene {
       if (coversBottom(sbm)) spkBottom = true;
     }
     if (spkBottom !== spkTop) return spkBottom;
+    // 過場正在演的東西（山頂的小風）：跟說話的人一樣，先顧到它（v1.1.7 盲測 Codex 圖 22）
+    const f = this.summitShow?.focus();
+    if (f) {
+      const ft = sy(f.top), fb = sy(f.bottom);
+      if (fb > 0 && ft < vs.height && coversTop(ft) !== coversBottom(fb)) return coversBottom(fb);
+    }
     if (!coversBottom(bottom)) return false;
     return !coversTop(top);
   }

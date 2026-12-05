@@ -166,7 +166,9 @@ export class BattleScene extends Phaser.Scene {
       if (!foe && scared) this.startTremble();
       // 風颱仔那一場：一開始就講怎麼幫牠（v1.0 盲測：「它是不是在怕？」之後直接開打，玩家不知道怎麼做才是在幫牠）
       const how = this.isSpin() ? [`${displayName(this.enemy)}一害怕就捲起大風。撐傘替牠擋風，牠就會放心。`] : [];
-      await this.dialog.show([first, ...how, `上吧，${displayName(activeMon(this.st.player))}！`], MSG_AUTO);
+      // 開場那幾句說的是戰鬥畫面上的東西（燈塔頂縮在角落的小風）：講完再講怎麼幫牠，第一句「撲過來了」就不用了
+      const intro = tr?.introInBattle ? tr.intro : null;
+      await this.dialog.show([...(intro ?? [first]), ...how, `上吧，${displayName(activeMon(this.st.player))}！`], MSG_AUTO);
       this.commandMenu();
     });
     this.events.once('shutdown', () => takePressed());

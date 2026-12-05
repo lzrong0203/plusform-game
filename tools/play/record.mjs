@@ -139,6 +139,23 @@ async function hold(dir, n) {
   await until(async () => !(await snap())?.moving);
 }
 /** 走到 (x,y)。路上踩到草叢遇到野生島獸（v0.5 山上、海邊的路會經過草叢）：打完再重新找路 */
+/** 走進草叢遇到野生島獸：主角頭上冒「！」、轉場約 0.8 秒（這段 busy）才換到戰鬥。等轉場跑完再看是不是進戰鬥了，是就打完回來。
+ *  12/05 v1.1.7 錄影：最後一步踩進草叢遇到蓮霧仔，goTo 已經回去了，接著「面向泉眼按 A」按在戰鬥裡，卡 60 秒 */
+async function wildBattle() {
+  const end = Date.now() + 2500;
+  while (Date.now() < end) {
+    if ((await pf('scene')) === 'battle') break;
+    const s = await snap();
+    if (!s?.busy || s.dialog) return false;
+    await wait(80);
+  }
+  if ((await pf('scene')) !== 'battle') return false;
+  log.push({ t: +((Date.now() - t0) / 1000).toFixed(1), what: '　路上遇到野生島獸' });
+  await fight(async () => useMove(0));
+  await scene('overworld');
+  await readNext();
+  return true;
+}
 async function goTo(x, y, tries = 0) {
   const route = await pf('pathTo', x, y);
   if (!route) throw new Error(`走不到 (${x},${y})`);
@@ -146,13 +163,7 @@ async function goTo(x, y, tries = 0) {
   for (let i = 0; i < route.length;) {
     let j = i; while (j < route.length && route[j] === route[i]) j++;
     await hold(route[i], j - i);
-    if ((await pf('scene')) === 'battle' && tries < 6) {
-      log.push({ t: +((Date.now() - t0) / 1000).toFixed(1), what: '　路上遇到野生島獸' });
-      await fight(async () => useMove(0));
-      await scene('overworld');
-      await readNext();
-      return goTo(x, y, tries + 1);
-    }
+    if (tries < 6 && await wildBattle()) return goTo(x, y, tries + 1);
     i = j;
     // 負載高、畫格慢時放開方向鍵會晚一格（v1.0 手機版錄影兩次卡在柑仔店前）：沒走到這一段的終點就重新找路
     const s = await snap();

@@ -488,7 +488,7 @@ describe('野生島獸：安撫', () => {
   it('體力剩一半以下、背包有傘：提示一次「可以撐傘了」', () => {
     const { all } = wild({ paper_umbrella: 2 });
     expect(all.filter((e) => e.t === 'calm')).toHaveLength(1);
-    expect(all.some((e) => e.t === 'msg' && e.text.includes('現在撐傘'))).toBe(true);
+    expect(all.some((e) => e.t === 'msg' && e.text.includes('從「道具」撐傘'))).toBe(true);
   });
   it('沒有傘就不提示', () => {
     const { all } = wild({ herb_tea: 2 });

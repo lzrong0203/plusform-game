@@ -56,6 +56,8 @@ export interface TrainerDef {
   party: { species: string; level: number }[];
   money: number; flag: string;
   intro: string[]; lose: string[];
+  /** intro 在戰鬥一開始才講（說的是地圖上看不到的東西；v1.1.7 盲測 Codex：燈塔頂「小風縮在欄杆角落」，小風在陽台外面看不到） */
+  introInBattle?: boolean;
   bgm?: string;
   /** 戰鬥裡站在島獸後面的訓練師圖（v0.6：進場看得出是跟誰打） */
   art?: string;

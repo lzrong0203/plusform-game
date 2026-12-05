@@ -333,9 +333,7 @@
    "script": "page4_get"
   },
   {
-   "id": "lost_basket",
-   "x": 17,
-   "y": 11,
+   "id": "lost_basket", "x": 15, "y": 11,
    "script": "lost_basket_get",
    "art": "prop_basket"
   }

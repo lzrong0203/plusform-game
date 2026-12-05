@@ -557,11 +557,16 @@ test('山頂：阿明第二場、傘罩住小風又放走、讓路', async ({ pa
   await expect.poll(async () => { const s = await snap(page); if (s?.dialog) await tap(page, 'confirm'); return pf(page, 'scene'); }, { timeout: 20000 }).toBe('battle');
   await fightToEnd(page);
   await waitScene(page, 'overworld');
+  // 山頂的小風在畫面上方：講它的那幾句，對話框放下方，不要蓋住小風（v1.1.7 盲測 Codex 圖 22：只露出一雙鞋）
+  const boxY: Record<string, number> = {};
   await expect.poll(async () => {
     const s = await snap(page);
+    for (const k of ['是它', '哇一聲哭了', '看了很久']) if (s?.dialog?.includes(k) && boxY[k] === undefined) boxY[k] = ((await pf(page, 'dialogRect')) as { y: number }).y;
     if (s?.dialog) await tap(page, 'confirm');
     return (await game(page)).flags.ming2_told ?? false;
   }, { timeout: 40000, intervals: [120] }).toBe(true);
+  expect(Object.keys(boxY).sort(), '三句都有看到').toEqual(['哇一聲哭了', '是它', '看了很久'].sort());
+  for (const [k, y] of Object.entries(boxY)) expect(y, `「${k}」的對話框在下方`).toBeGreaterThan(300);
   expect((await snap(page)).cutscenes!.filter((b) => b.startsWith('summit') || b.startsWith('ming')), '山頂四段都有演、照順序').toEqual(['summit_look', 'ming_catch', 'ming_release', 'summit_back']);
   await clearDialog(page); await waitFree(page);
   expect((await game(page)).flags.beat_ming2).toBe(true);
@@ -675,7 +680,16 @@ test('燈塔裡：小風帶路、阿明追上來、陣風往回推、陽台上�
   await tap(page, 'up');
   await expect.poll(async () => (await snap(page)).act).toBe('推開陽台的門');
   await tap(page, 'confirm');
-  await expect.poll(async () => { const s = await snap(page); if (s?.dialog) await tap(page, 'confirm'); return pf(page, 'scene'); }, { timeout: 20000 }).toBe('battle');
+  // 「那團小風縮在欄杆角落」在戰鬥裡講：地圖上看不到陽台外的小風（v1.1.7 盲測 Codex 圖 29）
+  const said: string[] = [];
+  await expect.poll(async () => {
+    const s = await snap(page), sc = await pf(page, 'scene');
+    if (s?.dialog && said.at(-1) !== `${sc}:${s.dialog}`) said.push(`${sc}:${s.dialog}`);
+    if (s?.dialog && sc !== 'battle') await tap(page, 'confirm');
+    return sc === 'battle' && s?.phase === 'command';
+  }, { timeout: 30000, intervals: [100] }).toBe(true);
+  expect(said.some((x) => x.startsWith('battle:') && x.includes('欄杆角落')), '小風縮在角落那句在戰鬥裡講').toBe(true);
+  expect(said.some((x) => x.startsWith('overworld:') && x.includes('欄杆角落')), '地圖上不先講').toBe(false);
   // 最後一場：每回合都按傘鍵（主指令右下那格）。擋三陣就放心，再按一次讓牠躲
   const labels: string[] = [];
   for (let turn = 0; turn < 12; turn++) {
