@@ -72,7 +72,11 @@ export interface MapDef {
 /** planks 窗戶釘木板、rope 長椅綁繩子（v0.5）；kite 廟口榕樹上接回去的風箏線，線的另一頭是風吹仔（v1.0）；
  * sign 柑仔店門口掛回去的木牌，字是程式寫的（v1.1，art 是木牌的圖、text 是牌子上的字） */
 export const PROP_KINDS = ['planks', 'rope', 'kite', 'sign'] as const;
-export interface Prop { flag: string; kind: (typeof PROP_KINDS)[number]; x: number; y: number; w: number; h: number; art?: string; text?: string }
+export interface Prop {
+  flag: string; kind: (typeof PROP_KINDS)[number]; x: number; y: number; w: number; h: number; art?: string; text?: string;
+  /** 有 art 跟 artBox：整塊貼圖疊在地圖這個範圍（格子座標 x, y, 寬, 高），取代程式畫的木板、繩子（v1.1，tools/storm_props.py） */
+  artBox?: [number, number, number, number];
+}
 
 export const OBSTACLE_KINDS = ['rockfall', 'spring', 'pole'] as const;
 export type ObstacleKind = (typeof OBSTACLE_KINDS)[number];

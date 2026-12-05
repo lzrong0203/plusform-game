@@ -1,0 +1,62 @@
+{
+ "labels": {
+  "A": "gemini/storm_bench_l_1.png",
+  "B": "gemini/storm_bench_l_2.png",
+  "C": "codex/storm_bench_l.png"
+ },
+ "gemini": {
+  "candidates": [
+   {
+    "label": "A",
+    "seamless": 4,
+    "readable": 3,
+    "natural": 3,
+    "problems": "椅面上的麻繩僅單純環繞木板本身，未向下錨定至地面或樹身，缺乏防颱固定的力學邏輯；且椅面中央的繩結在手機縮小後顯得雜亂突兀。"
+   },
+   {
+    "label": "B",
+    "seamless": 4,
+    "readable": 3,
+    "natural": 2,
+    "problems": "刻意繞到離樹根較遠的左側椅腳固定，拉扯過長的繩子鬆弛地垂在草地上，缺乏防颱綁緊的緊繃感，在手機小畫面上容易被誤認為雜草或掉落樹枝。"
+   },
+   {
+    "label": "C",
+    "seamless": 5,
+    "readable": 5,
+    "natural": 5,
+    "problems": "無明顯缺點。巧妙利用右側椅腳與椅面，以最短、最受力的方式緊緊繫於相鄰的粗壯樹根上，邏輯合理且畫面俐落。"
+   }
+  ],
+  "best": "C",
+  "why": "C 候選方案在防颱物理邏輯上最為合理，以緊繃扎實的繩索將長凳右側直接錨定在緊鄰的榕樹根上；視覺結構乾淨集中，在手機螢幕極小尺寸下依然能清楚辨識繩縛意圖，水彩/不透明水彩手繪筆觸與光影也與原作完美融合。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "candidates": [
+   {
+    "label": "A",
+    "seamless": 3,
+    "readable": 3,
+    "natural": 3,
+    "problems": "繩結的亮邊比木紋銳利。椅面有兩處纏繩，牽到樹根的繩子卻從椅腳伸出，縮小後看起來像三段各自綁的繩子。"
+   },
+   {
+    "label": "B",
+    "seamless": 4,
+    "readable": 5,
+    "natural": 3,
+    "problems": "長繩襯著椅下暗部，固定方向一眼就懂，但繩身下垂明顯，接近樹根時又被遮住一截，少了防颱拉繩應有的張力。"
+   },
+   {
+    "label": "C",
+    "seamless": 5,
+    "readable": 4,
+    "natural": 5,
+    "problems": "椅腳到樹根之間的繩段很短，麻繩和樹皮的明度也接近，手機上較容易漏看樹根上的繩圈。"
+   }
+  ],
+  "best": "C",
+  "why": "C 的麻繩沿椅面右端繞下，在椅腳打結後就近繫住粗樹根，固定方式最可信。繩圈順著木頭轉折，柔和的土黃色與原畫筆觸也最合拍。"
+ }
+}

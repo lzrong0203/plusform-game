@@ -1,0 +1,62 @@
+{
+ "labels": {
+  "A": "codex/storm_post.png",
+  "B": "gemini/storm_post_1.png",
+  "C": "gemini/storm_post_2.png"
+ },
+ "gemini": {
+  "candidates": [
+   {
+    "label": "A",
+    "seamless": 4,
+    "readable": 4,
+    "natural": 4,
+    "problems": "麻繩線條較細且筆觸偏硬，水彩手繪的粗糙纖維感稍弱；在手機小尺寸下繩結細節不易看清。"
+   },
+   {
+    "label": "B",
+    "seamless": 5,
+    "readable": 5,
+    "natural": 5,
+    "problems": "無明顯問題，麻繩粗細與纏繞受力結構合理，粗線條手繪質感與原圖邊線完全契合。"
+   },
+   {
+    "label": "C",
+    "seamless": 4,
+    "readable": 3,
+    "natural": 3,
+    "problems": "繩子僅以單圈斜跨板角，物理結構上容易滑脫，缺乏防颱牢固綁緊的感覺；外側毛邊在縮小後顯得瑣碎。"
+   }
+  ],
+  "best": "B",
+  "why": "B 的麻繩粗細適中且帶有明確的扭轉紋理，在手機小螢幕上極具可讀性；雙圈斜向纏繞並在木樁打結的受力方式非常自然寫實，整體水彩筆觸與色調也最無違和感。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "candidates": [
+   {
+    "label": "A",
+    "seamless": 5,
+    "readable": 3,
+    "natural": 4,
+    "problems": "繩色接近木板，交叉處的上下層次很淡。縮小後容易把兩股繩看成木板上的劃痕，柱上的小結也難辨認。"
+   },
+   {
+    "label": "B",
+    "seamless": 4,
+    "readable": 5,
+    "natural": 5,
+    "problems": "繩股亮邊的粗細太均勻，輪廓比原畫的木紋稍硬。"
+   },
+   {
+    "label": "C",
+    "seamless": 4,
+    "readable": 3,
+    "natural": 4,
+    "problems": "兩段斜繩各貼一角，縮小後像是分開的短繩，較難一眼看出木板已綁牢。板上方露出的柱頭也比原圖粗。"
+   }
+  ],
+  "best": "B",
+  "why": "B 的三道斜繩在手機大小仍清楚可見。繩股貼著板緣轉到背面，下方柱身又看得見繩結，一眼就能讀出木板已綁在柱上。"
+ }
+}
