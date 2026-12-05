@@ -26,6 +26,8 @@ export interface NpcDef {
   moved?: { flag: string; x: number; y: number; facing: Dir };
   /** 這個旗標設了才出現（v1.0 燈塔裡的阿明：追上來以後才站在那裡） */
   showIf?: string;
+  /** 這個條件成立時不在（v1.1：颱風夜阿伯回家躲雨，sent_off&!storm_night）。條件寫法跟腳本的 if 一樣 */
+  hideIf?: string;
 }
 
 /** 走進這個範圍（格子，含兩端）就跑腳本，只跑一次（once 旗標設了就不再跑；腳本自己要設 once） */

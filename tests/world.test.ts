@@ -4,7 +4,7 @@ import { load, newGame, save } from '../src/core/game';
 import { exitAt, npcPlace, trainerSees, type MapDef } from '../src/core/map';
 import { maxHp } from '../src/core/monster';
 import { makeRng } from '../src/core/rng';
-import { runScript, type ScriptHost } from '../src/core/script';
+import { check, runScript, type ScriptHost } from '../src/core/script';
 import { gotos, MAPS, START_MAP, validateWorld } from '../src/core/world';
 
 describe('整個世界', () => {
@@ -132,6 +132,31 @@ describe('腳本', () => {
     const b = fakeHost(); await runScript('lion', b.host);
     expect(b.log).toEqual(['emote:cat:sweat']);
     expect(b.host.battles).toHaveLength(1);
+  });
+  it('條件：a|b、a&b、!a（v1.1：颱風夜阿伯回家，sent_off&!storm_night）', () => {
+    const { g } = fakeHost();
+    expect(check('sent_off&!storm_night', g)).toBe(false);
+    g.flags.sent_off = true;
+    expect(check('sent_off&!storm_night', g)).toBe(true);
+    g.flags.storm_night = true;
+    expect(check('sent_off&!storm_night', g)).toBe(false);
+    expect(check('nope|storm_night', g)).toBe(true);
+    const uncle = MAPS.village_road.npcs!.find((n) => n.id === 'uncle')!;
+    expect(uncle.hideIf).toBe('sent_off&!storm_night');
+  });
+  it('阿嬤的招呼跟著日子換（v1.0 盲測：第二天窗戶都釘上木板了，還是一字不差講「喝碗鹹粥再出門」）', async () => {
+    const d1 = fakeHost(); await runScript('grandma', d1.host);
+    expect(d1.log[0]).toBe('阿嬤：「辛苦了！來，喝碗鹹粥再出門。」');
+    const d2 = fakeHost(); d2.g.flags.day2 = true; d2.g.flags.beat_lion = true; d2.g.party[0].hp = 1;
+    await runScript('grandma', d2.host);
+    expect(d2.log).not.toContain('阿嬤：「辛苦了！來，喝碗鹹粥再出門。」');
+    expect(d2.log.indexOf('隊伍的體力都恢復了！')).toBeLessThan(d2.log.findIndex((l) => l.includes('天黑以前要回來喔')));
+    expect(d2.g.party[0].hp).toBe(maxHp(d2.g.party[0]));
+    expect(d2.host.healedAt).toBe(1);
+    const d3 = fakeHost(); d3.g.flags.day2 = true; d3.g.flags.beat_lion = true; d3.g.flags.storm_night = true;
+    await runScript('grandma', d3.host);
+    expect(d3.log.join('')).toContain('颱風走了');
+    expect(d3.log.join('')).not.toContain('今天晚上就到了');
   });
   it('沒有畫面的 host（不會冒符號）也跑得完', async () => {
     const { host } = fakeHost();

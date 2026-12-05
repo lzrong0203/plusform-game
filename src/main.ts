@@ -10,6 +10,7 @@ import { createMon, expForLevel, gainExp, restore } from './core/monster';
 import { TitleScene } from './scenes/Title';
 import { saveGame, session, startSession, type ArtSet } from './session';
 import { RES } from './ui/view';
+import { voice } from './voice';
 
 const params = new URLSearchParams(location.search);
 
@@ -234,6 +235,8 @@ function exposeTestHooks(game: Phaser.Game) {
     },
     /** 現在放哪首（錄影時拿來配音樂） */
     bgm: () => music.playing,
+    /** 現在在講哪一句的聲音（vo_…，沒有就空字串） */
+    voice: () => voice.playing,
     /** 直接傳送到某張地圖（存檔也跟著改） */
     warp: (map: string, x: number, y: number) => {
       const g = session.game;

@@ -7,7 +7,8 @@ import { music } from './audio';
 export type Sfx =
   | 'hit' | 'hitStrong' | 'hitWeak' | 'miss' | 'faint' | 'heal'
   | 'throw' | 'open' | 'caught' | 'escape' | 'calm' | 'charge' | 'levelup' | 'peek' | 'encounter'
-  | 'rumble' | 'splash' | 'creak' | 'alarm' | 'gust' | 'ring';
+  | 'rumble' | 'splash' | 'creak' | 'alarm' | 'gust' | 'ring'
+  | 'powerOut' | 'bowl' | 'static' | 'pickup';
 
 /** 整體音量（音樂是 0.45 左右，音效不要比它大聲太多） */
 const MASTER = 0.55;
@@ -101,6 +102,33 @@ const BANK: Record<Sfx, Part[]> = {
   // 老式電話響：兩個音很快地交替（一聲「鈴——」約 0.8 秒）
   ring: Array.from({ length: 16 }, (_, i) => tone({ type: 'sine', from: i % 2 ? 1180 : 1420, at: i * 0.05, dur: 0.05, vol: 0.16, attack: 0.004 })),
   gust: [breeze(0, 0.95, 0.6, 160, 700), breeze(0.12, 0.75, 0.5, 300, 1300), swoosh(0.05, 0.62, 0.8, 300, 1300, 500, 1.0)],
+  // v1.1 旁白的音效（說話聲試做，docs/design/v11_旁白音效與配音.md）
+  // 停電：開關「啪」一聲，冰箱、日光燈的嗡嗡聲往下掉、停掉
+  powerOut: [
+    noise({ filter: 'highpass', freq: 2500, dur: 0.02, vol: 0.7, attack: 0.001 }),
+    ...wood(900, 0.004, 0.22),
+    tone({ type: 'sine', from: 118, to: 62, at: 0.03, dur: 0.95, vol: 0.2, attack: 0.005 }),
+    tone({ type: 'triangle', from: 236, to: 124, at: 0.03, dur: 0.7, vol: 0.07, attack: 0.005 }),
+  ],
+  // 碗放到桌上（悶悶的「叩」），湯匙碰碗兩下（瓷器：不和諧的高泛音、很快停）
+  bowl: [
+    ...pat(0, 0.8, 170),
+    modal({ f: 2350, at: 0.16, vol: 0.55, hard: 0.6, modes: [[1, 1, 0.22], [2.32, 0.45, 0.12], [4.17, 0.2, 0.06]] }),
+    modal({ f: 2350, at: 0.34, vol: 0.38, hard: 0.6, modes: [[1, 1, 0.18], [2.32, 0.4, 0.1], [4.17, 0.18, 0.05]] }),
+  ],
+  // 收音機的沙沙聲：中頻的噪音，中間夾幾下劈啪
+  // （Gemini 盲聽：只有沙沙聲像在揉塑膠袋；加一聲轉台的「咻—」才像收音機）
+  static: [
+    noise({ filter: 'bandpass', freq: 2600, to: 1900, q: 0.5, dur: 1.4, vol: 0.32, attack: 0.08 }),
+    tone({ type: 'sine', from: 2400, to: 700, at: 0.05, dur: 0.55, vol: 0.05, attack: 0.03 }),
+    ...[0.12, 0.31, 0.47, 0.8, 1.05].map((at, i) => noise({ filter: 'highpass', freq: 3000, at, dur: 0.012, vol: 0.35 - i * 0.04, attack: 0.001 })),
+  ],
+  // 拿起話筒：塑膠「喀」一聲，掛勾彈起來
+  pickup: [
+    ...wood(620, 0, 0.4),
+    noise({ filter: 'bandpass', freq: 1800, q: 1.2, dur: 0.04, vol: 0.4, attack: 0.002 }),
+    ...wood(1250, 0.09, 0.22),
+  ],
   // 升級：木琴快速往上五個音＋風鈴
   levelup: [...marimba(C5, 0, 0.3, 0.18), ...marimba(D5, 0.06, 0.3, 0.18), ...marimba(E5, 0.12, 0.3, 0.18), ...marimba(G5, 0.18, 0.3, 0.18), ...marimba(A5, 0.24, 0.36, 0.4), ...bell(E6, 0.27, 0.16, 0.45)],
 };

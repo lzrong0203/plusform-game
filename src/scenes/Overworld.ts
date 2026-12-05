@@ -4,7 +4,7 @@ import Phaser from 'phaser';
 import { music } from '../audio';
 import { data } from '../core/data';
 import { markSeen, rollEncounter } from '../core/game';
-import { actionVerb, DIRS, encounterTable, exitAt, findPath, interactionAt, isEncounterTile, npcPlace, obstacleAt, occludersCovering, stepsApart, step, trainerSees, type Dir, type NpcDef, type Occluder, type Pickup, type Prop } from '../core/map';
+import { actionVerb, DIRS, encounterTable, exitAt, findPath, interactionAt, isEncounterTile, isWalkable, npcPlace, obstacleAt, occludersCovering, stepsApart, step, trainerSees, type Dir, type NpcDef, type Occluder, type Pickup, type Prop } from '../core/map';
 import { drawObstacle, playHelp, playRescued, type ObstacleView } from '../ui/fieldhelp';
 import { NightScene } from '../ui/night';
 import { drawProp } from '../ui/props';
@@ -28,7 +28,7 @@ import { heldDir, reducedMotion, takePressed } from '../input';
 import { MAPS, saveGame, session } from '../session';
 import { textStyle } from '../theme';
 import { InfoPanel, MenuStack, partyItem, partyItems } from '../ui/menus';
-import { bottomBand, DialogBox } from '../ui/widgets';
+import { BAND, TOP_Y, bottomBand, DialogBox, uiOffset } from '../ui/widgets';
 import { DIM_BG, OUTLINE, RES, mapZoom, splitCameras, viewSize } from '../ui/view';
 import { dimmedKey, outlinedKey } from '../ui/look';
 import { makeBubble, setActionLabel, showBubble } from '../ui/hints';
@@ -45,6 +45,7 @@ import { showEmote, type Emote } from '../ui/emote';
 import { weatherFor } from '../core/weather';
 import { startRain } from '../ui/rain';
 import { rustle } from '../ui/rustle';
+import { voice } from '../voice';
 
 const STEP_MS = 170;
 /** 走路四格的順序：跨步、併攏、另一腳跨步、併攏（每走一格換兩格，v1.1） */
@@ -235,7 +236,7 @@ export class OverworldScene extends Phaser.Scene {
     // 第二天的海邊下細雨：整張地圖都下，雨絲在人物和地圖上面、對話框下面
     if (weather.rain) startRain(this, { x0: -80, x1: mw, top: -40, bottom: mh }, new Phaser.Geom.Rectangle(-9999, -9999, 1, 1), 8000, { alpha: weather.rain, quantity: 2, frequency: 14 });
 
-    for (const def of m.npcs ?? []) if (!def.showIf || g.flags[def.showIf]) this.npcs.push(this.makeNpc(def));
+    for (const def of m.npcs ?? []) if ((!def.showIf || g.flags[def.showIf]) && !(def.hideIf && check(def.hideIf, g))) this.npcs.push(this.makeNpc(def));
     this.spotBubbles = (m.interactions ?? []).filter((it) => it.hint)
       .map((it) => ({ x: it.x, y: it.y, range: it.hintRange ?? 2, g: makeBubble(this, session.theme, it.x * T + T / 2, it.y * T + 6).setDepth(9000) }));
     this.hero = this.makeWalker('hero', g.x, g.y, g.facing);
@@ -268,6 +269,7 @@ export class OverworldScene extends Phaser.Scene {
     this.cameras.main.startFollow(this.hero.sprite, true, 0.2, 0.2, 0, 30);
     this.cameras.main.setRoundPixels(session.set.pixelArt);
     this.dialog = new DialogBox(this, session.theme);
+    this.dialog.chooseTop = () => this.dialogOnTop();
     this.menus = new MenuStack(this, session.theme);
     this.layout();
     this.scale.on('resize', this.layout, this);
@@ -314,7 +316,11 @@ export class OverworldScene extends Phaser.Scene {
     const { width, height } = viewSize(this);
     const W = width / z, H = height / z;
     const bx = mw < W ? (mw - W) / 2 : 0, by = mh < H ? (mh - H) / 2 : 0;
-    this.cameras.main.setBounds(bx, by, Math.max(mw, W), Math.max(mh, H));
+    // 手機：鏡頭可以多捲出地圖邊一點（左右各約兩格、下面兩格），走到地圖角落時主角、車子不會躲在方向鍵、A／B 下面
+    // （v1.0 盲測：到漁港時主角和阿伯的小貨車整台在方向鍵底下）。多出來的地方是深色，大半被按鈕蓋住
+    const touch = document.documentElement.classList.contains('touch');
+    const px = touch && mw >= W ? T * 2.2 : 0, pb = touch && mh >= H ? T * 2 : 0;
+    this.cameras.main.setBounds(bx - px, by, Math.max(mw, W) + px * 2, Math.max(mh, H) + pb);
     this.dialog.relayout();
     this.menus.relayout();
     for (const p of this.panels) p.relayout();
@@ -391,9 +397,14 @@ export class OverworldScene extends Phaser.Scene {
    * 阿橘在主角正後方（主角往下走時在上面一格，或疊在同一格）會整隻被主角擋住，只露出兩隻耳朵，
    * 看起來像主角帽子上的耳朵。這時往右偏一點，露出半個身體（docs/research/mobile_readability.md 第三節第 6 項）。
    */
+  /** 阿橘停在主角正後方（北邊一格）時往旁邊挪：原本挪 14，臉剛好從主角肩膀旁冒出來，像背著半隻貓（v1.0 盲測 Codex）。
+   *  改成挪到側後方、整隻看得到（主角、阿橘各約 0.8 格寬）；旁邊那格能走才挪，兩邊都不能走就躲在後面。 */
   private catNudge(tx: number, ty: number) {
     const h = this.hero;
-    return h && tx === h.tx && (ty === h.ty - 1 || ty === h.ty) ? 14 : 0;
+    if (!h || tx !== h.tx || (ty !== h.ty - 1 && ty !== h.ty)) return 0;
+    const T = session.map.tileSize, m = session.map;
+    const side = isWalkable(m, tx + 1, ty) ? 1 : isWalkable(m, tx - 1, ty) ? -1 : 0;
+    return side * Math.round(T * 0.8);
   }
 
   /**
@@ -765,7 +776,7 @@ export class OverworldScene extends Phaser.Scene {
     for (const p of this.pickups.filter((q) => session.game.flags[q.def.id])) p.sprite.destroy();
     this.pickups = this.pickups.filter((q) => !session.game.flags[q.def.id]);
     for (const def of session.map.npcs ?? []) {
-      if (!def.showIf || !session.game.flags[def.showIf] || this.npcs.some((n) => n.def.id === def.id)) continue;
+      if (!def.showIf || !session.game.flags[def.showIf] || (def.hideIf && check(def.hideIf, session.game)) || this.npcs.some((n) => n.def.id === def.id)) continue;
       const n = this.makeNpc(def);
       this.npcs.push(n);
       if (!reducedMotion()) { n.sprite.setAlpha(0); this.tweens.add({ targets: n.sprite, alpha: 1, duration: 300 }); }
@@ -1201,8 +1212,11 @@ export class OverworldScene extends Phaser.Scene {
     for (;;) {
       const b = bottomBand(this);
       const got = [...data().pages.values()].filter((p) => g.flags[p.id]).length;
-      const i = await this.menus.ask([{ label: '隊伍' }, { label: '背包' }, { label: `作業　${got}/${data().pages.size}` }, { label: '存檔' }, { label: music.muted ? '音樂：關' : '音樂：開' }, { label: '關閉' }],
-        { x: b.right - 260, y: 84, w: 260, h: 390 }, 1, last);
+      // 說話聲試做期間（?voice=1 打開過）多一個開關，放在音樂下面
+      const items = [{ label: '隊伍' }, { label: '背包' }, { label: `作業　${got}/${data().pages.size}` }, { label: '存檔' }, { label: music.muted ? '音樂：關' : '音樂：開' }];
+      if (voice.offered) items.push({ label: voice.on ? '說話聲：開' : '說話聲：關' });
+      items.push({ label: '關閉' });
+      const i = await this.menus.ask(items, { x: b.right - 260, y: 84, w: 260, h: voice.offered ? 440 : 390 }, 1, last);
       if (i !== null) last = i;
       if (i === 0) await this.partyScreen();
       else if (i === 1) await this.bagScreen();
@@ -1214,6 +1228,7 @@ export class OverworldScene extends Phaser.Scene {
         await this.dialog.show(saveGame() ? ['存好了。'] : ['存不起來……', '這個瀏覽器不讓網頁存資料（可能是無痕模式，或儲存空間滿了）。可以繼續玩，但關掉網頁進度就不見了。']);
       }
       else if (i === 4) music.setMuted(this, !music.muted);
+      else if (i === 5 && voice.offered) voice.setOn(!voice.on);
       else break;
       panel.set(info());
     }
@@ -1334,6 +1349,20 @@ export class OverworldScene extends Phaser.Scene {
   /** 從主角現在的位置走到 (x,y) 的方向序列（避開村民） */
   pathTo(x: number, y: number) {
     return findPath(session.map, this.hero.tx, this.hero.ty, x, y, (a, b) => this.occupied(a, b));
+  }
+
+  /** 對話框放上方嗎：主角或面前那格（說話的對象、在看的東西）會被下方的框蓋住，而且上方的框不會蓋到，就放上方。
+   *  主角不在畫面裡（鏡頭移去看別的地方）就照舊放下方。 */
+  private dialogOnTop() {
+    const cam = this.cameras.main, v = cam.worldView, vs = viewSize(this), o = uiOffset(this), T = session.map.tileSize;
+    const sy = (wy: number) => (wy - v.y) / v.height * vs.height;
+    const hb = this.hero.sprite.getBounds();
+    const d = DIRS[this.hero.facing];
+    const fy = (this.hero.ty + d.dy) * T;
+    // 面前那格的人、東西：腳在格子下緣附近，身體在上半；只算到格子六成高，擦到一點邊不算蓋住
+    const top = sy(Math.min(hb.top, fy - T * 0.8)), bottom = sy(Math.max(hb.bottom, fy + T * 0.6));
+    if (sy(hb.bottom) < 0 || sy(hb.top) > vs.height) return false;
+    return bottom > o.y + BAND.y - 4 && top > o.y + TOP_Y + BAND.h + 4;
   }
 
   dialogRect() {
