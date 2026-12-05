@@ -1,0 +1,22 @@
+你是獨立的 code reviewer。這個 repo 是一款瀏覽器 RPG（Phaser 3＋TypeScript＋Vite，資料放 src/data/*.json），大部分玩家用手機橫著玩，很多人用 iPhone。請審查 v1.1.5 到目前分支（v1.1-dev）之間 src/ 的改動：自己跑 `git diff v1.1.5..v1.1-dev -- src` 看差異，需要時讀完整檔案。
+
+只找真正的問題，依嚴重程度排序：
+1. 正確性 bug：會讓遊戲卡住、狀態錯亂、存檔壞掉、場景切換後殘留物件或事件沒清掉、Promise 永遠不 resolve、重新進場景重複註冊事件。
+2. 記憶體：iPhone Safari 一個分頁的記憶體很有限。新加的電視框圖（tv_frame）有沒有該放沒放、在不該載的時候常駐。
+3. 手機上的問題：觸控、全螢幕、畫面大小改變（轉向、網址列收起）後版面或鏡頭錯位。
+4. 無障礙：減少動態（prefers-reduced-motion）沒照顧到的動畫、螢幕閱讀器、鍵盤焦點。
+5. 效能：每一格都在做的昂貴工作。
+
+每一條請給：檔案與行號、問題是什麼、在什麼情況下會發生（具體步驟）、建議怎麼改。不確定的標「不確定」並說明要怎麼驗證。不要列風格偏好，不要稱讚。用繁體中文（台灣用語）。不要修改任何檔案。
+
+這一段的改動：
+- src/scenes/Battle.ts、src/core/battle.ts：第一次收服（隊伍只有一隻、倉庫空的野生戰）撐傘成功率加倍（firstCatch）；撐傘的停頓縮短；招式選單每一招下面標打牠「很有效／不太有效」（顏色 textGood／textDim）；被打倒要換上場時游標直接放在第一隻還能打的、倒下的寫「倒下了」；自動試玩狀態多給最大體力。
+- src/ui/widgets.ts：選單項目可以指定第二行小字的顏色（subColor）。
+- src/theme.ts：textGood 顏色；繪本版的框改成完全不透明（panelAlpha 1）。
+- src/ui/night.ts：颱風前一晚的電視改成手繪電視框（tv_frame 圖，螢幕挖空、新聞畫在後面，位置照 src/ui/tv_frame.json），圖不在時退回原本的木頭框；收音機、電話的「鈴～」可以指定畫在插畫上的哪一點。
+- src/ui/card.ts：pointAt() 把插畫上的比例座標換成畫面座標。
+- src/scenes/Overworld.ts：換地圖淡出時其他鏡頭（UI 鏡頭）也一起淡；送別那段對話框強制放上面；收音機、電話的位置從插畫算。
+- src/scenes/Title.ts：標題畫面隱藏方向鍵與 B 鍵（setCinema），離開標題時恢復。
+- src/core/script.ts、src/core/data.ts：條件多一種 seen:物種（看過這種島獸）。
+- src/data/scripts.json：送別那段依有沒有看過風吹仔分兩種台詞；颱風夜不再自己關插畫卡。
+特別注意：setCinema 是計數器（html.cinema），標題的 setCinema(true) 在每種離開方式（開始新遊戲、繼續、讀檔失敗、直接跳場景的測試參數）都有對應的 false 嗎？會不會計數漏減讓地圖上的方向鍵一直藏著？電視框的 tv_frame 什麼時候載入、什麼時候放掉，颱風夜沒載到圖時退回木頭框會不會出錯？firstCatch 的判斷在讀檔、換隊伍、訓練家戰會不會誤判？
