@@ -6,7 +6,7 @@ import { hasSave, savedFlags, session, startSession } from '../session';
 import { textStyle } from '../theme';
 import { DESIGN_H, DESIGN_W, DialogBox, Menu, uiOffset } from '../ui/widgets';
 import { flatCamera, viewSize } from '../ui/view';
-import { keepOnly } from '../ui/lazy';
+import { keepOnly, loadOnly } from '../ui/lazy';
 import { GAME_NAME, VERSION } from '../version';
 
 export class TitleScene extends Phaser.Scene {
@@ -21,7 +21,9 @@ export class TitleScene extends Phaser.Scene {
 
   /** 標題畫面只用開頭就載好的圖：大圖全放掉（src/ui/lazy.ts） */
   preload() {
-    keepOnly(this, []);
+    // 標題圖沒載到時改用村子地圖墊底：那張是用到才載的，要排進來（v1.1.4 Codex review）
+    if (this.textures.exists(session.tex('title'))) keepOnly(this, []);
+    else loadOnly(this, [session.tex('map_village')]);
   }
 
   create() {

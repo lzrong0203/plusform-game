@@ -1,6 +1,7 @@
 // 這次遊玩的共用狀態：進度、亂數、目前用哪一套素材。場景之間透過這裡溝通。
 import { load, newGame, save, type GameState } from './core/game';
 import { safeSpot, type MapDef } from './core/map';
+import { npcShown } from './core/script';
 import { makeRng, type Rng } from './core/rng';
 import { MAPS, START_MAP } from './core/world';
 import { fitTheme, THEMES, type Theme } from './theme';
@@ -61,7 +62,7 @@ export function startSession(fresh = params.get('new') === '1') {
   session.game = (!fresh && storage && load(storage)) || newGame(MAPS[START_MAP], session.rng);
   if (!MAPS[session.game.map]) session.game = newGame(MAPS[START_MAP], session.rng);
   // 舊版存的位置在新版地圖上變成牆：搬到旁邊走得出去的格子（下次自動存檔就存新的位置）
-  const g = session.game, s = safeSpot(MAPS[g.map], g.x, g.y, g.flags);
+  const g = session.game, s = safeSpot(MAPS[g.map], g.x, g.y, g.flags, (n) => npcShown(n, g));
   g.x = s.x; g.y = s.y;
 }
 

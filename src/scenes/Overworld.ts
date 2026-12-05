@@ -10,7 +10,7 @@ import { NightScene } from '../ui/night';
 import { drawProp } from '../ui/props';
 import { SummitScene, bellWind, bellWindGo } from '../ui/summit';
 import { SendOff } from '../ui/sendoff';
-import { check } from '../core/script';
+import { check, npcShown } from '../core/script';
 import { Guide, Gusts } from '../ui/tower';
 
 // 中場在阿嬤家門口演（村子地圖）：門、窗戶的燈、小風探頭的位置（格子）
@@ -130,7 +130,9 @@ export class OverworldScene extends Phaser.Scene {
   private stepsSinceSave = 0;
   private mapTex = '';
   /** 地上容易錯過的東西（門、商店）頭上的「…」 */
-  private spotBubbles: { x: number; y: number; range: number; g: Phaser.GameObjects.Graphics }[] = [];
+  private loadFailed = false;
+  private retryData: OverworldData = {};
+  private spotBubbles: { x: number; y: number; tiles: [number, number][]; range: number; g: Phaser.GameObjects.Graphics }[] = [];
   private actLabel: string | null = null;
   /** 草叢沙沙響了幾次（測試看的） */
   private rustleCount = 0;
@@ -180,6 +182,9 @@ export class OverworldScene extends Phaser.Scene {
 
   /** 這一區的大圖（地圖、前景、作業頁…）用到才載，別區的放掉（src/ui/lazy.ts） */
   preload() {
+    // 片尾看到一半關掉網頁、讀檔回來：create() 會直接轉進片尾，不先載村子那 60 MB（v1.1.4 Codex review）
+    const d = (this.sys.settings.data ?? {}) as OverworldData;
+    if (session.game.flags.credits_owed && !d.afterCredits) return;
     loadOnly(this, areaImages());
   }
 
@@ -189,6 +194,8 @@ export class OverworldScene extends Phaser.Scene {
     const g = session.game;
     // 片尾看到一半關掉網頁：讀檔回來直接接著看片尾，看完才回村子（v1.0 Codex review：之前會重演隔天早上）
     if (g.flags.credits_owed && !d.afterCredits) { this.scene.start('credits', { from: 'game' }); return; }
+    this.loadFailed = !this.textures.exists(session.tex(m.art.map));
+    if (this.loadFailed) { this.showLoadFailed(d); return; }
     this.busy = false;
     this.npcs = [];
     this.panels = [];
@@ -252,9 +259,18 @@ export class OverworldScene extends Phaser.Scene {
     // 第二天的海邊下細雨：整張地圖都下，雨絲在人物和地圖上面、對話框下面
     if (weather.rain) startRain(this, { x0: -80, x1: mw, top: -40, bottom: mh }, new Phaser.Geom.Rectangle(-9999, -9999, 1, 1), 8000, { alpha: weather.rain, quantity: 2, frequency: 14 });
 
-    for (const def of m.npcs ?? []) if ((!def.showIf || g.flags[def.showIf]) && !(def.hideIf && check(def.hideIf, g))) this.npcs.push(this.makeNpc(def));
-    this.spotBubbles = (m.interactions ?? []).filter((it) => it.hint)
-      .map((it) => ({ x: it.x, y: it.y, range: it.hintRange ?? 2, g: makeBubble(this, session.theme, it.x * T + T / 2, it.y * T + 6).setDepth(9000) }));
+    for (const def of m.npcs ?? []) if (npcShown(def, g)) this.npcs.push(this.makeNpc(def));
+    // 同一件事佔兩格的（小貨車、燈塔的椅子）合成一個泡泡，放在中間（v1.1.4 截圖：小貨車上冒兩個「…」）
+    const spots: { x: number; y: number; script: string; tiles: [number, number][]; range: number }[] = [];
+    for (const it of (m.interactions ?? []).filter((q) => q.hint)) {
+      const same = spots.find((sp) => sp.script === it.script && sp.tiles.some(([x, y]) => Math.abs(x - it.x) + Math.abs(y - it.y) === 1));
+      if (same) same.tiles.push([it.x, it.y]);
+      else spots.push({ x: it.x, y: it.y, script: it.script ?? `${it.x},${it.y}`, tiles: [[it.x, it.y]], range: it.hintRange ?? 2 });
+    }
+    this.spotBubbles = spots.map((sp) => {
+      const cx = sp.tiles.reduce((a, t) => a + t[0], 0) / sp.tiles.length, top = Math.min(...sp.tiles.map((t) => t[1]));
+      return { x: sp.x, y: sp.y, tiles: sp.tiles, range: sp.range, g: makeBubble(this, session.theme, cx * T + T / 2, top * T + 6).setDepth(9000) };
+    });
     this.hero = this.makeWalker('hero', g.x, g.y, g.facing);
     // 橘貓跟在後面一格（那格不能走就疊在主角腳邊）
     const back = DIRS[g.facing];
@@ -285,7 +301,7 @@ export class OverworldScene extends Phaser.Scene {
     this.cameras.main.startFollow(this.hero.sprite, true, 0.2, 0.2, 0, 30);
     this.cameras.main.setRoundPixels(session.set.pixelArt);
     this.dialog = new DialogBox(this, session.theme);
-    this.dialog.chooseTop = (first) => this.dialogOnTop(first);
+    this.dialog.chooseTop = (lines) => this.dialogOnTop(lines);
     this.menus = new MenuStack(this, session.theme);
     this.layout();
     this.scale.on('resize', this.layout, this);
@@ -473,11 +489,15 @@ export class OverworldScene extends Phaser.Scene {
       const mode = [...cnt].sort((a, b) => b[1] - a[1])[0][0];
       return chars.map((ch, i) => {
         if (m.legend[ch]?.walk || (cnt.get(ch) ?? 0) >= 3) return i;
-        let best = i;
-        for (let d = 1; d < chars.length && best === i; d++) {
-          if (chars[i - d] === mode) best = i - d; else if (chars[i + d] === mode) best = i + d;
+        // 挑兩邊也是同一種的那格：緊貼著車的那格邊上會沾到車身幾個像素
+        const clean = (j: number) => chars[j] === mode && (chars[j - 1] ?? mode) === mode && (chars[j + 1] ?? mode) === mode;
+        for (const ok of [clean, (j: number) => chars[j] === mode]) {
+          for (let d = 1; d < chars.length; d++) {
+            if (i - d >= 0 && ok(i - d)) return i - d;
+            if (i + d < chars.length && ok(i + d)) return i + d;
+          }
         }
-        return best;
+        return i;
       });
     };
     const tile = (c: CanvasRenderingContext2D, sx: number, sy: number, dx: number, dy: number, flipX: boolean, flipY: boolean) => {
@@ -624,6 +644,7 @@ export class OverworldScene extends Phaser.Scene {
 
   // ---------- 每一格 ----------
   update(t: number, dt: number) {
+    if (this.loadFailed) { if (takePressed().includes('confirm')) this.retryLoad(); return; }
     // 講話時方向鍵淡下去（style.css 的 html.talking）；有選擇題要用方向鍵就亮回來
     const talking = this.dialog.isOpen && !this.menus.open;
     if (talking !== this.talkingCls) { this.talkingCls = talking; document.documentElement.classList.toggle('talking', talking); }
@@ -810,7 +831,7 @@ export class OverworldScene extends Phaser.Scene {
       n.bubble.setPosition(n.sprite.x, n.sprite.y - n.sprite.displayHeight - 2);
       showBubble(this, n.bubble, free && this.talkable(n) && stepsApart(n.x, n.y, hx, hy) <= 2);
     }
-    for (const b of this.spotBubbles) showBubble(this, b.g, free && stepsApart(b.x, b.y, hx, hy) <= b.range);
+    for (const b of this.spotBubbles) showBubble(this, b.g, free && Math.min(...b.tiles.map(([x, y]) => stepsApart(x, y, hx, hy))) <= b.range);
     let verb: string | null = null;
     if (free && !this.hero.moving) {
       const d = DIRS[this.hero.facing];
@@ -875,13 +896,30 @@ export class OverworldScene extends Phaser.Scene {
     }
   }
 
+  /** 地圖底圖沒載到（v1.1.4 Codex review：之前照樣進地圖，看不到路、碰撞還在） */
+  private showLoadFailed(d: OverworldData) {
+    this.retryData = d;
+    const msg = '地圖沒有載到，可能是網路不穩。\n點一下畫面或按 A 再試一次。';
+    this.add.text(this.scale.width / 2, this.scale.height / 2, msg, {
+      fontFamily: 'Huninn, sans-serif', fontSize: `${Math.round(22 * RES)}px`, color: '#f3ecdc', align: 'center', lineSpacing: 8 * RES,
+    }).setOrigin(0.5).setScrollFactor(0);
+    announce(msg.replace('\n', ''));
+    this.input.once('pointerdown', () => this.retryLoad());
+  }
+
+  private retryLoad() {
+    if (!this.loadFailed) return;
+    this.loadFailed = false;
+    this.scene.restart(this.retryData);
+  }
+
   private spawnShown() {
     this.syncProps();
     // 撿起來的東西（旗標設了）從地上拿走；作業紙在攤開的時候就拿走了
     for (const p of this.pickups.filter((q) => session.game.flags[q.def.id])) p.sprite.destroy();
     this.pickups = this.pickups.filter((q) => !session.game.flags[q.def.id]);
     // hideIf 剛成立的村民：淡出拿掉（v1.1.3 盲測 Codex：借走土豆仔以後，工寮門口還有一隻一模一樣的）
-    for (const n of this.npcs.filter((q) => q.def.hideIf && check(q.def.hideIf, session.game))) {
+    for (const n of this.npcs.filter((q) => !npcShown(q.def, session.game))) {
       this.npcs = this.npcs.filter((q) => q !== n);
       const parts = [n.sprite, n.shadow, n.bubble];
       if (reducedMotion()) parts.forEach((o) => o.destroy());
@@ -889,7 +927,7 @@ export class OverworldScene extends Phaser.Scene {
     }
     // 該出現、還沒出現的：showIf 剛設，或 hideIf 剛解除（坍方推開了，土豆仔回門口打盹）
     for (const def of session.map.npcs ?? []) {
-      if ((def.showIf && !session.game.flags[def.showIf]) || (def.hideIf && check(def.hideIf, session.game)) || this.npcs.some((n) => n.def.id === def.id)) continue;
+      if (!npcShown(def, session.game) || this.npcs.some((n) => n.def.id === def.id)) continue;
       const n = this.makeNpc(def);
       this.npcs.push(n);
       if (!reducedMotion()) { n.sprite.setAlpha(0); this.tweens.add({ targets: n.sprite, alpha: 1, duration: 300 }); }
@@ -1046,8 +1084,9 @@ export class OverworldScene extends Phaser.Scene {
     this.busy = true;
     if (pre) await this.dialog.show(pre);
     const r = await runScript(id, this.host());
-    this.spawnShown();
+    // 換地圖（goto）時 session.map 已經是下一張：這裡不能同步村民，交給新場景的 create()（v1.1.4 Codex review）
     if (r === 'done') {
+      this.spawnShown();
       if (session.game.pending === id) delete session.game.pending;
       this.busy = false;
       saveGame();
@@ -1495,7 +1534,7 @@ export class OverworldScene extends Phaser.Scene {
    *  說話的人站在別處（「阿明：「…」」）：上下兩邊都會蓋到東西時，留下說話的人那一邊不蓋
    *  （v1.1.3 盲測 Codex：阿明說「可是它在哭」，框放上方把他整個蓋住，只剩鞋尖）。
    *  主角不在畫面裡（鏡頭移去看別的地方）就照舊放下方。 */
-  private dialogOnTop(first?: string) {
+  private dialogOnTop(lines: string[] = []) {
     // 選單、商店、作業紙開著（存檔結果、看作業的話）：上方是錢包、作業紙，對話框放回下方（v1.1 Codex review）
     if (this.pageOpen || this.menus.open || this.panels.length) return false;
     const cam = this.cameras.main, v = cam.worldView, vs = viewSize(this), o = uiOffset(this), T = session.map.tileSize;
@@ -1507,15 +1546,17 @@ export class OverworldScene extends Phaser.Scene {
     const top = sy(Math.min(hb.top, fy - T * 0.8)), bottom = sy(Math.max(hb.bottom, fy + T * 0.6));
     if (sy(hb.bottom) < 0 || sy(hb.top) > vs.height) return false;
     const coversBottom = (b: number) => b > o.y + BAND.y - 4, coversTop = (t: number) => t < o.y + TOP_Y + BAND.h + 4;
-    if (!coversBottom(bottom)) return false;
-    const speaker = this.speakerSprite(first);
-    if (speaker) {
-      const sb = speaker.getBounds(), st = sy(sb.top), sbm = sy(sb.bottom);
-      if (sbm > 0 && st < vs.height) {
-        if (coversTop(st) && !coversBottom(sbm)) return false; // 放上方會蓋到說話的人：寧可蓋主角
-        if (coversBottom(sbm) && !coversTop(st)) return true;
-      }
+    // 這次要說的每一句裡、在畫面上的說話的人：先顧到他們，放上方或下方都會蓋到才看主角
+    // （v1.1.4 Codex review：燈塔三樓第一句是旁白、第二句才是阿明，只看第一句會把阿明整個蓋住）
+    let spkTop = false, spkBottom = false;
+    for (const sp of new Set(lines.map((l) => this.speakerSprite(l)).filter((q) => q))) {
+      const sb = sp!.getBounds(), st = sy(sb.top), sbm = sy(sb.bottom);
+      if (sbm <= 0 || st >= vs.height) continue;
+      if (coversTop(st)) spkTop = true;
+      if (coversBottom(sbm)) spkBottom = true;
     }
+    if (spkBottom !== spkTop) return spkBottom;
+    if (!coversBottom(bottom)) return false;
     return !coversTop(top);
   }
 

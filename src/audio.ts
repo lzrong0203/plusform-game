@@ -20,23 +20,36 @@ const DUCK = 0.4;
  */
 const KEEP = 3;
 const recent: string[] = [];
-function touch(scene: Phaser.Scene, key: string) {
+let gameRef: Phaser.Game | null = null;
+function touch(game: Phaser.Game, key: string) {
   const i = recent.indexOf(key);
   if (i >= 0) recent.splice(i, 1);
   recent.push(key);
   for (let guard = 0; recent.length > KEEP && guard < 10; guard++) {
     const old = recent.shift()!;
     if (old === currentKey) { recent.push(old); continue; }
-    scene.game.sound.removeByKey(old);
-    scene.cache.audio.remove(old);
+    game.sound.removeByKey(old);
+    game.cache.audio.remove(old);
   }
 }
 
-/** 測試用：快取裡現在有哪幾首 */
-export const cachedTracks = () => [...recent];
+/**
+ * 曲子解完一放進快取就登記（v1.1.4 Codex review）：場景關掉時 Phaser 會拿掉那個場景載入器的監聽，
+ * 可是還在解的曲子解完照樣放進全遊戲共用的快取，只靠 filecomplete 登記會漏掉、超過三首。
+ */
+function watch(game: Phaser.Game) {
+  if (gameRef === game) return;
+  gameRef = game;
+  // 開頭就載好的（標題曲在 Boot 載）也登記，不然永遠不會被放掉
+  for (const k of game.cache.audio.getKeys()) if (k.startsWith('bgm_')) touch(game, k);
+  game.cache.audio.events.on('add', (_c: unknown, key: string) => { if (key.startsWith('bgm_')) touch(game, key); });
+}
+
+/** 測試用：快取裡現在有哪幾首（直接看快取，不是看登記） */
+export const cachedTracks = () => (gameRef?.cache.audio.getKeys() ?? []).filter((k) => k.startsWith('bgm_'));
 
 function start(scene: Phaser.Scene, key: string) {
-  touch(scene, key);
+  touch(scene.game, key);
   current?.stop();
   current?.destroy();
   current = scene.game.sound.add(key, { loop: true, volume: ducked ? volumeNow * DUCK : volumeNow });
@@ -45,11 +58,13 @@ function start(scene: Phaser.Scene, key: string) {
 
 /** 還沒下載的曲子：用這個場景的載入器下載，好了以後如果還是要放這首就開始放 */
 function download(scene: Phaser.Scene, key: string, then?: () => void) {
-  if (scene.cache.audio.exists(key)) { then?.(); return; }
+  watch(scene.game);
+  // 已經在快取：也算剛用過（v1.1.4 Codex review：預先下載的戰鬥曲沒更新順序，下一首地圖曲解完就把它擠掉）
+  if (scene.cache.audio.exists(key)) { touch(scene.game, key); then?.(); return; }
   const urls = session.audio[key];
   if (!urls) return; // 這首還沒做：安靜
   scene.load.audio(key, urls);
-  scene.load.once(`filecomplete-audio-${key}`, () => { touch(scene, key); then?.(); });
+  scene.load.once(`filecomplete-audio-${key}`, () => then?.());
   if (!scene.load.isLoading()) scene.load.start();
 }
 
@@ -80,6 +95,7 @@ export const music = {
     current = null;
     currentKey = key;
     volumeNow = volume;
+    watch(scene.game);
     if (scene.cache.audio.exists(key)) start(scene, key);
     else download(scene, key, () => { if (currentKey === key && !current) start(scene, key); });
   },

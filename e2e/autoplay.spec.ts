@@ -1187,6 +1187,8 @@ test.describe('看懂度提示（手機橫放）', () => {
   const bubble = (s: Snap, id: string) => s.npcs.find((n) => n.id === id)?.bubble;
 
   test('靠近才浮「…」、A 鍵旁寫按了會做什麼、對話時全部藏起來', async ({ page }) => {
+    // 平常約 38 秒（村子東走到西）；電腦忙的時候超過 60 秒（v1.1.5 完整試玩負載 26 時逾時）
+    test.setTimeout(120_000);
     await page.goto('/?new=1&skiptitle=1&seed=5&encounters=0');
     await waitScene(page, 'overworld');
     await page.locator('.start button').click().catch(() => {});
