@@ -1,6 +1,7 @@
 import { ambience, AMBIENCE, ambienceWav, measureAmbience } from './ambience';
 import Phaser from 'phaser';
 import { initInput, isTouch, testInput, type Key } from './input';
+import { setupZoomGuard } from './zoomGuard';
 import { BootScene } from './scenes/Boot';
 import { cachedTracks, music } from './audio';
 import { audioEvents } from './audiolog';
@@ -130,6 +131,7 @@ function setupShell() {
   document.getElementById('installHint')!.hidden = !(touch && !fsOk && !standalone);
   document.addEventListener('fullscreenchange', syncMode);
   syncMode();
+  if (touch) setupZoomGuard();
 
   // 選單（全畫面時才看得到選單鈕）
   const menuBtn = document.getElementById('menuBtn') as HTMLButtonElement;
