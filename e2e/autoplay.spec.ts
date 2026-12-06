@@ -756,16 +756,20 @@ test('燈塔裡：小風帶路、阿明追上來、陣風往回推、陽台上�
   // 片尾：一段一段往上捲（按 A 捲快一點），捲完回到村子
   type Cred = { credits: boolean; from: string; index: number; of: number; text: string };
   const seen = new Set<string>();
+  let gameOf = 0;
   await expect.poll(async () => {
     if ((await pf(page, 'scene')) !== 'credits') return 'left';
     const c = (await snap(page)) as unknown as Cred | null;
     // 兩次查詢之間片尾剛好結束、換回村子：拿到的是地圖的快照（負載高時遇過）
     if (!c?.credits) return 'left';
+    gameOf = c.of;
     for (const part of c.text.split('／')) seen.add(part);
     await tap(page, 'confirm');
     return 'rolling';
   }, { timeout: 90000, intervals: [400] }).toBe('left');
   expect([...seen], '名單上有四個人').toEqual(expect.arrayContaining(['Steve', 'Claude', 'Gemini', 'Codex', '謝謝你玩到最後。']));
+  // 這次收服的島獸各一行家在哪裡（v1.1.15 盲測 Codex：答不出自己幫了哪幾隻、牠們後來在哪裡）
+  expect([...seen], '片尾交代島獸的家').toEqual(expect.arrayContaining(['颱風過後，每一隻都有家可以回', '旺來仔', '家在阿伯的鳳梨田', '石獅仔', '家在廟口的石座上']));
   await waitScene(page, 'overworld');
   await waitDialog(page, '島獸都還在', 20000);
   const g = await game(page);
@@ -783,6 +787,8 @@ test('燈塔裡：小風帶路、阿明追上來、陣風往回推、陽台上�
   await tap(page, 'down'); await tap(page, 'down'); await tap(page, 'confirm');
   await waitScene(page, 'credits');
   expect(((await snap(page)) as unknown as Cred).from).toBe('title');
+  // 從標題看片尾：不列島獸（那是這一輪玩過的交代），少一段
+  expect((await snap(page) as unknown as Cred).of, '從標題看片尾少島獸那一段').toBe(gameOf - 1);
   expect(errors).toEqual([]);
 });
 

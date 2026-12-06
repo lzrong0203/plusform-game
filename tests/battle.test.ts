@@ -504,6 +504,9 @@ describe('野生島獸：安撫', () => {
     for (const s of d.species.values()) if (s.catchRate > 0) {
       expect(s.scared, s.id).toBeTruthy();
       expect(s.home, s.id).toBeTruthy();
+      // 片尾「颱風過後，每一隻都有家可以回」那一行（v1.1.16 後）：抓得到的都要有，石獅仔是故事裡放回石座的
+      expect(s.homeAt, s.id).toMatch(/^家在/);
     }
+    expect(d.species.get('stone_lion')?.homeAt).toMatch(/^家在/);
   });
 });

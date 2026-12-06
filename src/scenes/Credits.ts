@@ -2,6 +2,7 @@
 // 按 A（確認）捲快一點。「減少動態」時不捲，一段一段換。
 import Phaser from 'phaser';
 import { ambience } from '../ambience';
+import { data } from '../core/data';
 import { music } from '../audio';
 import { reducedMotion, takePressed } from '../input';
 import { saveGame, session } from '../session';
@@ -93,6 +94,9 @@ export class CreditsScene extends Phaser.Scene {
       this.roll.add(b); this.blocks.push(b);
       y += h + GAP;
     }
+    // 從遊戲進來：這次收服的島獸，每一隻的家在哪裡（monsters.json 的 homeAt）
+    const home = this.from === 'game' ? this.homeBlock(W, y) : null;
+    if (home) { this.roll.add(home); this.blocks.push(home); y += home.height + GAP; }
     // 最後：第五張作業（小張）和一句謝謝，停在畫面中間
     const end = this.add.container(0, y);
     let eh = 0;
@@ -127,6 +131,41 @@ export class CreditsScene extends Phaser.Scene {
     });
   }
 
+  /**
+   * 「颱風過後，每一隻都有家可以回」：隊伍和島獸之家裡有的每一種，加上放回石座的石獅仔，各一行家在哪裡。
+   * 第一版設計就寫了「收集的島獸最後要送回家」（monsters.json 的 home），結局一直沒交代
+   * （v1.1.15 盲測 Codex：標題說「把島獸找回家」，我答不出自己幫了哪幾隻、牠們後來在哪裡）。
+   * 不寫「回家了」：片尾以後島獸還跟著你（阿伯也說旺來仔「先跟著你，有空帶牠回來田裡看看」）。
+   */
+  private homeBlock(W: number, y: number) {
+    const g = session.game, d = data(), t = session.theme;
+    const have = new Set([...g.party, ...g.storage].map((m) => m.species));
+    if (g.flags.beat_lion) have.add('stone_lion');
+    const list = [...d.species.values()].filter((s) => have.has(s.id) && s.homeAt);
+    if (!list.length) return null;
+    const b = this.add.container(0, y);
+    const title = this.add.text(0, 0, '颱風過後，每一隻都有家可以回', textStyle(t, 26, ROLE)).setOrigin(0.5, 0);
+    b.add(title);
+    const cols = list.length > 3 ? 2 : 1, colW = 330, rowH = 76, top = title.height + 22;
+    list.forEach((sp, i) => {
+      const col = i % cols, row = Math.floor(i / cols);
+      const cx = (col - (cols - 1) / 2) * (colW + 40), cy = top + row * rowH + rowH / 2;
+      const left = cx - colW / 2;
+      const key = session.tex(sp.art.front);
+      if (this.textures.exists(key)) {
+        const img = this.add.image(left + 30, cy, key);
+        img.setScale(58 / Math.max(img.width, img.height));
+        b.add(img);
+      }
+      b.add(this.add.text(left + 72, cy + 2, sp.name, textStyle(t, 28, CREAM)).setOrigin(0, 1));
+      b.add(this.add.text(left + 72, cy + 6, sp.homeAt!, textStyle(t, 21, '#c9d2e0')).setOrigin(0, 0));
+    });
+    const h = top + Math.ceil(list.length / cols) * rowH;
+    b.setSize(Math.min(W, cols * colW + 40), h);
+    b.setData('ms', 2800 + list.length * 500); // 一段一段換的時候多停一下，讀得完
+    return b;
+  }
+
   private relayout() {
     const { width: W, height: H } = viewSize(this);
     this.bg.setPosition(W / 2, H / 2).setScale(Math.max(W / this.bg.width, H / this.bg.height));
@@ -151,7 +190,7 @@ export class CreditsScene extends Phaser.Scene {
       if (!this.done) { this.done = true; this.pageTimer = this.time.delayedCall(3200, () => this.leave()); }
       return;
     }
-    this.pageTimer = this.time.delayedCall(2800, () => this.showPage(i + 1));
+    this.pageTimer = this.time.delayedCall((this.blocks[i].getData('ms') as number | undefined) ?? 2800, () => this.showPage(i + 1));
   }
 
   /** 名單畫在畫布上，螢幕閱讀器念不到：每換一段念一次 */
