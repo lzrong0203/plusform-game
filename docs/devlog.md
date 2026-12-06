@@ -1167,3 +1167,10 @@
 - 合併、tag v1.1.23、push（main 3e4d94b）。線上確認：程式檔有 v1.1.23 和 disablePreFX，CSS 有直拿的規則（壓縮後寫成 height:66.6667vw）。live_smoke 線上：iPhone 2.8 秒出標題，顯示 672 MB、網頁 238 MB；直拿 568、249；Android 1.7 秒。請 Steve 用 iPhone 再開一次。
 - 錄影完成：recordings/v1.1.23_iPhone記憶體（1116 秒，0 個錯誤，茶米仔約 527 秒收到）。抽 4 格看過，畫面跟 v1.1.22 一樣。Steve 的 iPhone 錄影、截圖收進 plusform-game-media/steve_phone/。
 - 通知長片短片製作中心（手機打不開屬於要直接通知的事件）。他們回覆：rpgv01（12/07 20:00 公開）說明欄、gameshort（12/08 19:00）結尾字都寫「用瀏覽器就能玩」，要 Steve 的 iPhone 結果，最晚 12/07 17:00；可以玩就都不改，不行就改成「電腦瀏覽器就能玩」。已登記 yt.py steve iphone_v1123。
+
+## 12/06 晚上：iPhone 打得開了；轉向後畫面放大（v1.1.24 修）
+
+- Steve 傳 iPhone Safari 錄影（20:40，v1.1.23）：「轉了幾次之後好像畫面放大縮不回來」。**這次打得開、沒有當掉**，進了村子、開了選單。問題是轉向以後遊戲畫布比螢幕大，上下被切掉（底下「橘貓 Lv5」只剩一半）；A、B 鍵和「選單」鈕大小正常，所以只有畫布不對。
+- 重現（tools/play/rotate_check.mjs，WebKit 來回轉 7 次量畫布和外框）：每次轉完畫布都停在**上一個方向**的尺寸。查 Phaser 3.90 的 ScaleManager：收到 orientationchange 馬上 refresh()，用的是舊的外框尺寸；updateScale 最後的 getParentBounds() 又偷偷把外框尺寸記成新的，之後每 0.5 秒的檢查就以為沒變，不再重排。不是 v1.1.23 直拿規則造成的，之前也會（直拿外框 390×844 → 橫拿），只是 iPhone 以前打不開、沒人轉過；Android 和電腦的自動試玩不發 orientationchange。
+- 修法（src/main.ts）：自己每 0.3 秒比一次畫布和外框的大小，不一樣就 getParentBounds() 再 refresh()。來回轉 7 次每次都對；進村子開著選單來回轉 6 次，截圖看過選單完整。
+- 新的自動試玩 e2e/iphone_rotate.spec.ts：WebKit、iPhone 尺寸，橫直來回轉 5 次，每次畫布等於外框、在左上角，直拿時不是直條。browserName 只能放檔案最上層，所以獨立一個檔。單元測試 223 項全過，完整自動試玩和 UX 檢查在跑。
