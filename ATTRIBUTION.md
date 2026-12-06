@@ -185,6 +185,8 @@ v0.5 盲測 Codex 說程式畫的色塊「太像圖示」，跟水彩地圖落�
 - 音效 hitHeavy（頭目蓄力大招打到，v1.1.12）：src/sfx.ts 程式合成。
 - map_mountain_tea、map_sea_harbor 的高草叢調色（2026-12-05，v1.3）：tools/grade_maps.py 從上面的 Codex 原圖重新縮，只把會遇到島獸的草叢格子（名字有「草」的）調亮到樹林和地面的中間、偏黃一點，只動綠色像素、格子邊緣羽化。量測與理由：docs/research/readability/terrain_contrast.py、docs/devlog.md 12/05 傍晚。村子、竹林試過不調。由 Claude 決定（對照圖＋手機尺寸截圖）。
 - 中場電視裡的新聞（台灣輪廓、颱風、標題、跑馬燈）：還是 src/ui/night.ts 用程式畫；外殼從 v1.3 起換成上面 v12 的手繪電視框。
+- 招式動畫（v1.7，2026-12-06）：src/ui/moveanim.ts 用程式畫。貓貓拳左右輪流拍下的貓掌（橘色掌、粉紅肉球）、撲過去的弧線跳躍和灰塵、伸懶腰的小星星、翻肚撒嬌飄過去的愛心、半夜暴衝的殘影。設計與參數：Claude（Claude Code），起因是 Steve 說「可以先讓橘貓更多特點，例如貓貓拳是有不同動畫」。
+- 音效 swipe（貓掌揮過去）、scramble（半夜暴衝的小腳步）、stretch（伸懶腰）、cute（翻肚撒嬌）（v1.7）：src/sfx.ts 程式合成。
 
 ## 音效（v0.3）
 

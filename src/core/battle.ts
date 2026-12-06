@@ -49,6 +49,8 @@ export type Action =
 export type BattleEvent =
   | { t: 'msg'; text: string }
   | { t: 'move'; side: Side; moveId: string }
+  /** 連打的第幾下（0 起算）：畫面每一下換一隻爪子 */
+  | { t: 'hit'; side: Side; index: number; of: number }
   | { t: 'damage'; side: Side; amount: number; hp: number; maxHp: number; eff: number; crit: boolean }
   | { t: 'heal'; side: Side; amount: number; hp: number; maxHp: number }
   | { t: 'miss'; side: Side }
@@ -323,14 +325,22 @@ function useMove(st: BattleState, side: Side, index: number, rng: Rng, ev: Battl
     return;
   }
   if (move.power > 0) {
-    const crit = rng.chance(1 / 16);
-    const roll = 0.85 + rng.next() * 0.15;
-    const { damage: raw, eff } = calcDamage(m, f.stages, activeMon(st[foe]), st[foe].stages, move, roll, crit, d);
     const fh = foe === 'enemy' ? st.habit : null;
     const hard = fh?.id === 'sturdy' && !fh.wobble;
-    const damage = hard ? Math.max(1, Math.floor(raw / 2)) : raw;
-    applyDamage(st, foe, damage, ev, eff, crit, d);
-    if (crit) ev.push({ t: 'msg', text: '打到要害了！' });
+    // 連打（貓貓拳）：每一下各擲會心、各算傷害；對方倒下就停
+    const times = move.hits ? rng.int(move.hits[0], move.hits[1]) : 1;
+    let eff = 1, anyCrit = false, landed = 0;
+    for (let k = 0; k < times && activeMon(st[foe]).hp > 0; k++) {
+      const crit = rng.chance(1 / 16);
+      const roll = 0.85 + rng.next() * 0.15;
+      const r = calcDamage(m, f.stages, activeMon(st[foe]), st[foe].stages, move, roll, crit, d);
+      eff = r.eff; anyCrit ||= crit;
+      if (times > 1) ev.push({ t: 'hit', side, index: k, of: times });
+      applyDamage(st, foe, hard ? Math.max(1, Math.floor(r.damage / 2)) : r.damage, ev, eff, crit, d);
+      landed++;
+    }
+    if (times > 1) ev.push({ t: 'msg', text: `打了 ${landed} 下！` });
+    if (anyCrit) ev.push({ t: 'msg', text: '打到要害了！' });
     if (eff > 1) ev.push({ t: 'msg', text: '效果很好！' });
     else if (eff < 1) ev.push({ t: 'msg', text: '效果不太好……' });
     const target = activeMon(st[foe]);
@@ -348,6 +358,9 @@ function useMove(st: BattleState, side: Side, index: number, rng: Rng, ev: Battl
 export const STRUGGLE = 'struggle';
 export const outOfMoves = (m: Mon) => m.moves.every((s) => s.pp <= 0);
 
+/** 連打平均打幾下（選招時估威力用） */
+export const avgHits = (mv: MoveDef) => (mv.hits ? (mv.hits[0] + mv.hits[1]) / 2 : 1);
+
 /** 野生／對手怎麼選招：大多選預期傷害最高的，偶爾亂出。招式次數用完的不選。 */
 export function chooseEnemyMove(st: BattleState, rng: Rng, d: GameData = data()): number {
   const me = activeMon(st.enemy);
@@ -364,7 +377,7 @@ export function chooseEnemyMove(st: BattleState, rng: Rng, d: GameData = data())
   for (const { s, i } of usable) {
     const mv = d.moves.get(s.id)!;
     let score: number;
-    if (mv.power > 0) score = mv.power * effectiveness(mv.type, foeType, d) * (mv.type === myType ? 1.5 : 1) * mv.accuracy / 100;
+    if (mv.power > 0) score = mv.power * avgHits(mv) * effectiveness(mv.type, foeType, d) * (mv.type === myType ? 1.5 : 1) * mv.accuracy / 100;
     else if (mv.effect?.kind === 'heal') score = me.hp < maxHp(me, d) * 0.4 ? 90 : 0;
     else score = 25;
     if (score > bestScore) { bestScore = score; best = i; }
@@ -574,8 +587,14 @@ export function resolveTurn(st: BattleState, action: Action, rng: Rng, bag: Reco
   const enemyIdx = chooseEnemyMove(st, rng, d);
   const order: Side[] = [];
   if (playerActsWithMove) {
+    // 先手的招（撲過去）先出；一樣才比速度
+    const prioOf = (side: Side, idx: number) => {
+      const slot = idx >= 0 ? activeMon(st[side]).moves[idx] : null;
+      return (slot && d.moves.get(slot.id)?.priority) || 0;
+    };
+    const pp = prioOf('player', action.kind === 'move' ? action.index : -1), ep = prioOf('enemy', enemyIdx);
     const ps = speedOf(st, 'player', d), es = speedOf(st, 'enemy', d);
-    const playerFirst = ps > es || (ps === es && rng.chance(0.5));
+    const playerFirst = pp !== ep ? pp > ep : ps > es || (ps === es && rng.chance(0.5));
     order.push(...((playerFirst ? ['player', 'enemy'] : ['enemy', 'player']) as Side[]));
   } else order.push('enemy');
 

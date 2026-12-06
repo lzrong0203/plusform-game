@@ -205,7 +205,7 @@ async function battleTurn() {
   await until(async () => {
     if ((await pf('scene')) !== 'battle') return true;
     const s = await snap();
-    return ['command', 'learn', 'done'].includes(s?.phase);
+    return ['command', 'learn', 'home', 'done'].includes(s?.phase);
   }, 40000);
   return (await pf('scene')) === 'battle' ? (await snap())?.phase : 'left';
 }
@@ -233,7 +233,7 @@ async function fight(plan) {
   for (let turn = 0; turn < 40; turn++) {
     const ph = await battleTurn();
     if (ph === 'left') return;
-    if (ph === 'learn') { await wait(800); await tap('cancel'); continue; }
+    if (ph === 'learn' || ph === 'home') { await wait(800); await tap('cancel'); continue; }
     if (ph === 'done') { await read(900); continue; }
     await wait(700);
     // 等的這 0.7 秒戰鬥可能已經結束（收服成功、換場景）：回去重新看階段，不要拿地圖的狀態去出招（v1.1.13 錄影在茶米仔那場斷掉）

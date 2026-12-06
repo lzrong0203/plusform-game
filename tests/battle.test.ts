@@ -6,6 +6,7 @@ import { outOfMoves,
 } from '../src/core/battle';
 import { createMon, expForLevel, gainExp, maxHp, movesAtLevel, restore, stat, stats } from '../src/core/monster';
 import { makeRng, scriptedRng } from '../src/core/rng';
+import { classicCat } from './classic_cat';
 
 const d = data();
 const flat = { atk: 0, def: 0, spd: 0, acc: 0 };
@@ -148,7 +149,7 @@ describe('回合', () => {
     expect(moves[0].side).toBe('player');
   });
   it('打倒野生島獸會拿經驗、戰鬥結束', () => {
-    const cat = createMon('orange_cat', 20, makeRng(1));
+    const cat = classicCat(createMon('orange_cat', 20, makeRng(1)));
     const pine = createMon('wanglai', 2, makeRng(2));
     const st = startBattle([cat], [pine], true);
     let ev: BattleEvent[] = [];
@@ -202,7 +203,7 @@ describe('回合', () => {
     expect(() => resolveTurn(st, { kind: 'move', index: 1 }, makeRng(1), {})).toThrow('用完');
   });
   it('瞪你喔會讓對方攻擊下降', () => {
-    const cat = createMon('orange_cat', 10, makeRng(1));
+    const cat = classicCat(createMon('orange_cat', 10, makeRng(1)));
     const pine = createMon('wanglai', 10, makeRng(2));
     const st = startBattle([cat], [pine], true);
     const ev = resolveTurn(st, { kind: 'move', index: 1 }, makeRng(7), {});
@@ -220,7 +221,7 @@ describe('回合', () => {
     expect(texts(ev)).toContain('旺來仔曬傷了，好痛！');
   });
   it('濕透速度減半', () => {
-    const cat = createMon('orange_cat', 10, makeRng(1));
+    const cat = classicCat(createMon('orange_cat', 10, makeRng(1)));
     const pine = createMon('wanglai', 10, makeRng(2));
     const st = startBattle([cat], [pine], true);
     const before = stats(cat).spd;

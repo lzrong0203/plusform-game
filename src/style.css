@@ -18,6 +18,10 @@
   /* 觸控按鈕大小：跟著螢幕高度，手機橫放約 140／64 px */
   --dpad: clamp(118px, 36vh, 172px);
   --btn: clamp(54px, 17vh, 78px);
+  /* 看不見的點擊範圍（外觀不變，往外多吃一圈）：遊戲 UX 檢查 P1（12/06）照 XAG 107 手機按鍵至少 15 mm ≈ 90 pt（抓 92 留一點餘裕）；
+     原本方向鍵每個方向只有 70 pt 深、A/B 66 pt。方向鍵整塊照手指離中心的方向判斷，往外加一圈就是每個方向都變深 */
+  --hit-dpad: max(22px, calc((184px - var(--dpad)) / 2));
+  --hit-btn: max(13px, calc((92px - var(--btn)) / 2));
   --edge-l: calc(env(safe-area-inset-left) + 18px);
   --edge-r: calc(env(safe-area-inset-right) + 18px);
   --edge-b: calc(env(safe-area-inset-bottom) + 14px);
@@ -110,6 +114,8 @@ html.immersive .menu-btn {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
   touch-action: manipulation;
 }
+/* 右上「選單」鈕外觀 36 px 高，點擊範圍上下各多 5 px 到 46（Apple 至少 44 pt；遊戲 UX 檢查 P1，12/06） */
+html.immersive .menu-btn::before { content: ''; position: absolute; inset: -7px -4px; } /* inset 從 2 px 框線內側算 */
 /* 選單面板：平常收起來，按「選單」才出現 */
 html.immersive .bar {
   display: none;
@@ -152,6 +158,8 @@ html.touch .pad {
   touch-action: none;
 }
 .dpad svg { width: 100%; height: 100%; display: block; overflow: visible; }
+/* 點擊範圍往外一圈（見 --hit-dpad）。對話框、選單照看得到的方向鍵避開（widgets.ts touchInsets 多留 10 px），這一圈只壓到框的邊 */
+.dpad::before { content: ''; position: absolute; inset: calc(var(--hit-dpad) * -1); border-radius: 50%; }
 /* 地圖上幫忙的動畫演的時候，方向鍵淡下去：泉眼就在左下角，v0.5 盲測（Codex）說變化被方向鍵蓋住看不到 */
 .dpad { transition: opacity 0.3s; }
 html.busy .dpad { opacity: 0.12; }
@@ -204,6 +212,9 @@ html.prepaint #game canvas { opacity: 0; }
 .ab .a { right: 0; top: 0; border-color: rgba(242, 193, 78, 0.85); }
 .ab .b { left: 0; bottom: 0; }
 .ab button.pressed { background: rgba(255, 255, 255, 0.34); }
+/* A/B 的點擊範圍往外一圈（見 --hit-btn）；A 排在 B 後面，兩圈斜對角重疊的幾 px 算 A */
+/* inset 從框線內側算，2 px 框線要補回來 */
+.ab button::before { content: ''; position: absolute; inset: calc(var(--hit-btn) * -1 - 2px); border-radius: 50%; }
 /* A 鍵正上方：按了會做什麼（說話、看看）。只在面對可以互動的東西時出現。
    原本放在 A 的左邊，剛好在 B 的正上方，金框又跟 A 同色，會猶豫按哪顆（v1.1.11 盲測 Codex 圖 11、17）；
    改到 A 上面，下面一個小三角指著 A。字的右邊對齊 A 的右邊、往左長（置中的話「推開陽台的門」會超出畫面右邊） */

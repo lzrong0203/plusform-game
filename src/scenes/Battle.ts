@@ -5,17 +5,18 @@ import {
   type Action, type BattleEvent, type BattleState, type Side,
   outOfMoves, STRUGGLE,
 } from '../core/battle';
-import { data } from '../core/data';
+import { data, powerText } from '../core/data';
 import { music } from '../audio';
 import { sfx, sfxLog } from '../sfx';
 import { rgbOf } from '../ui/transition';
-import { addCaught, markSeen } from '../core/game';
+import { MAX_PARTY, STAYS_IN_PARTY, addCaught, addCaughtSwap, markSeen } from '../core/game';
 import { createMon, displayName, expForLevel, maxHp, replaceMove, restore, type Mon } from '../core/monster';
 import { MAPS, START_MAP } from '../core/world';
 import type { OverworldData } from './Overworld';
 import { reducedMotion, takePressed } from '../input';
 import { saveGame, session } from '../session';
 import { drawPanel, textStyle, type Theme } from '../theme';
+import { darkenForWhite } from '../core/color';
 import { BAND, bottomBand, DESIGN_H, DESIGN_W, DialogBox, Menu, uiOffset } from '../ui/widgets';
 import { COMPACT, flatCamera, viewSize } from '../ui/view';
 import { areaImages, loadOnly } from '../ui/lazy';
@@ -23,6 +24,7 @@ import { startRain, stopRain } from '../ui/rain';
 import { showEmote } from '../ui/emote';
 import { habitLabel, spinBlocks, type HabitState } from '../core/habit';
 import { announce } from '../ui/announce';
+import { playHit, playMove, type AnimCtx } from '../ui/moveanim';
 import { ambience } from '../ambience';
 
 const MSG_AUTO = 1100;
@@ -67,7 +69,8 @@ export class BattleScene extends Phaser.Scene {
   private spinShown: HabitState | null = null;
   /** 畫面上的擋風格（風颱仔那一場）：開場照狀態，之後只在播到 blocks 事件時改 */
   private blocksShown: { filled: number; of: number } | null = null;
-  private phase: 'intro' | 'command' | 'learn' | 'anim' | 'done' = 'intro';
+  /** home：收服時隊伍滿了，問誰去島獸之家（v1.7） */
+  private phase: 'intro' | 'command' | 'learn' | 'home' | 'anim' | 'done' = 'intro';
   private theme!: Theme;
   private bg!: Phaser.GameObjects.Image;
   /** 目前選單是哪一個（轉螢幕時照原樣重開一次，位置才會對） */
@@ -267,7 +270,7 @@ export class BattleScene extends Phaser.Scene {
     if (b.hpText) b.hpText.setVisible(true);
     b.bar.clear();
     // 屬性標籤
-    b.bar.fillStyle(Phaser.Display.Color.HexStringToColor(type.color).color, 1);
+    b.bar.fillStyle(darkenForWhite(Phaser.Display.Color.HexStringToColor(type.color).color), 1);
     if (t.radius) b.bar.fillRoundedRect(tagX, b.rect.y + 16, 34, 26, 8); else b.bar.fillRect(tagX, b.rect.y + 16, 34, 26);
     if (!b.name.getData('tag')) {
       const tag = this.add.text(0, 0, '', textStyle(t, t.smallSize, '#ffffff')).setOrigin(0.5).setDepth(802);
@@ -474,7 +477,7 @@ export class BattleScene extends Phaser.Scene {
       const left = `還能用 ${s.pp} 次`;
       if (!mv.power) return `${mv.text}\n不會造成傷害　${left}`;
       const e = effectiveness(mv.type, foeType, d);
-      return `${mv.text}\n威力 ${mv.power}　${left}${e > 1 ? '　對牠效果很好' : e < 1 ? '　對牠效果不好' : ''}`;
+      return `${mv.text}\n威力 ${powerText(mv)}　${left}${e > 1 ? '　對牠效果很好' : e < 1 ? '　對牠效果不好' : ''}`;
     };
     m.onMove = (i) => this.showPrompt(explain(i), true);
     this.showPrompt(explain(0), true);
@@ -761,6 +764,12 @@ export class BattleScene extends Phaser.Scene {
     return new Promise<void>((r) => this.time.delayedCall(ms, r));
   }
 
+  /** 招式動畫要的東西：誰出招、打誰 */
+  private curAnim: string | undefined;
+  private animCtx(side: Side): AnimCtx {
+    return { scene: this, user: this.sprites[side], target: this.sprites[side === 'player' ? 'enemy' : 'player'], fromPlayer: side === 'player', rm: reducedMotion() };
+  }
+
   private tweenTo(cfg: Phaser.Types.Tweens.TweenBuilderConfig) {
     return new Promise<void>((r) => this.tweens.add({ ...cfg, onComplete: () => r() }));
   }
@@ -795,13 +804,17 @@ export class BattleScene extends Phaser.Scene {
           break;
         case 'move': {
           // 蓄力的大招：打到時用重的聲音、震大一點
-          this.heavyNext = !!data().moves.get(e.moveId)?.charge;
-          if (rm) break;
-          const s = this.sprites[e.side];
-          const dx = e.side === 'player' ? 40 : -40;
-          await this.tweenTo({ targets: s, x: s.x + dx, y: s.y - 10, duration: 120, yoyo: true, ease: 'Quad.out' });
+          const mv = data().moves.get(e.moveId);
+          this.heavyNext = !!mv?.charge;
+          // 每一招自己的動畫（v1.7，src/ui/moveanim.ts）；沒寫的照舊往前衝一下
+          this.curAnim = mv?.anim;
+          await playMove(this.animCtx(e.side), this.curAnim);
           break;
         }
+        case 'hit':
+          // 連打的每一下（貓貓拳左右手輪流拍）
+          await playHit(this.animCtx(e.side), this.curAnim, e.index);
+          break;
         case 'damage': {
           // 打擊感（盲測 v0.2.1：沒有特效、閃爍、震動、音效）：閃白、一圈小點噴開、輕輕震一下，效果很好／會心一擊震大一點
           const s = this.sprites[e.side];
@@ -921,16 +934,16 @@ export class BattleScene extends Phaser.Scene {
     }
   }
 
-  /** 招式滿四個了：問要忘掉哪一招，或不學 */
+  /** 招式滿四個了：問要換掉哪一招，或先不帶（v1.7：換下來的招不會忘，在選單的「隊伍」裡換得回來） */
   private async learnMove(m: Mon, moveId: string) {
     const d = data();
     const mv = d.moves.get(moveId)!;
     const name = mv.name;
     // 新招的屬性和威力：跟選單裡現在四招的寫法一樣，選的時候比得出來（之前選單只列舊的四招）
-    const info = `${d.types.get(mv.type)!.name}　威力 ${mv.power || '—'}`;
-    await this.dialog.show([`${displayName(m)}想學${name}（${info}），可是已經會四招了。`, '要忘掉哪一招？'], 0);
+    const info = `${d.types.get(mv.type)!.name}　威力 ${powerText(mv)}`;
+    await this.dialog.show([`${displayName(m)}想學${name}（${info}），可是已經帶了四招。`, '要換掉哪一招？換下來的招不會忘記，之後在選單的「隊伍」裡換得回來。'], 0);
     const pick = await new Promise<number | null>((resolve) => {
-      const items = [...m.moves.map((s) => ({ label: d.moves.get(s.id)!.name, sub: `${d.types.get(d.moves.get(s.id)!.type)!.name}　威力 ${d.moves.get(s.id)!.power || '—'}` })), { label: `不學${name}`, sub: info }]; // 跟上面四招同一種寫法（「新招：」在最小的手機上會被縮小）
+      const items = [...m.moves.map((s) => ({ label: d.moves.get(s.id)!.name, sub: `${d.types.get(d.moves.get(s.id)!.type)!.name}　威力 ${powerText(d.moves.get(s.id)!)}` })), { label: `先不帶${name}`, sub: info }]; // 跟上面四招同一種寫法（「新招：」在最小的手機上會被縮小）
       const build = () => {
         // 三欄：五項排成兩列，框不用往上長、不會蓋到自己這隻的體力框（兩欄要三列，手機上會往上長）
         const menu = new Menu(this, this.theme, items, this.wideRect(), 3);
@@ -945,10 +958,10 @@ export class BattleScene extends Phaser.Scene {
     this.reopenMenu = null;
     this.setMenu(null);
     this.phase = 'anim';
-    if (pick === null) { await this.dialog.show([`${displayName(m)}沒有學${name}。`], MSG_AUTO); return; }
+    if (pick === null) { await this.dialog.show([`${displayName(m)}記住了${name}，先不帶。`], MSG_AUTO); return; }
     const old = d.moves.get(m.moves[pick].id)!.name;
     replaceMove(m, pick, moveId);
-    await this.dialog.show([`${displayName(m)}忘掉了${old}，學會了${name}！`], MSG_AUTO);
+    await this.dialog.show([`${displayName(m)}換下${old}，帶上了${name}！`], MSG_AUTO);
   }
 
   private animateHp(side: Side, to: number) {
@@ -1062,6 +1075,36 @@ export class BattleScene extends Phaser.Scene {
     await this.tweenTo({ targets: en, x: ex, y: ey, scale: hi, duration: 260, ease: 'Back.out' });
   }
 
+  /** 隊伍滿了又收服：問要讓誰去島獸之家。選新來的（或按取消）回傳 null */
+  private async askWhoGoesHome(): Promise<{ index: number; mon: Mon } | null> {
+    const g = session.game;
+    const name = displayName(this.enemy);
+    await this.dialog.show([`隊伍滿了（最多四隻）。要讓誰去島獸之家休息？`], 0);
+    const items = [
+      ...g.party.map((m) => m.species === STAYS_IN_PARTY
+        ? { label: `${displayName(m)}　Lv${m.level}`, sub: '家裡的貓，一直跟著你', disabled: true }
+        : { label: `${displayName(m)}　Lv${m.level}`, sub: `換${name}進隊伍` }),
+      { label: `${name}（新來的）`, sub: '直接去島獸之家' },
+    ];
+    const pick = await new Promise<number | null>((resolve) => {
+      const build = () => {
+        // 三欄兩列：五項排得下，框不用往上長（跟學新招一樣）
+        const menu = new Menu(this, this.theme, items, this.wideRect(), 3);
+        menu.setIndex(items.length - 1);
+        this.setMenu(menu);
+        this.phase = 'home';
+        menu.onSelect = (i) => resolve(i < g.party.length ? i : null);
+        menu.onCancel = () => resolve(null);
+      };
+      this.reopenMenu = build;
+      build();
+    });
+    this.reopenMenu = null;
+    this.setMenu(null);
+    this.phase = 'done';
+    return pick === null ? null : { index: pick, mon: g.party[pick] };
+  }
+
   private async finish() {
     this.phase = 'done';
     const g = session.game;
@@ -1069,8 +1112,11 @@ export class BattleScene extends Phaser.Scene {
     const out: OverworldData = { fromBattle: true };
     if (this.st.result === 'caught') {
       const first = !g.caught.includes(this.enemy.species);
-      const where = addCaught(g, this.enemy);
+      // 隊伍滿了：當場問要讓誰去島獸之家（v1.7，Steve「隨時換＋收服時問」）；按取消就是新來的去
+      const out1 = g.party.length >= MAX_PARTY ? await this.askWhoGoesHome() : null;
+      const where = out1 === null ? addCaught(g, this.enemy) : (addCaughtSwap(g, this.enemy, out1.index), 'party');
       out.message = [where === 'party' ? `${displayName(this.enemy)}加入隊伍了！` : `${displayName(this.enemy)}被送到島獸之家了。`];
+      if (out1) out.message[0] += `${displayName(out1.mon)}去島獸之家休息。`;
       // 第一次收服這種：交代家在哪、誰在等（之後每隻都要送回家）
       const home = data().species.get(this.enemy.species)?.home;
       if (first && home) out.message.push(home);
@@ -1112,7 +1158,7 @@ export class BattleScene extends Phaser.Scene {
       this.dialog.update(dt);
       return;
     }
-    if ((this.phase === 'command' || this.phase === 'learn') && this.menu) this.menu.handle(keys);
+    if ((this.phase === 'command' || this.phase === 'learn' || this.phase === 'home') && this.menu) this.menu.handle(keys);
   }
 
   /** 自動試玩用 */

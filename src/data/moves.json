@@ -23,7 +23,8 @@
     "stat": "atk",
     "delta": -1
    },
-   "text": "狠狠瞪對方一眼，讓對方攻擊下降。"
+   "text": "狠狠瞪對方一眼，讓對方攻擊下降。",
+   "anim": "glare"
   },
   {
    "id": "curl",
@@ -38,16 +39,22 @@
     "stat": "def",
     "delta": 1
    },
-   "text": "縮起來，防禦上升。"
+   "text": "縮起來，防禦上升。",
+   "anim": "curl"
   },
   {
    "id": "cat_punch",
    "name": "貓貓拳",
    "type": "plain",
-   "power": 50,
+   "power": 15,
    "accuracy": 95,
    "pp": 25,
-   "text": "左右連打，其實是在玩。"
+   "text": "左右開弓連打兩三下，其實是在玩。",
+   "hits": [
+    2,
+    3
+   ],
+   "anim": "paws"
   },
   {
    "id": "groom",
@@ -61,7 +68,8 @@
     "target": "self",
     "fraction": 0.4
    },
-   "text": "舔一舔毛，恢復一些體力。"
+   "text": "舔一舔毛，恢復一些體力。",
+   "anim": "groom"
   },
   {
    "id": "pine_headbutt",
@@ -316,6 +324,65 @@
    "accuracy": 100,
    "pp": 20,
    "text": "一波浪打過去。"
+  },
+  {
+   "id": "pounce",
+   "name": "撲過去",
+   "type": "plain",
+   "power": 40,
+   "accuracy": 100,
+   "pp": 20,
+   "priority": 1,
+   "anim": "pounce",
+   "text": "壓低身體、屁股扭一扭，搶在對方前面撲過去。"
+  },
+  {
+   "id": "stretch",
+   "name": "伸懶腰",
+   "type": "plain",
+   "power": 0,
+   "accuracy": 100,
+   "pp": 20,
+   "anim": "stretch",
+   "effect": {
+    "kind": "stat",
+    "target": "self",
+    "stat": "atk",
+    "delta": 1
+   },
+   "text": "伸一個好長的懶腰，攻擊上升。"
+  },
+  {
+   "id": "belly_up",
+   "name": "翻肚撒嬌",
+   "type": "plain",
+   "power": 0,
+   "accuracy": 100,
+   "pp": 20,
+   "anim": "cute",
+   "effect": {
+    "kind": "stat",
+    "target": "foe",
+    "stat": "def",
+    "delta": -1
+   },
+   "text": "翻過來露出肚子，對方看得心都軟了，防禦下降。"
+  },
+  {
+   "id": "zoomies",
+   "name": "半夜暴衝",
+   "type": "plain",
+   "power": 80,
+   "accuracy": 90,
+   "pp": 10,
+   "anim": "zoomies",
+   "effect": {
+    "kind": "stat",
+    "target": "self",
+    "stat": "spd",
+    "delta": -1
+   },
+   "text": "突然發瘋似的衝來衝去，整隻撞過去；衝完有點喘，速度下降。"
   }
  ]
 }

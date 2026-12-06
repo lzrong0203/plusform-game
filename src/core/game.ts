@@ -9,7 +9,7 @@ export const MAX_PARTY = 4;
 export interface GameState {
   version: number;
   party: Mon[];
-  /** 隊伍滿了收服的放這裡（之後做「島獸之家」） */
+  /** 島獸之家：隊伍滿了收服的放這裡；暫停選單的隊伍裡可以換（v1.7） */
   storage: Mon[];
   bag: Record<string, number>;
   money: number;
@@ -54,6 +54,46 @@ export function addCaught(g: GameState, m: Mon): 'party' | 'storage' {
   if (g.party.length < MAX_PARTY) { g.party.push(m); return 'party'; }
   g.storage.push(m);
   return 'storage';
+}
+
+/** 阿橘是家裡的貓，不是島獸：一直待在隊伍裡，不送去島獸之家 */
+export const STAYS_IN_PARTY = 'orange_cat';
+
+/** 隊伍滿了又收服（v1.7 收服時問）：隊伍第 partyIndex 隻去島獸之家，新收服的補進那個位置。阿橘不去。 */
+export function addCaughtSwap(g: GameState, m: Mon, partyIndex: number): boolean {
+  const out = g.party[partyIndex];
+  if (!out || out.species === STAYS_IN_PARTY) return false;
+  if (!g.caught.includes(m.species)) g.caught.push(m.species);
+  g.storage.push(out);
+  g.party[partyIndex] = m;
+  return true;
+}
+
+/** 隊伍第 partyIndex 隻跟島獸之家第 storageIndex 隻交換（v1.7，Steve：隊伍隨時可以換）。阿橘不換。 */
+export function swapWithStorage(g: GameState, partyIndex: number, storageIndex: number): boolean {
+  const p = g.party[partyIndex], s = g.storage[storageIndex];
+  if (!p || !s || p.species === STAYS_IN_PARTY) return false;
+  g.party[partyIndex] = s;
+  g.storage[storageIndex] = p;
+  return true;
+}
+
+/** 隊伍第 partyIndex 隻送去島獸之家（隊伍至少留一隻；阿橘不送） */
+export function sendToStorage(g: GameState, partyIndex: number): boolean {
+  const p = g.party[partyIndex];
+  if (!p || g.party.length <= 1 || p.species === STAYS_IN_PARTY) return false;
+  g.party.splice(partyIndex, 1);
+  g.storage.push(p);
+  return true;
+}
+
+/** 島獸之家第 storageIndex 隻帶回隊伍（隊伍沒滿才行） */
+export function takeFromStorage(g: GameState, storageIndex: number): boolean {
+  const s = g.storage[storageIndex];
+  if (!s || g.party.length >= MAX_PARTY) return false;
+  g.storage.splice(storageIndex, 1);
+  g.party.push(s);
+  return true;
 }
 
 export function markSeen(g: GameState, species: string) {

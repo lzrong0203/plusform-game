@@ -57,6 +57,9 @@ export function bottomBand(scene: Phaser.Scene) {
   return right - left >= 560 ? { left, right } : { left: 16, right: 944 };
 }
 
+/** 暫停選單「戰鬥訊息」的設定記在瀏覽器的這個鍵（1＝等我按） */
+const MANUAL_KEY = 'plusform-battle-manual';
+
 /** 一次顯示一句，逐字出現；按確認先顯示完整句子，再按一次換下一句。 */
 export class DialogBox {
   private g: Phaser.GameObjects.Graphics;
@@ -67,6 +70,12 @@ export class DialogBox {
   private hint: Phaser.GameObjects.Text;
   /** 玩家自己翻過幾句對話（全部對話框一起算）：翻過幾句就知道怎麼翻了，提示不再出現 */
   private static advanced = 0;
+  /** 暫停選單的「戰鬥訊息：按了才往下」：自己往下的訊息也等玩家按（XAG 116：限時的東西要能關掉計時） */
+  static manual = (() => { try { return localStorage.getItem(MANUAL_KEY) === '1'; } catch { return false; } })();
+  static setManual(v: boolean) {
+    DialogBox.manual = v;
+    try { localStorage.setItem(MANUAL_KEY, v ? '1' : '0'); } catch { /* 無痕模式：只記在這次 */ }
+  }
   private lines: string[] = [];
   private full = '';
   /** 畫在框裡的樣子：full 照標點規則先換好行（core/kinsoku.ts）；逐字出現用這個 */
@@ -190,7 +199,7 @@ export class DialogBox {
 
   /** 前三句（玩家還沒自己翻過三次）在 ▼ 旁邊提示怎麼翻 */
   private syncHint() {
-    this.hint.setVisible(this.autoMs === 0 && this.shown >= this.laid.length && DialogBox.advanced < 3);
+    this.hint.setVisible((this.autoMs === 0 || DialogBox.manual) && this.shown >= this.laid.length && DialogBox.advanced < 3);
   }
 
   handle(keys: Key[]) {
@@ -214,9 +223,10 @@ export class DialogBox {
       while (this.acc >= step && this.shown < this.laid.length) { this.acc -= step; this.shown++; }
       this.txt.setText(this.laid.slice(0, this.shown));
       if (this.shown >= this.laid.length) { this.more.setVisible(true); this.syncHint(); }
-    } else if (this.autoMs > 0) {
+    } else if (this.autoMs > 0 && !DialogBox.manual) {
+      // 自己往下的訊息（戰鬥）：字越多停越久（遊戲 UX 檢查 T2，12/06：一律 1.1 秒，二十幾個字的句子來不及讀）
       this.waited += dt;
-      if (this.waited >= this.autoMs) this.next();
+      if (this.waited >= Math.max(this.autoMs, 500 + 110 * [...this.laid].length)) this.next();
     }
   }
 }

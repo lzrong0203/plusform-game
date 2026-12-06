@@ -3,17 +3,18 @@
 // 第一版（體力 84、攻擊 46、擋兩陣）：晴屬性打頭陣第 2 回合就打到一半，玩家一次大風都沒看到；不颳風的回合一招打掉橘貓三分之一。
 import { describe, expect, it } from 'vitest';
 import { data } from '../src/core/data';
-import { activeMon, calcDamage, forcedSwitch, resolveTurn, startBattle, type Action } from '../src/core/battle';
-import { createMon, maxHp } from '../src/core/monster';
+import { activeMon, avgHits, calcDamage, forcedSwitch, resolveTurn, startBattle, type Action } from '../src/core/battle';
+import { createMon, maxHp, type Mon } from '../src/core/monster';
 import { makeRng } from '../src/core/rng';
+import { classicCat } from './classic_cat';
 
 const d = data();
 type Plan = 'block' | 'miss1' | 'hit';
 
-function fight(seed: number, party: [string, number][], plan: Plan) {
+function fight(seed: number, party: [string, number][], plan: Plan, catMoves?: string[]) {
   const rng = makeRng(seed);
   const t = d.trainers.get('fengtai')!;
-  const st = startBattle(party.map(([s, l]) => createMon(s, l, rng)), t.party.map((p) => createMon(p.species, p.level, rng)), false, { name: t.name, guardian: true });
+  const st = startBattle(party.map(([s, l]) => withMoves(classicCat(createMon(s, l, rng)), catMoves)), t.party.map((p) => createMon(p.species, p.level, rng)), false, { name: t.name, guardian: true });
   const bag: Record<string, number> = { herb_tea: 3 };
   let missed = 0, turns = 0;
   while (!st.result && turns < 60) {
@@ -30,7 +31,7 @@ function fight(seed: number, party: [string, number][], plan: Plan) {
       me.moves.forEach((x, i) => {
         const mv = d.moves.get(x.id)!;
         if (x.pp <= 0 || mv.power <= 0) return;
-        const sc = calcDamage(me, st.player.stages, foe, st.enemy.stages, mv, 0.92, false).damage * mv.accuracy;
+        const sc = calcDamage(me, st.player.stages, foe, st.enemy.stages, mv, 0.92, false).damage * avgHits(mv) * mv.accuracy;
         if (sc > bs) { bs = sc; best = i; }
       });
       a = { kind: 'move', index: best };
@@ -42,11 +43,17 @@ function fight(seed: number, party: [string, number][], plan: Plan) {
   return { win: st.result === 'win', turns, blocked: st.habit?.blocked ?? 0 };
 }
 
+/** v1.7：橘貓帶別的四招（玩家在隊伍裡換招） */
+function withMoves(m: Mon, ids?: string[]) {
+  if (ids && m.species === 'orange_cat') m.moves = ids.map((id) => ({ id, pp: d.moves.get(id)!.pp }));
+  return m;
+}
+
 const N = 200;
-function stats(party: [string, number][], plan: Plan) {
+function stats(party: [string, number][], plan: Plan, catMoves?: string[]) {
   let w = 0, t = 0, minBlocked = 99;
   for (let s = 1; s <= N; s++) {
-    const r = fight(s, party, plan);
+    const r = fight(s, party, plan, catMoves);
     if (r.win) { w++; minBlocked = Math.min(minBlocked, r.blocked); }
     t += r.turns;
   }
@@ -79,6 +86,18 @@ describe('最後一場：風颱仔的平衡', () => {
       const b = stats(party, 'block').turns, h = stats(party, 'hit').turns;
       expect(Math.abs(b - h), name).toBeLessThan(2);
       expect(Math.min(b, h), name).toBeGreaterThanOrEqual(3.8);
+    }
+  });
+  // v1.7 阿橘多了新招、可以換招：升級都選不學的（只有前四招）、新招全帶的、全帶不痛的招只留一招攻擊的，都要過得了
+  it('橘貓換了招也一樣過得了', () => {
+    const LOADOUTS: Record<string, string[]> = {
+      都不學: ['bump', 'glare', 'cat_punch', 'pounce'],
+      新招全帶: ['cat_punch', 'pounce', 'gust', 'zoomies'],
+      只留一招攻擊: ['zoomies', 'stretch', 'belly_up', 'groom'],
+    };
+    for (const [name, moves] of Object.entries(LOADOUTS)) for (const plan of ['block', 'miss1', 'hit'] as Plan[]) {
+      expect(stats(NORMAL.橘貓打頭陣, plan, moves).rate, `${name} ${plan}`).toBeGreaterThanOrEqual(0.97);
+      expect(stats([['orange_cat', 15]], plan, moves).rate, `只帶橘貓 ${name} ${plan}`).toBeGreaterThanOrEqual(0.85);
     }
   });
 });

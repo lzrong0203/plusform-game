@@ -27,6 +27,18 @@ export interface MoveDef {
   effect?: MoveEffect; text: string;
   /** 蓄力大招（頭目用）：第一回合只說這句預告（{mon} 換成島獸名字），下一回合才打。打完下一回合不會馬上再用。 */
   charge?: string;
+  /** 連打：[最少, 最多] 下，每一下各算一次傷害（v1.7 貓貓拳：Steve「貓貓拳是有不同動畫」） */
+  hits?: [number, number];
+  /** 先手：數字大的先出，一樣大才比速度（沒寫是 0） */
+  priority?: number;
+  /** 戰鬥動畫（src/ui/moveanim.ts）；沒寫照屬性選一種 */
+  anim?: string;
+}
+
+/** 選單上寫的威力：不痛的招寫「—」、連打寫「15×2–3」 */
+export function powerText(mv: MoveDef): string {
+  if (!mv.power) return '—';
+  return mv.hits ? `${mv.power}×${mv.hits[0]}–${mv.hits[1]}` : `${mv.power}`;
 }
 
 export interface SpeciesDef {
@@ -149,6 +161,7 @@ export function validate(d: GameData): string[] {
     if (m.power < 0) errs.push(`招式 ${m.id} 威力不能是負的`);
     if (m.power === 0 && !m.effect) errs.push(`招式 ${m.id} 沒威力也沒效果`);
     if (m.charge && m.power === 0) errs.push(`招式 ${m.id} 蓄力大招要有威力`);
+    if (m.hits && (m.power === 0 || m.hits[0] < 1 || m.hits[1] < m.hits[0])) errs.push(`招式 ${m.id} 連打要有威力，次數 [最少, 最多]`);
   }
   for (const s of d.species.values()) {
     if (!d.types.has(s.type)) errs.push(`怪獸 ${s.id} 的屬性不存在：${s.type}`);

@@ -5,13 +5,14 @@ import { activeMon, resolveTurn, startBattle, type BattleEvent } from '../src/co
 import { habitLabel, spinBlocks } from '../src/core/habit';
 import { createMon, maxHp } from '../src/core/monster';
 import { makeRng } from '../src/core/rng';
+import { classicCat } from './classic_cat';
 
 const d = data();
 /** 橘貓的招式欄：0 瞪你喔（不痛）、1 貓貓拳 */
 const GLARE = 0, PUNCH = 1;
 const setup = (seed = 1, party: [string, number][] = [['orange_cat', 16], ['wanglai', 15]]) => {
   const rng = makeRng(seed);
-  const st = startBattle(party.map(([s, l]) => createMon(s, l, rng)), [createMon('fengtai', 17, rng)], false, { name: '風颱仔', guardian: true });
+  const st = startBattle(party.map(([s, l]) => classicCat(createMon(s, l, rng))), [createMon('fengtai', 17, rng)], false, { name: '風颱仔', guardian: true });
   return { st, rng };
 };
 const msgs = (ev: BattleEvent[]) => ev.filter((e) => e.t === 'msg').map((e) => (e as { text: string }).text).join('\n');

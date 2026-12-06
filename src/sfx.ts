@@ -9,7 +9,9 @@ export type Sfx =
   | 'hit' | 'hitStrong' | 'hitWeak' | 'hitHeavy' | 'miss' | 'faint' | 'heal'
   | 'throw' | 'open' | 'caught' | 'escape' | 'calm' | 'charge' | 'levelup' | 'peek' | 'encounter'
   | 'rumble' | 'splash' | 'creak' | 'alarm' | 'gust' | 'ring'
-  | 'powerOut' | 'bowl' | 'static' | 'pickup';
+  | 'powerOut' | 'bowl' | 'static' | 'pickup'
+  /** v1.7 阿橘的招：肉球揮過去、腳步亂跑、伸懶腰、撒嬌 */
+  | 'swipe' | 'scramble' | 'stretch' | 'cute';
 
 /** 整體音量（音樂是 0.45 左右，音效不要比它大聲太多） */
 const MASTER = 0.55;
@@ -133,6 +135,14 @@ const BANK: Record<Sfx, Part[]> = {
     ...wood(1250, 0.09, 0.22),
   ],
   // 升級：木琴快速往上五個音＋風鈴
+  // 肉球揮過去：很短、偏高的「咻」，最後輕輕一拍（是在玩，不是抓）
+  swipe: [swoosh(0, 0.12, 0.55, 900, 2600, 1500, 1.4), ...pat(0.1, 0.35, 190)],
+  // 半夜暴衝：一串快快的小腳步（木頭地板上「噠噠噠」），越來越近
+  scramble: [...[0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35].flatMap((t, i) => wood(i % 2 ? 620 : 540, t, 0.12 + i * 0.025)), swoosh(0.05, 0.4, 0.4, 400, 1400, 700, 0.9)],
+  // 伸懶腰：慢慢往上滑的柔和聲音，最後放鬆
+  stretch: [tone({ type: 'sine', from: 330, to: 520, dur: 0.5, vol: 0.18, attack: 0.25 }), tone({ type: 'sine', from: 660, to: 1040, dur: 0.5, vol: 0.06, attack: 0.25 }), ...marimba(G4, 0.5, 0.2, 0.2)],
+  // 翻肚撒嬌：兩聲軟軟往上的鈴
+  cute: [...bell(E6, 0, 0.18, 0.3), ...bell(G5 * 2, 0.14, 0.2, 0.4)],
   levelup: [...marimba(C5, 0, 0.3, 0.18), ...marimba(D5, 0.06, 0.3, 0.18), ...marimba(E5, 0.12, 0.3, 0.18), ...marimba(G5, 0.18, 0.3, 0.18), ...marimba(A5, 0.24, 0.36, 0.4), ...bell(E6, 0.27, 0.16, 0.45)],
 };
 

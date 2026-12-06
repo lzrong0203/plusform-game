@@ -9,6 +9,11 @@ import { OverworldScene } from './scenes/Overworld';
 import { CreditsScene } from './scenes/Credits';
 import { BattleScene } from './scenes/Battle';
 import { createMon, expForLevel, gainExp, restore } from './core/monster';
+import { scriptedRng, type Rng } from './core/rng';
+import { data } from './core/data';
+
+/** lucky() 之前的亂數（測試用） */
+let luckyBackup: Rng | null = null;
 import { TitleScene } from './scenes/Title';
 import { saveGame, session, startSession, type ArtSet } from './session';
 import { RES } from './ui/view';
@@ -243,6 +248,17 @@ function exposeTestHooks(game: Phaser.Game) {
       session.game.party.push(createMon(species, level));
       return true;
     },
+    /** 隊伍第 i 隻帶這幾招（截圖看招式動畫用） */
+    setMoves: (ids: string[], i = 0) => { const m = session.game.party[i]; if (!m) return false; m.moves = ids.map((id) => ({ id, pp: data().moves.get(id)!.pp })); return true; },
+    /** 島獸之家放一隻（測 v1.7 跟島獸之家換） */
+    addStored: (species: string, level = 5) => { session.game.storage.push(createMon(species, level)); return session.game.storage.length; },
+    /** 背包放東西（測收服） */
+    give: (id: string, n = 1) => { session.game.bag[id] = (session.game.bag[id] ?? 0) + n; },
+    /** 運氣最好：亂數都給很小的數（一定打中、一定收服），測收服之後的流程用；false 換回原本的亂數 */
+    lucky: (on = true) => {
+      if (on) { luckyBackup ??= session.rng; session.rng = scriptedRng([0.001]); }
+      else if (luckyBackup) { session.rng = luckyBackup; luckyBackup = null; }
+    },
     /** 現在放哪首（錄影時拿來配音樂） */
     bgm: () => music.playing,
     /** 現在在講哪一句的聲音（vo_…，沒有就空字串） */
@@ -290,6 +306,49 @@ function exposeTestHooks(game: Phaser.Game) {
     ambWav: (n: keyof typeof AMBIENCE) => ambienceWav(n),
     /** 截圖用：目前場景的動畫和計時器放慢（0.1 = 十分之一速），抓得到 80 毫秒的閃白 */
     slow: (k: number) => { const sc = active(); if (sc) { sc.tweens.timeScale = k; sc.time.timeScale = k; } },
+    /**
+     * UX 檢查（docs/research/game_ux_guidelines_2026-12-06.md）：畫面上看得到的每一段字，
+     * 換成螢幕上的 CSS px（≈ iOS 的 pt）：字級、範圍、顏色。tools/play/ux_audit.mjs 用。
+     */
+    uxTexts: () => {
+      const r = game.canvas.getBoundingClientRect();
+      const kx = r.width / game.scale.width, ky = r.height / game.scale.height;
+      type Obj = Phaser.GameObjects.GameObject & { visible: boolean; alpha?: number; list?: Obj[]; scrollFactorX?: number; scrollFactorY?: number; cameraFilter: number };
+      const out: { scene: string; text: string; size: number; color: string; x: number; y: number; w: number; h: number }[] = [];
+      for (const sc of game.scene.getScenes(true)) {
+        // 容器裡的字由容器決定哪台鏡頭拍（地圖場景有會拉近的地圖鏡頭和不拉近的介面鏡頭），往下傳最外層的 cameraFilter
+        const walk = (list: Obj[], alpha: number, filter: number | null, sfx: number | null, sfy: number | null) => {
+          for (const o of list) {
+            const a = alpha * (o.alpha ?? 1);
+            if (!o.visible || a < 0.05) continue;
+            const f = filter ?? o.cameraFilter;
+            // 容器裡的東西照容器的 scrollFactor 捲（實際畫出來是這樣；12/06 戰鬥選單的字量出來多了一個捲動量）
+            const fx = sfx ?? o.scrollFactorX ?? 1, fy = sfy ?? o.scrollFactorY ?? 1;
+            if (o.list) { walk(o.list, a, f, fx, fy); continue; }
+            if (!(o instanceof Phaser.GameObjects.Text) || !o.text.trim()) continue;
+            const cam = sc.cameras.cameras.find((c) => !(f & c.id));
+            if (!cam) continue;
+            const m = o.getWorldTransformMatrix();
+            const sy = Math.hypot(m.c, m.d);
+            const b = o.getBounds();
+            const ox = cam.width * cam.originX, oy = cam.height * cam.originY;
+            const sx = (wx: number) => cam.x + ox + (wx - cam.scrollX * fx - ox) * cam.zoom;
+            const syy = (wy: number) => cam.y + oy + (wy - cam.scrollY * fy - oy) * cam.zoom;
+            const x0 = sx(b.x), y0 = syy(b.y), x1 = sx(b.right), y1 = syy(b.bottom);
+            out.push({
+              scene: sc.scene.key, text: o.text.replace(/\s+/g, ' ').slice(0, 40),
+              size: Math.round(parseFloat(String(o.style.fontSize)) * sy * cam.zoom * ky * 10) / 10,
+              color: String(o.style.color),
+              x: Math.round(r.left + x0 * kx), y: Math.round(r.top + y0 * ky), w: Math.round((x1 - x0) * kx), h: Math.round((y1 - y0) * ky),
+            });
+          }
+        };
+        walk(sc.children.list as Obj[], 1, null, null, null);
+      }
+      return out;
+    },
+    /** UX 檢查：鏡頭現在有沒有在晃、拉近多少（減少動態時不能晃） */
+    uxCam: () => game.scene.getScenes(true).map((sc) => ({ scene: sc.scene.key, shake: sc.cameras.main.shakeEffect.isRunning, zoom: sc.cameras.main.zoom })),
     /** 目前選單框的位置（設計座標），沒有選單是 null */
     // 戰鬥的選單（menu）或地圖最上層的選單（menus.top）（Codex review v1.1.12 第 11 點：地圖選單開著也回 null）
     menuRect: () => {
