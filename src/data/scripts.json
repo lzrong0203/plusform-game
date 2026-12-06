@@ -674,9 +674,9 @@
   ],
   "fisher": [
    {
-    "if": "poles_up",
-    "then": "fisher2",
-    "else": "fisher1"
+    "if": "lost_float_back&!charm:chime",
+    "then": "fisher_chime",
+    "else": "fisher_base"
    }
   ],
   "fisher1": [
@@ -837,7 +837,9 @@
     "shop": [
      "paper_umbrella",
      "herb_tea",
-     "winter_melon_tea"
+     "winter_melon_tea",
+     "coil",
+     "thermos"
     ]
    },
    {
@@ -858,7 +860,10 @@
      "paper_umbrella",
      "good_umbrella",
      "herb_tea",
-     "winter_melon_tea"
+     "winter_melon_tea",
+     "coil",
+     "thermos",
+     "megaphone"
     ]
    },
    {
@@ -1494,11 +1499,11 @@
     "say": [
      "「廟公，燈籠在這裡！」",
      "廟公：「找到了！等一下就把它掛回去。」",
-     "廟公：「這個給你，拿去買涼的。」"
+     "廟公：「這個平安符給你，讓你的島獸戴著，保平安。」"
     ]
    },
    {
-    "money": 150
+    "give": "amulet"
    },
    {
     "emote": "cat",
@@ -1887,6 +1892,89 @@
    },
    {
     "next": "morning_kite_check"
+   }
+  ],
+  "fisher_base": [
+   {
+    "if": "poles_up",
+    "then": "fisher2",
+    "else": "fisher1"
+   }
+  ],
+  "fisher_chime": [
+   {
+    "say": [
+     "船長伯：「船上那個風鈴，你要不要？風一吹就叮叮響。」",
+     "船長伯：「掛在島獸身上，打架的時候會先動一下。算你 300 就好。」"
+    ]
+   },
+   {
+    "shop": [
+     "chime"
+    ]
+   },
+   {
+    "next": "fisher_base"
+   }
+  ],
+  "charm_sachet_get": [
+   {
+    "say": [
+     "竹林最裡面的地上，有一個藍色的小布包。",
+     "打開聞一下，香香的，是曬乾的草和花。"
+    ]
+   },
+   {
+    "emote": "cat",
+    "icon": "heart"
+   },
+   {
+    "give": "sachet"
+   },
+   {
+    "flag": "charm_sachet"
+   }
+  ],
+  "lighthouse_gift": [
+   {
+    "say": [
+     "角落的地上放著一個小布包，綁著一張紙條：「給颱風天還跑來的人」。"
+    ]
+   },
+   {
+    "flag": "lighthouse_gift"
+   },
+   {
+    "if": "!charm:sachet",
+    "then": "lighthouse_gift_sachet",
+    "else": "lighthouse_gift2"
+   }
+  ],
+  "lighthouse_gift2": [
+   {
+    "if": "!charm:amulet",
+    "then": "lighthouse_gift_amulet",
+    "else": "lighthouse_gift_money"
+   }
+  ],
+  "lighthouse_gift_sachet": [
+   {
+    "give": "sachet"
+   }
+  ],
+  "lighthouse_gift_amulet": [
+   {
+    "give": "amulet"
+   }
+  ],
+  "lighthouse_gift_money": [
+   {
+    "say": [
+     "裡面是幾張摺好的鈔票。"
+    ]
+   },
+   {
+    "money": 200
    }
   ]
  }

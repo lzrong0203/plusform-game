@@ -8,6 +8,7 @@ import itemsJson from '../data/items.json';
 import trainersJson from '../data/trainers.json';
 import scriptsJson from '../data/scripts.json';
 import pagesJson from '../data/pages.json';
+import charmsJson from '../data/charms.json';
 
 export type StatKey = 'hp' | 'atk' | 'def' | 'spd';
 export type StageKey = 'atk' | 'def' | 'spd' | 'acc';
@@ -20,7 +21,11 @@ export type MoveEffect =
   | { kind: 'status'; target: 'foe'; status: StatusId; chance?: number }
   | { kind: 'dizzy'; target: 'foe'; chance?: number }
   | { kind: 'heal'; target: 'self'; fraction: number }
-  | { kind: 'recoil'; target: 'self'; fraction: number };
+  | { kind: 'recoil'; target: 'self'; fraction: number }
+  /** 擋浪：擋下這一回合對方的招（要搭配 priority 先出手） */
+  | { kind: 'protect'; target: 'self' }
+  /** 滿滿汁液：之後每回合結束恢復最大體力的 fraction */
+  | { kind: 'regen'; target: 'self'; fraction: number };
 
 export interface MoveDef {
   id: string; name: string; type: string; power: number; accuracy: number; pp: number;
@@ -61,13 +66,15 @@ export interface SpeciesDef {
 
 export type ItemDef =
   | { id: string; name: string; kind: 'capture'; bonus: number; price: number; text: string }
-  | { id: string; name: string; kind: 'heal'; amount: number; price: number; text: string };
+  /** cure：順便治好曬傷、濕透（冬瓜茶；系統設計準則 EC4，12/06：80 點永遠補不滿，被青草茶取代） */
+  | { id: string; name: string; kind: 'heal'; amount: number; cure?: boolean; price: number; text: string };
 
 export interface TrainerDef {
   id: string; name: string;
   /** 劇情戰（守護獸）：不能收服、不能逃 */
   guardian?: boolean;
-  party: { species: string; level: number }[];
+  /** moves：指定帶哪幾招（不照等級表）。12/06 新招往前移以後，阿明第二場的柿餅仔照等級表會多學曬太陽，平衡是照原本的招調的 */
+  party: { species: string; level: number; moves?: string[] }[];
   money: number; flag: string;
   intro: string[]; lose: string[];
   /** intro 在戰鬥一開始才講（說的是地圖上看不到的東西；v1.1.7 盲測 Codex：燈塔頂「小風縮在欄杆角落」，小風在陽台外面看不到） */
@@ -116,6 +123,11 @@ export type ScriptStep =
   /** 馬上存檔（演完一大段、後面還有一串對話時：關掉網頁再回來不用重做，v1.0 Codex review） */
   | { save: true };
 
+/** 島獸的隨身小物（v1.8）：effect 是哪一種作用，程式照這個決定什麼時候發揮 */
+export const CHARM_EFFECTS = ['spare', 'coil', 'thermos', 'megaphone', 'amulet', 'chime'] as const;
+export type CharmEffect = (typeof CHARM_EFFECTS)[number];
+export interface CharmDef { id: string; name: string; effect: CharmEffect; price: number; text: string }
+
 export interface GameData {
   types: Map<string, TypeDef>;
   chart: Record<string, Record<string, number>>;
@@ -125,6 +137,7 @@ export interface GameData {
   trainers: Map<string, TrainerDef>;
   scripts: Record<string, ScriptStep[]>;
   pages: Map<string, PageDef>;
+  charms: Map<string, CharmDef>;
 }
 
 /** 撿回來的作業（src/data/pages.json） */
@@ -149,6 +162,9 @@ function byId<T extends { id: string }>(list: T[], what: string): Map<string, T>
 }
 
 /** 檢查資料互相對得上：招式的屬性存在、怪獸學的招存在、進化目標存在……錯了直接丟錯，開遊戲或跑測試就會發現。 */
+/** battle.ts 的 applyEffect 認得的效果種類 */
+const EFFECT_KINDS: string[] = ['stat', 'status', 'dizzy', 'heal', 'recoil', 'protect', 'regen'];
+
 export function validate(d: GameData): string[] {
   const errs: string[] = [];
   for (const [a, row] of Object.entries(d.chart)) {
@@ -160,6 +176,7 @@ export function validate(d: GameData): string[] {
     if (m.accuracy < 1 || m.accuracy > 100) errs.push(`招式 ${m.id} 命中率要在 1–100`);
     if (m.power < 0) errs.push(`招式 ${m.id} 威力不能是負的`);
     if (m.power === 0 && !m.effect) errs.push(`招式 ${m.id} 沒威力也沒效果`);
+    if (m.effect && !EFFECT_KINDS.includes(m.effect.kind)) errs.push(`招式 ${m.id} 的效果種類不認得：${m.effect.kind}`);
     if (m.charge && m.power === 0) errs.push(`招式 ${m.id} 蓄力大招要有威力`);
     if (m.hits && (m.power === 0 || m.hits[0] < 1 || m.hits[1] < m.hits[0])) errs.push(`招式 ${m.id} 連打要有威力，次數 [最少, 最多]`);
   }
@@ -176,19 +193,26 @@ export function validate(d: GameData): string[] {
     if (s.catchRate > 0 && !s.home) errs.push(`怪獸 ${s.id} 收得到，要寫 home（家在哪、誰在等）`);
     if (s.habit && !(HABITS as readonly string[]).includes(s.habit)) errs.push(`怪獸 ${s.id} 的習性不存在：${s.habit}`);
   }
+  for (const c of d.charms.values()) {
+    if (!(CHARM_EFFECTS as readonly string[]).includes(c.effect)) errs.push(`小物 ${c.id} 的作用不認得：${c.effect}`);
+    if (d.items.has(c.id)) errs.push(`小物 ${c.id} 跟道具同名`);
+  }
   for (const t of d.trainers.values()) {
     if (!t.party.length) errs.push(`訓練師 ${t.id} 沒有島獸`);
     for (const p of t.party) {
       if (!d.species.has(p.species)) errs.push(`訓練師 ${t.id} 的島獸不存在：${p.species}`);
       if (!(p.level >= 1 && p.level <= 50)) errs.push(`訓練師 ${t.id} 的 ${p.species} 等級要在 1–50`);
+      for (const mv of p.moves ?? []) if (!d.moves.has(mv)) errs.push(`訓練師 ${t.id} 的 ${p.species} 招式不存在：${mv}`);
+      if (p.moves && (p.moves.length < 1 || p.moves.length > 4)) errs.push(`訓練師 ${t.id} 的 ${p.species} 要帶 1–4 招`);
     }
   }
   for (const [id, steps] of Object.entries(d.scripts)) {
     if (!Array.isArray(steps)) continue;
     for (const st of steps) {
       const ref = (k: string | undefined) => { if (k && !d.scripts[k]) errs.push(`腳本 ${id} 要接的腳本不存在：${k}`); };
-      if ('shop' in st) for (const it of st.shop) if (!d.items.has(it)) errs.push(`腳本 ${id} 商店賣的道具不存在：${it}`);
-      if ('give' in st && !d.items.has(st.give)) errs.push(`腳本 ${id} 要給的道具不存在：${st.give}`);
+      // 商店、給東西：道具或小物都可以（小物只有一個，給第二次不會變兩個）
+      if ('shop' in st) for (const it of st.shop) if (!d.items.has(it) && !d.charms.has(it)) errs.push(`腳本 ${id} 商店賣的道具不存在：${it}`);
+      if ('give' in st && !d.items.has(st.give) && !d.charms.has(st.give)) errs.push(`腳本 ${id} 要給的道具不存在：${st.give}`);
       if ('battle' in st) { if (!d.trainers.has(st.battle)) errs.push(`腳本 ${id} 的訓練師不存在：${st.battle}`); ref(st.win); }
       if ('if' in st) { ref(st.then); ref(st.else); }
       if ('next' in st) ref(st.next);
@@ -224,6 +248,7 @@ export function loadData(): GameData {
     trainers: byId(trainersJson.trainers as TrainerDef[], '訓練師'),
     scripts: Object.fromEntries(Object.entries(scriptsJson.scripts).filter(([k]) => !k.startsWith('_'))) as Record<string, ScriptStep[]>,
     pages: byId(pagesJson.pages as PageDef[], '作業'),
+    charms: byId(charmsJson.charms as CharmDef[], '小物'),
   };
   const errs = validate(d);
   if (errs.length) throw new Error('遊戲資料有錯：\n' + errs.join('\n'));

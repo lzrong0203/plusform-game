@@ -355,6 +355,16 @@ v1.1.7 盲測 Gemini：「燈塔內部的場景繪製相對平庸，方正的結
 
 沒選上：gemini/entrance_2.png（3/2/3／4/5/4，草偏枯黃、右邊那叢筆觸硬；Gemini 覺得中間的草擋住通路）、codex/entrance.png（5/3/4／4/3/5，最自然，但缺口小，兩家都說手機上看不出來）。
 
+### v18 隨身小物：地圖上的小布包（2026-12-06，Gemini 畫兩張、Codex 畫一張）
+
+竹林死路和燈塔一樓角落撿得到的隨身小物，地圖上用同一張圖。畫法照 v11 失物（_style_prop.txt；參考圖是竹林左下死路那一塊地圖，ref/ref_pouch_spot.png）。提示寫明軟軟的布袋、不要圓的、不要像球或膠囊。處理：tools/process_v18.py（去白底、裁邊、長邊 160）。挑選理由在 art/review/v18/picks.md。
+
+| 遊戲裡的檔案（public/assets/game/） | 素材 | 生成工具 | 原始候選圖（plusform-game-media/art/v18/） | 提示詞 | 誰挑的 | 盲審分數（Gemini／Codex） |
+|---|---|---|---|---|---|---|
+| prop_pouch | 靛藍小布包、紅繩木珠（竹林死路、燈塔一樓） | Gemini（gemini-3-pro-image，2K） | props/gemini/prop_pouch_2.png | art/prompts/v18/prop_pouch_body.txt＋_style_prop.txt | Claude（盲審＋放進遊戲裡看） | 5.0／3.75 |
+
+沒選上：codex/prop_pouch.png（5.0／3.75，躺著最像掉在地上，但顏色偏暗，縮小後跟草地混在一起）、gemini/prop_pouch_1.png（4.25／3.25，視角偏平視）。
+
 ## 字型
 
 | 檔案 | 字型 | 授權 | 來源 |

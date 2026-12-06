@@ -39,15 +39,15 @@
      "stretch"
     ],
     [
-     12,
+     11,
      "gust"
     ],
     [
-     14,
+     12,
      "belly_up"
     ],
     [
-     16,
+     13,
      "zoomies"
     ]
    ],
@@ -89,7 +89,7 @@
      "sour_squirt"
     ],
     [
-     14,
+     12,
      "scorch"
     ]
    ],
@@ -283,7 +283,7 @@
      "tea_mist"
     ],
     [
-     14,
+     12,
      "afternoon_rain"
     ]
    ],
@@ -323,7 +323,7 @@
      "petal_snow"
     ],
     [
-     15,
+     13,
      "tangle"
     ]
    ],
@@ -363,7 +363,7 @@
      "frost_powder"
     ],
     [
-     14,
+     12,
      "scorch"
     ]
    ],
@@ -399,12 +399,12 @@
      "wave_block"
     ],
     [
-     13,
+     11,
      "stone_bash"
     ],
     [
-     16,
-     "roll"
+     13,
+     "tide_slap"
     ]
    ],
    "homeAt": "家在堤防最外面那一排",
@@ -443,7 +443,7 @@
      "sand_whip"
     ],
     [
-     16,
+     14,
      "mountain_wind"
     ]
    ],
@@ -483,7 +483,7 @@
      "tide_slap"
     ],
     [
-     16,
+     14,
      "juicy"
     ]
    ],

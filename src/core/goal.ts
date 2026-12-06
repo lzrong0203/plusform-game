@@ -2,6 +2,7 @@
 // 照旗標和現在在哪張地圖決定一句話；劇情自己會往下走的時候（天黑、送它回去、颱風夜）不寫。
 // 撿到還沒還的零用錢東西另外列一行。句尾不加句號：框窄的時候「。」會自己掉到下一行。
 import type { GameState } from './game';
+import { MAPS } from './world';
 
 export function goal(g: GameState, mapId: string): string | null {
   const f = g.flags;
@@ -51,4 +52,14 @@ const LOST: [string, string, string][] = [
 export function toReturn(g: GameState): string | null {
   const have = LOST.filter(([id]) => g.flags[id] && !g.flags[`${id}_back`]).map(([, what, who]) => `${what}（${who}）`);
   return have.length ? `要還的東西：${have.join('、')}` : null;
+}
+
+/**
+ * 收集進度（系統設計準則 TM4，12/06：暫停選單只有「作業 n/5」，看不到收服了幾種）。
+ * 總數＝野生遇得到的種類加阿橘；守護獸、風颱仔不算（收服不了）。
+ */
+export function collection(g: GameState): { caught: number; total: number } {
+  const all = new Set<string>(['orange_cat']);
+  for (const m of Object.values(MAPS)) for (const e of m.encounters?.table ?? []) all.add(e.monster);
+  return { caught: g.caught.filter((s) => all.has(s)).length, total: all.size };
 }

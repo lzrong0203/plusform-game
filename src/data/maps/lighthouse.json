@@ -227,5 +227,14 @@
   "map": "map_lighthouse",
   "battlebg": "battlebg_lighthouse_top"
  },
- "bgm": "bgm_lighthouse"
+ "bgm": "bgm_lighthouse",
+ "pickups": [
+  {
+   "id": "lighthouse_gift",
+   "x": 5,
+   "y": 28,
+   "script": "lighthouse_gift",
+   "art": "prop_pouch"
+  }
+ ]
 }

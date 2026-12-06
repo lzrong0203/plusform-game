@@ -1,0 +1,51 @@
+{
+ "source": "codex",
+ "file": "v18/props/codex/prop_pouch.png",
+ "asset": "prop",
+ "style": "prop",
+ "body": "prop_pouch",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v18/props/codex/prop_pouch.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    1254,
+    1254
+   ],
+   "bg_dev": 0.7,
+   "fg_frac": 0.242,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 5,
+  "style_fit": 5,
+  "game_ready": 5,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "完美契合需求與地圖美術風格，水彩質感溫潤且輪廓乾淨，可直接去背實裝。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "白色長針腳排成四瓣花形，偏離指定的小白點。",
+   "縮到三分之二格寬時，木珠和繩結容易看成一團。",
+   "白底帶有極淡的紙紋，繩圈內也需要去背。"
+  ],
+  "verdict": "maybe",
+  "one_line": "褪色靛藍和鬆軟的袋形很適合竹林小徑，改用簡單白點並拉開木珠與繩結的明暗差，縮小後會更好辨認。"
+ }
+}

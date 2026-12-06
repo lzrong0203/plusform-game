@@ -96,7 +96,7 @@ describe('阿橘的招式', () => {
 describe('換招', () => {
   it('學過的招都記得：等級到了的全部，加上身上帶的', () => {
     const cat = createMon('orange_cat', 12, makeRng(1));
-    expect(learnedMoves(cat)).toEqual(['bump', 'glare', 'cat_punch', 'pounce', 'groom', 'stretch', 'gust']);
+    expect(learnedMoves(cat)).toEqual(['bump', 'glare', 'cat_punch', 'pounce', 'groom', 'stretch', 'gust', 'belly_up']);
     expect(cat.moves.length).toBe(4);
   });
   it('換成學過但沒帶的招，次數是滿的；沒學過、已經帶著的不行', () => {

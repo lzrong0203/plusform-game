@@ -1,5 +1,5 @@
 // 一隻島獸（隊伍裡、野生的都是這個形狀）：能力值由種族基礎值和等級算出來，存檔只存會變的東西。
-import { data, type GameData, type StatKey, type StatusId } from './data';
+import { data, type CharmEffect, type GameData, type StatKey, type StatusId } from './data';
 import type { Rng } from './rng';
 
 export interface MoveSlot { id: string; pp: number }
@@ -14,6 +14,8 @@ export interface Mon {
   hp: number;
   moves: MoveSlot[];
   status: StatusId | null;
+  /** 帶著的隨身小物 id（v1.8；charms.json） */
+  charm?: string;
 }
 
 export const MAX_LEVEL = 50;
@@ -59,6 +61,13 @@ export function createMon(species: string, level: number, rng?: Rng, d: GameData
   const uid = rng ? `m${rng.int(0, 2 ** 30).toString(36)}` : `m${Date.now().toString(36)}${(uidCounter++).toString(36)}`;
   const m: Mon = { uid, species, level, exp: expForLevel(level), hp: 1, moves: movesAtLevel(species, level, d), status: null };
   m.hp = maxHp(m, d);
+  return m;
+}
+
+/** 訓練師的島獸：照等級建立；有指定招式就換成指定的（trainers.json 的 moves） */
+export function trainerMon(p: { species: string; level: number; moves?: string[] }, rng?: Rng, d: GameData = data()): Mon {
+  const m = createMon(p.species, p.level, rng, d);
+  if (p.moves) m.moves = p.moves.map((id) => ({ id, pp: d.moves.get(id)!.pp }));
   return m;
 }
 
@@ -120,4 +129,9 @@ export function evolve(m: Mon, into: string, d: GameData = data()): void {
   const ratio = m.hp / maxHp(m, d);
   m.species = into;
   m.hp = Math.max(1, Math.round(maxHp(m, d) * ratio));
+}
+
+/** 這隻帶的小物是哪一種作用（v1.8；只有我方會帶） */
+export function charmOf(m: Mon | undefined, d: GameData = data()): CharmEffect | null {
+  return (m?.charm && d.charms.get(m.charm)?.effect) || null;
 }

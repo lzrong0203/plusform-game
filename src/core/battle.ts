@@ -1,6 +1,6 @@
 // 回合制戰鬥：純邏輯，不碰畫面。resolveTurn 吃玩家這回合的選擇，回傳一串事件（訊息、扣血、收服搖晃…），畫面照順序播。
-import { data, type GameData, type MoveDef, type StageKey, type StatusId } from './data';
-import { displayName, gainExp, maxHp, stats, type LevelUpResult, type Mon } from './monster';
+import { data, type CharmEffect, type GameData, type MoveDef, type StageKey, type StatusId } from './data';
+import { charmOf, displayName, gainExp, maxHp, stats, type LevelUpResult, type Mon } from './monster';
 import type { Rng } from './rng';
 import { GUST_FRACTION, habitCatchMul, initHabit, SPIN_BLOCKS, spinBlocks, TIDE_EVERY, type HabitState } from './habit';
 
@@ -16,6 +16,11 @@ export interface Fighter {
   charging: number | null;
   /** 剛放完的蓄力大招，下一回合不會馬上再用 */
   cooldown: string | null;
+  /** 擋浪：這一回合擋下對方的招；連著用幾次（越連越容易失敗） */
+  protect?: boolean;
+  protectStreak?: number;
+  /** 滿滿汁液：之後每回合結束恢復一點（換下場就沒了） */
+  regen?: number;
 }
 
 export interface BattleState {
@@ -35,6 +40,8 @@ export interface BattleState {
   /** 還沒收服過任何島獸（隊伍只有阿橘、島獸之家空著）：傘的效果加倍。
    *  v1.1.5 盲測 Gemini：第一隻旺來仔撐了四次傘才收到，教學那一場就拖了兩分多鐘 */
   firstCatch?: boolean;
+  /** 這場已經發揮過的小物（每場一次的：平安符、保溫壺），存 `uid:作用` */
+  charmUsed?: string[];
   result: null | 'win' | 'lose' | 'run' | 'caught';
 }
 
@@ -76,7 +83,7 @@ export type BattleEvent =
 const STAGE_NAME: Record<StageKey, string> = { atk: '攻擊', def: '防禦', spd: '速度', acc: '命中' };
 const STATUS_NAME: Record<StatusId, string> = { burn: '曬傷', soaked: '濕透' };
 
-const freshStages = (): Record<StageKey, number> => ({ atk: 0, def: 0, spd: 0, acc: 0 });
+export const freshStages = (): Record<StageKey, number> => ({ atk: 0, def: 0, spd: 0, acc: 0 });
 
 /** 第一次收服時傘的效果幾倍：旺來仔體力剩一半時從 50% 變幾乎一定成功，滿血時約一半 */
 export const FIRST_CATCH_MUL = 2;
@@ -153,13 +160,25 @@ export function speedOf(st: BattleState, side: Side, d: GameData = data()): numb
   return effStat(st[side], 'spd', d);
 }
 
+const charmReady = (st: BattleState, m: Mon, eff: CharmEffect) => !(st.charmUsed ?? []).includes(`${m.uid}:${eff}`);
+const useCharm = (st: BattleState, m: Mon, eff: CharmEffect) => { (st.charmUsed ??= []).push(`${m.uid}:${eff}`); };
+
 function applyDamage(st: BattleState, side: Side, amount: number, ev: BattleEvent[], eff: number, crit: boolean, d: GameData) {
   const m = activeMon(st[side]);
   // 風颱仔不會被打倒：體力最少留 1，掉到一半以下就放心（會心一擊、曬傷也不會直接判贏：Codex 審查）
-  const floor = side === 'enemy' && st.habit?.id === 'spin' ? 1 : 0;
+  // 香包（v1.8）：我方上場的帶著，野生的最後一下留 1 點，留給玩家撐傘
+  const spare = side === 'enemy' && st.wild && charmOf(activeMon(st.player), d) === 'spare';
+  // 平安符（v1.8）：會倒下的那一下撐住剩 1，每場一次
+  const amulet = side === 'player' && m.hp > 1 && amount >= m.hp && charmOf(m, d) === 'amulet' && charmReady(st, m, 'amulet');
+  const floor = (side === 'enemy' && st.habit?.id === 'spin') || spare || amulet ? 1 : 0;
   const dealt = Math.max(0, Math.min(m.hp - floor, amount));
+  const saved = floor === 1 && amount >= m.hp && m.hp > 0;
   m.hp -= dealt;
   ev.push({ t: 'damage', side, amount: dealt, hp: m.hp, maxHp: maxHp(m, d), eff, crit });
+  if (saved && amulet) {
+    useCharm(st, m, 'amulet');
+    ev.push({ t: 'msg', text: `平安符亮了一下，${displayName(m, d)}撐住了！` });
+  } else if (saved && spare && st.habit?.id !== 'spin') ev.push({ t: 'msg', text: `${displayName(m, d)}累得坐下來，聞到香包的味道，沒有跑掉。` });
   const h = st.habit;
   if (side === 'enemy' && h?.id === 'sleepy' && h.asleep && dealt > 0 && m.hp > 0) {
     h.asleep = false;
@@ -220,7 +239,7 @@ function changeStage(st: BattleState, side: Side, stat: StageKey, delta: number,
     return;
   }
   ev.push({ t: 'stat', side, stat, delta });
-  ev.push({ t: 'msg', text: `${name}的${STAGE_NAME[stat]}${delta > 0 ? '上升' : '下降'}了！` });
+  ev.push({ t: 'msg', text: `${name}的${STAGE_NAME[stat]}${Math.abs(delta) >= 2 ? '大幅' : ''}${delta > 0 ? '上升' : '下降'}了！` });
 }
 
 function applyEffect(st: BattleState, user: Side, move: MoveDef, rng: Rng, ev: BattleEvent[], d: GameData) {
@@ -231,9 +250,13 @@ function applyEffect(st: BattleState, user: Side, move: MoveDef, rng: Rng, ev: B
   const tm = activeMon(st[target]);
   if (e.kind !== 'heal' && e.target === 'foe' && tm.hp <= 0) return;
   switch (e.kind) {
-    case 'stat':
-      changeStage(st, target, e.stat, e.delta, ev, d);
+    case 'stat': {
+      // 大聲公（v1.8）：改變能力的招（不攻擊的那種）效果兩倍
+      const loud = move.power === 0 && charmOf(activeMon(st[user]), d) === 'megaphone';
+      if (loud) ev.push({ t: 'msg', text: '拿起大聲公——' });
+      changeStage(st, target, e.stat, loud ? e.delta * 2 : e.delta, ev, d);
       break;
+    }
     case 'status':
       if (tm.status) {
         if (move.power === 0) ev.push({ t: 'msg', text: '但是沒有效果。' });
@@ -249,6 +272,24 @@ function applyEffect(st: BattleState, user: Side, move: MoveDef, rng: Rng, ev: B
       ev.push({ t: 'status', side: target, status: 'dizzy' });
       ev.push({ t: 'msg', text: `${displayName(tm, d)}被吹得頭暈眼花！` });
       break;
+    case 'protect': {
+      // 連著用：第二次一半機會、第三次四分之一……（系統設計準則 BT2，12/06：原本擋浪跟縮成一團一模一樣）
+      const n = st[target].protectStreak ?? 0;
+      if (n > 0 && !rng.chance(0.5 ** n)) {
+        st[target].protectStreak = 0;
+        ev.push({ t: 'msg', text: '連著擋太多次，這次沒站穩……' });
+        return;
+      }
+      st[target].protect = true;
+      st[target].protectStreak = n + 1;
+      ev.push({ t: 'msg', text: `${displayName(tm, d)}四隻腳站穩，準備擋下這一回合的攻擊！` });
+      break;
+    }
+    case 'regen':
+      if (st[target].regen) { ev.push({ t: 'msg', text: '已經在慢慢恢復了。' }); return; }
+      st[target].regen = e.fraction;
+      ev.push({ t: 'msg', text: `${displayName(tm, d)}之後每回合都會恢復一點體力。` });
+      break;
     case 'recoil': {
       const dmg = Math.max(1, Math.floor(maxHp(tm, d) * e.fraction));
       ev.push({ t: 'msg', text: `${displayName(tm, d)}也受到了反作用力！` });
@@ -258,7 +299,8 @@ function applyEffect(st: BattleState, user: Side, move: MoveDef, rng: Rng, ev: B
     case 'heal': {
       const mx = maxHp(tm, d);
       const amt = Math.min(mx - tm.hp, Math.ceil(mx * e.fraction));
-      if (amt <= 0) { ev.push({ t: 'msg', text: '但是體力已經是滿的。' }); return; }
+      // 攻擊順便回血的招（茶園起霧）滿血時不用多講一句
+      if (amt <= 0) { if (move.power === 0) ev.push({ t: 'msg', text: '但是體力已經是滿的。' }); return; }
       tm.hp += amt;
       ev.push({ t: 'heal', side: target, amount: amt, hp: tm.hp, maxHp: mx });
       ev.push({ t: 'msg', text: `${displayName(tm, d)}恢復了體力！` });
@@ -315,9 +357,15 @@ function useMove(st: BattleState, side: Side, index: number, rng: Rng, ev: Battl
     f.cooldown = move.id;
   } else if (side === 'enemy') f.cooldown = null;
   if (slot) slot.pp = Math.max(0, slot.pp - 1);
+  if (move.effect?.kind !== 'protect') f.protectStreak = 0;
   ev.push({ t: 'move', side, moveId: move.id });
   ev.push({ t: 'msg', text: copied ? `${name}學你使出了${move.name}！` : `${name}使出了${move.name}！` });
   const foe = other(side);
+  // 對方這回合擋浪：打過去的招、對對方用的招都被擋下（對自己用的照樣有效）
+  if (st[foe].protect && (move.power > 0 || move.effect?.target === 'foe')) {
+    ev.push({ t: 'msg', text: `${displayName(activeMon(st[foe]), d)}站得穩穩的，把這一下擋下來了！` });
+    return;
+  }
   const accMul = stageMul(f.stages.acc);
   if (!rng.chance((move.accuracy / 100) * accMul)) {
     ev.push({ t: 'miss', side });
@@ -361,6 +409,20 @@ export const outOfMoves = (m: Mon) => m.moves.every((s) => s.pp <= 0);
 /** 連打平均打幾下（選招時估威力用） */
 export const avgHits = (mv: MoveDef) => (mv.hits ? (mv.hits[0] + mv.hits[1]) / 2 : 1);
 
+/** 對手這回合用了也沒效果的招（不攻擊的招才會）：滿血回血、自己的能力已經最高、對方的已經最低 */
+function uselessNow(st: BattleState, mv: MoveDef, d: GameData): boolean {
+  if (mv.power > 0 || !mv.effect) return false;
+  const me = activeMon(st.enemy);
+  if (mv.effect.kind === 'heal') return me.hp >= maxHp(me, d);
+  if (mv.effect.kind === 'regen') return !!st.enemy.regen;
+  if (mv.effect.kind === 'stat') {
+    const f = mv.effect.target === 'self' ? st.enemy : st.player;
+    const now = f.stages[mv.effect.stat as StageKey];
+    return mv.effect.delta > 0 ? now >= 6 : now <= -6;
+  }
+  return false;
+}
+
 /** 野生／對手怎麼選招：大多選預期傷害最高的，偶爾亂出。招式次數用完的不選。 */
 export function chooseEnemyMove(st: BattleState, rng: Rng, d: GameData = data()): number {
   const me = activeMon(st.enemy);
@@ -372,7 +434,9 @@ export function chooseEnemyMove(st: BattleState, rng: Rng, d: GameData = data())
   if (!all.length) return -1;
   const rest = all.filter(({ s }) => s.id !== st.enemy.cooldown);
   const usable = rest.length ? rest : all;
-  if (rng.chance(0.3)) return rng.pick(usable).i;
+  // 亂選也不挑現在沒效果的招（滿血喝回血、能力已經到頂）：系統設計準則現況問題 12，「但是體力已經是滿的」白白浪費一回合
+  const sensible = usable.filter(({ s }) => !uselessNow(st, d.moves.get(s.id)!, d));
+  if (rng.chance(0.3)) return rng.pick(sensible.length ? sensible : usable).i;
   let best = usable[0].i, bestScore = -1;
   for (const { s, i } of usable) {
     const mv = d.moves.get(s.id)!;
@@ -423,9 +487,43 @@ export function expReward(defeated: Mon, d: GameData = data()): number {
 function endOfTurn(st: BattleState, ev: BattleEvent[], d: GameData) {
   for (const side of ['player', 'enemy'] as Side[]) {
     const m = activeMon(st[side]);
+    st[side].protect = false;
+    // 保溫壺（v1.8）：每場一次，體力一半以下自己喝一口回 1/3
+    if (side === 'player' && m.hp > 0 && m.hp * 2 <= maxHp(m, d) && charmOf(m, d) === 'thermos' && charmReady(st, m, 'thermos')) {
+      useCharm(st, m, 'thermos');
+      const mx = maxHp(m, d);
+      const amt = Math.min(mx - m.hp, Math.ceil(mx / 3));
+      m.hp += amt;
+      ev.push({ t: 'heal', side, amount: amt, hp: m.hp, maxHp: mx });
+      ev.push({ t: 'msg', text: `${displayName(m, d)}從保溫壺喝了一口，恢復了 ${amt} 點體力。` });
+    }
+    const rg = st[side].regen;
+    if (rg && m.hp > 0 && m.hp < maxHp(m, d)) {
+      const mx = maxHp(m, d);
+      const amt = Math.min(mx - m.hp, Math.max(1, Math.ceil(mx * rg)));
+      m.hp += amt;
+      ev.push({ t: 'heal', side, amount: amt, hp: m.hp, maxHp: mx });
+      ev.push({ t: 'msg', text: `${displayName(m, d)}喝著自己的汁，恢復了一點體力。` });
+    }
     if (m.hp > 0 && m.status === 'burn') {
       ev.push({ t: 'msg', text: `${displayName(m, d)}曬傷了，好痛！` });
       applyDamage(st, side, Math.max(1, Math.floor(maxHp(m, d) / 12)), ev, 1, false, d);
+    }
+  }
+}
+
+/** 打倒或收服一隻：經驗平分給這場上過場、還站著的島獸 */
+function awardExp(st: BattleState, ev: BattleEvent[], defeated: Mon, d: GameData) {
+  const alive = st.participants.map((u) => st.player.party.find((m) => m.uid === u)!).filter((m) => m && m.hp > 0);
+  const total = expReward(defeated, d);
+  const each = Math.max(1, Math.floor(total / Math.max(1, alive.length)));
+  for (const m of alive) {
+    ev.push({ t: 'exp', uid: m.uid, amount: each });
+    ev.push({ t: 'msg', text: `${displayName(m, d)}得到了 ${each} 點經驗！` });
+    for (const r of gainExp(m, each, d)) {
+      ev.push({ t: 'levelup', uid: m.uid, result: r });
+      ev.push({ t: 'msg', text: `${displayName(m, d)}升到 ${r.level} 級了！` });
+      for (const id of r.learned) ev.push({ t: 'msg', text: `${displayName(m, d)}學會了${d.moves.get(id)!.name}！` });
     }
   }
 }
@@ -437,18 +535,7 @@ function checkFaints(st: BattleState, ev: BattleEvent[], d: GameData): void {
     ev.push({ t: 'faint', side: 'enemy' });
     // 野生的：打倒其實是「累了、跑回草叢」，跟安撫的說法一致
     ev.push({ t: 'msg', text: st.wild ? `${displayName(em, d)}累壞了，一溜煙跑回草叢裡。` : `${foeLabel(st)}${displayName(em, d)}倒下了！` });
-    const alive = st.participants.map((u) => st.player.party.find((m) => m.uid === u)!).filter((m) => m && m.hp > 0);
-    const total = expReward(em, d);
-    const each = Math.max(1, Math.floor(total / Math.max(1, alive.length)));
-    for (const m of alive) {
-      ev.push({ t: 'exp', uid: m.uid, amount: each });
-      ev.push({ t: 'msg', text: `${displayName(m, d)}得到了 ${each} 點經驗！` });
-      for (const r of gainExp(m, each, d)) {
-        ev.push({ t: 'levelup', uid: m.uid, result: r });
-        ev.push({ t: 'msg', text: `${displayName(m, d)}升到 ${r.level} 級了！` });
-        for (const id of r.learned) ev.push({ t: 'msg', text: `${displayName(m, d)}學會了${d.moves.get(id)!.name}！` });
-      }
-    }
+    awardExp(st, ev, em, d);
     const next = st.enemy.party.findIndex((m) => m.hp > 0);
     if (next < 0) {
       st.result = 'win';
@@ -457,6 +544,7 @@ function checkFaints(st: BattleState, ev: BattleEvent[], d: GameData): void {
     }
     st.enemy.active = next;
     st.enemy.stages = freshStages();
+    st.enemy.regen = 0;
     st.enemy.dizzy = 0;
     st.enemy.charging = null;
     st.enemy.cooldown = null;
@@ -483,6 +571,7 @@ function doSwitch(st: BattleState, index: number, ev: BattleEvent[], d: GameData
   if (!m || m.hp <= 0 || index === st.player.active) throw new Error('不能換成這隻');
   st.player.active = index;
   st.player.stages = freshStages();
+  st.player.regen = 0;
   st.player.dizzy = 0;
   if (!st.participants.includes(m.uid)) st.participants.push(m.uid);
   ev.push({ t: 'switch', side: 'player', index });
@@ -555,6 +644,8 @@ export function resolveTurn(st: BattleState, action: Action, rng: Rng, bag: Reco
         if (r.success) {
           st.result = 'caught';
           ev.push({ t: 'msg', text: `${displayName(target, d)}躲進傘裡了！收服成功！` });
+          // 收服也給經驗，跟打倒一樣（系統設計準則 RW1，12/06：故事講安撫，以前只有打倒才給）
+          awardExp(st, ev, target, d);
           ev.push({ t: 'end', result: 'caught' });
           return ev;
         }
@@ -569,8 +660,13 @@ export function resolveTurn(st: BattleState, action: Action, rng: Rng, bag: Reco
       const mx = maxHp(m, d);
       const amt = Math.min(mx - m.hp, item.amount);
       m.hp += amt;
-      ev.push({ t: 'heal', side: 'player', amount: amt, hp: m.hp, maxHp: mx });
-      ev.push({ t: 'msg', text: `${displayName(m, d)}喝了${item.name}，恢復了 ${amt} 點體力。` });
+      const cured = item.cure ? m.status : null;
+      if (cured) m.status = null;
+      if (amt > 0 || !cured) {
+        ev.push({ t: 'heal', side: 'player', amount: amt, hp: m.hp, maxHp: mx });
+        ev.push({ t: 'msg', text: `${displayName(m, d)}喝了${item.name}，恢復了 ${amt} 點體力。` });
+      } else ev.push({ t: 'msg', text: `${displayName(m, d)}喝了${item.name}。` });
+      if (cured) ev.push({ t: 'msg', text: `${displayName(m, d)}的${STATUS_NAME[cured]}也好了。` });
     }
   } else {
     if (action.index === -1) {
@@ -594,7 +690,10 @@ export function resolveTurn(st: BattleState, action: Action, rng: Rng, bag: Reco
     };
     const pp = prioOf('player', action.kind === 'move' ? action.index : -1), ep = prioOf('enemy', enemyIdx);
     const ps = speedOf(st, 'player', d), es = speedOf(st, 'enemy', d);
-    const playerFirst = pp !== ep ? pp > ep : ps > es || (ps === es && rng.chance(0.5));
+    // 風鈴（v1.8）：每場第一回合一定先出手
+    const chime = st.turn === 1 && charmOf(activeMon(st.player), d) === 'chime';
+    if (chime) ev.push({ t: 'msg', text: `風鈴叮叮響，${displayName(activeMon(st.player), d)}搶先動了！` });
+    const playerFirst = chime || (pp !== ep ? pp > ep : ps > es || (ps === es && rng.chance(0.5)));
     order.push(...((playerFirst ? ['player', 'enemy'] : ['enemy', 'player']) as Side[]));
   } else order.push('enemy');
 

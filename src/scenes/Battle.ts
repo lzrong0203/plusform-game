@@ -10,7 +10,7 @@ import { music } from '../audio';
 import { sfx, sfxLog } from '../sfx';
 import { rgbOf } from '../ui/transition';
 import { MAX_PARTY, STAYS_IN_PARTY, addCaught, addCaughtSwap, markSeen } from '../core/game';
-import { createMon, displayName, expForLevel, maxHp, replaceMove, restore, type Mon } from '../core/monster';
+import { displayName, trainerMon, expForLevel, maxHp, replaceMove, restore, type Mon } from '../core/monster';
 import { MAPS, START_MAP } from '../core/world';
 import type { OverworldData } from './Overworld';
 import { reducedMotion, takePressed } from '../input';
@@ -98,7 +98,7 @@ export class BattleScene extends Phaser.Scene {
     this.trainer = d.trainer;
     this.after = d.after;
     const tr = d.trainer ? data().trainers.get(d.trainer) : undefined;
-    this.enemies = tr ? tr.party.map((p) => createMon(p.species, p.level, session.rng)) : [d.enemy!];
+    this.enemies = tr ? tr.party.map((p) => trainerMon(p, session.rng)) : [d.enemy!];
     this.enemy = this.enemies[0];
     this.menu = null;
     this.reopenMenu = null;

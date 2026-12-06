@@ -20,6 +20,8 @@ export interface GameState {
   flags: Record<string, boolean>;
   /** 遊玩秒數 */
   playSeconds: number;
+  /** 手上有的隨身小物（v1.8）；誰帶著記在 Mon.charm */
+  charms: string[];
   /** 圖鑑：見過、收服過 */
   seen: string[];
   caught: string[];
@@ -36,6 +38,7 @@ export function newGame(startMap: MapDef, rng: Rng = makeRng(Date.now())): GameS
     party: [cat],
     storage: [],
     bag: { herb_tea: 3 },
+    charms: [],
     money: 500,
     map: startMap.id,
     x: startMap.spawn.x,
@@ -136,6 +139,7 @@ export function load(store: Storage): GameState | null {
 function migrate(g: GameState): GameState {
   // 之後存檔格式改了在這裡升級舊存檔
   g.storage ??= [];
+  g.charms ??= [];
   g.flags ??= {};
   g.seen ??= [];
   g.caught ??= [];
@@ -144,4 +148,26 @@ function migrate(g: GameState): GameState {
   // v1.0 開發中的存檔：進片尾時待辦還留著隔天早上，看完片尾一換地圖就重演（v1.0 Codex review）
   if (g.flags.finished && g.pending === 'last_morning') delete g.pending;
   return g;
+}
+
+/** 拿到小物（謝禮、撿到、買到）：已經有了就不會變兩個。回傳是不是新拿到的 */
+export function gainCharm(g: GameState, id: string): boolean {
+  if (g.charms.includes(id)) return false;
+  g.charms.push(id);
+  return true;
+}
+
+/** 隊伍或島獸之家裡，誰帶著這樣小物 */
+export function charmHolder(g: GameState, id: string): Mon | undefined {
+  return [...g.party, ...g.storage].find((m) => m.charm === id);
+}
+
+/** 讓 m 帶上小物（別隻帶著就先拿下來）；id 是 null 就是拿下來 */
+export function equipCharm(g: GameState, m: Mon, id: string | null): void {
+  if (id !== null) {
+    if (!g.charms.includes(id)) throw new Error(`還沒有這樣小物：${id}`);
+    const h = charmHolder(g, id);
+    if (h) delete h.charm;
+    m.charm = id;
+  } else delete m.charm;
 }

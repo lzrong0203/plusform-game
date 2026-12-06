@@ -1,0 +1,11 @@
+{
+ "_說明": "島獸的隨身小物（v1.8，企劃 docs/design/v18_隨身小物.md）。每隻島獸帶一樣，不會用掉；effect 見 src/core/battle.ts 和 src/scenes/Overworld.ts（蚊香）。price 是商店賣的價錢（不在商店賣的也寫，給謝禮、撿到的用不到）。",
+ "charms": [
+  {"id": "sachet", "name": "香包", "effect": "spare", "price": 0, "text": "打野生島獸時，最後一下會留牠 1 點體力，不會讓牠累得跑掉。想收服的時候帶。"},
+  {"id": "coil", "name": "蚊香", "effect": "coil", "price": 250, "text": "帶在隊伍第一隻身上，走草叢比較不會遇到野生島獸。"},
+  {"id": "thermos", "name": "保溫壺", "effect": "thermos", "price": 400, "text": "每場一次，體力掉到一半以下時自己喝一口，恢復三分之一。"},
+  {"id": "megaphone", "name": "大聲公", "effect": "megaphone", "price": 500, "text": "瞪你喔、伸懶腰這種改變能力的招，效果變兩倍。"},
+  {"id": "amulet", "name": "平安符", "effect": "amulet", "price": 0, "text": "每場一次，會倒下的那一下撐住，剩 1 點體力。"},
+  {"id": "chime", "name": "風鈴", "effect": "chime", "price": 300, "text": "每場第一回合一定先出手。"}
+ ]
+}
