@@ -265,6 +265,25 @@ html.prepaint #game canvas { opacity: 0; }
 .rotate p { margin: 4px 0; font-size: 15px; opacity: 0.8; }
 .rotate .big { font-size: 22px; opacity: 1; }
 
+/* 整頁被瀏覽器放大時的提示：JS 照看得到的範圍（visualViewport）放在上方正中間，再縮回正常大小（src/zoomGuard.ts） */
+.zoomed {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 70;
+  margin: 0;
+  padding: 6px 16px;
+  transform-origin: 0 0;
+  font-size: 16px;
+  white-space: nowrap;
+  color: var(--fg);
+  background: rgba(18, 26, 22, 0.92);
+  border: 2px solid var(--accent);
+  border-radius: 999px;
+  pointer-events: none;
+}
+.zoomed[hidden] { display: none; }
+
 /* 開始畫面（只有觸控裝置） */
 .start {
   position: fixed;

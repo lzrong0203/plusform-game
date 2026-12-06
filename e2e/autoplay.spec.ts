@@ -1400,6 +1400,77 @@ test.describe('手機橫放（844×390）', () => {
     await expect(page.locator('#bar')).toBeHidden();
   });
 
+  // 12/07 Steve 的 iPhone：商店裡方向鍵快按兩下，整頁「突然變大」（瀏覽器的點兩下放大），轉直再橫才復原（src/zoomGuard.ts）
+  test('不會被整頁放大：按鍵的 touchstart 取消預設動作、真的手指按也照樣能玩、兩指捏不放大', async ({ page }) => {
+    await page.goto('/?new=1&seed=11&nostart=1');
+    await waitScene(page, 'title');
+    expect(await page.evaluate(() => document.querySelector('meta[name="viewport"]')!.getAttribute('content'))).toMatch(/maximum-scale=1, user-scalable=no/);
+    await page.evaluate(() => {
+      const w = window as unknown as { __ts: [string, boolean][] };
+      w.__ts = [];
+      // 掛在 window：按鍵自己的處理跑完才記，看得到有沒有取消預設動作
+      window.addEventListener('touchstart', (e) => w.__ts.push([(e.target as Element).closest('#dpad, .a, .b, canvas')?.matches('canvas') ? 'canvas' : (e.target as Element).closest('#dpad') ? 'dpad' : (e.target as Element).closest('.a') ? 'A' : 'B', e.defaultPrevented]));
+    });
+    const center = async (sel: string, fy = 0.5) => { const b = (await page.locator(sel).boundingBox())!; return [b.x + b.width / 2, b.y + b.height * fy] as const; };
+    // 真的手指（touch 事件，不是只有 pointer）按 A：標題開始、翻完開場對話
+    const [ax, ay] = await center('.ab .a');
+    await page.touchscreen.tap(ax, ay);
+    await waitScene(page, 'overworld');
+    await waitIntro(page);
+    for (let i = 0; i < 24 && (await snap(page)).dialog; i++) { await page.touchscreen.tap(ax, ay); await page.waitForTimeout(150); }
+    await waitFree(page);
+    // 手指按住方向鍵下（真的 touch 事件）：走得動
+    const cdp = await page.context().newCDPSession(page);
+    const before = await snap(page);
+    const [dx, dy] = await center('#dpad', 0.88);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: dx, y: dy, id: 5 }] });
+    await page.waitForTimeout(520);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect.poll(async () => (await pf<{ moving: boolean }>(page, 'snapshot')).moving).toBe(false);
+    expect((await snap(page)).y, '方向鍵用手指按得動').toBeGreaterThan(before.y);
+    // 方向鍵快點兩下（商店裡往下移兩格的按法）
+    for (let i = 0; i < 2; i++) { await page.touchscreen.tap(dx, dy); await page.waitForTimeout(120); }
+    await page.touchscreen.tap(420, 90); // 畫布：Phaser 自己取消
+    const ts = await page.evaluate(() => (window as unknown as { __ts: [string, boolean][] }).__ts);
+    for (const k of ['A', 'dpad', 'canvas']) expect(ts.some(([t]) => t === k), `有點到 ${k}`).toBe(true);
+    expect(ts.filter(([, p]) => !p), '每一下的預設動作都取消了（不會被當成點兩下放大）').toEqual([]);
+    expect(await page.evaluate(() => visualViewport!.scale)).toBe(1);
+
+    // 兩指捏（瀏覽器的縮放手勢）：方向鍵上、A 上、地圖上都不放大
+    for (const [x, y] of [[dx, dy], [ax, ay], [420, 120]]) {
+      await cdp.send('Input.synthesizePinchGesture', { x, y, scaleFactor: 2, gestureSourceType: 'touch' });
+      await page.waitForTimeout(300);
+      expect(await page.evaluate(() => visualViewport!.scale), `在 ${Math.round(x)},${Math.round(y)} 捏`).toBe(1);
+    }
+
+  });
+
+  test('萬一還是被放大了：上方出現怎麼縮回來的提示，照正常大小、在看得到的範圍裡', async ({ page }) => {
+    // iPhone 的 Safari 不理 viewport 的「不准縮放」：讓這行改不動，才模擬得出放大
+    await page.addInitScript(() => {
+      const d = Object.getOwnPropertyDescriptor(HTMLMetaElement.prototype, 'content')!;
+      Object.defineProperty(HTMLMetaElement.prototype, 'content', { configurable: true, get: d.get, set(v: string) { if ((this as HTMLMetaElement).name !== 'viewport') d.set!.call(this, v); } });
+    });
+    await page.goto('/?new=1&seed=11&nostart=1');
+    await waitScene(page, 'title');
+    await expect(page.locator('#zoomed')).toBeHidden();
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Emulation.setPageScaleFactor', { pageScaleFactor: 1.6 });
+    await expect(page.locator('#zoomed')).toBeVisible();
+    const z = await page.evaluate(() => {
+      const r = document.getElementById('zoomed')!.getBoundingClientRect(), v = visualViewport!;
+      return { left: r.left - v.offsetLeft, right: v.offsetLeft + v.width - r.right, top: r.top - v.offsetTop, screenH: r.height * v.scale, scale: v.scale };
+    });
+    expect(z.scale).toBeCloseTo(1.6, 2);
+    expect(z.left, '提示在看得到的範圍裡（左）').toBeGreaterThan(0);
+    expect(z.right, '提示在看得到的範圍裡（右）').toBeGreaterThan(0);
+    expect(z.top).toBeGreaterThanOrEqual(0);
+    expect(z.screenH, '螢幕上看起來是正常大小（約 40 px 高）').toBeLessThan(48);
+    await page.screenshot({ path: test.info().outputPath('zoomed_hint.png') });
+    await cdp.send('Emulation.setPageScaleFactor', { pageScaleFactor: 1 });
+    await expect(page.locator('#zoomed')).toBeHidden();
+  });
+
   test('戰鬥：寬畫面的戰鬥能打、能逃', async ({ page }) => {
     await newGame(page, 12, '&nostart=1');
     await goTo(page, 12, 8);

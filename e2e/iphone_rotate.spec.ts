@@ -24,3 +24,25 @@ test('iPhone 來回轉向：每次轉完畫布都跟螢幕一樣大，直拿時�
   }
   expect(errors).toEqual([]);
 });
+
+// 12/07 Steve 的 iPhone：商店裡方向鍵快按兩下，整頁「突然變大」（Safari 的點兩下放大；CSS 的 touch-action 沒擋住）。
+// WebKit 上手指按方向鍵、A：touchstart 的預設動作要取消（src/zoomGuard.ts），viewport 不准縮放
+test('iPhone：手指按方向鍵、A 不會觸發瀏覽器的點兩下放大', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto('/?new=1&skiptitle=1&seed=3&nostart=1');
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __pf?: { scene: () => string } }).__pf?.scene()), { timeout: 45000 }).toBe('overworld');
+  expect(await page.evaluate(() => document.querySelector('meta[name="viewport"]')!.getAttribute('content'))).toMatch(/user-scalable=no/);
+  await page.evaluate(() => {
+    const w = window as unknown as { __ts: [string, boolean][] };
+    w.__ts = [];
+    window.addEventListener('touchstart', (e) => w.__ts.push([(e.target as Element).closest('#dpad') ? 'dpad' : (e.target as Element).closest('.a') ? 'A' : 'other', e.defaultPrevented]));
+  });
+  for (const sel of ['#dpad', '.ab .a']) {
+    const b = (await page.locator(sel).boundingBox())!;
+    for (let i = 0; i < 2; i++) { await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height * 0.85); await page.waitForTimeout(120); }
+  }
+  const ts = await page.evaluate(() => (window as unknown as { __ts: [string, boolean][] }).__ts);
+  expect(ts.filter(([t]) => t === 'dpad').length).toBe(2);
+  expect(ts.filter(([t]) => t === 'A').length).toBe(2);
+  expect(ts.filter(([t, p]) => t !== 'other' && !p)).toEqual([]);
+});
