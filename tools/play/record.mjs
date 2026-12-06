@@ -275,7 +275,20 @@ mark('柑仔店');
 await goTo(6, 6); await face('up'); await wait(300); await tap('confirm'); await read();
 await until(async () => (await snap())?.menu !== null);
 await wait(1200); await tap('confirm'); await read(); // 買一把小紙傘
+// v1.8 隨身小物：再買一個蚊香（第四項），到選單裡讓阿橘帶上
+await wait(600); for (let k = 0; k < 3; k++) { await tap('down'); await wait(250); }
+await wait(1200); await tap('confirm'); await read(); // 買蚊香
 await wait(600); await tap('cancel'); await read();
+
+mark('隨身小物：讓阿橘帶上蚊香');
+await until(async () => { const s = await snap(); return s && !s.dialog && s.menu === null && !s.busy; }, 8000);
+await tap('cancel'); await until(async () => (await snap())?.menu === 0); await wait(800);
+await tap('confirm'); await wait(800); // 隊伍
+await tap('confirm'); await wait(800); // 橘貓
+for (let k = 0; k < 4; k++) { await tap('down'); await wait(250); } // 帶小物
+await wait(600); await tap('confirm'); await wait(2000); // 小物清單，上面寫說明
+await tap('confirm'); await read(); // 帶上了蚊香
+for (let k = 0; k < 6 && (await snap())?.menu !== null; k++) { await tap('cancel'); await wait(300); }
 
 mark('草叢：遇到野生島獸、撐紙傘');
 await goTo(12, 8);

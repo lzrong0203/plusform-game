@@ -160,6 +160,8 @@ export function speedOf(st: BattleState, side: Side, d: GameData = data()): numb
   return effStat(st[side], 'spd', d);
 }
 
+/** 纏線讓快飄走的多留幾回合（這回合結束照樣減 1，所以 2 = 多一回合）；12/06 系統設計準則 BT3 */
+export const TANGLE_TURNS = 2;
 const charmReady = (st: BattleState, m: Mon, eff: CharmEffect) => !(st.charmUsed ?? []).includes(`${m.uid}:${eff}`);
 const useCharm = (st: BattleState, m: Mon, eff: CharmEffect) => { (st.charmUsed ??= []).push(`${m.uid}:${eff}`); };
 
@@ -255,6 +257,13 @@ function applyEffect(st: BattleState, user: Side, move: MoveDef, rng: Rng, ev: B
       const loud = move.power === 0 && charmOf(activeMon(st[user]), d) === 'megaphone';
       if (loud) ev.push({ t: 'msg', text: '拿起大聲公——' });
       changeStage(st, target, e.stat, loud ? e.delta * 2 : e.delta, ev, d);
+      // 纏線（12/06 系統設計準則 BT3）：快飄走的被纏住，每場一次多留一回合（+2：這回合結束照樣減 1，等於多一回合能撐傘）
+      const h = st.habit;
+      if (user === 'player' && target === 'enemy' && e.stat === 'spd' && e.delta < 0 && h?.id === 'drift' && !h.tangled) {
+        h.tangled = true;
+        h.turnsLeft = (h.turnsLeft ?? 0) + TANGLE_TURNS;
+        ev.push({ t: 'msg', text: `線纏住了${displayName(activeMon(st.enemy), d)}，一時飄不走了！` });
+      }
       break;
     }
     case 'status':

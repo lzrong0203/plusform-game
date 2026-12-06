@@ -62,10 +62,10 @@
    "name": "旺來仔",
    "type": "sun",
    "base": {
-    "hp": 50,
-    "atk": 50,
-    "def": 52,
-    "spd": 42
+    "hp": 46,
+    "atk": 60,
+    "def": 46,
+    "spd": 46
    },
    "catchRate": 190,
    "baseExp": 58,
@@ -75,10 +75,6 @@
     [
      1,
      "bump"
-    ],
-    [
-     1,
-     "curl"
     ],
     [
      5,
@@ -183,10 +179,10 @@
    "name": "土豆仔",
    "type": "plain",
    "base": {
-    "hp": 56,
-    "atk": 50,
-    "def": 58,
-    "spd": 36
+    "hp": 58,
+    "atk": 48,
+    "def": 60,
+    "spd": 34
    },
    "catchRate": 200,
    "baseExp": 55,
@@ -260,10 +256,10 @@
    "type": "rain",
    "habit": "sleepy",
    "base": {
-    "hp": 50,
-    "atk": 42,
-    "def": 52,
-    "spd": 40
+    "hp": 44,
+    "atk": 66,
+    "def": 38,
+    "spd": 52
    },
    "catchRate": 180,
    "baseExp": 64,
@@ -288,7 +284,7 @@
     ]
    ],
    "homeAt": "家在山上的茶園",
-   "dex": "茶園裡的一心二葉。很愛睏，霧越濃睡得越香。",
+   "dex": "茶園裡的一心二葉。很愛睏，霧越濃睡得越香；睡飽了打人很痛。",
    "art": {
     "front": "tea_bud_front",
     "back": "tea_bud_front"
@@ -300,9 +296,9 @@
    "type": "wind",
    "habit": "drift",
    "base": {
-    "hp": 44,
-    "atk": 52,
-    "def": 40,
+    "hp": 40,
+    "atk": 58,
+    "def": 36,
     "spd": 62
    },
    "catchRate": 200,
@@ -312,19 +308,15 @@
    "learnset": [
     [
      1,
-     "gust"
-    ],
-    [
-     1,
      "glare"
     ],
     [
-     11,
+     1,
      "petal_snow"
     ],
     [
-     13,
-     "tangle"
+     14,
+     "mountain_wind"
     ]
    ],
    "homeAt": "家在山路旁的老油桐",
@@ -420,10 +412,10 @@
    "type": "wind",
    "habit": "mimic",
    "base": {
-    "hp": 50,
-    "atk": 54,
-    "def": 46,
-    "spd": 56
+    "hp": 60,
+    "atk": 48,
+    "def": 58,
+    "spd": 40
    },
    "catchRate": 170,
    "baseExp": 68,
@@ -460,10 +452,10 @@
    "type": "rain",
    "habit": "tide",
    "base": {
-    "hp": 54,
-    "atk": 46,
-    "def": 48,
-    "spd": 46
+    "hp": 62,
+    "atk": 44,
+    "def": 58,
+    "spd": 30
    },
    "catchRate": 160,
    "baseExp": 66,

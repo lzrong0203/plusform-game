@@ -58,8 +58,9 @@ describe('能力值與經驗', () => {
   it('建立時體力全滿、招式照等級', () => {
     const m = createMon('wanglai', 9, makeRng(1));
     expect(m.hp).toBe(maxHp(m));
-    expect(m.moves.map((x) => x.id)).toEqual(['bump', 'curl', 'pine_headbutt', 'sour_squirt']);
-    expect(movesAtLevel('wanglai', 1).map((x) => x.id)).toEqual(['bump', 'curl']);
+    // 12/06 TM1：旺來仔改攻擊型，拿掉縮成一團
+    expect(m.moves.map((x) => x.id)).toEqual(['bump', 'pine_headbutt', 'sour_squirt']);
+    expect(movesAtLevel('wanglai', 1).map((x) => x.id)).toEqual(['bump']);
   });
   it('升級會加體力、學新招；招式滿了要玩家決定', () => {
     const m = createMon('wanglai', 4, makeRng(1));
@@ -72,10 +73,10 @@ describe('能力值與經驗', () => {
     gainExp(m, expForLevel(14) - m.exp);
     expect(m.level).toBe(14);
     expect(m.moves).toHaveLength(4);
-    // 12 級的大太陽（12/06 從 14 級往前移）：招式已經滿四個 → pending
-    const m2 = createMon('wanglai', 11, makeRng(2));
-    const r2 = gainExp(m2, expForLevel(12) - m2.exp);
-    expect(r2[0].pending).toEqual(['scorch']);
+    // 招式已經滿四個 → pending：阿橘 11 級的一陣風（旺來仔 12/06 拿掉縮成一團以後只有四招，學大太陽時還沒滿）
+    const m2 = createMon('orange_cat', 10, makeRng(2));
+    const r2 = gainExp(m2, expForLevel(11) - m2.exp);
+    expect(r2[0].pending).toEqual(['gust']);
   });
   it('一次升好幾級', () => {
     const m = createMon('orange_cat', 2, makeRng(1));

@@ -3,7 +3,7 @@
 // 做法：照原本的換行切，下一行會以標點開頭的話，把這一行最後一個字一起帶下去。
 // wrap 傳進來（遊戲裡是 Phaser 文字物件的 getWrappedText），單元測試可以用固定字數代替。
 
-const NO_START = '。，、；：！？」』）〉》…—～.,;:!?)';
+export const NO_START = '。，、；：！？」』）〉》…—～.,;:!?)';
 const NO_END = '「『（〈《(';
 
 export function kinsoku(s: string, wrap: (rest: string) => string[]): string {
