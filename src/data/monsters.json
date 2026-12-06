@@ -256,10 +256,10 @@
    "type": "rain",
    "habit": "sleepy",
    "base": {
-    "hp": 44,
-    "atk": 66,
-    "def": 38,
-    "spd": 52
+    "hp": 58,
+    "atk": 44,
+    "def": 56,
+    "spd": 42
    },
    "catchRate": 180,
    "baseExp": 64,
@@ -272,10 +272,6 @@
     ],
     [
      1,
-     "splash"
-    ],
-    [
-     10,
      "tea_mist"
     ],
     [
@@ -284,7 +280,7 @@
     ]
    ],
    "homeAt": "家在山上的茶園",
-   "dex": "茶園裡的一心二葉。很愛睏，霧越濃睡得越香；睡飽了打人很痛。",
+   "dex": "茶園裡的一心二葉。很愛睏，霧越濃睡得越香。",
    "art": {
     "front": "tea_bud_front",
     "back": "tea_bud_front"

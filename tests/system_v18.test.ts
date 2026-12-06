@@ -192,4 +192,18 @@ describe('每版必查（資料檢查）', () => {
     }
     expect(bad).toEqual([]);
   });
+
+  // v1.1.21 錄影抓到：茶米仔改得太脆，劇情那場（山泉流出來，11 級）被阿橘一下打倒跑掉。睡著撐傘沒中要能打一下再撐
+  it('劇情遇到的茶米仔（11 級）：阿橘 14–16 級最痛的一下也打不倒', () => {
+    const tea = createMon('tea_bud', 11, makeRng(2));
+    for (const lv of [14, 15, 16]) {
+      const cat = createMon('orange_cat', lv, makeRng(1));
+      for (const id of learnable('orange_cat')) {
+        const mv = d.moves.get(id)!;
+        if (!mv.power) continue;
+        const hit = calcDamage(cat, freshStages(), tea, freshStages(), mv, 1, false, d).damage * (mv.hits ? mv.hits[1] : 1);
+        expect(hit, `阿橘 Lv${lv} 的${mv.name}`).toBeLessThan(maxHp(tea, d));
+      }
+    }
+  });
 });
