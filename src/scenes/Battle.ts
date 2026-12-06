@@ -21,7 +21,7 @@ import { COMPACT, flatCamera, viewSize } from '../ui/view';
 import { areaImages, loadOnly } from '../ui/lazy';
 import { startRain, stopRain } from '../ui/rain';
 import { showEmote } from '../ui/emote';
-import { habitLabel, spinBlocks } from '../core/habit';
+import { habitLabel, spinBlocks, type HabitState } from '../core/habit';
 import { announce } from '../ui/announce';
 import { ambience } from '../ambience';
 
@@ -63,6 +63,8 @@ export class BattleScene extends Phaser.Scene {
   private shownBlocked = 0;
   /** 下一個打到的是蓄力大招（重的聲音） */
   private heavyNext = false;
+  /** 風颱仔那場：這回合播到哪的狀態（牌子照這個寫）；回到指令選單清掉 */
+  private spinShown: HabitState | null = null;
   /** 畫面上的擋風格（風颱仔那一場）：開場照狀態，之後只在播到 blocks 事件時改 */
   private blocksShown: { filled: number; of: number } | null = null;
   private phase: 'intro' | 'command' | 'learn' | 'anim' | 'done' = 'intro';
@@ -345,7 +347,7 @@ export class BattleScene extends Phaser.Scene {
     // 傘用完了就不提示（Codex review v1.1.14：最後一把傘沒收成，牌子還叫你去「道具」）
     const hasUmbrella = Object.entries(session.game.bag).some(([id, n]) => (n ?? 0) > 0 && d.items.get(id)?.kind === 'capture');
     if (!this.st.habit && this.st.firstCatch && hasUmbrella && m.hp * 2 <= maxHp(m, d)) return '牠累了：從「道具」撐傘讓牠躲進來';
-    return habitLabel(this.st.habit, m.status === 'soaked', (id) => d.moves.get(id)?.name ?? id);
+    return habitLabel(this.spinShown ?? this.st.habit, m.status === 'soaked', (id) => d.moves.get(id)?.name ?? id);
   }
 
   // ---------- 選單 ----------
@@ -406,6 +408,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private commandMenu() {
+    this.spinShown = null; // 回到指令：牌子照現在的狀態
     this.refreshHabit();
     if (needSwitch(this.st)) return this.partyMenu(true);
     this.phase = 'command';
@@ -557,6 +560,9 @@ export class BattleScene extends Phaser.Scene {
     this.phase = 'anim';
     let ev: BattleEvent[];
     try {
+      // 風颱仔的牌子照「播到哪」寫，不照這回合算完的結果（v1.1.15 盲測 Codex 圖 31：牌子寫慢慢轉、下面說越轉越快）
+      const h0 = this.st.habit;
+      this.spinShown = h0?.id === 'spin' ? { ...h0 } : null;
       ev = resolveTurn(this.st, a, session.rng, session.game.bag);
     } catch (e) {
       await this.dialog.show([String((e as Error).message)], MSG_AUTO);
@@ -858,6 +864,7 @@ export class BattleScene extends Phaser.Scene {
         case 'charge': {
           // 頭目蓄力：原地抖幾下，讓玩家注意到下一句預告
           sfx(this, 'charge');
+          if (this.spinShown && e.moveId === 'gust') { this.spinShown.gustNext = true; this.refreshHabit(); }
           if (this.spinTw) this.spinTw.timeScale = 2.6; // 越轉越快
           if (rm) break;
           const s = this.sprites[e.side];
@@ -870,12 +877,15 @@ export class BattleScene extends Phaser.Scene {
           this.stopTremble();
           break;
         case 'guard':
+          if (this.spinShown) { this.spinShown.guard = true; this.refreshHabit(); }
           await this.raiseShield();
           break;
         case 'gust':
+          if (this.spinShown) { this.spinShown.gustNext = false; this.spinShown.guard = false; this.refreshHabit(); }
           await this.playGust(e.blocked);
           break;
         case 'settle':
+          if (this.spinShown) { this.spinShown.calm = true; this.spinShown.gustNext = false; this.spinShown.guard = false; this.refreshHabit(); }
           await this.playSettle();
           break;
         case 'blocks': {
@@ -883,6 +893,7 @@ export class BattleScene extends Phaser.Scene {
           const was = this.blocksShown;
           this.blocksShown = { filled: e.filled, of: e.of };
           this.refreshBox('enemy');
+          if (this.spinShown && this.st.habit?.id === 'spin') { this.spinShown.tired = this.st.habit.tired; this.refreshHabit(); }
           if (!was || was.filled !== e.filled || was.of !== e.of) announce(`擋風 ${e.filled}／${e.of}`);
           break;
         }

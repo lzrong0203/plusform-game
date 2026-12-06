@@ -72,7 +72,8 @@ export function spinBlocks(h: HabitState | null): { filled: number; of: number }
 export function habitLabel(h: HabitState | null, soaked: boolean, moveName: (id: string) => string): string | null {
   if (!h) return null;
   switch (h.id) {
-    case 'sleepy': return h.asleep ? '睡著了：撐傘機會高一點' : null;
+    // 寫出從哪裡撐傘（v1.1.15 盲測 Codex 圖 18～19：有時機提示，卻沒指出要從哪個指令拿傘）
+    case 'sleepy': return h.asleep ? '睡著了：從「道具」撐傘，機會高一點' : null;
     case 'drift': return `還有 ${h.turnsLeft} 回合飄走`;
     case 'sunbath': return soaked ? '濕透了：不會補血' : '曬太陽補血：淋濕就不補';
     case 'sturdy': return h.wobble ? '晃了：這回合打得動' : '硬梆梆：傷害減半';
