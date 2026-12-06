@@ -7,8 +7,8 @@
 
 ## 現在在哪
 
-- 線上版：**v1.1.18**（main b5b6892，tag v1.1.18）：漁港高草叢的入口。手機檢查過，錄影 v1.1.18_漁港入口 寫進 recordings/index.md。
-- v1.1-dev 開發中的 **v1.7**（還沒上線），Steve 12/06 要的：
+- 線上版：**v1.1.19**（main a638fa6，tag v1.1.19）：v1.7 第一批（島獸之家、換招、阿橘的新招與動畫、UX 檢查修的四件事）。完整自動試玩 66 項全過、線上手機檢查過。錄影 v1.1.19_島獸之家與換招 進行中。
+- **v1.7** 第一批已在 v1.1.19 上線，Steve 12/06 要的：
   - 隊伍「隨時換＋收服時問」：暫停選單「隊伍」裡跟島獸之家換；隊伍滿了又收服時問誰去島獸之家。阿橘不去。
   - 招式「可以更多、可以換」，先讓橘貓有特色：貓貓拳左右連打 2–3 下、撲過去（先手）、伸懶腰、翻肚撒嬌、半夜暴衝，各有程式畫的動畫（src/ui/moveanim.ts）。學過的招不會忘，在隊伍裡換招。
   - 遊戲 UX 準則（Steve：「找一下有沒有類似 UIUX 的準則……遊戲上面的……變成我們的檢查」）：研究 docs/research/game_ux_guidelines_2026-12-06.md；檢查工具 tools/play/ux_audit.mjs＋ux_report.py（用法寫在 CLAUDE.md）。照檢查修了：切到背景先存檔、戰鬥訊息照字數停＋暫停選單可改「等我按」、屬性標籤底色壓暗、方向鍵與 A/B 加看不見的點擊範圍到 15 mm。
@@ -16,8 +16,8 @@
 
 ## 接下來
 
-1. v1.7 收尾：最後一次 UX 檢查看報告 → 完整自動試玩（先查 5189 有沒有舊的 preview；我開的 preview 是 PID 672）→ 出 v1.1.19：`src/version.ts`、devlog → 合併到 main → tag → push → 等 pages.yml → 確認線上版標題 → `node tools/play/live_smoke.mjs` → 錄影 → recordings/index.md。
-   - **合併、tag、push 用 `&&` 串在同一行，合併訊息寫成檔案**（`git merge --no-ff -F 檔案`；記憶 release-chain-commands）。
+1. 系統設計準則（Steve：「系統跟好不好玩很相關，拜託你了」）：背景助手在寫 docs/research/game_design_guidelines_2026-12-06.md（招式、隊伍、經濟、寶物、成長難度，加節奏、手感）。回來後我看過 → 拿資料健檢列問題 → 數值類直接修（已知：4 招附加效果一樣都是 30% 降命中；縮成一團＝擋浪）→ 新系統（寶物、更多道具、錢的新用途）列方案給 Steve 挑 → 挑幾條變每版必查。
+   - 上線流程照舊：完整自動試玩（先查 5189 的 preview；我開的是 PID 672）→ 版本號、devlog → 合併、tag、push 用 `&&` 串一行，合併訊息寫成檔案（`git merge --no-ff -F 檔案`）→ 等 pages.yml → 確認線上版 → live_smoke → 錄影 → recordings/index.md。
 2. 其他島獸的招式動畫（plan v1.7 第 4 項）。
 3. 盲測 v1.1.18 或 v1.1.19：提示詞要加準則檔附錄的問題，裡面寫一行「遊戲 UX 檢查」當記號（playtest.py 沒看到會提醒）。
 
