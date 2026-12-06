@@ -1,0 +1,56 @@
+{
+ "source": "gemini",
+ "file": "v18/props/gemini/prop_pouch_1.png",
+ "asset": "prop",
+ "style": "prop",
+ "body": "prop_pouch",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v18/props/gemini/prop_pouch_1.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2048,
+    2048
+   ],
+   "bg_dev": 7.5,
+   "fg_frac": 0.227,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 4,
+  "style_fit": 5,
+  "game_ready": 3,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "背景帶有水彩紙紋理而非純白(#FFFFFF)，需手動精細去背",
+   "視角偏向低角度俯視，與地圖的高角度大俯視角略有落差"
+  ],
+  "verdict": "maybe",
+  "one_line": "水彩質地與布包細節極佳且契合世界觀，但視角略偏平視且背景需手動去背。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 3,
+  "style_fit": 4,
+  "game_ready": 2,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "袋身直立，正面露出太多，缺少從高處看布袋躺在地上的扁塌感。",
+   "袋口翻邊張得很寬，看起來仍像敞口。",
+   "紅繩上有兩顆木珠，設定只要一顆。",
+   "白底帶有淡灰紙紋，去背時需要清理。",
+   "白色針點偏密，縮到三分之二格寬時容易糊成雜點。"
+  ],
+  "verdict": "maybe",
+  "one_line": "靛藍布配紅繩很醒目，但要畫出布袋落地後的扁塌姿態，才融得進俯視的竹林小徑。"
+ }
+}

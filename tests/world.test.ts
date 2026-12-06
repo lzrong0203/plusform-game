@@ -347,7 +347,7 @@ describe('v1.1 零用錢：把風吹走的東西還給鄰居', () => {
   const ITEMS = [
     ['hat', 'village_road', 'uncle', 150],
     ['sign', 'bamboo_path', 'shop_village', 200],
-    ['lantern', 'temple_square', 'keeper', 150],
+    ['lantern', 'temple_square', 'keeper', 0], // v1.8：廟公改送平安符（隨身小物），不給錢
     ['basket', 'mountain_tea', 'tea_granny', 150],
     ['float', 'sea_harbor', 'fisher', 200],
   ] as const;
@@ -382,12 +382,16 @@ describe('v1.1 零用錢：把風吹走的東西還給鄰居', () => {
       expect(g.flags[`lost_${k}_back`]).toBe(true);
       await runScript(`lost_${k}_owner`, host);
       expect(g.money, `${k}：只拿一次`).toBe(m0 + money);
+      if (k === 'lantern') expect(g.charms, '廟公送平安符，只送一次').toEqual(['amulet']);
     }
   });
-  it('整場的錢：開局＋阿明兩場＋五樣東西 = 1800；第二天柑仔店賣好紙傘', () => {
+  it('整場的錢：開局＋阿明兩場＋四樣東西 = 1650（v1.8 廟公改送平安符）；賣的小物合計 1450；第二天柑仔店賣好紙傘', () => {
     const g = newGame(MAPS[START_MAP], makeRng(1));
     const trainers = [...data().trainers.values()].reduce((a, t) => a + (t.money ?? 0), 0);
-    expect(g.money + trainers + ITEMS.reduce((a, [, , , m]) => a + m, 0)).toBe(1800);
+    expect(g.money + trainers + ITEMS.reduce((a, [, , , m]) => a + m, 0)).toBe(1650);
+    // 錢要有地方花（系統設計準則 EC1）：全部小物買下來 1450，剩的只夠買兩三把傘，要取捨
+    const sold = new Set(Object.values(data().scripts).flat().flatMap((st) => ('shop' in st ? st.shop : [])));
+    expect([...data().charms.values()].filter((c) => sold.has(c.id)).reduce((a, c) => a + c.price, 0)).toBe(1450);
     const shop2 = data().scripts.shop_day2.find((st) => 'shop' in st) as { shop: string[] };
     expect(shop2.shop).toContain('good_umbrella');
     const shop1 = data().scripts.shop_d1.find((st) => 'shop' in st) as { shop: string[] };

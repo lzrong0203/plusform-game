@@ -3,7 +3,7 @@
 import Phaser from 'phaser';
 import { music } from '../audio';
 import { data, powerText } from '../core/data';
-import { MAX_PARTY, STAYS_IN_PARTY, markSeen, rollEncounter, sendToStorage, swapWithStorage, takeFromStorage } from '../core/game';
+import { MAX_PARTY, STAYS_IN_PARTY, charmHolder, equipCharm, gainCharm, markSeen, rollEncounter, sendToStorage, swapWithStorage, takeFromStorage } from '../core/game';
 import { actionVerb, DIRS, encounterTable, exitAt, findPath, interactionAt, isEncounterTile, isWalkable, npcPlace, obstacleAt, occludersCovering, stepsApart, step, trainerSees, type Dir, type NpcDef, type Occluder, type Pickup, type Prop } from '../core/map';
 import { drawObstacle, playHelp, playRescued, type ObstacleView } from '../ui/fieldhelp';
 import { NightScene } from '../ui/night';
@@ -24,7 +24,7 @@ const SUMMIT_WIND: [number, number] = [11.5, 2.2];
 /** 山頂過場開始時主角走到這一列（樓梯最上面那段），跟小風近一點 */
 const SUMMIT_STAND_Y = 6;
 const MING_LEDGE: [number, number] = [12, 5];
-import { createMon, displayName, learnedMoves, maxHp, swapMove, type Mon } from '../core/monster';
+import { charmOf, createMon, displayName, learnedMoves, maxHp, swapMove, type Mon } from '../core/monster';
 import { runScript, type ScriptHost } from '../core/script';
 import { heldDir, reducedMotion, takePressed } from '../input';
 import { MAPS, saveGame, session } from '../session';
@@ -1085,7 +1085,7 @@ export class OverworldScene extends Phaser.Scene {
       if (trainerSees(m, n, n.def.sight ?? 3, x, y)) { void this.challenge(n, true); return; }
     }
     if (isEncounterTile(m, x, y) && m.encounters && session.encounters && encounterTable(m, session.game.flags, x, y).length &&
-        (session.forceEncounter || session.rng.chance(m.encounters.rate))) {
+        (session.forceEncounter || session.rng.chance(m.encounters.rate * (charmOf(session.game.party[0]) === 'coil' ? 0.5 : 1)))) {
       session.forceEncounter = false;
       this.startWild();
       return;
@@ -1561,18 +1561,46 @@ export class OverworldScene extends Phaser.Scene {
       const b = bottomBand(this);
       const j = await this.menus.ask([
         { label: '看介紹' }, { label: '換招', disabled: learnedMoves(m).length <= m.moves.length }, { label: '換到第一個', disabled: i === 0 },
-        { label: home ? '跟島獸之家換' : '送去島獸之家' }, { label: '返回' },
-      ], { x: b.right - 300, y: 40, w: 300, h: 360 });
+        { label: home ? '跟島獸之家換' : '送去島獸之家' }, { label: '帶小物', disabled: !g.charms.length }, { label: '返回' },
+      ], { x: b.right - 300, y: 40, w: 300, h: 420 });
       if (j === 0) {
         const extra = learnedMoves(m).filter((id) => !m.moves.some((x) => x.id === id));
         await this.dialog.show([`${displayName(m)}　Lv${m.level}　體力 ${m.hp}/${maxHp(m)}`, d.species.get(m.species)!.dex,
-          `帶著的招：${m.moves.map((s) => d.moves.get(s.id)!.name).join('、')}`,
+          `帶著的招：${m.moves.map((s) => d.moves.get(s.id)!.name).join('、')}${m.charm ? `　小物：${d.charms.get(m.charm)!.name}` : ''}`,
           ...(extra.length ? [`還會：${extra.map((id) => d.moves.get(id)!.name).join('、')}（選「換招」換上）`] : [])]);
       }
       if (j === 1) await this.moveScreen(m);
       if (j === 2) { g.party.splice(i, 1); g.party.unshift(m); last = 0; }
       if (j === 3) await this.sendHome(i);
+      if (j === 4) await this.charmScreen(m);
     }
+  }
+
+  /** 帶小物（v1.8）：從手上的小物挑一樣給這隻帶；別隻帶著的會換過來。上面寫小物的說明。 */
+  private async charmScreen(m: Mon) {
+    const g = session.game;
+    const d = data();
+    const b = bottomBand(this);
+    let note: NotePanel | null = null;
+    const describe = (id: string | undefined) => {
+      note?.destroy();
+      this.panels = this.panels.filter((x) => x !== note);
+      note = id ? new NotePanel(this, session.theme, 16, 16, Math.min(560, b.right - b.left - 32), [`${d.charms.get(id)!.name}：${d.charms.get(id)!.text}`]) : null;
+      if (note) this.panels.push(note);
+    };
+    const ids = [...g.charms];
+    const items = ids.map((id) => {
+      const h = charmHolder(g, id);
+      return { label: d.charms.get(id)!.name, sub: h ? (h === m ? '現在帶著' : `${displayName(h)}帶著，選了就換過來`) : '沒有人帶' };
+    });
+    if (m.charm) items.push({ label: '拿下來', sub: `${d.charms.get(m.charm)!.name}收回來` });
+    const k = await this.menus.ask(items, this.listRect(items.length), 1, Math.max(0, ids.indexOf(m.charm ?? '')), `${displayName(m)}要帶哪一樣？`, (i) => describe(ids[i]));
+    describe(undefined);
+    if (k === null) return;
+    if (k === ids.length) { const old = d.charms.get(m.charm!)!.name; equipCharm(g, m, null); await this.dialog.show([`把${old}收回來了。`]); return; }
+    if (m.charm === ids[k]) return;
+    equipCharm(g, m, ids[k]);
+    await this.dialog.show([`${displayName(m)}帶上了${d.charms.get(ids[k])!.name}。`]);
   }
 
   /** 換招：先選要換下哪一招，再從學過的招裡挑一招換上。上面寫招式說明。 */
@@ -1685,10 +1713,17 @@ export class OverworldScene extends Phaser.Scene {
     let last = 0;
     for (;;) {
       const ids = Object.keys(g.bag).filter((k) => g.bag[k] > 0 && d.items.has(k));
-      if (!ids.length) { await this.dialog.show(['背包是空的。']); return; }
-      const i = await this.menus.ask(ids.map((id) => ({ label: `${d.items.get(id)!.name}　×${g.bag[id]}`, sub: d.items.get(id)!.text })), this.listRect(ids.length), 1, Math.min(last, ids.length - 1));
+      if (!ids.length && !g.charms.length) { await this.dialog.show(['背包是空的。']); return; }
+      // 隨身小物（v1.8）排在道具後面：只看說明和誰帶著，在「隊伍」裡帶上
+      const charmRows = g.charms.map((id) => {
+        const c = d.charms.get(id)!, h = charmHolder(g, id);
+        return { label: `${c.name}（小物）`, sub: `${h ? `${displayName(h)}帶著。` : '沒有人帶。'}${c.text}` };
+      });
+      const rows = [...ids.map((id) => ({ label: `${d.items.get(id)!.name}　×${g.bag[id]}`, sub: d.items.get(id)!.text })), ...charmRows];
+      const i = await this.menus.ask(rows, this.listRect(rows.length), 1, Math.min(last, rows.length - 1));
       if (i === null) return;
       last = i;
+      if (i >= ids.length) { await this.dialog.show(['小物不會用掉。在選單的「隊伍」裡選一隻島獸，「帶小物」就能帶上。']); continue; }
       const it = d.items.get(ids[i])!;
       if (it.kind !== 'heal') { await this.dialog.show(['紙傘要在跟野生島獸打的時候撐開。']); continue; }
       const j = await this.menus.ask(g.party.map((m) => partyItem(m)), this.listRect(g.party.length));
@@ -1713,13 +1748,24 @@ export class OverworldScene extends Phaser.Scene {
     let last = 0;
     for (;;) {
       panel.set(`錢包：${g.money} 元`);
+      // 小物（v1.8）只有一個：買過就寫「已經有了」不能再買
       const list = items.map((id) => {
+        const c = d.charms.get(id);
+        if (c) return g.charms.includes(id) ? { label: `${c.name}（小物）`, sub: '已經有了', disabled: true } : { label: `${c.name}（小物）　${c.price} 元`, sub: c.text };
         const it = d.items.get(id)!;
         return { label: `${it.name}　${it.price} 元`, sub: `${it.text}（背包裡 ${g.bag[id] ?? 0} 個）` };
       });
       const i = await this.menus.ask([...list, { label: '不買了' }], this.listRect(list.length + 1), 1, last);
       if (i === null || i === items.length) break;
       last = i;
+      const c = d.charms.get(items[i]);
+      if (c) {
+        if (g.money < c.price) { await this.dialog.show(['錢不夠喔。']); continue; }
+        g.money -= c.price;
+        gainCharm(g, c.id);
+        await this.dialog.show([`買了${c.name}。`, '在選單的「隊伍」裡選一隻島獸，「帶小物」就能帶上。']);
+        continue;
+      }
       const it = d.items.get(items[i])!;
       if (g.money < it.price) { await this.dialog.show(['錢不夠喔。']); continue; }
       g.money -= it.price;

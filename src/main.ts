@@ -11,6 +11,7 @@ import { BattleScene } from './scenes/Battle';
 import { createMon, expForLevel, gainExp, restore } from './core/monster';
 import { scriptedRng, type Rng } from './core/rng';
 import { data } from './core/data';
+import { equipCharm, gainCharm } from './core/game';
 
 /** lucky() 之前的亂數（測試用） */
 let luckyBackup: Rng | null = null;
@@ -252,6 +253,8 @@ function exposeTestHooks(game: Phaser.Game) {
     setMoves: (ids: string[], i = 0) => { const m = session.game.party[i]; if (!m) return false; m.moves = ids.map((id) => ({ id, pp: data().moves.get(id)!.pp })); return true; },
     /** 島獸之家放一隻（測 v1.7 跟島獸之家換） */
     addStored: (species: string, level = 5) => { session.game.storage.push(createMon(species, level)); return session.game.storage.length; },
+    /** 拿到小物並讓隊伍第 i 隻帶上（測 v1.8 隨身小物） */
+    charm: (id: string, i = 0) => { gainCharm(session.game, id); const m = session.game.party[i]; if (m) equipCharm(session.game, m, id); },
     /** 背包放東西（測收服） */
     give: (id: string, n = 1) => { session.game.bag[id] = (session.game.bag[id] ?? 0) + n; },
     /** 運氣最好：亂數都給很小的數（一定打中、一定收服），測收服之後的流程用；false 換回原本的亂數 */

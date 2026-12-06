@@ -183,6 +183,13 @@
    "y": 13,
    "script": "lost_sign_get",
    "art": "prop_sign"
+  },
+  {
+   "id": "charm_sachet",
+   "x": 5,
+   "y": 12,
+   "script": "charm_sachet_get",
+   "art": "prop_pouch"
   }
  ],
  "occluders": [

@@ -1,0 +1,50 @@
+{
+ "source": "gemini",
+ "file": "v18/props/gemini/prop_pouch_2.png",
+ "asset": "prop",
+ "style": "prop",
+ "body": "prop_pouch",
+ "auto": [
+  {
+   "kind": "sprite",
+   "file": "/Users/stevelai/Projects/plusform-game-media/art/v18/props/gemini/prop_pouch_2.png",
+   "pass": true,
+   "reasons": [],
+   "size": [
+    2048,
+    2048
+   ],
+   "bg_dev": 0.7,
+   "fg_frac": 0.291,
+   "parts": 1
+  }
+ ],
+ "gemini": {
+  "matches_brief": 5,
+  "style_fit": 5,
+  "game_ready": 5,
+  "appeal": 5,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [],
+  "verdict": "keep",
+  "one_line": "完美重現藍染點狀刺線布袋與紅繩木珠細節，水彩質感與俯視透視完全契合地圖，可直接去背使用。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "matches_brief": 4,
+  "style_fit": 4,
+  "game_ready": 3,
+  "appeal": 4,
+  "originality_risk": "low",
+  "resembles": "",
+  "has_text_or_logo": false,
+  "defects": [
+   "布褶從束口一路垂向袋底，放上地圖會有正面懸掛感。",
+   "繩尾的細絲和白點針腳偏細，縮到三分之二格寬時難以分辨。"
+  ],
+  "verdict": "maybe",
+  "one_line": "褪色靛藍棉布配紅繩木珠，小袋一眼可辨，調整布褶走向會更像掉在竹林小徑上。"
+ }
+}

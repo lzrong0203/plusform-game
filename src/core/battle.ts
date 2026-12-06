@@ -1,6 +1,6 @@
 // 回合制戰鬥：純邏輯，不碰畫面。resolveTurn 吃玩家這回合的選擇，回傳一串事件（訊息、扣血、收服搖晃…），畫面照順序播。
-import { data, type GameData, type MoveDef, type StageKey, type StatusId } from './data';
-import { displayName, gainExp, maxHp, stats, type LevelUpResult, type Mon } from './monster';
+import { data, type CharmEffect, type GameData, type MoveDef, type StageKey, type StatusId } from './data';
+import { charmOf, displayName, gainExp, maxHp, stats, type LevelUpResult, type Mon } from './monster';
 import type { Rng } from './rng';
 import { GUST_FRACTION, habitCatchMul, initHabit, SPIN_BLOCKS, spinBlocks, TIDE_EVERY, type HabitState } from './habit';
 
@@ -40,6 +40,8 @@ export interface BattleState {
   /** 還沒收服過任何島獸（隊伍只有阿橘、島獸之家空著）：傘的效果加倍。
    *  v1.1.5 盲測 Gemini：第一隻旺來仔撐了四次傘才收到，教學那一場就拖了兩分多鐘 */
   firstCatch?: boolean;
+  /** 這場已經發揮過的小物（每場一次的：平安符、保溫壺），存 `uid:作用` */
+  charmUsed?: string[];
   result: null | 'win' | 'lose' | 'run' | 'caught';
 }
 
@@ -158,13 +160,25 @@ export function speedOf(st: BattleState, side: Side, d: GameData = data()): numb
   return effStat(st[side], 'spd', d);
 }
 
+const charmReady = (st: BattleState, m: Mon, eff: CharmEffect) => !(st.charmUsed ?? []).includes(`${m.uid}:${eff}`);
+const useCharm = (st: BattleState, m: Mon, eff: CharmEffect) => { (st.charmUsed ??= []).push(`${m.uid}:${eff}`); };
+
 function applyDamage(st: BattleState, side: Side, amount: number, ev: BattleEvent[], eff: number, crit: boolean, d: GameData) {
   const m = activeMon(st[side]);
   // 風颱仔不會被打倒：體力最少留 1，掉到一半以下就放心（會心一擊、曬傷也不會直接判贏：Codex 審查）
-  const floor = side === 'enemy' && st.habit?.id === 'spin' ? 1 : 0;
+  // 香包（v1.8）：我方上場的帶著，野生的最後一下留 1 點，留給玩家撐傘
+  const spare = side === 'enemy' && st.wild && charmOf(activeMon(st.player), d) === 'spare';
+  // 平安符（v1.8）：會倒下的那一下撐住剩 1，每場一次
+  const amulet = side === 'player' && m.hp > 1 && amount >= m.hp && charmOf(m, d) === 'amulet' && charmReady(st, m, 'amulet');
+  const floor = (side === 'enemy' && st.habit?.id === 'spin') || spare || amulet ? 1 : 0;
   const dealt = Math.max(0, Math.min(m.hp - floor, amount));
+  const saved = floor === 1 && amount >= m.hp && m.hp > 0;
   m.hp -= dealt;
   ev.push({ t: 'damage', side, amount: dealt, hp: m.hp, maxHp: maxHp(m, d), eff, crit });
+  if (saved && amulet) {
+    useCharm(st, m, 'amulet');
+    ev.push({ t: 'msg', text: `平安符亮了一下，${displayName(m, d)}撐住了！` });
+  } else if (saved && spare && st.habit?.id !== 'spin') ev.push({ t: 'msg', text: `${displayName(m, d)}累得坐下來，聞到香包的味道，沒有跑掉。` });
   const h = st.habit;
   if (side === 'enemy' && h?.id === 'sleepy' && h.asleep && dealt > 0 && m.hp > 0) {
     h.asleep = false;
@@ -225,7 +239,7 @@ function changeStage(st: BattleState, side: Side, stat: StageKey, delta: number,
     return;
   }
   ev.push({ t: 'stat', side, stat, delta });
-  ev.push({ t: 'msg', text: `${name}的${STAGE_NAME[stat]}${delta > 0 ? '上升' : '下降'}了！` });
+  ev.push({ t: 'msg', text: `${name}的${STAGE_NAME[stat]}${Math.abs(delta) >= 2 ? '大幅' : ''}${delta > 0 ? '上升' : '下降'}了！` });
 }
 
 function applyEffect(st: BattleState, user: Side, move: MoveDef, rng: Rng, ev: BattleEvent[], d: GameData) {
@@ -236,9 +250,13 @@ function applyEffect(st: BattleState, user: Side, move: MoveDef, rng: Rng, ev: B
   const tm = activeMon(st[target]);
   if (e.kind !== 'heal' && e.target === 'foe' && tm.hp <= 0) return;
   switch (e.kind) {
-    case 'stat':
-      changeStage(st, target, e.stat, e.delta, ev, d);
+    case 'stat': {
+      // 大聲公（v1.8）：改變能力的招（不攻擊的那種）效果兩倍
+      const loud = move.power === 0 && charmOf(activeMon(st[user]), d) === 'megaphone';
+      if (loud) ev.push({ t: 'msg', text: '拿起大聲公——' });
+      changeStage(st, target, e.stat, loud ? e.delta * 2 : e.delta, ev, d);
       break;
+    }
     case 'status':
       if (tm.status) {
         if (move.power === 0) ev.push({ t: 'msg', text: '但是沒有效果。' });
@@ -470,6 +488,15 @@ function endOfTurn(st: BattleState, ev: BattleEvent[], d: GameData) {
   for (const side of ['player', 'enemy'] as Side[]) {
     const m = activeMon(st[side]);
     st[side].protect = false;
+    // 保溫壺（v1.8）：每場一次，體力一半以下自己喝一口回 1/3
+    if (side === 'player' && m.hp > 0 && m.hp * 2 <= maxHp(m, d) && charmOf(m, d) === 'thermos' && charmReady(st, m, 'thermos')) {
+      useCharm(st, m, 'thermos');
+      const mx = maxHp(m, d);
+      const amt = Math.min(mx - m.hp, Math.ceil(mx / 3));
+      m.hp += amt;
+      ev.push({ t: 'heal', side, amount: amt, hp: m.hp, maxHp: mx });
+      ev.push({ t: 'msg', text: `${displayName(m, d)}從保溫壺喝了一口，恢復了 ${amt} 點體力。` });
+    }
     const rg = st[side].regen;
     if (rg && m.hp > 0 && m.hp < maxHp(m, d)) {
       const mx = maxHp(m, d);
@@ -663,7 +690,10 @@ export function resolveTurn(st: BattleState, action: Action, rng: Rng, bag: Reco
     };
     const pp = prioOf('player', action.kind === 'move' ? action.index : -1), ep = prioOf('enemy', enemyIdx);
     const ps = speedOf(st, 'player', d), es = speedOf(st, 'enemy', d);
-    const playerFirst = pp !== ep ? pp > ep : ps > es || (ps === es && rng.chance(0.5));
+    // 風鈴（v1.8）：每場第一回合一定先出手
+    const chime = st.turn === 1 && charmOf(activeMon(st.player), d) === 'chime';
+    if (chime) ev.push({ t: 'msg', text: `風鈴叮叮響，${displayName(activeMon(st.player), d)}搶先動了！` });
+    const playerFirst = chime || (pp !== ep ? pp > ep : ps > es || (ps === es && rng.chance(0.5)));
     order.push(...((playerFirst ? ['player', 'enemy'] : ['enemy', 'player']) as Side[]));
   } else order.push('enemy');
 

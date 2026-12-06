@@ -1,6 +1,6 @@
 // 腳本直譯器：照順序跑 scripts.json 的步驟。畫面相關的事（說話、開商店、開打）交給 host 做，這裡只管流程，方便測試。
 import { data, type GameData, type ScriptStep } from './data';
-import type { GameState } from './game';
+import { gainCharm, type GameState } from './game';
 import type { Dir } from './map';
 import { restore } from './monster';
 
@@ -41,6 +41,7 @@ export function check(cond: string, g: GameState): boolean {
     if (c.startsWith('has:')) { const sp = c.slice(4); return [...g.party, ...g.storage].some((m) => m.species === sp); }
     if (c.startsWith('party:')) { const sp = c.slice(6); return g.party.some((m) => m.species === sp); }
     if (c.startsWith('seen:')) return (g.seen ?? []).includes(c.slice(5));
+    if (c.startsWith('charm:')) return (g.charms ?? []).includes(c.slice(6));
     return !!g.flags[c];
   };
   return cond.split('|').some((alt) => alt.split('&').every(one));
@@ -66,7 +67,10 @@ export async function runScript(id: string, host: ScriptHost, d: GameData = data
       else if ('heal' in st) { for (const m of host.game.party) restore(m); host.healed?.(); }
       else if ('shop' in st) await host.shop(st.shop);
       else if ('battle' in st) { host.battle(st.battle, st.win); return 'battle'; }
-      else if ('give' in st) {
+      else if ('give' in st && d.charms.has(st.give)) {
+        // 隨身小物（v1.8）：只有一個，已經有了就不再給
+        if (gainCharm(host.game, st.give) && !st.quiet) await host.say([`得到了${d.charms.get(st.give)!.name}！（隨身小物：在選單的「隊伍」裡讓島獸帶上）`]);
+      } else if ('give' in st) {
         const n = st.n ?? 1;
         host.game.bag[st.give] = (host.game.bag[st.give] ?? 0) + n;
         if (!st.quiet) await host.say([`得到了${d.items.get(st.give)!.name} ×${n}！`]);

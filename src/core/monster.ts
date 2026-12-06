@@ -1,5 +1,5 @@
 // 一隻島獸（隊伍裡、野生的都是這個形狀）：能力值由種族基礎值和等級算出來，存檔只存會變的東西。
-import { data, type GameData, type StatKey, type StatusId } from './data';
+import { data, type CharmEffect, type GameData, type StatKey, type StatusId } from './data';
 import type { Rng } from './rng';
 
 export interface MoveSlot { id: string; pp: number }
@@ -14,6 +14,8 @@ export interface Mon {
   hp: number;
   moves: MoveSlot[];
   status: StatusId | null;
+  /** 帶著的隨身小物 id（v1.8；charms.json） */
+  charm?: string;
 }
 
 export const MAX_LEVEL = 50;
@@ -127,4 +129,9 @@ export function evolve(m: Mon, into: string, d: GameData = data()): void {
   const ratio = m.hp / maxHp(m, d);
   m.species = into;
   m.hp = Math.max(1, Math.round(maxHp(m, d) * ratio));
+}
+
+/** 這隻帶的小物是哪一種作用（v1.8；只有我方會帶） */
+export function charmOf(m: Mon | undefined, d: GameData = data()): CharmEffect | null {
+  return (m?.charm && d.charms.get(m.charm)?.effect) || null;
 }

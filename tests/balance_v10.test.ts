@@ -11,10 +11,12 @@ import { classicCat } from './classic_cat';
 const d = data();
 type Plan = 'block' | 'miss1' | 'hit';
 
-function fight(seed: number, party: [string, number][], plan: Plan, catMoves?: string[]) {
+function fight(seed: number, party: [string, number][], plan: Plan, catMoves?: string[], charm?: string) {
   const rng = makeRng(seed);
   const t = d.trainers.get('fengtai')!;
-  const st = startBattle(party.map(([s, l]) => withMoves(classicCat(createMon(s, l, rng)), catMoves)), t.party.map((p) => trainerMon(p, rng)), false, { name: t.name, guardian: true });
+  const mine = party.map(([s, l]) => withMoves(classicCat(createMon(s, l, rng)), catMoves));
+  if (charm) mine[0].charm = charm; // v1.8：打頭陣的帶小物
+  const st = startBattle(mine, t.party.map((p) => trainerMon(p, rng)), false, { name: t.name, guardian: true });
   const bag: Record<string, number> = { herb_tea: 3 };
   let missed = 0, turns = 0;
   while (!st.result && turns < 60) {
@@ -50,10 +52,10 @@ function withMoves(m: Mon, ids?: string[]) {
 }
 
 const N = 200;
-function stats(party: [string, number][], plan: Plan, catMoves?: string[]) {
+function stats(party: [string, number][], plan: Plan, catMoves?: string[], charm?: string) {
   let w = 0, t = 0, minBlocked = 99;
   for (let s = 1; s <= N; s++) {
-    const r = fight(s, party, plan, catMoves);
+    const r = fight(s, party, plan, catMoves, charm);
     if (r.win) { w++; minBlocked = Math.min(minBlocked, r.blocked); }
     t += r.turns;
   }
@@ -99,5 +101,24 @@ describe('最後一場：風颱仔的平衡', () => {
       expect(stats(NORMAL.橘貓打頭陣, plan, moves).rate, `${name} ${plan}`).toBeGreaterThanOrEqual(0.97);
       expect(stats([['orange_cat', 15]], plan, moves).rate, `只帶橘貓 ${name} ${plan}`).toBeGreaterThanOrEqual(0.85);
     }
+  });
+  // v1.8 隨身小物：打頭陣的帶哪一樣都一樣要擋過大風、不會短到兩三回合就結束；小物的幫助有上限。
+  // 企劃原本寫「勝率不能高過 99%」，但自然練到的隊伍沒帶小物就是 100%（最後一場本來就設計成幾乎一定過），
+  // 改成比沒帶的時候：只帶橘貓一隻，帶哪一樣勝率都最多多 5 個百分點（12/06 實測平安符 +4、保溫壺 +3）。
+  it('帶隨身小物：照樣要擋大風、回合數不會變太短；只帶橘貓的勝率最多多 5 個百分點', () => {
+    const rows: string[] = [], bad: string[] = [];
+    for (const charm of [undefined, ...d.charms.keys()]) {
+      for (const plan of ['block', 'miss1', 'hit'] as Plan[]) {
+        const n = stats(NORMAL.橘貓打頭陣, plan, undefined, charm), solo = stats([['orange_cat', 15]], plan, undefined, charm);
+        rows.push(`${charm ?? '沒帶'} ${plan}：隊伍 ${n.rate.toFixed(2)}／${n.turns.toFixed(1)} 回合，只帶橘貓 ${solo.rate.toFixed(2)}／${solo.turns.toFixed(1)} 回合`);
+        if (n.minBlocked < 1) bad.push(`${charm} ${plan}：沒擋過大風就贏了`);
+        if (n.turns < 3.8) bad.push(`${charm} ${plan}：平均不到 3.8 回合`);
+        if (n.rate < 0.97) bad.push(`${charm} ${plan}：隊伍勝率 ${n.rate}`);
+        const base = stats([['orange_cat', 15]], plan).rate;
+        if (solo.rate - base > 0.05 + 1e-9) bad.push(`只帶橘貓 ${charm} ${plan}：勝率 ${base} → ${solo.rate}`);
+      }
+    }
+    console.log(rows.join('\n'));
+    expect(bad).toEqual([]);
   });
 });

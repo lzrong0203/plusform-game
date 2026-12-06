@@ -18,7 +18,7 @@ type Snap = {
   /** 戰鬥左邊提示框的字（看不到就是 null） */
   prompt?: string | null;
 };
-type Game = { map: string; x: number; y: number; money: number; pending?: string; flags: Record<string, boolean>; bag: Record<string, number>; party: { species: string; hp: number; level: number }[]; lastHeal?: { map: string; x: number; y: number } };
+type Game = { map: string; x: number; y: number; money: number; pending?: string; flags: Record<string, boolean>; bag: Record<string, number>; charms?: string[]; caught?: string[]; party: { species: string; hp: number; level: number }[]; lastHeal?: { map: string; x: number; y: number } };
 
 const pf = <T = unknown>(page: Page, fn: string, ...args: unknown[]) =>
   page.evaluate(([f, a]) => { const h = (window as any).__pf; return h ? h[f as string](...(a as unknown[])) : null; }, [fn, args] as const) as Promise<T>;
@@ -1148,7 +1148,7 @@ test('暫停選單：戰鬥訊息改成等我按，開戰後訊息等玩家按',
 });
 
 // ---------- v1.7（12/06）Steve：「隊伍可以換嗎？不然收滿就不能收新人了？」「招數是可以更多，且可以換」 ----------
-type Full = { party: { species: string; moves: { id: string }[] }[]; storage: { species: string }[] };
+type Full = { party: { species: string; moves: { id: string }[]; charm?: string }[]; storage: { species: string }[] };
 const full = (page: Page) => pf<Full>(page, 'game');
 /** 等最上面的選單出現這一項 */
 async function menuHas(page: Page, label: string) {
@@ -1811,6 +1811,123 @@ test('零用錢：撿到阿伯的斗笠、還給阿伯拿 150 元，只拿一次
   await waitFree(page);
   g = await game(page);
   expect(g.money - money0, '只給一次').toBe(150);
+});
+
+// v1.8 隨身小物（docs/design/v18_隨身小物.md）
+test('隨身小物：柑仔店買蚊香，在隊伍裡帶上；買過的寫「已經有了」', async ({ page }) => {
+  await newGame(page, 4);
+  await pf(page, 'flag', 'introSeen');
+  await warp(page, 'village_road', 6, 6);
+  await walk(page, 'up'); // 面向店門
+  await tap(page, 'confirm');
+  await waitDialog(page, '頭家娘');
+  await clearDialog(page);
+  let items = await menuHas(page, '蚊香');
+  const ci = items.findIndex((m) => m.label.startsWith('蚊香'));
+  expect(items[ci].label).toBe('蚊香（小物）　250 元');
+  const money0 = (await game(page)).money;
+  await menuTo(page, ci);
+  await tap(page, 'confirm');
+  await waitDialog(page, '買了蚊香');
+  await clearDialog(page);
+  items = await menuHas(page, '蚊香');
+  expect(items[ci].sub, '小物只有一個').toBe('已經有了');
+  await tap(page, 'cancel'); // 不買了
+  await waitDialog(page, '路上小心');
+  await clearDialog(page);
+  await waitFree(page);
+  expect((await game(page)).money).toBe(money0 - 250);
+  // 選單 → 隊伍 → 橘貓 → 帶小物
+  await tap(page, 'cancel');
+  await expect.poll(async () => (await snap(page)).menu).toBe(0);
+  await tap(page, 'confirm');
+  await menuHas(page, '島獸之家');
+  await tap(page, 'confirm');
+  await menuHas(page, '帶小物');
+  await menuTo(page, 4);
+  await tap(page, 'confirm');
+  items = await menuHas(page, '蚊香');
+  expect(items[0].sub).toBe('沒有人帶');
+  await tap(page, 'confirm');
+  await waitDialog(page, '帶上了蚊香');
+  await clearDialog(page);
+  await closeMenus(page);
+  expect((await full(page)).party[0].charm).toBe('coil');
+});
+
+/** 戰鬥裡用背包的某樣道具（道具選單兩欄，照背包順序找第幾項） */
+async function useItem(page: Page, id: string) {
+  const bag = (await game(page)).bag;
+  const idx = Object.keys(bag).filter((k) => bag[k] > 0).indexOf(id);
+  await tap(page, 'right'); await tap(page, 'confirm'); await page.waitForTimeout(80);
+  for (let k = 0; k < 4; k++) { await tap(page, 'up'); await tap(page, 'left'); }
+  for (let k = 0; k < Math.floor(idx / 2); k++) await tap(page, 'down');
+  if (idx % 2) await tap(page, 'right');
+  await tap(page, 'confirm');
+}
+
+/** 出一招，記下這回合跳出來的每一句，直到回到選指令或戰鬥結束 */
+async function moveAndCollect(page: Page, stop: (t: string) => boolean) {
+  const seen: string[] = [];
+  await tap(page, 'confirm'); await page.waitForTimeout(80); await tap(page, 'confirm');
+  for (const end = Date.now() + 20000; Date.now() < end;) {
+    if ((await pf(page, 'scene')) !== 'battle') break;
+    const s = await snap(page);
+    if (s?.dialog && !seen.includes(s.dialog)) seen.push(s.dialog);
+    if (s?.dialog && stop(s.dialog)) break;
+    if (s?.phase === 'command' && !s.dialog && seen.length) break;
+    await page.waitForTimeout(100);
+  }
+  return seen;
+}
+
+test('隨身小物：竹林死路撿到香包；帶著打野生的，最後一下留 1 點，撐傘收服', async ({ page }) => {
+  await newGame(page, 5);
+  await pf(page, 'flag', 'introSeen');
+  await warp(page, 'bamboo_path', 5, 11);
+  await walk(page, 'down'); // (5,12) 地上的小布包
+  await waitDialog(page, '藍色的小布包');
+  await clearDialog(page);
+  await waitFree(page);
+  let g = await game(page);
+  expect(g.charms).toEqual(['sachet']);
+  expect(g.flags.charm_sachet, '撿完從地上拿走').toBe(true);
+  await pf(page, 'charm', 'sachet');
+  await pf(page, 'boost', 25);
+  await pf(page, 'give', 'paper_umbrella', 3);
+  await warp(page, 'bamboo_path', 5, 11);
+  await pf(page, 'forceEncounter', 'wanglai', 3);
+  await walk(page, 'up'); // (5,10) 草叢
+  await waitScene(page, 'battle');
+  expect(await battleTurn(page)).toBe('command');
+  const seen = await moveAndCollect(page, (t) => t.includes('香包'));
+  expect(seen.join('|'), '香包發揮作用要講出來').toContain('聞到香包的味道');
+  await expect.poll(async () => (await snap(page)).enemy?.hp).toBe(1);
+  expect(await battleTurn(page)).toBe('command');
+  await pf(page, 'lucky');
+  await useItem(page, 'paper_umbrella');
+  await waitScene(page, 'overworld');
+  await clearDialog(page);
+  await pf(page, 'lucky', false);
+  g = await game(page);
+  expect(g.caught).toContain('wanglai');
+});
+
+test('隨身小物：平安符在戰鬥裡撐住一次，講出來', async ({ page }) => {
+  await newGame(page, 6);
+  await pf(page, 'flag', 'introSeen');
+  await pf(page, 'charm', 'amulet');
+  await goTo(page, 12, 8);
+  await pf(page, 'forceEncounter', 'kite', 30);
+  await stepIntoGrass(page);
+  await waitScene(page, 'battle');
+  let seen: string[] = [];
+  for (let t = 0; t < 4 && !seen.some((s) => s.includes('平安符')); t++) {
+    if ((await battleTurn(page)) !== 'command') break;
+    seen = seen.concat(await moveAndCollect(page, (s) => s.includes('平安符')));
+  }
+  expect(seen.join('|')).toContain('平安符亮了一下，橘貓撐住了！');
+  expect((await snap(page)).player?.hp).toBe(1);
 });
 
 // v1.1 說話聲試做：?voice=1 開場依序念主角、阿嬤；?voice=taigi 颱風夜那句換成台語版；選單切換三種

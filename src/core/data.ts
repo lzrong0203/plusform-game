@@ -8,6 +8,7 @@ import itemsJson from '../data/items.json';
 import trainersJson from '../data/trainers.json';
 import scriptsJson from '../data/scripts.json';
 import pagesJson from '../data/pages.json';
+import charmsJson from '../data/charms.json';
 
 export type StatKey = 'hp' | 'atk' | 'def' | 'spd';
 export type StageKey = 'atk' | 'def' | 'spd' | 'acc';
@@ -122,6 +123,11 @@ export type ScriptStep =
   /** 馬上存檔（演完一大段、後面還有一串對話時：關掉網頁再回來不用重做，v1.0 Codex review） */
   | { save: true };
 
+/** 島獸的隨身小物（v1.8）：effect 是哪一種作用，程式照這個決定什麼時候發揮 */
+export const CHARM_EFFECTS = ['spare', 'coil', 'thermos', 'megaphone', 'amulet', 'chime'] as const;
+export type CharmEffect = (typeof CHARM_EFFECTS)[number];
+export interface CharmDef { id: string; name: string; effect: CharmEffect; price: number; text: string }
+
 export interface GameData {
   types: Map<string, TypeDef>;
   chart: Record<string, Record<string, number>>;
@@ -131,6 +137,7 @@ export interface GameData {
   trainers: Map<string, TrainerDef>;
   scripts: Record<string, ScriptStep[]>;
   pages: Map<string, PageDef>;
+  charms: Map<string, CharmDef>;
 }
 
 /** 撿回來的作業（src/data/pages.json） */
@@ -186,6 +193,10 @@ export function validate(d: GameData): string[] {
     if (s.catchRate > 0 && !s.home) errs.push(`怪獸 ${s.id} 收得到，要寫 home（家在哪、誰在等）`);
     if (s.habit && !(HABITS as readonly string[]).includes(s.habit)) errs.push(`怪獸 ${s.id} 的習性不存在：${s.habit}`);
   }
+  for (const c of d.charms.values()) {
+    if (!(CHARM_EFFECTS as readonly string[]).includes(c.effect)) errs.push(`小物 ${c.id} 的作用不認得：${c.effect}`);
+    if (d.items.has(c.id)) errs.push(`小物 ${c.id} 跟道具同名`);
+  }
   for (const t of d.trainers.values()) {
     if (!t.party.length) errs.push(`訓練師 ${t.id} 沒有島獸`);
     for (const p of t.party) {
@@ -199,8 +210,9 @@ export function validate(d: GameData): string[] {
     if (!Array.isArray(steps)) continue;
     for (const st of steps) {
       const ref = (k: string | undefined) => { if (k && !d.scripts[k]) errs.push(`腳本 ${id} 要接的腳本不存在：${k}`); };
-      if ('shop' in st) for (const it of st.shop) if (!d.items.has(it)) errs.push(`腳本 ${id} 商店賣的道具不存在：${it}`);
-      if ('give' in st && !d.items.has(st.give)) errs.push(`腳本 ${id} 要給的道具不存在：${st.give}`);
+      // 商店、給東西：道具或小物都可以（小物只有一個，給第二次不會變兩個）
+      if ('shop' in st) for (const it of st.shop) if (!d.items.has(it) && !d.charms.has(it)) errs.push(`腳本 ${id} 商店賣的道具不存在：${it}`);
+      if ('give' in st && !d.items.has(st.give) && !d.charms.has(st.give)) errs.push(`腳本 ${id} 要給的道具不存在：${st.give}`);
       if ('battle' in st) { if (!d.trainers.has(st.battle)) errs.push(`腳本 ${id} 的訓練師不存在：${st.battle}`); ref(st.win); }
       if ('if' in st) { ref(st.then); ref(st.else); }
       if ('next' in st) ref(st.next);
@@ -236,6 +248,7 @@ export function loadData(): GameData {
     trainers: byId(trainersJson.trainers as TrainerDef[], '訓練師'),
     scripts: Object.fromEntries(Object.entries(scriptsJson.scripts).filter(([k]) => !k.startsWith('_'))) as Record<string, ScriptStep[]>,
     pages: byId(pagesJson.pages as PageDef[], '作業'),
+    charms: byId(charmsJson.charms as CharmDef[], '小物'),
   };
   const errs = validate(d);
   if (errs.length) throw new Error('遊戲資料有錯：\n' + errs.join('\n'));
