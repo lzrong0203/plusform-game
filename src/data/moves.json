@@ -90,11 +90,11 @@
    "effect": {
     "kind": "stat",
     "target": "foe",
-    "stat": "acc",
+    "stat": "atk",
     "delta": -1,
     "chance": 30
    },
-   "text": "噴出酸甜的汁，可能讓對方睜不開眼。"
+   "text": "噴出酸甜的汁，可能酸得對方攻擊下降。"
   },
   {
    "id": "scorch",
@@ -166,11 +166,12 @@
    "accuracy": 100,
    "pp": 10,
    "effect": {
-    "kind": "heal",
+    "kind": "regen",
     "target": "self",
-    "fraction": 0.35
+    "fraction": 0.125
    },
-   "text": "喝一口自己的汁，恢復一些體力。"
+   "text": "喝一大口自己的汁，之後每回合結束都恢復一點體力。",
+   "anim": "groom"
   },
   {
    "id": "tangle",
@@ -252,13 +253,11 @@
    "accuracy": 100,
    "pp": 25,
    "effect": {
-    "kind": "stat",
-    "target": "foe",
-    "stat": "acc",
-    "delta": -1,
-    "chance": 30
+    "kind": "heal",
+    "target": "self",
+    "fraction": 0.15
    },
-   "text": "茶園飄來一陣霧，可能讓對方看不清楚。"
+   "text": "茶園飄來一陣帶茶香的霧，打過去，自己也恢復一點體力。"
   },
   {
    "id": "petal_snow",
@@ -279,11 +278,11 @@
    "effect": {
     "kind": "stat",
     "target": "foe",
-    "stat": "acc",
+    "stat": "spd",
     "delta": -1,
     "chance": 30
    },
-   "text": "拍一拍身上的白糖霜，可能讓對方睜不開眼。"
+   "text": "拍一拍身上的白糖霜，可能黏得對方速度下降。"
   },
   {
    "id": "wave_block",
@@ -293,12 +292,12 @@
    "accuracy": 100,
    "pp": 15,
    "effect": {
-    "kind": "stat",
-    "target": "self",
-    "stat": "def",
-    "delta": 1
+    "kind": "protect",
+    "target": "self"
    },
-   "text": "四隻腳站穩，防禦上升。"
+   "text": "四隻腳站穩，擋下這一回合的攻擊；連著用容易站不穩。",
+   "priority": 2,
+   "anim": "curl"
   },
   {
    "id": "sand_whip",
@@ -329,7 +328,7 @@
    "id": "pounce",
    "name": "撲過去",
    "type": "plain",
-   "power": 40,
+   "power": 30,
    "accuracy": 100,
    "pp": 20,
    "priority": 1,

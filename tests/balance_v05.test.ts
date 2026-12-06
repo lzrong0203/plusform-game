@@ -3,7 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import { data } from '../src/core/data';
 import { activeMon, calcDamage, forcedSwitch, resolveTurn, startBattle } from '../src/core/battle';
-import { createMon, maxHp } from '../src/core/monster';
+import { createMon, maxHp, trainerMon } from '../src/core/monster';
+import { classicCat } from './classic_cat';
 import { makeRng } from '../src/core/rng';
 
 const d = data();
@@ -24,8 +25,9 @@ function bestHit(me: ReturnType<typeof createMon>, foe: ReturnType<typeof create
 function fight(seed: number, party: [string, number][], trainer = 'ming2', teas = 3, switchSmart = false) {
   const rng = makeRng(seed);
   const t = d.trainers.get(trainer)!;
-  const mine = party.map(([sp, lv]) => createMon(sp, lv, rng));
-  const foes = t.party.map((p) => createMon(p.species, p.level, rng));
+  // 橘貓照 v1.7 以前的四招（tests/classic_cat.ts）：12/06 新招往前移以後，預設的四招變成三招不攻擊，不像真的玩家會帶的
+  const mine = party.map(([sp, lv]) => classicCat(createMon(sp, lv, rng)));
+  const foes = t.party.map((p) => trainerMon(p, rng));
   const st = startBattle(mine, foes, false, { name: t.name, guardian: t.guardian });
   const bag: Record<string, number> = { herb_tea: teas };
   let lastFoe: ReturnType<typeof createMon> | undefined;

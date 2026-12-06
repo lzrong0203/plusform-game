@@ -50,7 +50,7 @@ import { ambience } from '../ambience';
 import { startRain } from '../ui/rain';
 import { rustle } from '../ui/rustle';
 import { voice } from '../voice';
-import { goal, missingPages, toReturn } from '../core/goal';
+import { collection, goal, missingPages, toReturn } from '../core/goal';
 
 const STEP_MS = 170;
 /** 地圖邊外面幾格只用最外圈那一格補（手機鏡頭最多多捲出約 2.2 格） */
@@ -1492,8 +1492,9 @@ export class OverworldScene extends Phaser.Scene {
     this.dropResumeNote?.();
     this.busy = true;
     const g = session.game;
-    const info = () => `${session.map.name}　${g.money} 元`;
-    const panel = new InfoPanel(this, session.theme, { x: 16, y: 16, w: 300, h: 56 }).set(info());
+    // 收服了幾種也寫在這裡（系統設計準則 TM4，12/06）：打開選單就看得到還差幾種
+    const info = () => { const c = collection(g); return `${session.map.name}　${g.money} 元　島獸 ${c.caught}/${c.total}`; };
+    const panel = new InfoPanel(this, session.theme, { x: 16, y: 16, w: 420, h: 56 }).set(info());
     this.panels.push(panel);
     // 放下手機回來，一打開選單就知道上次在做什麼（v1.0 盲測 Codex）；要還的東西也列在這裡
     const lines = [goal(g, session.map.id), missingPages(g), toReturn(g)].filter((l): l is string => !!l);
@@ -1694,11 +1695,13 @@ export class OverworldScene extends Phaser.Scene {
       if (j === null) continue;
       const m = g.party[j];
       if (m.hp <= 0) { await this.dialog.show([`${displayName(m)}累倒了，回阿嬤家休息才會好。`]); continue; }
-      if (m.hp >= maxHp(m)) { await this.dialog.show([`${displayName(m)}的體力是滿的。`]); continue; }
+      const cures = !!it.cure && !!m.status;
+      if (m.hp >= maxHp(m) && !cures) { await this.dialog.show([`${displayName(m)}的體力是滿的。`]); continue; }
       const before = m.hp;
       m.hp = Math.min(maxHp(m), m.hp + it.amount);
+      if (cures) m.status = null;
       g.bag[it.id] -= 1;
-      await this.dialog.show([`${displayName(m)}喝了${it.name}，恢復了 ${m.hp - before} 點體力。`]);
+      await this.dialog.show([`${displayName(m)}喝了${it.name}，${m.hp > before ? `恢復了 ${m.hp - before} 點體力` : '體力本來就是滿的'}${cures ? '，身體也舒服多了' : ''}。`]);
     }
   }
 

@@ -895,7 +895,7 @@ test('招式選單：每一招下面寫打牠很有效／不太有效', async ({
 // 招式滿四個又要學新招：選單只列舊的四招，看不到新招多強（12/06 補上）
 test('招式滿了要學新招：寫出新招的屬性和威力，選一招換下就帶上（v1.7：換下的招不會忘）', async ({ page }) => {
   await newGame(page, 11);
-  await pf(page, 'nearLevel', 12); // 橘貓 12 級學「一陣風」，這時已經帶了四招（6 級自己學會撲過去）
+  await pf(page, 'nearLevel', 11); // 橘貓 11 級學「一陣風」（12/06 從 12 級往前），這時已經帶了四招（6 級自己學會撲過去）
   await goTo(page, 12, 8);
   await pf(page, 'forceEncounter', 'peanut', 3);
   await stepIntoGrass(page);

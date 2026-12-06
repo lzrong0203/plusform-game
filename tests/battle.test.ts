@@ -72,9 +72,9 @@ describe('能力值與經驗', () => {
     gainExp(m, expForLevel(14) - m.exp);
     expect(m.level).toBe(14);
     expect(m.moves).toHaveLength(4);
-    // 14 級的大太陽：招式已經滿四個 → pending
-    const m2 = createMon('wanglai', 13, makeRng(2));
-    const r2 = gainExp(m2, expForLevel(14) - m2.exp);
+    // 12 級的大太陽（12/06 從 14 級往前移）：招式已經滿四個 → pending
+    const m2 = createMon('wanglai', 11, makeRng(2));
+    const r2 = gainExp(m2, expForLevel(12) - m2.exp);
     expect(r2[0].pending).toEqual(['scorch']);
   });
   it('一次升好幾級', () => {

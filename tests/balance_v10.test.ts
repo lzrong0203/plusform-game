@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { data } from '../src/core/data';
 import { activeMon, avgHits, calcDamage, forcedSwitch, resolveTurn, startBattle, type Action } from '../src/core/battle';
-import { createMon, maxHp, type Mon } from '../src/core/monster';
+import { createMon, maxHp, trainerMon, type Mon } from '../src/core/monster';
 import { makeRng } from '../src/core/rng';
 import { classicCat } from './classic_cat';
 
@@ -14,7 +14,7 @@ type Plan = 'block' | 'miss1' | 'hit';
 function fight(seed: number, party: [string, number][], plan: Plan, catMoves?: string[]) {
   const rng = makeRng(seed);
   const t = d.trainers.get('fengtai')!;
-  const st = startBattle(party.map(([s, l]) => withMoves(classicCat(createMon(s, l, rng)), catMoves)), t.party.map((p) => createMon(p.species, p.level, rng)), false, { name: t.name, guardian: true });
+  const st = startBattle(party.map(([s, l]) => withMoves(classicCat(createMon(s, l, rng)), catMoves)), t.party.map((p) => trainerMon(p, rng)), false, { name: t.name, guardian: true });
   const bag: Record<string, number> = { herb_tea: 3 };
   let missed = 0, turns = 0;
   while (!st.result && turns < 60) {

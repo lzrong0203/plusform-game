@@ -62,6 +62,13 @@ export function createMon(species: string, level: number, rng?: Rng, d: GameData
   return m;
 }
 
+/** 訓練師的島獸：照等級建立；有指定招式就換成指定的（trainers.json 的 moves） */
+export function trainerMon(p: { species: string; level: number; moves?: string[] }, rng?: Rng, d: GameData = data()): Mon {
+  const m = createMon(p.species, p.level, rng, d);
+  if (p.moves) m.moves = p.moves.map((id) => ({ id, pp: d.moves.get(id)!.pp }));
+  return m;
+}
+
 /** 全部回滿：體力、招式次數、狀態（在休息的地方用） */
 export function restore(m: Mon, d: GameData = data()): void {
   m.hp = maxHp(m, d);
