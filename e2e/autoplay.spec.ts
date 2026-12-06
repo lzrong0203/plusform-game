@@ -285,8 +285,13 @@ test('村子：標題、開場、阿嬤補血、柑仔店、草叢收服、存�
   expect((await game(page)).party).toHaveLength(2);
   // 「繼續」進來：左上角顯示「接下來」（v1.1.13 盲測 Codex：放下手機回來想不起要去哪），打開選單就收掉
   expect(after.resumeNote, '繼續進來顯示接下來').toBeTruthy();
-  await tap(page, 'cancel');
-  await expect.poll(async () => (await snap(page)).resumeNote, { timeout: 5000 }).toBeNull();
+  // 剛進地圖有一小段不收按鍵（防誤觸），機器忙的時候會拉長：選單沒開就再按一次（12/06 完整試玩：按鍵被吃掉，提示等到 5 秒自己收）
+  await expect.poll(async () => {
+    const s = await snap(page);
+    if (s.resumeNote && s.menu === null) await tap(page, 'cancel');
+    return s.resumeNote;
+  }, { timeout: 10000, intervals: [400] }).toBeNull();
+  expect((await snap(page)).menu, '是打開選單收掉的').not.toBeNull();
   // 再繼續一次、提示還在的時候換地圖：新地圖不帶舊的「接下來」（Codex review v1.1.14）
   await page.goto('/?seed=1');
   await waitScene(page, 'title');
@@ -294,8 +299,9 @@ test('村子：標題、開場、阿嬤補血、柑仔店、草叢收服、存�
   await tap(page, 'confirm');
   await waitScene(page, 'overworld');
   expect((await snap(page)).resumeNote).toBeTruthy();
-  await pf(page, 'warp', 'bamboo_path', 2, 5);
-  await expect.poll(async () => (await snap(page)).map).toBe('bamboo_path');
+  // 用 warp()：等到新場景真的開好（主角站到新座標）才讀。存檔的 map 在傳送那一刻就改了，
+  // 機器忙時新地圖的圖還在載、create() 還沒跑，讀到的是舊場景的提示（12/06 單項重跑第二次就是這樣）
+  await warp(page, 'bamboo_path', 2, 5);
   expect((await snap(page)).resumeNote, '換地圖後不留舊提示').toBeNull();
 });
 
