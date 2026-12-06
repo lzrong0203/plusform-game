@@ -736,8 +736,8 @@ test('燈塔裡：小風帶路、阿明追上來、陣風往回推、陽台上�
     if (so?.waiting) { pulls.push(so.pulls); await tap(page, 'confirm'); return 'pulling'; }
     if ((await pf(page, 'scene')) === 'credits') return 'end';
     if (s?.dialog?.includes('有空帶牠回來田裡看看')) reunion = true;
-    if (s?.dialog?.includes('你沒有畫過') && !morning.length) morning.push((s as unknown as { morning: { fallen: boolean } }).morning.fallen ? 'paper' : 'opened');
-    { const mo = (s as unknown as { morning?: { fallen: boolean; pageAt: { x: number; y: number } | null; cat: [number, number] } }).morning;
+    if (s?.dialog?.includes('你沒有畫過') && !morning.length) morning.push((s as unknown as { morning: { fallen: boolean } }).morning?.fallen ? 'paper' : 'opened');
+    { const mo = (s as unknown as { morning?: { fallen: boolean; pageAt: { x: number; y: number } | null; cat: [number, number] } } | null)?.morning;
       // 紙落地到攤開只有一下子（fallen 只亮一兩格），看落點：落下以後一直記著
       if (mo?.pageAt && !landed.length) landed.push({ page: [mo.pageAt.x, mo.pageAt.y], cat: mo.cat }); }
     if (s?.dialog) await tap(page, 'confirm');
@@ -784,6 +784,29 @@ test('燈塔裡：小風帶路、阿明追上來、陣風往回推、陽台上�
   await waitScene(page, 'credits');
   expect(((await snap(page)) as unknown as Cred).from).toBe('title');
   expect(errors).toEqual([]);
+});
+
+// v1.1.15 盲測 Codex 圖 31：牌子寫「慢慢轉：先撐傘等大風」，下面同時寫「越轉越快……下一回合會捲起大風！」。牌子要跟著播到的那一句換
+test('最後一場：預告大風那一句出來時，牌子已經換成「大風要來了」', async ({ page }) => {
+  await newGame(page, 11);
+  for (const f of ['beat_ming', 'beat_lion', 'day2', 'sea_door', 'tower_ming']) await pf(page, 'flag', f, true);
+  await warp(page, 'lighthouse', 10, 2);
+  await pf(page, 'boost', 17);
+  await pf(page, 'fight', 'fengtai');
+  await waitScene(page, 'battle');
+  expect(await battleTurn(page)).toBe('command');
+  expect((await snap(page)).habit).toContain('慢慢轉');
+  await tap(page, 'confirm'); await expect.poll(async () => (await snap(page)).menuItems?.length ?? 0).toBeGreaterThan(0);
+  await tap(page, 'confirm'); // 第一招（不撐傘）：回合結束預告大風
+  await expect.poll(async () => {
+    const s = await snap(page);
+    if (s?.dialog?.includes('下一回合會捲起大風')) return s.habit ?? '';
+    if (s?.dialog) await tap(page, 'confirm');
+    return 'wait';
+  }, { timeout: 30000, intervals: [150] }).toContain('大風要來了');
+  // 回到指令：還是同一句
+  expect(await battleTurn(page)).toBe('command');
+  expect((await snap(page)).habit).toContain('大風要來了');
 });
 
 // v1.0 設計第 6 節：最後一場打輸，不回休息的地方，回到陽台門口，阿明「再一次！」

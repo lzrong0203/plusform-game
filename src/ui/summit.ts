@@ -80,12 +80,13 @@ export class SummitScene {
     return r;
   }
 
-  /** 鏡頭移到山頂那團小風（at：格子座標），小風冒出來在轉 */
-  async look(at: [number, number]) {
+  /** 鏡頭移到山頂那團小風（at：格子座標），小風冒出來在轉。
+   *  frameY：給了就把鏡頭中心放在這個高度（主角和小風都要在下方對話框上面，v1.1.15 盲測 Codex 圖 22） */
+  async look(at: [number, number], frameY?: number) {
     const s = this.scene, T = this.T, cam = s.cameras.main;
     const x = at[0] * T, y = at[1] * T;
     cam.stopFollow();
-    cam.pan(x, y + cam.worldView.height * 0.15, reducedMotion() ? 1 : 800, 'Sine.easeInOut');
+    cam.pan(x, frameY ?? y + cam.worldView.height * 0.15, reducedMotion() ? 1 : 800, 'Sine.easeInOut');
     const c = s.add.container(x, y).setDepth(y + T);
     const g = s.add.graphics();
     drawSwirl(g, 2, 1.7, { color: 0xdfe9f5 });

@@ -21,6 +21,8 @@ const NIGHT_WIND: [number, number] = [20.4, 4.4];
 const BANYAN_TOP: [number, number] = [13.5, 1.1];
 // 山頂：小風出現的地方、阿明演完站回去的小平台（跟 mountain_tea.json 阿明的 moved 一樣）
 const SUMMIT_WIND: [number, number] = [11.5, 2.2];
+/** 山頂過場開始時主角走到這一列（樓梯最上面那段），跟小風近一點 */
+const SUMMIT_STAND_Y = 6;
 const MING_LEDGE: [number, number] = [12, 5];
 import { createMon, displayName, maxHp } from '../core/monster';
 import { runScript, type ScriptHost } from '../core/script';
@@ -902,6 +904,33 @@ export class OverworldScene extends Phaser.Scene {
     return false;
   }
 
+  /** 過場裡主角自己往前走幾格（不觸發遇敵、腳本）；阿橘跟在後面 */
+  private async heroWalk(dir: Dir, n: number) {
+    const m = session.map;
+    for (let k = 0; k < n; k++) {
+      const r = step(m, this.hero.tx, this.hero.ty, dir, (x, y) => this.occupied(x, y));
+      if (!r.moved) break;
+      const prevX = this.hero.tx, prevY = this.hero.ty;
+      const done = new Promise<void>((res) => this.walk(this.hero, r.x, r.y, dir, res));
+      if (this.cat.tx !== prevX || this.cat.ty !== prevY) {
+        const cdir: Dir = prevX > this.cat.tx ? 'right' : prevX < this.cat.tx ? 'left' : prevY > this.cat.ty ? 'down' : 'up';
+        this.walk(this.cat, prevX, prevY, cdir);
+      }
+      await done;
+      const g = session.game;
+      g.x = r.x; g.y = r.y; g.facing = dir;
+    }
+    this.applyFacing(this.hero);
+  }
+
+  /** 鏡頭中心要放多高，top～bottom（世界座標）才會都在下方對話框上面；放不下就先顧上緣 */
+  private frameAboveBox(top: number, bottom: number) {
+    const cam = this.cameras.main, H = cam.worldView.height, vs = viewSize(this), o = uiOffset(this);
+    const room = ((o.y + BAND.y - 8) / vs.height) * H;
+    const camTop = bottom - top <= room ? (top + bottom) / 2 - room / 2 : top;
+    return camTop + H / 2;
+  }
+
   private tryStep(dir: Dir) {
     const m = session.map;
     const r = step(m, this.hero.tx, this.hero.ty, dir, (x, y) => this.occupied(x, y));
@@ -1262,7 +1291,13 @@ export class OverworldScene extends Phaser.Scene {
     else if (id === 'phone') await this.nightShow?.phone(NIGHT_DOOR, this.card?.shown ? () => this.card?.pointAt(0.065, 0.33) : null);
     else {
       const ming = this.npcs.find((n) => n.def.id === 'ming');
-      if (id === 'summit_look') { this.summitShow = new SummitScene(this, T); await this.summitShow.look(SUMMIT_WIND); }
+      if (id === 'summit_look') {
+        // 主角先往山頂走近一點，鏡頭拍得到主角、阿明和小風（v1.1.15 盲測 Codex 圖 22：小風哭的那一刻主角被下方的框整個蓋住）
+        if (this.hero.tx === Math.floor(SUMMIT_WIND[0])) await this.heroWalk('up', this.hero.ty - SUMMIT_STAND_Y);
+        this.summitShow = new SummitScene(this, T);
+        const windTop = SUMMIT_WIND[1] * T - T * 0.8, heroBottom = this.hero.sprite.y;
+        await this.summitShow.look(SUMMIT_WIND, this.frameAboveBox(windTop, heroBottom));
+      }
       else if (id === 'wind_drift' && ming) await this.summitShow?.drift(ming.sprite);
       else if (id === 'ming_catch' && ming) await this.summitShow?.catch(ming.sprite);
       else if (id === 'ming_release') await this.summitShow?.release();
