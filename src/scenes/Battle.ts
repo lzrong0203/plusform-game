@@ -26,6 +26,7 @@ import { habitLabel, spinBlocks, type HabitState } from '../core/habit';
 import { announce } from '../ui/announce';
 import { playHit, playMove, type AnimCtx } from '../ui/moveanim';
 import { ambience } from '../ambience';
+import { NO_START } from '../core/kinsoku';
 
 const MSG_AUTO = 1100;
 
@@ -376,7 +377,7 @@ export class BattleScene extends Phaser.Scene {
       let cur = '';
       for (const part of parts) {
         const next = cur ? cur + sep + part : part;
-        if (cur && measure(next) > maxW && !/^[，。、！？」）]/.test(part)) { out.push(cur); cur = part; } else cur = next;
+        if (cur && measure(next) > maxW && !NO_START.includes(part[0])) { out.push(cur); cur = part; } else cur = next; // 標點規則跟對話框共用（core/kinsoku.ts；12/06 纏線說明的「；」掉到行首）
       }
       if (cur) out.push(cur);
     });

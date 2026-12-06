@@ -82,8 +82,9 @@ describe('阿橘的招式', () => {
     expect(first(0)).toBe('player');
   });
 
-  it('伸懶腰攻擊上升、翻肚撒嬌讓對方防禦下降、半夜暴衝衝完速度下降', () => {
-    for (const [id, side, stat, delta] of [['stretch', 'player', 'atk', 1], ['belly_up', 'enemy', 'def', -1], ['zoomies', 'player', 'spd', -1]] as const) {
+  // 12/06 系統設計準則 BT3：伸懶腰、翻肚撒嬌改成大幅（±2），一回合換兩倍，短的戰鬥也來得及回本（tests/bt3_status.test.ts）
+  it('伸懶腰攻擊大幅上升、翻肚撒嬌讓對方防禦大幅下降、半夜暴衝衝完速度下降', () => {
+    for (const [id, side, stat, delta] of [['stretch', 'player', 'atk', 2], ['belly_up', 'enemy', 'def', -2], ['zoomies', 'player', 'spd', -1]] as const) {
       const cat = createMon('orange_cat', 16, makeRng(1));
       cat.moves = [{ id, pp: 10 }];
       const st = startBattle([cat], [createMon('wanglai', 16, makeRng(2))], true);

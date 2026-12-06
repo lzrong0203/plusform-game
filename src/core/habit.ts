@@ -11,6 +11,8 @@ export interface HabitState {
   asleep?: boolean;
   /** drift：還有幾回合飄走 */
   turnsLeft?: number;
+  /** drift：被線纏住過了（讓對方速度下降的招，每場一次多留一回合；系統設計準則 BT3） */
+  tangled?: boolean;
   /** sturdy：這回合被浪推得晃了，打得動 */
   wobble?: boolean;
   /** mimic：下一回合要學的招（上一回合玩家用的攻擊招）；null 就是學不會 */

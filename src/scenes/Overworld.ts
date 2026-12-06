@@ -1762,6 +1762,7 @@ export class OverworldScene extends Phaser.Scene {
       if (c) {
         if (g.money < c.price) { await this.dialog.show(['錢不夠喔。']); continue; }
         g.money -= c.price;
+        panel.set(`錢包：${g.money} 元`); // 講「買了」的時候錢包已經是買完的數字
         gainCharm(g, c.id);
         await this.dialog.show([`買了${c.name}。`, '在選單的「隊伍」裡選一隻島獸，「帶小物」就能帶上。']);
         continue;
@@ -1769,6 +1770,7 @@ export class OverworldScene extends Phaser.Scene {
       const it = d.items.get(items[i])!;
       if (g.money < it.price) { await this.dialog.show(['錢不夠喔。']); continue; }
       g.money -= it.price;
+      panel.set(`錢包：${g.money} 元`);
       g.bag[it.id] = (g.bag[it.id] ?? 0) + 1;
       await this.dialog.show([`買了${it.name}。`]);
     }
