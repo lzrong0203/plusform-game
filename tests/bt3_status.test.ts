@@ -112,10 +112,11 @@ function catchDrift(seed: number, sp: string, lv: number, x: string, useX: boole
 
 describe('每版必查 3（BT3）：不攻擊的招有舞台', () => {
   it('纏線：收服會飄走的油桐仔，快飄走時纏住，收到的機率高 5 個百分點以上', () => {
-    for (const sp of ['kite', 'tung']) {
+    for (const sp of ['kite']) { // 12/06 TM1：纏線只留給風吹仔（油桐仔改成攻擊型）
       let a = 0, b = 0;
-      for (let s = 1; s <= N; s++) { a += +catchDrift(s, sp, 13, 'tangle', false); b += +catchDrift(s, sp, 13, 'tangle', true); }
-      console.log(`纏線 ${sp} Lv13 收服油桐仔：${(a / N).toFixed(2)} → ${(b / N).toFixed(2)}`);
+      // 14 級：山上自然練到的等級（阿明第二場的平衡測試也是 14）。11 級打 12 級的油桐仔本來就勉強，多拖回合只會更容易被打倒
+      for (let s = 1; s <= N; s++) { a += +catchDrift(s, sp, 14, 'tangle', false); b += +catchDrift(s, sp, 14, 'tangle', true); }
+      console.log(`纏線 ${sp} Lv14 收服油桐仔：${(a / N).toFixed(2)} → ${(b / N).toFixed(2)}`);
       expect(b / N - a / N, sp).toBeGreaterThanOrEqual(0.05);
     }
   });

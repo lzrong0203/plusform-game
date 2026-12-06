@@ -171,4 +171,25 @@ describe('每版必查（資料檢查）', () => {
       for (const [t, ids] of byType) expect(ids.length, `${sp} 的${t}屬性：${ids.join('、')}`).toBeLessThanOrEqual(2);
     }
   });
+
+  // 每版必查 2 後半（TM1，12/06 Steve 選「只調能力和招式」）：同屬性的兩隻要有不同的定位
+  it('必查 2（TM1）：同屬性的兩隻，能力比例差 10% 以上，或招式效果重疊一半以下', () => {
+    const ratio = (sp: string) => { const b = d.species.get(sp)!.base; const t = b.hp + b.atk + b.def + b.spd; return [b.hp / t, b.atk / t, b.def / t, b.spd / t]; };
+    const sigOf = (id: string) => {
+      const m = d.moves.get(id)!, e = m.effect as { kind: string; target: string; stat?: string; status?: string; delta?: number } | undefined;
+      if (!e) return [m.power > 0 ? '攻擊' : '?', m.hits ? '連打' : m.priority ? '先手' : '一般'].join('|');
+      return [m.power > 0 ? '攻擊' : '不攻擊', e.kind, e.target, e.stat ?? e.status ?? '', Math.sign(e.delta ?? 0)].join('|');
+    };
+    const sigs = (sp: string) => new Set(learnable(sp).map(sigOf));
+    const bad: string[] = [];
+    for (const a of catchable) for (const b of catchable) {
+      if (a >= b || d.species.get(a)!.type !== d.species.get(b)!.type) continue;
+      const ra = ratio(a), rb = ratio(b);
+      const diff = ra.reduce((s, v, i) => s + Math.abs(v - rb[i]), 0) / 2;
+      const sa = sigs(a), sb = sigs(b);
+      const overlap = [...sa].filter((x) => sb.has(x)).length / Math.min(sa.size, sb.size);
+      if (diff < 0.1 && overlap > 0.5) bad.push(`${a}／${b}：能力比例差 ${diff.toFixed(3)}、效果重疊 ${overlap.toFixed(2)}`);
+    }
+    expect(bad).toEqual([]);
+  });
 });
