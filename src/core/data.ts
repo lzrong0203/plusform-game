@@ -37,6 +37,8 @@ export interface SpeciesDef {
   scared?: string;
   /** 第一次收服時說的一句：家在哪、誰在等牠（故事 A：最後要送牠們回家） */
   home?: string;
+  /** 片尾「颱風過後，每一隻都有家可以回」：家在哪裡（v1.1.15 盲測 Codex：答不出自己幫了哪幾隻、牠們後來在哪裡） */
+  homeAt?: string;
   learnset: [number, string][];
   evolve?: { level: number; into: string };
   /** 習性（v0.5）：當對方時的戰鬥小規則，見 src/core/habit.ts */
