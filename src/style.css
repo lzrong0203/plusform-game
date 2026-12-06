@@ -257,6 +257,11 @@ html.prepaint #game canvas { opacity: 0; }
     background: var(--bg);
   }
 }
+/* 拿直的時候遊戲被「轉成橫的」蓋住，看不到：畫布照橫的 3:2 排，不要被撐成細長的直條。
+   12/06 Steve 的 iPhone 直拿一打開就「重複發生問題」：畫布 1920×3300 以上，WebKit 量到顯示記憶體 2.2 GB（橫拿 1.2 GB）。 */
+@media (orientation: portrait) {
+  html.touch.immersive #game { bottom: auto; height: calc(100vw / 1.5); }
+}
 .rotate p { margin: 4px 0; font-size: 15px; opacity: 0.8; }
 .rotate .big { font-size: 22px; opacity: 1; }
 

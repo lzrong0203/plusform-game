@@ -30,8 +30,13 @@ p.on('pageerror', (e) => errors.push(e.message));
 p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 const t0 = Date.now();
 const log = [];
+// REC_MEM=1：每一段記一次記憶體（圖、配樂快取、JS heap），查 iPhone 玩到一半當掉（12/06 Steve 手機「無法開啟這個網頁」）
+const MEM = process.env.REC_MEM === '1';
+const memLog = [];
 const mark = (what) => {
   log.push({ t: +((Date.now() - t0) / 1000).toFixed(1), what }); console.log(log.at(-1).t, what);
+  if (MEM) p.evaluate(() => ({ tex: window.__pf?.textureMB?.(), tracks: window.__pf?.tracks?.(), heap: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : null, canvases: document.querySelectorAll('canvas').length }))
+    .then((m) => { memLog.push({ t: log.at(-1).t, what, ...m }); console.log('MEM', what.slice(0, 20), JSON.stringify(m)); }).catch(() => {});
   // 試錄一小段：到這裡就收，後面的步驟全部停住（pf、wait 不再回來）
   if (STOP && !stopping && what.includes(STOP)) { stopping = true; finish().then(() => process.exit(0)); }
 };
@@ -549,6 +554,6 @@ async function finish() {
   await ctx.close();
   await browser.close();
   fs.renameSync(await video.path(), path.join(out, 'raw.webm'));
-  fs.writeFileSync(path.join(out, 'log.json'), JSON.stringify({ url, query: EXTRA, size: [+W, +H], errors, log, bgm, audioLog, audio, shots }, null, 1));
+  fs.writeFileSync(path.join(out, 'log.json'), JSON.stringify({ url, query: EXTRA, size: [+W, +H], errors, log, bgm, audioLog, audio, shots, ...(MEM ? { memLog } : {}) }, null, 1));
   console.log('RECORD_OK', path.join(out, 'raw.webm'), 'errors', errors.length, 'audio', audio.length, STOP && stopping ? `（試錄到「${STOP}」）` : '');
 }

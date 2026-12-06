@@ -1468,6 +1468,17 @@ test.describe('手機拿直的（390×844）', () => {
     await waitScene(page, 'title');
     await expect(page.locator('#rotate')).toBeVisible();
     await expect(page.locator('#rotate')).toContainText('轉成橫的');
+    // 12/06 iPhone 直拿就當掉：直拿時畫布照橫的排（不被撐成直條，省顯示記憶體）；轉成橫的以後撐滿整個螢幕，遊戲照常
+    const canvas = () => page.evaluate(() => { const c = document.querySelector('#game canvas') as HTMLCanvasElement; return { w: c.width, h: c.height, cw: c.clientWidth, ch: c.clientHeight }; });
+    const tall = await canvas();
+    expect(tall.h, `直拿時畫布 ${tall.w}×${tall.h}`).toBeLessThanOrEqual(tall.w);
+    await page.setViewportSize({ width: 844, height: 390 });
+    await expect.poll(async () => (await canvas()).cw, { timeout: 5000 }).toBe(844);
+    const wide = await canvas();
+    expect(wide.ch).toBe(390);
+    expect(wide.w / wide.h).toBeCloseTo(844 / 390, 1);
+    await expect(page.locator('#rotate')).toBeHidden();
+    expect(await page.evaluate(() => (window as unknown as { __pf: { scene: () => string } }).__pf.scene())).toBe('title');
   });
 });
 

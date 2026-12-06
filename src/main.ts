@@ -53,7 +53,14 @@ async function boot() {
     backgroundColor: '#1f2d26',
     // EXPAND：960×640 這塊一定看得到，畫面比較寬（手機橫放）就往兩邊多畫，不留黑邊
     scale: { mode: Phaser.Scale.EXPAND, autoCenter: Phaser.Scale.CENTER_BOTH },
-    render: { antialias: true, roundPixels: false },
+    // antialiasGL：WebGL 本身的反鋸齒（只影響畫出來的形狀邊緣，圖片照樣平滑縮放）。高解析度畫布（手機、RES 2）上
+    // 鋸齒小到看不出來，卻要多一份 4 倍大的緩衝區（WebKit 量到約 110 MB），關掉；一般電腦螢幕（RES 1）照舊開著。
+    render: { antialias: true, antialiasGL: RES < 2, roundPixels: false },
+    // 12/06 Steve 的 iPhone 還是「無法開啟這個網頁」：Phaser 預設替內建特效（模糊、發光…）先開好一大堆備用畫布，
+    // 32×32 一路開到畫面高度（1280），每種尺寸三份，再加深度緩衝，WebKit 量到顯示記憶體約 1.1 GB，
+    // 還沒按開始就超過 iPhone 給一個分頁的量。遊戲沒用到這些特效，兩種都關掉（tools/play/gl_census.mjs 量的）。
+    disablePreFX: true,
+    disablePostFX: true,
     scene: [BootScene, TitleScene, OverworldScene, BattleScene, CreditsScene],
   });
   // 畫布可以拿到焦點（鍵盤操作時看得到外框）
