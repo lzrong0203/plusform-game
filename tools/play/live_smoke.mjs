@@ -18,7 +18,9 @@ const footprint = (pid) => { try { const m = execSync(`footprint ${pid} 2>/dev/n
 const webkitProcs = () => execSync('ps -axo pid=,command=').toString().split('\n').filter((l) => /ms-playwright\/webkit/.test(l) && /WebKit\.(GPU|WebContent)/.test(l)).map((l) => { const [pid, ...c] = l.trim().split(/\s+/); return { pid: +pid, kind: /GPU/.test(c.join(' ')) ? 'gpu' : 'web' }; });
 let failed = false;
 
-for (const [name, engine, dev] of [['iphone', webkit, devices['iPhone 13 landscape']], ['android', chromium, devices['Pixel 7 landscape']]]) {
+// iphone-直拿：12/06 Steve 直拿著打開就當掉（直拿時畫布被撐成直條，記憶體比橫拿多一倍）；只開到標題、量記憶體
+for (const [name, engine, dev] of [['iphone', webkit, devices['iPhone 13 landscape']], ['iphone-直拿', webkit, devices['iPhone 13']], ['android', chromium, devices['Pixel 7 landscape']]]) {
+  const portrait = name.endsWith('直拿');
   const b = await engine.launch();
   const ctx = await b.newContext({ ...dev });
   const p = await ctx.newPage();
@@ -30,7 +32,7 @@ for (const [name, engine, dev] of [['iphone', webkit, devices['iPhone 13 landsca
   const until = async (fn, ms) => { const end = Date.now() + ms; while (Date.now() < end) { if (await fn()) return true; await p.waitForTimeout(200); } return false; };
   const problems = [];
   const peak = { gpu: 0, web: 0 };
-  const sampler = name === 'iphone' ? setInterval(() => { for (const { pid, kind } of webkitProcs()) peak[kind] = Math.max(peak[kind], footprint(pid)); }, 500) : null;
+  const sampler = engine === webkit ? setInterval(() => { for (const { pid, kind } of webkitProcs()) peak[kind] = Math.max(peak[kind], footprint(pid)); }, 500) : null;
   const t0 = Date.now();
   await p.goto(url, { waitUntil: 'load' }).catch((e) => problems.push('打不開 ' + e));
   // 手機上先有「開始玩」（切全螢幕）；有就點，沒有就算了
@@ -38,12 +40,15 @@ for (const [name, engine, dev] of [['iphone', webkit, devices['iPhone 13 landsca
   if (!(await until(async () => (await pf('scene')) === 'title', 45000))) problems.push('45 秒內沒出現標題');
   const tTitle = ((Date.now() - t0) / 1000).toFixed(1);
   if (out) await p.screenshot({ path: `${out}/smoke_${name}_title.png` });
-  // 標題按 A（點畫面上的 A 鍵，跟玩家一樣）
-  // 點不到就算失敗（按鍵被藏住、被蓋住），再用測試掛鉤按下去，後面的檢查照樣跑
-  await p.locator('.ab .a').tap({ timeout: 5000 }).catch(async () => { problems.push('標題畫面點不到 A 鍵'); await pf('tap', 'confirm'); });
-  if (!(await until(async () => (await pf('scene')) === 'overworld', 30000))) problems.push('按 A 以後 30 秒沒進村子');
-  if (!(await until(async () => !!(await pf('snapshot'))?.dialog, 60000))) problems.push('60 秒沒出現開場對話');
-  await p.waitForTimeout(3000); // 多停一下，看分頁會不會自己重開
+  if (portrait) await p.waitForTimeout(4000); // 直拿：停在「轉成橫的」看分頁會不會自己重開，不往下玩
+  if (!portrait) {
+    // 標題按 A（點畫面上的 A 鍵，跟玩家一樣）
+    // 點不到就算失敗（按鍵被藏住、被蓋住），再用測試掛鉤按下去，後面的檢查照樣跑
+    await p.locator('.ab .a').tap({ timeout: 5000 }).catch(async () => { problems.push('標題畫面點不到 A 鍵'); await pf('tap', 'confirm'); });
+    if (!(await until(async () => (await pf('scene')) === 'overworld', 30000))) problems.push('按 A 以後 30 秒沒進村子');
+    if (!(await until(async () => !!(await pf('snapshot'))?.dialog, 60000))) problems.push('60 秒沒出現開場對話');
+    await p.waitForTimeout(3000); // 多停一下，看分頁會不會自己重開
+  }
   const mb = (await pf('textureMB'))?.mb;
   if (out) await p.screenshot({ path: `${out}/smoke_${name}_village.png` });
   if (sampler) {

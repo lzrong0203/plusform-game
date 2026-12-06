@@ -3,7 +3,7 @@ import { webkit, chromium, devices } from 'playwright';
 const url = process.argv[2] ?? 'http://localhost:5189/';
 const engine = process.argv[3] === 'chromium' ? chromium : webkit;
 const b = await engine.launch();
-const ctx = await b.newContext({ ...devices[engine === webkit ? 'iPhone 13 landscape' : 'Pixel 7 landscape'] });
+const ctx = await b.newContext({ ...devices[process.env.DEV ?? (engine === webkit ? 'iPhone 13 landscape' : 'Pixel 7 landscape')] });
 await ctx.addInitScript(() => {
   const C = (window.__gl = { tex: new Map(), rb: 0, buf: 0, ctxs: [], uploads: 0, big: [] });
   const og = HTMLCanvasElement.prototype.getContext;
