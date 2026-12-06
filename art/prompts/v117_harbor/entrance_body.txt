@@ -1,0 +1,6 @@
+Edit the attached image. It is a small part of a top-down RPG map seen from a high three-quarter angle: a patch of bright yellow-green tall grass between two rows of dark casuarina trees, and below the grass a long, raised grey concrete seawall slab. Right now the tall grass stops in a hard straight line at the top edge of the grey slab, so the grass looks fenced in and nobody can tell it is possible to walk into it.
+
+Make it obvious that you can step from the grey slab up into the tall grass. Only in the middle part, between the two rows of trees (roughly the middle third of the image width), and only around the line where the grass meets the slab:
+- let several clumps of slightly brighter, yellower grass stems lean out and spill over the top edge of the slab, a little onto the slab;
+- make the top edge of the slab there look old and broken: a short, low, crumbled gap in the raised edge, with a little bare trodden earth and a few small concrete chips, as if children often climb in here. The gap is about as wide as the grass patch.
+Do not change the trees on the left, the trees on the right, the trees at the bottom, the rest of the slab, or the sandy ground on the left.

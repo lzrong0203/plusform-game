@@ -58,6 +58,20 @@ def source_of(art_key: str):
     return base, im.size
 
 
+PATCHES = ROOT / 'art/picks/map_patches.json'
+
+
+def apply_patches(key: str, out: Image.Image) -> Image.Image:
+    """調完色再貼上局部重畫的修補圖（去背 PNG，放在 plusform-game-media/art）。
+    v1.1.17 漁港高草叢入口：tools/harbor_entrance.py build 產生、寫進 art/picks/map_patches.json。"""
+    if not PATCHES.exists(): return out
+    for p in json.loads(PATCHES.read_text()).get(key, []):
+        patch = Image.open(MEDIA / p['file']).convert('RGBA')
+        out = out.convert('RGBA'); out.alpha_composite(patch, (p['x'], p['y'])); out = out.convert('RGB')
+        print('PATCH', key, p['file'], p['x'], p['y'])
+    return out
+
+
 def grade(mid: str):
     m = json.loads((ROOT / 'src/data/maps' / f'{mid}.json').read_text())
     key = m['art']['map']
@@ -102,7 +116,7 @@ def grade(mid: str):
     green = np.clip((-lab[..., 1] - 3) / 6, 0, 1) * np.clip((chroma - 6) / 8, 0, 1)
     lab[..., 0] += dLf * green
     lab[..., 2] += B_SHIFT * onf * green
-    out = Image.fromarray(from_lab(lab))
+    out = apply_patches(key, Image.fromarray(from_lab(lab)))
     out.save(OUT / f'{key}.png', optimize=True)
     for ch, (d, med, name) in shifts.items():
         print('GRADE', mid, ch, name, f'L {med} → {med + d:.1f}', f'b +{B_SHIFT}')

@@ -343,6 +343,16 @@ v1.1.7 盲測 Gemini：「燈塔內部的場景繪製相對平庸，方正的結
 
 沒選上：gemini/map_lighthouse_1.png（4.0／3.25，頂樓地板上畫了繩子、油壺）、gemini/map_lighthouse_2.png（4.0／3.25，頂樓的水壺、中間那層地板上的雨衣和繩子）：角色會穿過去。Gemini 照 Codex 畫 2 倍的第一批：gemini_2x/map_lighthouse_2x_1.png（地板上每隔一段一條直線，像把格子畫進去了，地板偏紫）、map_lighthouse_2x_2.png（地板變橘棕、左邊樓梯改了）；第二批 map_lighthouse_2xb_1.png（地板偏暗偏紫）。
 
+### v117 漁港高草叢的入口（2026-12-06，Gemini 畫兩張、Codex 畫一張，局部重畫貼回地圖）
+
+盲測 Codex 四次點名「漁港高草叢入口不明顯」（v1.1.15 圖 26）。格子本來就通（草叢最下面一排接堤防），但畫裡草叢下緣是一條直線，直接撞上高起的水泥堤防。做法跟 v11 颱風準備一樣：從遊戲裡現在的地圖（調過色的 map_sea_harbor）裁下草叢下緣加堤防那一塊（格子 x 10.5–18、y 8.5–14.5，5:4，ref/ref_entrance.png，放大兩倍的 ref_entrance_big.png 當參考圖），請 Gemini、Codex 只在交界畫草梗垂到堤防上、堤防邊緣崩出一個缺口，其他不動。tools/harbor_entrance.py 縮回原大小、跟原圖比對（框外色差中位數 2.6–3.1、接縫帶 2.4–3.0，三張都過），只取允許範圍、邊緣羽化 8 像素存成修補圖；tools/grade_maps.py 調完色以後照 art/picks/map_patches.json 貼上去，再重跑 tools/make_occluders.py 讓防風林前景跟新地圖一致。檢查表、盲審在 art/review/v117_harbor/。
+
+| 遊戲裡的檔案（public/assets/game/） | 素材 | 生成工具 | 原始候選圖（plusform-game-media/art/v117/harbor_entrance/） | 提示詞 | 誰挑的 | 盲審（Gemini／Codex，無縫／看懂／像真的） |
+|---|---|---|---|---|---|---|
+| map_sea_harbor（局部：草叢下緣和堤防上緣，修補圖 patch_entrance.png） | 漁港高草叢的入口：堤防邊緣崩一塊、露出泥土，草梗垂到堤防上 | Gemini（Nano Banana Pro，gemini-3-pro-image，2K），參考圖 ref/ref_entrance_big.png | gemini/entrance_1.png | art/prompts/v117_harbor/entrance_body.txt＋_style_edit.txt | Claude（盲審 Gemini 選這張、Codex 選 entrance_2；「一眼看出走得進去」兩家合計這張最高；放進遊戲用手機尺寸截圖看過） | 4/5/4／3/4/3 |
+
+沒選上：gemini/entrance_2.png（3/2/3／4/5/4，草偏枯黃、右邊那叢筆觸硬；Gemini 覺得中間的草擋住通路）、codex/entrance.png（5/3/4／4/3/5，最自然，但缺口小，兩家都說手機上看不出來）。
+
 ## 字型
 
 | 檔案 | 字型 | 授權 | 來源 |
