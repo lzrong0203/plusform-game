@@ -30,10 +30,12 @@ export class MenuStack {
   }
 
   /** start：游標一開始停在第幾項（回到上一層時停在剛剛選的那項） */
-  ask(items: MenuItem[], rect: Rect, cols = 1, start = 0, intro = ''): Promise<number | null> {
+  /** onMove：游標移動時（換招時把招式說明寫在上面） */
+  ask(items: MenuItem[], rect: Rect, cols = 1, start = 0, intro = '', onMove?: (i: number) => void): Promise<number | null> {
     return new Promise((resolve) => {
       const m = new Menu(this.scene, this.theme, items, rect, cols, intro);
       if (start) m.setIndex(start);
+      if (onMove) { m.onMove = onMove; onMove(m.index); }
       m.container.setDepth(1100 + this.stack.length * 10);
       const done = (v: number | null) => {
         const i = this.stack.indexOf(m);

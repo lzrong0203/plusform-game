@@ -95,6 +95,21 @@ export function gainExp(m: Mon, amount: number, d: GameData = data()): LevelUpRe
   return out;
 }
 
+/** 學過的招：等級表裡到現在這一級的全部，加上身上帶著的（照學會順序）。
+ *  換招（v1.7，Steve「招數可以換」）就從這裡挑，忘掉的招不會真的不見，存檔也不用多記。 */
+export function learnedMoves(m: Mon, d: GameData = data()): string[] {
+  const s = d.species.get(m.species)!;
+  const ids = s.learnset.filter(([lv]) => lv <= m.level).map(([, id]) => id);
+  return [...new Set([...ids, ...m.moves.map((x) => x.id)])];
+}
+
+/** 換招：第 slot 招換成學過的另一招（身上已經帶著的不行）。新換上的招次數是滿的。 */
+export function swapMove(m: Mon, slot: number, moveId: string, d: GameData = data()): boolean {
+  if (!m.moves[slot] || m.moves.some((x) => x.id === moveId) || !learnedMoves(m, d).includes(moveId)) return false;
+  m.moves[slot] = { id: moveId, pp: d.moves.get(moveId)!.pp };
+  return true;
+}
+
 /** 把第 index 招換成新招（玩家選擇忘記哪一招） */
 export function replaceMove(m: Mon, index: number, moveId: string, d: GameData = data()): void {
   m.moves[index] = { id: moveId, pp: d.moves.get(moveId)!.pp };

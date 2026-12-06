@@ -5,6 +5,7 @@ import { activeMon, captureChance, resolveTurn, startBattle, type BattleEvent } 
 import { DRIFT_TURNS, habitCatchMul, habitLabel } from '../src/core/habit';
 import { createMon, maxHp } from '../src/core/monster';
 import { scriptedRng } from '../src/core/rng';
+import { classicCat } from './classic_cat';
 
 const d = data();
 // 0.5：一定打中、不會爆擊、不觸發機率效果、敵方照最佳選擇出招
@@ -14,7 +15,7 @@ const name = (id: string) => d.moves.get(id)?.name ?? id;
 /** 橘貓的貓貓拳（12 級的招式欄不一定排第一） */
 const punch = (st: ReturnType<typeof startBattle>) => activeMon(st.player).moves.findIndex((m) => m.id === 'cat_punch');
 const fight = (foe: string, level = 12, me = 'orange_cat') =>
-  startBattle([createMon(me, level)], [createMon(foe, level)], true);
+  startBattle([classicCat(createMon(me, level))], [createMon(foe, level)], true);
 
 describe('習性的資料', () => {
   it('六隻新島獸和風颱仔都有習性，資料檢查過得了', () => {

@@ -9,6 +9,11 @@ import { OverworldScene } from './scenes/Overworld';
 import { CreditsScene } from './scenes/Credits';
 import { BattleScene } from './scenes/Battle';
 import { createMon, expForLevel, gainExp, restore } from './core/monster';
+import { scriptedRng, type Rng } from './core/rng';
+import { data } from './core/data';
+
+/** lucky() 之前的亂數（測試用） */
+let luckyBackup: Rng | null = null;
 import { TitleScene } from './scenes/Title';
 import { saveGame, session, startSession, type ArtSet } from './session';
 import { RES } from './ui/view';
@@ -242,6 +247,17 @@ function exposeTestHooks(game: Phaser.Game) {
       if (session.game.party.length >= 6) return false;
       session.game.party.push(createMon(species, level));
       return true;
+    },
+    /** 隊伍第 i 隻帶這幾招（截圖看招式動畫用） */
+    setMoves: (ids: string[], i = 0) => { const m = session.game.party[i]; if (!m) return false; m.moves = ids.map((id) => ({ id, pp: data().moves.get(id)!.pp })); return true; },
+    /** 島獸之家放一隻（測 v1.7 跟島獸之家換） */
+    addStored: (species: string, level = 5) => { session.game.storage.push(createMon(species, level)); return session.game.storage.length; },
+    /** 背包放東西（測收服） */
+    give: (id: string, n = 1) => { session.game.bag[id] = (session.game.bag[id] ?? 0) + n; },
+    /** 運氣最好：亂數都給很小的數（一定打中、一定收服），測收服之後的流程用；false 換回原本的亂數 */
+    lucky: (on = true) => {
+      if (on) { luckyBackup ??= session.rng; session.rng = scriptedRng([0.001]); }
+      else if (luckyBackup) { session.rng = luckyBackup; luckyBackup = null; }
     },
     /** 現在放哪首（錄影時拿來配音樂） */
     bgm: () => music.playing,

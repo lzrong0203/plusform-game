@@ -2,8 +2,8 @@
 // 人物每個方向四格：站姿＋走路三格（v1.1）。按取消（X／Esc／B）打開選單：隊伍、背包、存檔、音樂。
 import Phaser from 'phaser';
 import { music } from '../audio';
-import { data } from '../core/data';
-import { markSeen, rollEncounter } from '../core/game';
+import { data, powerText } from '../core/data';
+import { MAX_PARTY, STAYS_IN_PARTY, markSeen, rollEncounter, sendToStorage, swapWithStorage, takeFromStorage } from '../core/game';
 import { actionVerb, DIRS, encounterTable, exitAt, findPath, interactionAt, isEncounterTile, isWalkable, npcPlace, obstacleAt, occludersCovering, stepsApart, step, trainerSees, type Dir, type NpcDef, type Occluder, type Pickup, type Prop } from '../core/map';
 import { drawObstacle, playHelp, playRescued, type ObstacleView } from '../ui/fieldhelp';
 import { NightScene } from '../ui/night';
@@ -24,7 +24,7 @@ const SUMMIT_WIND: [number, number] = [11.5, 2.2];
 /** 山頂過場開始時主角走到這一列（樓梯最上面那段），跟小風近一點 */
 const SUMMIT_STAND_Y = 6;
 const MING_LEDGE: [number, number] = [12, 5];
-import { createMon, displayName, maxHp } from '../core/monster';
+import { createMon, displayName, learnedMoves, maxHp, swapMove, type Mon } from '../core/monster';
 import { runScript, type ScriptHost } from '../core/script';
 import { heldDir, reducedMotion, takePressed } from '../input';
 import { MAPS, saveGame, session } from '../session';
@@ -1532,22 +1532,133 @@ export class OverworldScene extends Phaser.Scene {
     return { x: b.left, y: 640 - 16 - h, w: b.right - b.left, h };
   }
 
+  /** 隊伍（v1.7：可以換招、跟島獸之家換。Steve：「隊伍可以換嗎？不然收滿就不能收新人了？」） */
   private async partyScreen() {
     const g = session.game;
     const d = data();
     let last = 0;
     for (;;) {
-      const i = await this.menus.ask(partyItems(g), this.listRect(g.party.length), 1, Math.min(last, g.party.length - 1));
+      const home = g.storage.length;
+      const items = [...partyItems(g), { label: '島獸之家', sub: home ? `住了 ${home} 隻，可以換進隊伍` : '還沒有島獸住在這裡', disabled: !home }];
+      const i = await this.menus.ask(items, this.listRect(items.length), 1, Math.min(last, items.length - 1));
       if (i === null) return;
       last = i;
+      if (i === g.party.length) { await this.storageScreen(); continue; }
       const m = g.party[i];
       const b = bottomBand(this);
-      const j = await this.menus.ask([{ label: '看介紹' }, { label: '換到第一個', disabled: i === 0 }, { label: '返回' }], { x: b.right - 260, y: 40, w: 260, h: 220 });
+      const j = await this.menus.ask([
+        { label: '看介紹' }, { label: '換招', disabled: learnedMoves(m).length <= m.moves.length }, { label: '換到第一個', disabled: i === 0 },
+        { label: home ? '跟島獸之家換' : '送去島獸之家' }, { label: '返回' },
+      ], { x: b.right - 300, y: 40, w: 300, h: 360 });
       if (j === 0) {
+        const extra = learnedMoves(m).filter((id) => !m.moves.some((x) => x.id === id));
+        await this.dialog.show([`${displayName(m)}　Lv${m.level}　體力 ${m.hp}/${maxHp(m)}`, d.species.get(m.species)!.dex,
+          `帶著的招：${m.moves.map((s) => d.moves.get(s.id)!.name).join('、')}`,
+          ...(extra.length ? [`還會：${extra.map((id) => d.moves.get(id)!.name).join('、')}（選「換招」換上）`] : [])]);
+      }
+      if (j === 1) await this.moveScreen(m);
+      if (j === 2) { g.party.splice(i, 1); g.party.unshift(m); last = 0; }
+      if (j === 3) await this.sendHome(i);
+    }
+  }
+
+  /** 換招：先選要換下哪一招，再從學過的招裡挑一招換上。上面寫招式說明。 */
+  private async moveScreen(m: Mon) {
+    const d = data();
+    const sub = (id: string) => { const mv = d.moves.get(id)!; return `${d.types.get(mv.type)!.name}　威力 ${powerText(mv)}`; };
+    const b = bottomBand(this);
+    let note: NotePanel | null = null;
+    const describe = (id: string | undefined) => {
+      note?.destroy();
+      this.panels = this.panels.filter((x) => x !== note);
+      note = id ? new NotePanel(this, session.theme, 16, 16, Math.min(560, b.right - b.left - 32), [`${d.moves.get(id)!.name}：${d.moves.get(id)!.text}`]) : null;
+      if (note) this.panels.push(note);
+    };
+    let slot = 0;
+    for (;;) {
+      const picked = await this.menus.ask(m.moves.map((x) => ({ label: d.moves.get(x.id)!.name, sub: sub(x.id) })), this.listRect(m.moves.length), 1, slot,
+        `${displayName(m)}要換下哪一招？`, (i) => describe(m.moves[i]?.id));
+      if (picked === null) break;
+      slot = picked;
+      const spare = learnedMoves(m).filter((id) => !m.moves.some((x) => x.id === id));
+      const k = await this.menus.ask(spare.map((id) => ({ label: d.moves.get(id)!.name, sub: sub(id) })), this.listRect(spare.length), 1, 0,
+        `換上哪一招？`, (i) => describe(spare[i]));
+      if (k === null) continue;
+      const old = d.moves.get(m.moves[slot].id)!.name;
+      if (swapMove(m, slot, spare[k])) {
+        describe(undefined);
+        await this.dialog.show([`${displayName(m)}換下${old}，帶上了${d.moves.get(spare[k])!.name}！`]);
+      }
+    }
+    describe(undefined);
+  }
+
+  /** 島獸之家：一頁八隻（兩欄四列），多的翻頁。回傳選了哪一隻（storage 的索引），取消回傳 null */
+  private async pickFromStorage(intro: string): Promise<number | null> {
+    const g = session.game;
+    const PAGE = 8;
+    let page = 0;
+    for (;;) {
+      const pages = Math.max(1, Math.ceil(g.storage.length / PAGE));
+      page = Math.min(page, pages - 1);
+      const list = g.storage.slice(page * PAGE, page * PAGE + PAGE);
+      const items = list.map((m) => partyItem(m));
+      if (pages > 1) items.push({ label: '上一頁', sub: `第 ${page + 1}/${pages} 頁`, disabled: page === 0 }, { label: '下一頁', sub: `第 ${page + 1}/${pages} 頁`, disabled: page === pages - 1 });
+      const b = bottomBand(this);
+      const rows = Math.ceil(items.length / 2);
+      const h = Math.min(560, 40 + rows * 96);
+      const i = await this.menus.ask(items, { x: b.left, y: 640 - 16 - h, w: b.right - b.left, h }, 2, 0, intro);
+      if (i === null) return null;
+      if (i < list.length) return page * PAGE + i;
+      page += i === list.length ? -1 : 1;
+    }
+  }
+
+  /** 隊伍裡的第 i 隻去島獸之家：島獸之家有島獸就問要換誰回來 */
+  private async sendHome(i: number) {
+    const g = session.game;
+    const m = g.party[i];
+    if (m.species === STAYS_IN_PARTY) { await this.dialog.show([`${displayName(m)}是家裡的貓，不是島獸，要一直跟著你。`]); return; }
+    if (!g.storage.length) {
+      if (g.party.length <= 1) { await this.dialog.show(['隊伍裡至少要留一隻。']); return; }
+      sendToStorage(g, i);
+      await this.dialog.show([`${displayName(m)}去島獸之家休息了。`]);
+      return;
+    }
+    const k = await this.pickFromStorage(`要讓誰回來換${displayName(m)}？`);
+    if (k === null) return;
+    const back = g.storage[k];
+    swapWithStorage(g, i, k);
+    await this.dialog.show([`${displayName(m)}去島獸之家休息，${displayName(back)}回到隊伍了！`]);
+  }
+
+  /** 從島獸之家選一隻：隊伍沒滿就帶回來，滿了就選隊伍裡的一隻換 */
+  private async storageScreen() {
+    const g = session.game;
+    const d = data();
+    for (;;) {
+      if (!g.storage.length) return;
+      const k = await this.pickFromStorage('島獸之家');
+      if (k === null) return;
+      const m = g.storage[k];
+      const b = bottomBand(this);
+      const full = g.party.length >= MAX_PARTY;
+      const j = await this.menus.ask([{ label: full ? '跟隊伍裡的換' : '帶回隊伍' }, { label: '看介紹' }, { label: '返回' }], { x: b.right - 300, y: 40, w: 300, h: 220 });
+      if (j === 1) {
         await this.dialog.show([`${displayName(m)}　Lv${m.level}　體力 ${m.hp}/${maxHp(m)}`, d.species.get(m.species)!.dex,
           `會的招：${m.moves.map((s) => d.moves.get(s.id)!.name).join('、')}`]);
       }
-      if (j === 1) { g.party.splice(i, 1); g.party.unshift(m); }
+      if (j !== 0) continue;
+      if (!full) {
+        takeFromStorage(g, k);
+        await this.dialog.show([`${displayName(m)}回到隊伍了！`]);
+        continue;
+      }
+      const items = g.party.map((x) => ({ ...partyItem(x), ...(x.species === STAYS_IN_PARTY ? { sub: '家裡的貓，一直跟著你', disabled: true } : {}) }));
+      const i = await this.menus.ask(items, this.listRect(items.length), 1, g.party.findIndex((x) => x.species !== STAYS_IN_PARTY), `要讓誰去島獸之家，換${displayName(m)}回來？`);
+      if (i === null) continue;
+      const out = g.party[i];
+      if (swapWithStorage(g, i, k)) await this.dialog.show([`${displayName(out)}去島獸之家休息，${displayName(m)}回到隊伍了！`]);
     }
   }
 

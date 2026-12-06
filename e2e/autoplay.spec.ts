@@ -109,7 +109,8 @@ async function battleTurn(page: Page) {
   await expect.poll(async () => {
     if ((await pf(page, 'scene')) !== 'battle') return 'left';
     const s = await snap(page);
-    return s?.phase === 'command' || s?.phase === 'learn' || s?.phase === 'done' ? s.phase : 'busy';
+    // home：收服時隊伍滿了問誰去島獸之家（v1.7）；按取消＝新來的去，跟以前一樣
+    return s?.phase === 'command' || s?.phase === 'learn' || s?.phase === 'home' || s?.phase === 'done' ? s.phase : 'busy';
   }, { timeout: 30000 }).not.toBe('busy');
   return (await pf(page, 'scene')) === 'battle' ? (await snap(page)).phase! : 'left';
 }
@@ -119,7 +120,7 @@ async function fightToEnd(page: Page, maxTurns = 30) {
   for (let t = 0; t < maxTurns; t++) {
     const ph = await battleTurn(page);
     if (ph === 'left') return;
-    if (ph === 'learn') { await tap(page, 'cancel'); continue; }
+    if (ph === 'learn' || ph === 'home') { await tap(page, 'cancel'); continue; }
     if (ph === 'done') { await tap(page, 'confirm'); await page.waitForTimeout(150); continue; }
     await tap(page, 'confirm'); // 招式
     await page.waitForTimeout(80);
@@ -235,7 +236,7 @@ test('村子：標題、開場、阿嬤補血、柑仔店、草叢收服、存�
       const ph = await battleTurn(page);
       if (ph === 'left') break;
       if (ph === 'done') { await tap(page, 'confirm'); continue; }
-      if (ph === 'learn') { await tap(page, 'cancel'); continue; }
+      if (ph === 'learn' || ph === 'home') { await tap(page, 'cancel'); continue; }
       // 第一次收服：對手體力掉到一半以下，名字框下面提示撐傘（v1.1.13 盲測 Codex 圖 4）
       const sb = await snap(page);
       if (sb.enemy?.max && sb.enemy.hp > 0 && sb.enemy.hp * 2 <= sb.enemy.max) expect(sb.habit, '對手累了：提示從道具撐傘').toContain('牠累了');
@@ -892,9 +893,9 @@ test('招式選單：每一招下面寫打牠很有效／不太有效', async ({
 });
 
 // 招式滿四個又要學新招：選單只列舊的四招，看不到新招多強（12/06 補上）
-test('招式滿了要學新招：寫出新招的屬性和威力，選一招忘掉就學會', async ({ page }) => {
+test('招式滿了要學新招：寫出新招的屬性和威力，選一招換下就帶上（v1.7：換下的招不會忘）', async ({ page }) => {
   await newGame(page, 11);
-  await pf(page, 'nearLevel', 12); // 橘貓 12 級學「一陣風」，這時已經會四招
+  await pf(page, 'nearLevel', 12); // 橘貓 12 級學「一陣風」，這時已經帶了四招（6 級自己學會撲過去）
   await goTo(page, 12, 8);
   await pf(page, 'forceEncounter', 'peanut', 3);
   await stepIntoGrass(page);
@@ -906,7 +907,7 @@ test('招式滿了要學新招：寫出新招的屬性和威力，選一招忘�
     if (st?.phase === 'learn') break;
     const d = st?.dialog ?? '';
     if (d.includes('想學')) { seen = d; await tap(page, 'confirm'); continue; } // 這兩句等玩家按 A
-    if (d.includes('要忘掉')) { await tap(page, 'confirm'); continue; }
+    if (d.includes('要換掉')) { await tap(page, 'confirm'); continue; }
     if (st?.phase === 'command') { await tap(page, 'confirm'); await page.waitForTimeout(80); await tap(page, 'confirm'); continue; }
     if (st?.phase === 'done') { await tap(page, 'confirm'); continue; }
     await page.waitForTimeout(150);
@@ -914,14 +915,15 @@ test('招式滿了要學新招：寫出新招的屬性和威力，選一招忘�
   expect((await snap(page)).phase).toBe('learn');
   expect(seen, '先講要學的新招多強').toContain('想學一陣風（風　威力 40）');
   const items = (await snap(page)).menuItems!;
-  expect(items.map((m) => m.label)).toEqual(['撞一下', '瞪你喔', '貓貓拳', '理毛', '不學一陣風']);
+  expect(items.map((m) => m.label)).toEqual(['撞一下', '瞪你喔', '貓貓拳', '撲過去', '先不帶一陣風']);
   expect(items[4].sub, '最後一項寫新招的屬性和威力').toBe('風　威力 40');
-  expect(items[3].sub, '舊招照樣寫屬性和威力').toBe('平　威力 —');
-  await tap(page, 'down'); // 理毛（三欄：第二排第一個）
+  expect(items[1].sub, '舊招照樣寫屬性和威力').toBe('平　威力 —');
+  expect(items[2].sub, '連打寫每一下的威力和幾下').toBe('平　威力 15×2–3');
+  await tap(page, 'down'); // 撲過去（三欄：第二排第一個）
   const box = (await pf(page, 'menuRect')) as { y: number } | null;
   if (box) expect(box.y, '選單沒有往上長').toBeGreaterThanOrEqual(440);
   await tap(page, 'confirm');
-  await expect.poll(async () => (await snap(page)).dialog ?? '', { timeout: 10000 }).toContain('忘掉了理毛，學會了一陣風');
+  await expect.poll(async () => (await snap(page)).dialog ?? '', { timeout: 10000 }).toContain('換下撲過去，帶上了一陣風');
   await fightToEnd(page);
   const moves = ((await pf(page, 'game')) as { party: { moves: { id: string }[] }[] }).party[0].moves.map((m) => m.id);
   expect(moves).toEqual(['bump', 'glare', 'cat_punch', 'gust']);
@@ -1116,6 +1118,141 @@ test('暫停選單：隊伍、背包、作業、存檔、關閉', async ({ page 
   await clearDialog(page);
   await tap(page, 'cancel'); // 關掉選單
   await waitFree(page);
+});
+
+// ---------- v1.7（12/06）Steve：「隊伍可以換嗎？不然收滿就不能收新人了？」「招數是可以更多，且可以換」 ----------
+type Full = { party: { species: string; moves: { id: string }[] }[]; storage: { species: string }[] };
+const full = (page: Page) => pf<Full>(page, 'game');
+/** 等最上面的選單出現這一項 */
+async function menuHas(page: Page, label: string) {
+  await expect.poll(async () => (await snap(page))?.menuItems?.map((m) => m.label).join('|') ?? '', { timeout: 10000 }).toContain(label);
+  return (await snap(page)).menuItems!;
+}
+/** 一欄的選單：游標移到第 i 項 */
+async function menuTo(page: Page, i: number) {
+  const now = (await snap(page)).menu ?? 0;
+  for (let k = now; k < i; k++) await tap(page, 'down');
+  for (let k = now; k > i; k--) await tap(page, 'up');
+  await expect.poll(async () => (await snap(page)).menu).toBe(i);
+}
+async function closeMenus(page: Page) {
+  for (let k = 0; k < 8 && (await snap(page)).menu !== null; k++) { await tap(page, 'cancel'); await page.waitForTimeout(150); }
+  await waitFree(page);
+}
+
+test('隊伍：換招，換下的招之後換得回來', async ({ page }) => {
+  await newGame(page, 3);
+  await pf(page, 'boost', 10); // 6 級自己學會撲過去；8 級理毛、10 級伸懶腰時招式滿了，沒帶
+  await tap(page, 'cancel');
+  await expect.poll(async () => (await snap(page)).menu).toBe(0);
+  await tap(page, 'confirm'); // 隊伍
+  await menuHas(page, '島獸之家');
+  await tap(page, 'confirm'); // 橘貓
+  await menuHas(page, '換招');
+  await menuTo(page, 1);
+  await tap(page, 'confirm');
+  expect((await menuHas(page, '撲過去')).map((m) => m.label)).toEqual(['撞一下', '瞪你喔', '貓貓拳', '撲過去']);
+  await tap(page, 'confirm'); // 換下撞一下
+  const spare = await menuHas(page, '伸懶腰');
+  expect(spare.map((m) => m.label)).toEqual(['理毛', '伸懶腰']);
+  expect(spare[1].sub).toBe('平　威力 —');
+  await tap(page, 'down'); await tap(page, 'confirm');
+  await waitDialog(page, '換下撞一下，帶上了伸懶腰');
+  await clearDialog(page);
+  expect((await full(page)).party[0].moves.map((m) => m.id)).toEqual(['stretch', 'glare', 'cat_punch', 'pounce']);
+  // 換下來的撞一下還在學過的招裡
+  await menuHas(page, '伸懶腰');
+  await tap(page, 'confirm');
+  expect((await menuHas(page, '撞一下')).map((m) => m.label)).toEqual(['撞一下', '理毛']);
+  await closeMenus(page);
+});
+
+test('島獸之家：隊伍裡的跟島獸之家換、從島獸之家換回來；阿橘不去', async ({ page }) => {
+  await newGame(page, 3);
+  for (const sp of ['wanglai', 'kite', 'tung']) await pf(page, 'addMon', sp, 5);
+  await pf(page, 'addStored', 'tea_bud', 6);
+  await tap(page, 'cancel');
+  await expect.poll(async () => (await snap(page)).menu).toBe(0);
+  await tap(page, 'confirm'); // 隊伍
+  const list = await menuHas(page, '島獸之家');
+  expect(list[4].sub).toContain('住了 1 隻');
+  await tap(page, 'confirm'); // 橘貓
+  await menuHas(page, '跟島獸之家換');
+  await menuTo(page, 3);
+  await tap(page, 'confirm');
+  await waitDialog(page, '家裡的貓');
+  await clearDialog(page);
+  // 旺來仔跟茶米仔換
+  await menuHas(page, '島獸之家');
+  await menuTo(page, 1);
+  await tap(page, 'confirm');
+  await menuHas(page, '跟島獸之家換');
+  await menuTo(page, 3);
+  await tap(page, 'confirm');
+  await menuHas(page, '茶米仔');
+  await tap(page, 'confirm');
+  await waitDialog(page, '旺來仔去島獸之家休息，茶米仔回到隊伍了');
+  await clearDialog(page);
+  let g = await full(page);
+  expect(g.party.map((m) => m.species)).toEqual(['orange_cat', 'tea_bud', 'kite', 'tung']);
+  expect(g.storage.map((m) => m.species)).toEqual(['wanglai']);
+  // 從「島獸之家」那一項：隊伍滿了，選隊伍裡的一隻換；阿橘不能選，游標一開始就不在牠身上
+  await menuHas(page, '島獸之家');
+  await menuTo(page, 4);
+  await tap(page, 'confirm');
+  await menuHas(page, '旺來仔');
+  await tap(page, 'confirm');
+  await menuHas(page, '跟隊伍裡的換');
+  await tap(page, 'confirm');
+  const who = await menuHas(page, '茶米仔');
+  expect(who[0].disabled, '阿橘不能選').toBe(true);
+  expect((await snap(page)).menu).toBe(1);
+  await tap(page, 'confirm');
+  await waitDialog(page, '茶米仔去島獸之家休息，旺來仔回到隊伍了');
+  await clearDialog(page);
+  g = await full(page);
+  expect(g.party.map((m) => m.species)).toEqual(['orange_cat', 'wanglai', 'kite', 'tung']);
+  expect(g.storage.map((m) => m.species)).toEqual(['tea_bud']);
+  await closeMenus(page);
+});
+
+test('收服時隊伍滿了：問誰去島獸之家，選了就換進隊伍；阿橘不能選', async ({ page }) => {
+  await newGame(page, 3);
+  for (const sp of ['wanglai', 'kite', 'tung']) await pf(page, 'addMon', sp, 5);
+  await pf(page, 'give', 'paper_umbrella', 5);
+  await goTo(page, 12, 8);
+  await pf(page, 'forceEncounter', 'peanut', 3);
+  await stepIntoGrass(page);
+  await waitScene(page, 'battle');
+  await pf(page, 'lucky', true); // 一定收服（測的是收服之後）
+  let ph = '';
+  for (let turn = 0; turn < 10; turn++) {
+    ph = await battleTurn(page);
+    if (ph === 'home' || ph === 'left') break;
+    if (ph === 'done' || ph === 'learn') { await tap(page, 'cancel'); continue; }
+    const bag = (await game(page)).bag;
+    const idx = Object.keys(bag).filter((k) => bag[k] > 0).indexOf('paper_umbrella');
+    await tap(page, 'right'); await tap(page, 'confirm'); await page.waitForTimeout(80);
+    for (let k = 0; k < 4; k++) { await tap(page, 'up'); await tap(page, 'left'); }
+    for (let k = 0; k < Math.floor(idx / 2); k++) await tap(page, 'down');
+    if (idx % 2) await tap(page, 'right');
+    await tap(page, 'confirm');
+  }
+  expect(ph, '隊伍滿了收服：問誰去島獸之家').toBe('home');
+  const items = (await snap(page)).menuItems!;
+  expect(items.map((m) => m.label.split('　')[0])).toEqual(['橘貓', '旺來仔', '風吹仔', '油桐仔', '土豆仔（新來的）']);
+  expect(items[0].disabled, '阿橘不能選').toBe(true);
+  expect((await snap(page)).menu, '游標一開始在新來的（按取消也是新來的去）').toBe(4);
+  await tap(page, 'up'); await tap(page, 'right'); // 三欄：第一列第三個＝風吹仔
+  await expect.poll(async () => (await snap(page)).menu).toBe(2);
+  await tap(page, 'confirm');
+  await pf(page, 'lucky', false);
+  await waitScene(page, 'overworld');
+  await waitDialog(page, '土豆仔加入隊伍了！風吹仔去島獸之家休息。', 15000);
+  await clearDialog(page);
+  const g = await full(page);
+  expect(g.party.map((m) => m.species)).toEqual(['orange_cat', 'wanglai', 'peanut', 'tung']);
+  expect(g.storage.map((m) => m.species)).toEqual(['kite']);
 });
 
 test('減少動態：關掉彈跳與閃爍也能正常玩', async ({ page }) => {
