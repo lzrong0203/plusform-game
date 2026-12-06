@@ -63,6 +63,18 @@ async function boot() {
     disablePostFX: true,
     scene: [BootScene, TitleScene, OverworldScene, BattleScene, CreditsScene],
   });
+  // 12/06 Steve 的 iPhone：「轉了幾次之後好像畫面放大縮不回來」。Phaser 3.90 收到 orientationchange 會馬上用舊的外框尺寸
+  // 重排畫布，排完（updateScale 最後的 getParentBounds）又把外框尺寸記成新的，之後每 0.5 秒的檢查就以為沒變，
+  // 畫布一直停在上一個方向的大小。自己每 0.3 秒比一次畫布跟外框，不一樣就重量外框、重排（tools/play/rotate_check.mjs）。
+  window.setInterval(() => {
+    const c = game.canvas;
+    if (!c?.isConnected) return;
+    const g = gameEl.getBoundingClientRect(), r = c.getBoundingClientRect();
+    if (g.width > 0 && g.height > 0 && (Math.abs(r.width - g.width) > 1 || Math.abs(r.height - g.height) > 1)) {
+      game.scale.getParentBounds();
+      game.scale.refresh();
+    }
+  }, 300);
   // 畫布可以拿到焦點（鍵盤操作時看得到外框）
   game.events.once(Phaser.Core.Events.READY, () => {
     game.canvas.setAttribute('tabindex', '0');
@@ -286,6 +298,12 @@ function exposeTestHooks(game: Phaser.Game) {
     },
     /** 測試用：配樂快取裡留著哪幾首（最多 3 首，src/audio.ts） */
     tracks: () => cachedTracks(),
+    /** 測試用：縮放的內部狀態（12/06 iPhone 轉向後畫布停在上一個方向的尺寸） */
+    scaleInfo: () => {
+      const sc = game.scale as unknown as { parentSize: { width: number; height: number }; dirty: boolean; _lastCheck: number; parent: HTMLElement; resizeInterval: number };
+      const r = sc.parent.getBoundingClientRect();
+      return { parentSize: [sc.parentSize.width, sc.parentSize.height], rect: [r.width, r.height], parentId: sc.parent.id, dirty: sc.dirty, lastCheck: sc._lastCheck, interval: sc.resizeInterval, loop: game.loop.running, frame: game.loop.frame };
+    },
     /** 測試用：現在載著哪些等用到才載的大圖 */
     lazyLoaded: () => game.textures.getTextureKeys().filter(isLazy).sort(),
     /** 直接傳送到某張地圖（存檔也跟著改） */
