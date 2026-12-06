@@ -1176,3 +1176,4 @@
 - 新的自動試玩 e2e/iphone_rotate.spec.ts：WebKit、iPhone 尺寸，橫直來回轉 5 次，每次畫布等於外框、在左上角，直拿時不是直條。browserName 只能放檔案最上層，所以獨立一個檔。單元測試 223 項全過，完整自動試玩和 UX 檢查在跑。
 - 完整自動試玩 70 項全過（31.4 分鐘，多了 iPhone 來回轉向）、UX 檢查 6 條全過、單元測試 223 項全過。v1.1.24 上線。
 - 合併、tag v1.1.24、push（main 1bc90f1）。線上確認：程式檔有 v1.1.24；live_smoke iPhone 3.3 秒（顯示 666 MB、網頁 229 MB）、直拿 1.4 秒（566、223）、Android 1.9 秒；rotate_check 線上版停在標題、進村子開選單各來回轉 7 次都對。請 Steve 用 iPhone 再轉轉看。
+- 錄影完成：recordings/v1.1.24_iPhone轉向（1122 秒，0 個錯誤）。抽格看過；茶米仔約 518 秒收服成功（錄影程式這次沒把「加入隊伍」那句記進 log，畫面上有）。Steve 20:40 的錄影收進 plusform-game-media/steve_phone/。
