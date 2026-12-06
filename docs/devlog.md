@@ -1197,3 +1197,4 @@
 - 版號 v1.1.25；提示有新字，重做字型子集；單元測試 223 項全過。
 - 完整自動試玩 73 項全過（30.1 分鐘，多了三項防放大）、UX 檢查 6 條全過、單元測試 223 項全過。v1.1.25 上線。
 - 合併、tag v1.1.25、push（main a7aecd3）。線上確認：程式檔有 v1.1.25、gesturestart、user-scalable=no。live_smoke iPhone 6.1 秒（顯示 660 MB、網頁 222 MB）、直拿 5.3 秒（561、193）、Android 4.5 秒；rotate_check 線上版來回轉 7 次都對。登記 yt.py steve iphone_zoom_v1125，請 Steve 在商店快按方向鍵試試。
+- 錄影完成：recordings/v1.1.25_iPhone不會被放大（1120 秒，0 個錯誤）。抽 4 格看過（村子開場、山上收茶米仔、片尾之後的村子），畫面跟 v1.1.24 一樣。Steve 的截圖收進 plusform-game-media/steve_phone/，寫進 recordings/index.md。
