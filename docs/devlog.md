@@ -1174,3 +1174,4 @@
 - 重現（tools/play/rotate_check.mjs，WebKit 來回轉 7 次量畫布和外框）：每次轉完畫布都停在**上一個方向**的尺寸。查 Phaser 3.90 的 ScaleManager：收到 orientationchange 馬上 refresh()，用的是舊的外框尺寸；updateScale 最後的 getParentBounds() 又偷偷把外框尺寸記成新的，之後每 0.5 秒的檢查就以為沒變，不再重排。不是 v1.1.23 直拿規則造成的，之前也會（直拿外框 390×844 → 橫拿），只是 iPhone 以前打不開、沒人轉過；Android 和電腦的自動試玩不發 orientationchange。
 - 修法（src/main.ts）：自己每 0.3 秒比一次畫布和外框的大小，不一樣就 getParentBounds() 再 refresh()。來回轉 7 次每次都對；進村子開著選單來回轉 6 次，截圖看過選單完整。
 - 新的自動試玩 e2e/iphone_rotate.spec.ts：WebKit、iPhone 尺寸，橫直來回轉 5 次，每次畫布等於外框、在左上角，直拿時不是直條。browserName 只能放檔案最上層，所以獨立一個檔。單元測試 223 項全過，完整自動試玩和 UX 檢查在跑。
+- 完整自動試玩 70 項全過（31.4 分鐘，多了 iPhone 來回轉向）、UX 檢查 6 條全過、單元測試 223 項全過。v1.1.24 上線。
