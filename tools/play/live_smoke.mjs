@@ -4,10 +4,18 @@
 // 點「開始玩」和 A 鍵進得了遊戲、開場對話出得來、圖的記憶體在上限內。
 // 用法：node tools/play/live_smoke.mjs [網址，預設線上版] [截圖資料夾，預設不存]
 import { chromium, webkit, devices } from 'playwright';
+import { execSync } from 'node:child_process';
 
 const url = process.argv[2] ?? 'https://lzrong0203.github.io/plusform-game/';
 const out = process.argv[3];
 const TEXTURE_LIMIT_MB = 120; // 村子約 64 MB（v1.1.5 量），iPhone 出事時是 250 MB
+// 12/06 Steve 的 iPhone 還是「無法開啟這個網頁」：圖只有 64 MB，但 Phaser 替特效先開的備用畫布讓 WebKit 的顯示記憶體到 1.2 GB，
+// 上面那個數字量不到。iPhone 這組直接量 WebKit 程序的實際記憶體（macOS footprint，iOS 砍分頁看的同一種數字）。
+// 修好後（v1.1.23）電腦上的 WebKit：顯示 470–670 MB（空白 WebGL 畫布本身就約 320）、網頁 170–230 MB。
+const GPU_LIMIT_MB = 850;
+const WEB_LIMIT_MB = 450;
+const footprint = (pid) => { try { const m = execSync(`footprint ${pid} 2>/dev/null`).toString().match(/Footprint:\s*([\d.]+)\s*(KB|MB|GB)/); return m ? +m[1] * (m[2] === 'GB' ? 1024 : m[2] === 'KB' ? 1 / 1024 : 1) : 0; } catch { return 0; } };
+const webkitProcs = () => execSync('ps -axo pid=,command=').toString().split('\n').filter((l) => /ms-playwright\/webkit/.test(l) && /WebKit\.(GPU|WebContent)/.test(l)).map((l) => { const [pid, ...c] = l.trim().split(/\s+/); return { pid: +pid, kind: /GPU/.test(c.join(' ')) ? 'gpu' : 'web' }; });
 let failed = false;
 
 for (const [name, engine, dev] of [['iphone', webkit, devices['iPhone 13 landscape']], ['android', chromium, devices['Pixel 7 landscape']]]) {
@@ -21,6 +29,8 @@ for (const [name, engine, dev] of [['iphone', webkit, devices['iPhone 13 landsca
   const pf = (n, ...a) => p.evaluate(([n, a]) => window.__pf?.[n]?.(...a), [n, a]).catch(() => null);
   const until = async (fn, ms) => { const end = Date.now() + ms; while (Date.now() < end) { if (await fn()) return true; await p.waitForTimeout(200); } return false; };
   const problems = [];
+  const peak = { gpu: 0, web: 0 };
+  const sampler = name === 'iphone' ? setInterval(() => { for (const { pid, kind } of webkitProcs()) peak[kind] = Math.max(peak[kind], footprint(pid)); }, 500) : null;
   const t0 = Date.now();
   await p.goto(url, { waitUntil: 'load' }).catch((e) => problems.push('打不開 ' + e));
   // 手機上先有「開始玩」（切全螢幕）；有就點，沒有就算了
@@ -36,11 +46,17 @@ for (const [name, engine, dev] of [['iphone', webkit, devices['iPhone 13 landsca
   await p.waitForTimeout(3000); // 多停一下，看分頁會不會自己重開
   const mb = (await pf('textureMB'))?.mb;
   if (out) await p.screenshot({ path: `${out}/smoke_${name}_village.png` });
+  if (sampler) {
+    clearInterval(sampler);
+    if (!peak.gpu && !peak.web) problems.push('量不到 WebKit 程序的記憶體（footprint 指令或程序名稱變了？）');
+    if (peak.gpu > GPU_LIMIT_MB) problems.push(`WebKit 顯示記憶體最高 ${peak.gpu.toFixed(0)} MB，超過 ${GPU_LIMIT_MB}`);
+    if (peak.web > WEB_LIMIT_MB) problems.push(`WebKit 網頁記憶體最高 ${peak.web.toFixed(0)} MB，超過 ${WEB_LIMIT_MB}`);
+  }
   if (navs > 1) problems.push(`分頁重新載入了 ${navs - 1} 次`);
   if (typeof mb === 'number' && mb > TEXTURE_LIMIT_MB) problems.push(`圖的記憶體 ${mb.toFixed(0)} MB，超過 ${TEXTURE_LIMIT_MB}`);
   problems.push(...errs);
   const ver = await p.evaluate(() => document.title).catch(() => '');
-  console.log(problems.length ? 'SMOKE_FAIL' : 'SMOKE_OK', name, `標題 ${tTitle} 秒`, `圖 ${typeof mb === 'number' ? mb.toFixed(0) : '?'} MB`, ver, problems.length ? '\n  ' + problems.join('\n  ') : '');
+  console.log(problems.length ? 'SMOKE_FAIL' : 'SMOKE_OK', name, `標題 ${tTitle} 秒`, `圖 ${typeof mb === 'number' ? mb.toFixed(0) : '?'} MB`, ...(sampler ? [`WebKit 顯示 ${peak.gpu.toFixed(0)} MB、網頁 ${peak.web.toFixed(0)} MB`] : []), ver, problems.length ? '\n  ' + problems.join('\n  ') : '');
   if (problems.length) failed = true;
   await b.close();
 }
