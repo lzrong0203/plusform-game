@@ -1,0 +1,10 @@
+{
+ "map_sea_harbor": [
+  {
+   "file": "v117/harbor_entrance/patch_entrance.png",
+   "x": 1008,
+   "y": 816,
+   "why": "v1.1.17 漁港高草叢入口（tools/harbor_entrance.py）"
+  }
+ ]
+}

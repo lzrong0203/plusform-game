@@ -1,0 +1,62 @@
+{
+ "labels": {
+  "A": "gemini/entrance_1.png",
+  "B": "codex/entrance.png",
+  "C": "gemini/entrance_2.png"
+ },
+ "gemini": {
+  "candidates": [
+   {
+    "label": "A",
+    "seamless": 4,
+    "readable": 5,
+    "natural": 4,
+    "problems": "兩側新增草葉彩度略高於底圖草叢；缺口往草叢深處缺少延伸的踩踏步道痕跡。"
+   },
+   {
+    "label": "B",
+    "seamless": 5,
+    "readable": 3,
+    "natural": 4,
+    "problems": "凹口與踏痕面積太小且對比微弱，在手機縮小顯示時容易被當成普通紋理或髒污而忽略；硬質水泥磨出平滑圓弧凹洞略欠說服力。"
+   },
+   {
+    "label": "C",
+    "seamless": 3,
+    "readable": 2,
+    "natural": 3,
+    "problems": "破口正中央長出密集的挺直草葉，視覺上完全堵住動線，小螢幕上看反而像是不可通行的障礙物。"
+   }
+  ],
+  "best": "A",
+  "why": "A 在手機小螢幕上的可讀性最高。它大膽打破了水泥基座原本平直的剪影輪廓，露出明顯的泥石破口，第一眼就能傳達「此處障礙已破除、可以走上去」的遊戲語言。B 雖然繪畫融合度最無痕，但特徵過於細微隱晦，無法有效解決測試玩家找不到入口的問題；C 則因中央雜草遮擋通路，失去了入口引導的功能。",
+  "_model": "gemini-3.8-flash"
+ },
+ "codex": {
+  "candidates": [
+   {
+    "label": "A",
+    "seamless": 3,
+    "readable": 4,
+    "natural": 3,
+    "problems": "右側草葉特別亮黃，筆觸也比原圖平滑。缺口夠醒目，但下緣的碎塊和裂紋有些糊在一起，容易看成一處破損。"
+   },
+   {
+    "label": "B",
+    "seamless": 4,
+    "readable": 3,
+    "natural": 5,
+    "problems": "缺口附近的草葉比周圍稍銳利。露土處窄而淺，縮到手機尺寸時，容易只看見水泥邊緣凹了一小塊。"
+   },
+   {
+    "label": "C",
+    "seamless": 4,
+    "readable": 5,
+    "natural": 4,
+    "problems": "入口兩側的草色略偏黃，碎石輪廓也比原圖的筆觸硬。最下方那顆小石子的陰影偏淡，稍有浮起感。"
+   }
+  ],
+  "best": "C",
+  "why": "C 的兩叢草向左右散開，中間露出一段寬土路。即使縮小，玩家也能沿著這個缺口，一眼看出從灰色水泥板踏進高草的位置。"
+ }
+}
