@@ -1,4 +1,4 @@
-# 交接檔（2026-12-06 晚上更新）
+# 交接檔（2026-12-07 更新）
 
 12/06 09:42 上一個 session（id 03f4648a…）因額度中斷，Steve 換帳號重開；新的 session 補寫這份交接檔，Steve 看過說「好」。往後每做完一段就更新這份，下次換帳號直接接。
 對話紀錄備份在 `~/Projects/plusform-game-media/transcripts/`（每回合結束 record_guard 自動備份）。
@@ -7,14 +7,15 @@
 
 ## 現在在哪
 
-- 線上版：**v1.1.24**（main 1bc90f1，tag v1.1.24）。12/06 晚上連出五版：
+- 線上版：**v1.1.25**（main a7aecd3，tag v1.1.25）。12/06 晚上連出五版：
   - v1.1.20 系統設計準則第二批＋v1.8 隨身小物；
   - v1.1.21 不攻擊的招有用處＋同屬性島獸各有定位；
   - v1.1.22 茶米仔改回耐打；
   - v1.1.23 **iPhone 打不開**：Phaser 特效備用畫布讓 WebKit 顯示記憶體 1.2 GB（直拿 2.2 GB）。修法是 `disablePreFX`／`disablePostFX`、手機關 `antialiasGL`、直拿時畫布照橫的 3:2 排，降到約 0.4–0.7 GB。
 - v1.1.24：iPhone 轉了幾次畫面放大（Phaser 3.90 orientationchange 時用舊外框尺寸重排又不再檢查），src/main.ts 每 0.3 秒比畫布和外框修掉；e2e/iphone_rotate.spec.ts（WebKit）來回轉檢查。
+- v1.1.25（12/07）：iPhone 商店裡「突然變大」是 Safari 點兩下放大整頁（截圖裡網頁方向鍵也跟著大；CSS touch-action 在 iPhone 擋不住）。src/zoomGuard.ts：按鍵 touchstart 取消預設動作、gesturestart 沒放大時擋、viewport 不准縮放、放大時顯示「兩隻手指往內捏」提示。等 Steve 真機試（yt.py steve iphone_zoom_v1125）；本機沒有 iOS 模擬器。
 - Steve 12/06 20:40 iPhone Safari 確認 v1.1.23 **打得開、能玩**，已回報影片中心（文案不用改）。v1.1.24 等他再轉轉看（yt.py steve iphone_rotate_v1124）；又打不開才需要通知影片中心。
-- 每版都跑過完整自動試玩 69 項、live_smoke（現在量 WebKit 實際記憶體，含直拿）、錄影寫進 recordings/index.md。單元測試 223 項。
+- 每版都跑過完整自動試玩（現在 73 項）、live_smoke（現在量 WebKit 實際記憶體，含直拿）、錄影寫進 recordings/index.md。單元測試 223 項。
 - 每版必查 1–3 已寫成單元測試；4–8 要遊玩紀錄。
 
 ## 接下來
