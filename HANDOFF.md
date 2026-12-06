@@ -7,12 +7,13 @@
 
 ## 現在在哪
 
-- 線上版：**v1.1.23**（main 3e4d94b，tag v1.1.23）。12/06 晚上連出四版：
+- 線上版：**v1.1.24**（main 1bc90f1，tag v1.1.24）。12/06 晚上連出五版：
   - v1.1.20 系統設計準則第二批＋v1.8 隨身小物；
   - v1.1.21 不攻擊的招有用處＋同屬性島獸各有定位；
   - v1.1.22 茶米仔改回耐打；
   - v1.1.23 **iPhone 打不開**：Phaser 特效備用畫布讓 WebKit 顯示記憶體 1.2 GB（直拿 2.2 GB）。修法是 `disablePreFX`／`disablePostFX`、手機關 `antialiasGL`、直拿時畫布照橫的 3:2 排，降到約 0.4–0.7 GB。
-- **等 Steve 用真的 iPhone 確認 v1.1.23**（yt.py steve 的 iphone_v1123）。結果成功或失敗都要用 SendMessage 告訴「長片短片製作中心」，最晚 12/07 17:00（他們的 rpgv01 說明欄、gameshort 結尾「用瀏覽器就能玩」）；17:00 前沒結果也要先跟他們講目前狀態。還是打不開的話，再往下查：RES 照實際螢幕像素（現在畫布 2807×1280，比 iPhone 螢幕 2532×1170 還大）、音樂快取、圖的總量。
+- v1.1.24：iPhone 轉了幾次畫面放大（Phaser 3.90 orientationchange 時用舊外框尺寸重排又不再檢查），src/main.ts 每 0.3 秒比畫布和外框修掉；e2e/iphone_rotate.spec.ts（WebKit）來回轉檢查。
+- Steve 12/06 20:40 iPhone Safari 確認 v1.1.23 **打得開、能玩**，已回報影片中心（文案不用改）。v1.1.24 等他再轉轉看（yt.py steve iphone_rotate_v1124）；又打不開才需要通知影片中心。
 - 每版都跑過完整自動試玩 69 項、live_smoke（現在量 WebKit 實際記憶體，含直拿）、錄影寫進 recordings/index.md。單元測試 223 項。
 - 每版必查 1–3 已寫成單元測試；4–8 要遊玩紀錄。
 
