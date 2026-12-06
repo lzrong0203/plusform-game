@@ -320,7 +320,16 @@ export class OverworldScene extends Phaser.Scene {
     this.menus = new MenuStack(this, session.theme);
     this.layout();
     this.scale.on('resize', this.layout, this);
+    // 切到別的 app、鎖螢幕、關分頁：在地圖上自由走的時候先存一次（遊戲 UX 檢查 SV2，12/06：之前每走 8 步才存，
+    // 切走被瀏覽器收掉就回到幾步前）。劇情、選單進行中不存，免得存到一半的狀態。
+    const onHide = (e: Event) => {
+      if ((e.type === 'pagehide' || document.visibilityState === 'hidden') && !this.busy && !this.menus.open && !this.dialog.isOpen) { this.stepsSinceSave = 0; saveGame(); }
+    };
+    document.addEventListener('visibilitychange', onHide);
+    window.addEventListener('pagehide', onHide);
     this.events.once('shutdown', () => {
+      document.removeEventListener('visibilitychange', onHide);
+      window.removeEventListener('pagehide', onHide);
       document.documentElement.classList.remove('talking'); this.talkingCls = false;
       this.scale.off('resize', this.layout, this);
       // 送別的畫面、插畫卡掛在場景上的監聽（每格重畫線、畫面大小改變）：腳本換地圖、進片尾時不一定有收，這裡一定收（v1.0 Codex review）
@@ -1489,7 +1498,7 @@ export class OverworldScene extends Phaser.Scene {
     // 放下手機回來，一打開選單就知道上次在做什麼（v1.0 盲測 Codex）；要還的東西也列在這裡
     const lines = [goal(g, session.map.id), missingPages(g), toReturn(g)].filter((l): l is string => !!l);
     const b0 = bottomBand(this);
-    const note = lines.length ? new NotePanel(this, session.theme, 16, 84, Math.min(560, b0.right - 260 - 16 - 16), lines) : null;
+    const note = lines.length ? new NotePanel(this, session.theme, 16, 84, Math.min(560, b0.right - 300 - 16 - 16), lines) : null;
     if (note) this.panels.push(note);
     let last = 0, first = true;
     for (;;) {
@@ -1498,8 +1507,10 @@ export class OverworldScene extends Phaser.Scene {
       // 說話聲試做期間（?voice=1 打開過）多一個開關，放在音樂下面
       const items = [{ label: '隊伍' }, { label: '背包' }, { label: `作業　${got}/${data().pages.size}` }, { label: '存檔' }, { label: music.muted ? '音樂：關' : '音樂：開' }];
       if (voice.offered) items.push({ label: voice.mode === 'off' ? '說話聲：關' : voice.mode === 'taigi' ? '說話聲：開（阿嬤台語）' : '說話聲：開' });
+      const msgAt = items.length;
+      items.push({ label: DialogBox.manual ? '戰鬥訊息：等我按' : '戰鬥訊息：自動' });
       items.push({ label: '關閉' });
-      const i = await this.menus.ask(items, { x: b.right - 260, y: 84, w: 260, h: voice.offered ? 440 : 390 }, 1, last, first ? lines.join('。') : '');
+      const i = await this.menus.ask(items, { x: b.right - 300, y: 84, w: 300, h: voice.offered ? 490 : 440 }, 1, last, first ? lines.join('。') : '');
       first = false;
       if (i !== null) last = i;
       // 看隊伍、背包、作業的時候先收起「接下來」：作業紙會蓋住它的左半邊，字切一半很亂（v1.1 錄影）
@@ -1515,6 +1526,7 @@ export class OverworldScene extends Phaser.Scene {
       }
       else if (i === 4) music.setMuted(this, !music.muted);
       else if (i === 5 && voice.offered) voice.cycle();
+      else if (i === msgAt) DialogBox.setManual(!DialogBox.manual);
       else break;
       note?.setVisible(true);
       panel.set(info());
@@ -1603,14 +1615,18 @@ export class OverworldScene extends Phaser.Scene {
       page = Math.min(page, pages - 1);
       const list = g.storage.slice(page * PAGE, page * PAGE + PAGE);
       const items = list.map((m) => partyItem(m));
-      if (pages > 1) items.push({ label: '上一頁', sub: `第 ${page + 1}/${pages} 頁`, disabled: page === 0 }, { label: '下一頁', sub: `第 ${page + 1}/${pages} 頁`, disabled: page === pages - 1 });
+      // 翻頁的兩項排在同一列：這一頁是單數就補一格空白（12/06 截圖：第二頁只有一隻時，上一頁、下一頁被拆到兩列）
+      if (pages > 1) {
+        if (list.length % 2) items.push({ label: '', disabled: true });
+        items.push({ label: '上一頁', sub: `第 ${page + 1}/${pages} 頁`, disabled: page === 0 }, { label: '下一頁', sub: `第 ${page + 1}/${pages} 頁`, disabled: page === pages - 1 });
+      }
       const b = bottomBand(this);
       const rows = Math.ceil(items.length / 2);
       const h = Math.min(560, 40 + rows * 96);
       const i = await this.menus.ask(items, { x: b.left, y: 640 - 16 - h, w: b.right - b.left, h }, 2, 0, intro);
       if (i === null) return null;
       if (i < list.length) return page * PAGE + i;
-      page += i === list.length ? -1 : 1;
+      page += i === items.length - 2 ? -1 : 1;
     }
   }
 

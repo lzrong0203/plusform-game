@@ -164,6 +164,12 @@ def main():
     dlg = RES / f'dialogue_{A.ver}.md'
     dot = A.ver[:2] + '.' + A.ver[2:] if '.' not in A.ver else A.ver
     dlg.write_text(subprocess.run([sys.executable, str(ROOT / 'tools/dump_dialogue.py'), dot], capture_output=True, text=True, check=True).stdout)
+    # 遊戲 UX 檢查（12/06）：里程碑的盲測要問 docs/research/game_ux_guidelines_2026-12-06.md 附錄的問題（第 X 秒要自己填），
+    # 答案放在 clarity_notes、top_problems。提示詞裡寫一行「遊戲 UX 檢查」當記號，沒寫就提醒（不擋）
+    for who in ('gemini', 'codex'):
+        pf_ = RES / f'playtest_prompt_{A.ver}_{who}.txt'
+        if pf_.exists() and '遊戲 UX 檢查' not in pf_.read_text():
+            print(f'⚠ {pf_.name} 還沒加準則檔附錄的問題（遊戲 UX 檢查）', file=sys.stderr)
     if A.only != 'codex':
         run = gemini_agy if A.via == 'agy' else gemini
         run(A.ver, rec, Path(A.mp4).expanduser(), A.gemini_stills, (RES / f'playtest_prompt_{A.ver}_gemini.txt').read_text())

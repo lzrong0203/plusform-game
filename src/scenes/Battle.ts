@@ -16,6 +16,7 @@ import type { OverworldData } from './Overworld';
 import { reducedMotion, takePressed } from '../input';
 import { saveGame, session } from '../session';
 import { drawPanel, textStyle, type Theme } from '../theme';
+import { darkenForWhite } from '../core/color';
 import { BAND, bottomBand, DESIGN_H, DESIGN_W, DialogBox, Menu, uiOffset } from '../ui/widgets';
 import { COMPACT, flatCamera, viewSize } from '../ui/view';
 import { areaImages, loadOnly } from '../ui/lazy';
@@ -269,7 +270,7 @@ export class BattleScene extends Phaser.Scene {
     if (b.hpText) b.hpText.setVisible(true);
     b.bar.clear();
     // 屬性標籤
-    b.bar.fillStyle(Phaser.Display.Color.HexStringToColor(type.color).color, 1);
+    b.bar.fillStyle(darkenForWhite(Phaser.Display.Color.HexStringToColor(type.color).color), 1);
     if (t.radius) b.bar.fillRoundedRect(tagX, b.rect.y + 16, 34, 26, 8); else b.bar.fillRect(tagX, b.rect.y + 16, 34, 26);
     if (!b.name.getData('tag')) {
       const tag = this.add.text(0, 0, '', textStyle(t, t.smallSize, '#ffffff')).setOrigin(0.5).setDepth(802);

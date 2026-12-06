@@ -21,27 +21,29 @@ const center = (s: Phaser.GameObjects.Image) => ({ x: s.x, y: s.y - s.displayHei
 // 阿橘的毛色和肉球（跟立繪一樣是橘白色、粉紅肉球；深咖啡的邊，亮的背景上也看得到）
 const FUR = 0xf2a14a, FUR_LIGHT = 0xffd9a8, PAD = 0xf59ab0, EDGE = 0x6b3d17;
 
-/** 一隻貓掌：掌心朝前，四顆小肉球。原點在掌心。 */
+/**
+ * 一隻貓掌：掌心朝前。外形是一大塊掌心加上緣四顆凸出來的趾頭（不是圓形徽章：12/06 手機截圖第一版看起來像一枚硬幣），
+ * 裡面是粉紅肉球。先用深咖啡畫大一圈當外框，再疊橘色的毛和肉球。原點在掌心。
+ */
 function paw(scene: Phaser.Scene, x: number, y: number, size: number, depth: number) {
   const g = scene.add.graphics({ x, y }).setDepth(depth);
   const r = size / 2;
-  g.lineStyle(4, EDGE, 1);
-  g.fillStyle(FUR, 1);
-  g.fillEllipse(0, 0, size * 1.05, size * 1.15);
-  g.strokeEllipse(0, 0, size * 1.05, size * 1.15);
+  const toes: [number, number][] = [[-0.62, -0.5], [-0.24, -0.86], [0.24, -0.86], [0.62, -0.5]];
+  const shapes = (grow: number) => {
+    g.fillEllipse(0, r * 0.18, r * 1.7 + grow * 2, r * 1.45 + grow * 2);
+    for (const [tx, ty] of toes) g.fillCircle(tx * r, ty * r, r * 0.34 + grow);
+  };
+  g.fillStyle(EDGE, 1); shapes(4);
+  g.fillStyle(FUR, 1); shapes(0);
+  // 掌心淺色的毛
   g.fillStyle(FUR_LIGHT, 1);
-  g.fillEllipse(0, r * 0.18, size * 0.78, size * 0.7);
-  // 掌心大肉球
+  g.fillEllipse(0, r * 0.3, r * 1.2, r * 0.95);
+  // 掌心大肉球（像倒過來的愛心：三個圓疊起來）和四顆趾頭肉球
   g.fillStyle(PAD, 1);
-  g.fillEllipse(0, r * 0.32, size * 0.46, size * 0.36);
-  g.lineStyle(2, EDGE, 0.6);
-  g.strokeEllipse(0, r * 0.32, size * 0.46, size * 0.36);
-  // 四顆小肉球（排成弧形）
-  for (const [dx, dy] of [[-0.42, -0.2], [-0.15, -0.46], [0.15, -0.46], [0.42, -0.2]]) {
-    g.fillStyle(PAD, 1);
-    g.fillCircle(dx * r, dy * r, size * 0.11);
-    g.strokeCircle(dx * r, dy * r, size * 0.11);
-  }
+  g.fillEllipse(0, r * 0.38, r * 0.86, r * 0.6);
+  g.fillCircle(-r * 0.22, r * 0.24, r * 0.24);
+  g.fillCircle(r * 0.22, r * 0.24, r * 0.24);
+  for (const [tx, ty] of toes) g.fillEllipse(tx * r, ty * r + r * 0.06, r * 0.36, r * 0.42);
   return g;
 }
 
@@ -140,7 +142,7 @@ export async function playMove(c: AnimCtx, anim: string | undefined): Promise<vo
       sfx(scene, 'cute', 0.8);
       const t = center(c.target), u = center(s);
       for (let i = 0; i < 3; i++) {
-        const h = heart(scene, u.x + (i - 1) * 30, u.y - 40, 34, s.depth + 1).setScale(0.3).setAlpha(0);
+        const h = heart(scene, u.x + (i - 1) * 36, u.y - 40, 48, s.depth + 1).setScale(0.3).setAlpha(0);
         scene.tweens.add({ targets: h, alpha: 1, scale: 1, duration: 160, delay: i * 140 });
         scene.tweens.add({
           targets: h, x: t.x + (i - 1) * 40, y: t.y - 20, duration: 620, delay: i * 140 + 80, ease: 'Sine.inOut',
@@ -206,7 +208,7 @@ export async function playHit(c: AnimCtx, anim: string | undefined, index: numbe
   const { scene } = c;
   const t = center(c.target);
   const side = index % 2 === 0 ? -1 : 1; // 先左手再右手
-  const size = 84;
+  const size = 104;
   const depth = c.target.depth + 2;
   const endX = t.x + side * 34, endY = t.y + (index % 2 ? -10 : 8);
   sfx(scene, 'swipe', 0.8);

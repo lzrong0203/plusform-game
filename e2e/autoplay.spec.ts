@@ -1120,6 +1120,33 @@ test('暫停選單：隊伍、背包、作業、存檔、關閉', async ({ page 
   await waitFree(page);
 });
 
+// 遊戲 UX 檢查 T2（12/06）：戰鬥訊息可以改成等我按（XAG 116：限時的東西要能關掉計時）；記在這支手機上
+test('暫停選單：戰鬥訊息改成等我按，開戰後訊息等玩家按', async ({ page }) => {
+  await newGame(page, 3);
+  await tap(page, 'cancel');
+  await expect.poll(async () => (await snap(page)).menu).toBe(0);
+  const items = (await snap(page)).menuItems!.map((m) => m.label);
+  const at = items.indexOf('戰鬥訊息：自動');
+  expect(at, items.join('|')).toBeGreaterThan(0);
+  for (let i = 0; i < at; i++) await tap(page, 'down');
+  await tap(page, 'confirm');
+  await expect.poll(async () => (await snap(page)).menuItems?.[at]?.label).toBe('戰鬥訊息：等我按');
+  expect(await page.evaluate(() => localStorage.getItem('plusform-battle-manual'))).toBe('1');
+  await tap(page, 'cancel');
+  await waitFree(page);
+  await pf(page, 'warp', 'village_road', 12, 8);
+  await expect.poll(async () => { const v = await snap(page); return v.x === 12 && v.y === 8 && !v.busy; }).toBe(true);
+  await pf(page, 'forceEncounter', 'peanut', 6);
+  await tap(page, 'down');
+  await expect.poll(() => pf(page, 'scene'), { timeout: 20000 }).toBe('battle');
+  // 開場訊息：字打完以後 4 秒不按還在
+  await expect.poll(async () => (await snap(page)).dialog ?? '', { timeout: 10000 }).not.toBe('');
+  await page.waitForTimeout(1500);
+  const first = (await snap(page)).dialog;
+  await page.waitForTimeout(4000);
+  expect((await snap(page)).dialog).toBe(first);
+});
+
 // ---------- v1.7（12/06）Steve：「隊伍可以換嗎？不然收滿就不能收新人了？」「招數是可以更多，且可以換」 ----------
 type Full = { party: { species: string; moves: { id: string }[] }[]; storage: { species: string }[] };
 const full = (page: Page) => pf<Full>(page, 'game');
