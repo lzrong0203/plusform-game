@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 type Snap = {
   map?: string; x: number; y: number; dialog: string | null; busy?: boolean; menu?: number | null; money?: number; resumeNote?: string | null;
   npcs?: { id: string; x: number; y: number }[];
-  phase?: string; result?: string | null; enemy?: { hp: number; max?: number; species: string }; player?: { hp: number; max?: number; species: string }; sfx?: string[]; daze?: boolean; enemyShown?: boolean; rustles?: number; habit?: string | null; obstacles?: Record<string, boolean>; act?: string | null;
+  phase?: string; result?: string | null; enemy?: { hp: number; max?: number; species: string }; player?: { hp: number; max?: number; species: string }; sfx?: string[]; daze?: boolean; enemyShown?: boolean; rustles?: number; habit?: string | null; habitShown?: string | null; obstacles?: Record<string, boolean>; act?: string | null;
   /** 最近冒過的頭上符號，例 'cat:heart'（v0.2 阿橘的反應） */
   emotes?: string[];
   /** 地上還沒撿的作業（'page1@18,9'）、現在攤開的作業 */
