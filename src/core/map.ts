@@ -134,6 +134,8 @@ export interface Decal {
   angle?: number;
   /** 旁邊的小塗鴉：yeah 是比 YA 的小人 */
   doodle?: 'yeah';
+  /** 被雨沖掉的字：接在後面畫得很淡、糊成一片，看得出原本有寫（v1.1.25 盲測 Gemini：山上的「阿明到此一」以為是漏字） */
+  washed?: string;
 }
 
 /** 旗標決定村民現在站哪裡 */

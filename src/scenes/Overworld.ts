@@ -251,7 +251,7 @@ export class OverworldScene extends Phaser.Scene {
         this.occ.set(o, mask);
       }
     }
-    for (const d of m.decals ?? []) this.drawChalk(d.x * T + T / 2, d.y * T + T / 2, d.text, d.angle ?? 0, d.doodle);
+    for (const d of m.decals ?? []) this.drawChalk(d.x * T + T / 2, d.y * T + T / 2, d.text, d.angle ?? 0, d.doodle, d.washed);
     this.pickups = (m.pickups ?? []).filter((p) => !g.flags[p.id])
       .map((p) => ({ def: p, sprite: makePaper(this, p.x * T + T / 2, p.y * T + T / 2 + 6, p.art ? session.tex(p.art) : undefined, T * 0.8) }));
     this.obstacles = (m.obstacles ?? []).map((o) => drawObstacle(this, o, T, !!g.flags[o.flag]));
@@ -1227,6 +1227,9 @@ export class OverworldScene extends Phaser.Scene {
     const T = session.map.tileSize;
     this.cutsceneOn = id;
     if (id === 'night') {
+      // 天黑：配樂收掉，只剩門口起風的聲音（v1.1.25 盲測 Gemini：吃鹹粥、看颱風新聞還在放白天的村子配樂）。天亮重新進地圖時換回來
+      music.stop(this, 1800);
+      ambience.set(this, 'breeze');
       this.nightShow = new NightScene(this, T);
       void ensureImages(this, ['tv_frame']); // 天黑的時候先載電視框，下一段就要用
       // 「阿伯也端著碗過來」：天黑時阿伯在榕樹下淡掉，燈亮了出現在主角旁邊；主角轉身面向街
@@ -1366,12 +1369,21 @@ export class OverworldScene extends Phaser.Scene {
 
   /** 訓練師：（看到你的話先冒驚嘆號、走過來）說開場白，然後開打 */
   /** 地上的粉筆字（阿明到此一遊）：白色、半透明，看得出是寫在地上的；旁邊可以畫一個比 YA 的小人 */
-  private drawChalk(cx: number, cy: number, text: string, angle: number, doodle?: 'yeah') {
+  private drawChalk(cx: number, cy: number, text: string, angle: number, doodle?: 'yeah', washed?: string) {
     const c = this.add.container(cx, cy).setDepth(0.5).setAngle(angle);
-    const t = this.add.text(0, 0, text, {
-      fontFamily: 'Huninn, sans-serif', fontSize: '19px', color: '#f3efe2', resolution: RES * 2,
-    }).setOrigin(0.5).setAlpha(0.82);
+    const style = { fontFamily: 'Huninn, sans-serif', fontSize: '19px', color: '#f3efe2', resolution: RES * 2 };
+    const t = this.add.text(0, 0, text, style).setOrigin(0.5).setAlpha(0.82);
     c.add(t);
+    if (washed) {
+      // 被雨沖掉的字：同一個字錯開疊三層、很淡，再往下拖幾條水痕
+      const x0 = t.width / 2 + 2;
+      const layers = ([[0, 0, 0.16], [1.5, 3, 0.1], [-1, 6, 0.07]] as const).map(([dx, dy, a]) => this.add.text(x0 + dx, dy, washed, style).setOrigin(0, 0.5).setAlpha(a));
+      c.add(layers);
+      const w = layers[0].width;
+      const g = this.add.graphics().lineStyle(2, 0xf3efe2, 0.12);
+      for (let i = 0; i < 4; i++) { const x = x0 + 3 + (i * (w - 6)) / 3; g.lineBetween(x, 4, x + 1, 13 + (i % 2) * 5); }
+      c.add(g);
+    }
     if (doodle === 'yeah') {
       // 小人：圓頭、身體、兩隻腳、一隻手比 V
       const g = this.add.graphics().lineStyle(2, 0xf3efe2, 0.8);

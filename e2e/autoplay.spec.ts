@@ -401,16 +401,22 @@ test('廟埕：廟公補血、石獅仔頭目戰、第三張作業、天黑回�
   // 第三張作業之後：三張作業並排（v0.3），漩渦一張一張浮出來，再講一句
   // v0.5：接著天黑回阿嬤家（中場）：天黑、電視、窗邊的小風、阿橘追過去，然後天亮
   let sawRow = false;
+  let nightAudio: { bgm: unknown; amb: unknown } | null = null;
   // 換地圖時下一張地圖用到才載（src/ui/lazy.ts），載入的那一下 snap 是 null
   for (let i = 0; i < 200 && !((await snap(page))?.dialog ?? '').includes('天亮了'); i++) {
     const c = (await snap(page))?.cutscene;
     if (c === 'pages') sawRow = true;
+    if (c === 'tv' && !nightAudio) nightAudio = { bgm: await pf(page, 'bgm'), amb: await pf(page, 'ambience') };
     await tap(page, 'confirm'); await page.waitForTimeout(110);
   }
   await waitDialog(page, '天亮了');
   expect(sawRow, '天黑前三張作業並排').toBe(true);
   expect((await snap(page)).cutscenes!.filter((b) => ['night', 'tv', 'swirl', 'chase'].includes(b)), '中場四段都有演、照順序').toEqual(['night', 'tv', 'swirl', 'chase']);
+  // v1.1.26：中場配樂收掉、只剩起風的聲音（v1.1.25 盲測：吃鹹粥、看颱風新聞還在放白天的村子配樂）
+  expect(nightAudio, '看電視那段：配樂停了、只有風聲').toEqual({ bgm: '', amb: 'breeze' });
   await clearDialog(page);
+  expect(await pf(page, 'bgm'), '天亮回村子：配樂回來').toBe('bgm_village');
+  expect(await pf(page, 'ambience'), '天亮的村子還沒起風').toBe('none');
   const g = await game(page);
   expect(g.flags.beat_lion && g.flags.day2).toBe(true);
   expect(g.map, '天亮在村子').toBe('village_road');
@@ -991,6 +997,26 @@ test('高草叢自己會晃：站著不動也看得出哪叢有島獸；減少�
 });
 
 // 12/04 v0.2.1 錄影：體力滿的時候也能喝青草茶（「恢復了 0 點體力」），白白浪費一回合和一瓶
+// v1.1.25 盲測 Gemini 505 秒：講了「茶米仔被吵醒了」，體力框下面的牌子還寫「睡著了」，要等那回合打完才換（v1.1.26）
+test('睡著的茶米仔被打醒：講「被打醒了」的時候，牌子已經不寫睡著了', async ({ page }) => {
+  await newGame(page, 11);
+  await goTo(page, 12, 8);
+  await pf(page, 'forceEncounter', 'tea_bud', 8);
+  await stepIntoGrass(page);
+  await waitScene(page, 'battle');
+  expect(await battleTurn(page)).toBe('command');
+  expect((await snap(page)).habitShown, '一開始睡著').toContain('睡著了');
+  await tap(page, 'confirm'); await page.waitForTimeout(400); await tap(page, 'confirm'); // 戰鬥 → 第一招
+  let seen: unknown = undefined;
+  for (let i = 0; i < 120 && seen === undefined; i++) {
+    const s = await snap(page);
+    if (s.dialog?.includes('醒了')) { seen = s.habitShown; await page.screenshot({ path: test.info().outputPath('wake.png') }); }
+    else await page.waitForTimeout(80);
+  }
+  expect(seen, '看到「被打醒了」那句').not.toBeUndefined();
+  expect(String(seen ?? ''), '那時候的牌子').not.toContain('睡著了');
+});
+
 test('戰鬥道具：體力滿的時候青草茶反灰，游標直接在小紙傘上', async ({ page }) => {
   await newGame(page, 11);
   await goTo(page, 12, 8);
@@ -1705,13 +1731,13 @@ test('音效：每個都有聲音、不爆音、不拖太長', async ({ page }) 
 test('風雨的環境音：每個強度都有聲音、不爆音，燈塔頂最大', async ({ page }) => {
   await newGame(page, 1);
   const r = (await pf(page, 'ambCheck')) as Record<string, { peak: number; rms: number }>;
-  expect(Object.keys(r).sort()).toEqual(['drizzle', 'indoor', 'rain', 'storm']);
+  expect(Object.keys(r).sort()).toEqual(['breeze', 'drizzle', 'indoor', 'rain', 'storm']);
   for (const [n, m] of Object.entries(r)) {
     expect(m.rms, `${n} 要有聲音`).toBeGreaterThan(0.005);
     expect(m.peak, `${n} 不能爆音`).toBeLessThan(0.6);
   }
   // 只比最大的那個：雨是高頻，RMS 小但耳朵聽起來比較大（量 LUFS 才準，量法寫在 src/ambience.ts）
-  for (const n of ['drizzle', 'indoor', 'rain']) expect(r.storm.rms, `燈塔頂比 ${n} 大`).toBeGreaterThan(r[n].rms);
+  for (const n of ['breeze', 'drizzle', 'indoor', 'rain']) expect(r.storm.rms, `燈塔頂比 ${n} 大`).toBeGreaterThan(r[n].rms);
 });
 
 test('打到的時候有音效（記錄下來的音效名稱）', async ({ page }) => {
