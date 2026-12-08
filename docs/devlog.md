@@ -1198,3 +1198,9 @@
 - 完整自動試玩 73 項全過（30.1 分鐘，多了三項防放大）、UX 檢查 6 條全過、單元測試 223 項全過。v1.1.25 上線。
 - 合併、tag v1.1.25、push（main a7aecd3）。線上確認：程式檔有 v1.1.25、gesturestart、user-scalable=no。live_smoke iPhone 6.1 秒（顯示 660 MB、網頁 222 MB）、直拿 5.3 秒（561、193）、Android 4.5 秒；rotate_check 線上版來回轉 7 次都對。登記 yt.py steve iphone_zoom_v1125，請 Steve 在商店快按方向鍵試試。
 - 錄影完成：recordings/v1.1.25_iPhone不會被放大（1120 秒，0 個錯誤）。抽 4 格看過（村子開場、山上收茶米仔、片尾之後的村子），畫面跟 v1.1.24 一樣。Steve 的截圖收進 plusform-game-media/steve_phone/，寫進 recordings/index.md。
+
+## 12/08 早上：Steve 回了兩張卡（長短片二號製作中心轉達，「等你決定」頁上核對過原文）
+
+- game_v02_play（12/05 登記的「用手機試玩 v1.1」）：「我覺得你跟試玩AI處理就好，全程 AI 試玩也是亮點」。決定：不再請 Steve 從頭試玩，試玩交給 Gemini、Codex 兩位 AI 試玩員；全程 AI 試玩本身是影片的亮點。結案。
+- iphone_rotate_v1124：「應該沒問題」。結案。12/07 商店裡「突然變大」是另一個問題，v1.1.25 修了，另開 iphone_zoom_v1125（也放上「等你決定」頁）。
+- 接著做：v1.1.25 的 AI 全程盲測（上一次是 v1.1.17；之後加了隨身小物、TM1、iPhone 修正）。提示詞要加兩份準則檔附錄的問題（第 X 秒照新錄影填）。要錄一段留 raw 的新錄影：work_for_YT 轉達 Steve 院內分享影片優先到 12/08 12:00，錄影排在 12:00 以後、它的配音算繪沒在跑時才開（背景腳本自己等）。
