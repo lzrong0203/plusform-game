@@ -70,6 +70,8 @@ export type BattleEvent =
   | { t: 'charge'; side: Side; moveId: string }
   /** 野生的島獸冷靜下來了：可以撐傘（畫面把「道具」亮一下） */
   | { t: 'calm' }
+  /** 睡著的醒了：習性的牌子跟「被吵醒了」那句一起換（v1.1.25 盲測 Gemini 505 秒：講了「被傘的聲音吵醒了」，牌子還寫睡著了，要等那回合打完才換） */
+  | { t: 'wake' }
   /** 風颱仔：撐傘擋風（guard）、大風（gust，blocked 有沒有擋住）、放心了（settle） */
   | { t: 'guard' }
   | { t: 'gust'; blocked: boolean }
@@ -184,7 +186,7 @@ function applyDamage(st: BattleState, side: Side, amount: number, ev: BattleEven
   const h = st.habit;
   if (side === 'enemy' && h?.id === 'sleepy' && h.asleep && dealt > 0 && m.hp > 0) {
     h.asleep = false;
-    ev.push({ t: 'msg', text: `${displayName(m, d)}被打醒了！` });
+    ev.push({ t: 'wake' }, { t: 'msg', text: `${displayName(m, d)}被打醒了！` });
   }
   if (side === 'enemy' && h?.id === 'spin' && !h.calm && !h.tired && m.hp * 2 <= maxHp(m, d)) {
     h.tired = true;
@@ -312,7 +314,8 @@ function applyEffect(st: BattleState, user: Side, move: MoveDef, rng: Rng, ev: B
       if (amt <= 0) { if (move.power === 0) ev.push({ t: 'msg', text: '但是體力已經是滿的。' }); return; }
       tm.hp += amt;
       ev.push({ t: 'heal', side: target, amount: amt, hp: tm.hp, maxHp: mx });
-      ev.push({ t: 'msg', text: `${displayName(tm, d)}恢復了體力！` });
+      // 攻擊順便回血：講成「吸回」，看得出是這一招的效果（v1.1.25 盲測 Gemini：茶園起霧每回合「恢復了體力」，不知道是招式還是特性）
+      ev.push({ t: 'msg', text: move.power > 0 ? `${displayName(tm, d)}從打中的地方吸回了一點體力！` : `${displayName(tm, d)}恢復了體力！` });
       break;
     }
   }
@@ -661,7 +664,7 @@ export function resolveTurn(st: BattleState, action: Action, rng: Rng, bag: Reco
         ev.push({ t: 'msg', text: ['牠跑出來了！', '差一點點！', '可惜，就差一點！'][Math.min(2, r.shakes)] });
         if (st.habit?.id === 'sleepy' && st.habit.asleep) {
           st.habit.asleep = false;
-          ev.push({ t: 'msg', text: `${displayName(target, d)}被傘的聲音吵醒了！` });
+          ev.push({ t: 'wake' }, { t: 'msg', text: `${displayName(target, d)}被傘的聲音吵醒了！` });
         }
       }
     } else {

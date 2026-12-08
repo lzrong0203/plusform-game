@@ -16,7 +16,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 YT = Path(os.environ.get('YT_PROJ', Path.home() / 'Projects/youtube_proj'))
 RES = ROOT / 'docs/research'
-SCHEMA = RES / 'playtest_schema_v03_codex.json'  # additionalProperties false、全部必填：Gemini、Codex 都能用
+# additionalProperties false、全部必填：Gemini、Codex 都能用。
+# v04（12/08）多一欄 guideline_answers：兩份準則檔附錄的問題逐題回答（之前塞在 clarity_notes、top_problems 裡，題目一多就看不出答了哪題）
+SCHEMA = RES / 'playtest_schema_v04.json'
 
 
 def pick(shots, times, n):
@@ -162,10 +164,12 @@ def main():
     recdir = Path(A.recdir).expanduser()
     rec = json.loads((recdir / 'log.json').read_text()); rec['_dir'] = recdir
     dlg = RES / f'dialogue_{A.ver}.md'
-    dot = A.ver[:2] + '.' + A.ver[2:] if '.' not in A.ver else A.ver
+    # v10 → v1.0、v1125 → v1.1.25（原本一律寫成 v1.125）
+    dg = A.ver[1:]
+    dot = A.ver if '.' in A.ver or not dg.isdigit() else 'v' + '.'.join([dg[0], dg[1]] + ([dg[2:]] if len(dg) > 2 else []))
     dlg.write_text(subprocess.run([sys.executable, str(ROOT / 'tools/dump_dialogue.py'), dot], capture_output=True, text=True, check=True).stdout)
     # 遊戲 UX 檢查（12/06）：里程碑的盲測要問 docs/research/game_ux_guidelines_2026-12-06.md 附錄的問題（第 X 秒要自己填），
-    # 答案放在 clarity_notes、top_problems。提示詞裡寫一行「遊戲 UX 檢查」當記號，沒寫就提醒（不擋）
+    # 答案放在 guideline_answers（schema v04）。提示詞裡寫一行「遊戲 UX 檢查」當記號，沒寫就提醒（不擋）
     for who in ('gemini', 'codex'):
         pf_ = RES / f'playtest_prompt_{A.ver}_{who}.txt'
         if pf_.exists() and '遊戲 UX 檢查' not in pf_.read_text():

@@ -102,6 +102,15 @@ export const music = {
     if (scene.cache.audio.exists(key)) start(scene, key);
     else download(scene, key, () => { if (currentKey === key && !current) start(scene, key); });
   },
+  /** 配樂慢慢收掉（中場那種只留環境音的段落）。下一次 play 不管哪一首都會重新開始放 */
+  stop(scene: Phaser.Scene, ms = 1500) {
+    const snd = current as Phaser.Sound.WebAudioSound | null;
+    current = null;
+    currentKey = '';
+    if (!snd) return;
+    scene.tweens.killTweensOf(snd);
+    scene.tweens.add({ targets: snd, volume: 0, duration: ms, onComplete: () => { snd.stop(); snd.destroy(); } });
+  },
   /** 先在背景下載下一首可能會用到的曲子 */
   prefetch(scene: Phaser.Scene, ...keys: string[]) {
     for (const k of keys) download(scene, k);

@@ -1,0 +1,37 @@
+You are a playtester and an experienced mobile game designer. Attached is a recording (about 20 minutes) of an automated playthrough of a small browser RPG (build v1.1.25) set in the Taiwanese countryside in the two days before a typhoon: explore a village, a bamboo path, a temple square, then (after a night at grandma's house) a mountain tea plantation and a fishing harbor; befriend/collect island creatures with a paper umbrella; turn-based battles; a rival kid you meet twice; one boss (a stone temple lion); then the lighthouse, a final encounter at the top, sending something back during the typhoon night, the morning after, and the credits. This build is the whole story from start to end credits; you have never seen this game before. A real player takes about one hour. Most players will play on a PHONE held sideways. This recording IS the phone layout: 844x390 CSS pixels (a typical phone held sideways), with the translucent touch controls (D-pad, A/B buttons, menu button) visible, exactly as a phone player sees it. The video itself is low resolution; the attached still images are full-resolution screenshots (2x pixel density) taken during the same run, so judge text readability from the stills. The audio track contains the background music and the game's sound effects (battle hits, menus, and small effects on a few narration lines). Characters never speak aloud: all dialogue is text only. Judge sound only from what you actually hear in the audio; never describe a sound you only infer from on-screen text, and give timestamps for any sound you comment on. The automated player levels up its party with a test shortcut several times (before the first rival fight, the boss, the mountain, the second rival fight and the final encounter), so fights are shorter than a real player's and the player never needs to grind. The automated player also always uses the first attack and never switches creatures, so do not judge battle strategy from its choices; judge whether the game shows the player what they need to know.
+
+Be honest and specific; this feedback decides what we change next. Do not be polite for its own sake.
+
+Answer in Traditional Chinese (Taiwan usage), JSON only, following the schema:
+- first_impression: 2–3 sentences.
+- clarity_on_phone (1–5) + clarity_notes: on a phone-sized screen, can you instantly tell where the player character is, what is walkable vs. blocked, what is tall grass (where creatures hide), who/what you can talk to, and is the text readable? Name concrete moments with timestamps.
+- art_cohesion (1–5) + art_notes: is the hand-painted look consistent and appealing, or busy/muddy? Are colors too similar so things blend together?
+- story_understanding: in your own words, 2–3 sentences: what is this story about, how does it end, and did the ending pay off what was set up earlier? (Describe only what you actually saw; if nothing seemed mysterious, say so.)
+- story_hook (1–5) + story_notes: do you understand the goal, do you care, does the ending land emotionally, what is missing (stakes, mystery, characters, emotion, humor)? Name the moments that worked and the ones that fell flat, with timestamps.
+- fun_and_pacing (1–5) + pacing_notes (include whether the music and sound effects help or get in the way, with timestamps).
+- would_continue: would a typical player finish this game? would they recommend it to a friend? why / why not.
+- top_problems: up to 8 most important problems, most important first, each with a timestamp. Include small polish problems you notice (characters drawn over things they should be behind, text cut off, awkward waits, confusing moments), not only big design issues.
+- suggestions: up to 8 concrete changes, most impactful first.
+
+遊戲 UX 檢查 and game-design checks: answer EVERY question below in guideline_answers, one string per question, starting with its ID (e.g. "UX1：…"). Answer in Traditional Chinese (Taiwan usage). If you cannot tell from the recording, say so and why; do not guess.
+UX1. 抄下第 212 秒、第 870 秒畫面上的所有文字（用原尺寸截圖）。抄不出來的請說明原因（太小、太糊、被擋住）。
+UX2. 有沒有文字在你讀完前就消失或被換掉？給秒數。
+UX3. 列出你看不懂的詞（遊戲裡的名詞、台灣用語都算）。
+UX4. 錄影第 1219 秒左右打開的選單，現在選到的是哪一項？你怎麼看出來的？
+UX5. 有沒有哪裡看起來不知道怎麼退出或回上一頁？
+UX6. 錄影第 180 秒左右的戰鬥，哪一隻體力比較低？有沒有誰中了狀態異常？畫面上怎麼看出來的？
+UX7. 挑一場戰鬥：為什麼贏或輸？哪一回合看不懂發生了什麼？給秒數。
+UX8. 前 10 分鐘有沒有哪個時刻不知道要做什麼？第 212 秒時玩家的目標是什麼？
+UX9. 有沒有哪段畫面閃得或晃得讓人不舒服、或動畫太長想跳過？給秒數。
+D3. 有沒有哪一場看起來輸得莫名其妙、或差點輸卻看不出為什麼？
+D4. 從畫面看得出晴、雨、風誰剋誰嗎？哪裡告訴你的？你會因為屬性換島獸上場嗎？
+D5. 對手有沒有做出讓你想改變打法的事？有沒有看起來很笨的一步？
+D6. 錄影裡收服到的島獸，你覺得各自會在什麼時候派出來？有沒有兩隻覺得一樣？
+D7. 你知道還有幾種島獸沒收服嗎？想不想回頭去找？遇到野生島獸時，比較想打倒還是收服？為什麼？
+D8. 錢看起來夠用嗎？遊戲後半錢有沒有用處？小紙傘和好紙傘你什麼時候會用好的？
+D9. 哪一段想快轉？有沒有哪一段玩很久卻什麼都沒得到？有沒有哪段一直在打一樣的東西？給秒數。
+D10. 戰鬥中看起來需要想嗎？有沒有哪個選擇會讓真的玩家卡很久？
+D11. 哪一場最難？有沒有哪一段太簡單、無聊？會不會覺得要先去練功才過得去？（記得自動試玩用捷徑拉過等級）
+D12. 玩到後面還有沒有讓你驚訝的新東西？有沒有哪個東西出現得太晚？
+D13. 哪一下打起來最爽？有沒有哪一招打下去感覺沒打到？給秒數。
+D14. 有沒有哪個動畫看到第三次就想跳過？

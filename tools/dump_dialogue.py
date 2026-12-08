@@ -41,6 +41,7 @@ CUT = {
 }
 kid = dict(re.findall(r"(page\d+): '([^']*)'", (ROOT / 'src/ui/page.ts').read_text()))
 items = {i['id']: i['name'] for i in json.loads((ROOT / 'src/data/items.json').read_text())['items']} if (ROOT / 'src/data/items.json').exists() else {}
+charms = {c['id']: c['name'] for c in json.loads((ROOT / 'src/data/charms.json').read_text())['charms']} if (ROOT / 'src/data/charms.json').exists() else {}
 
 out = [f'# 遊戲裡全部的對話（{ver} 試玩版）', '', '## 劇情腳本（照腳本檔的順序，大約是遊戲進行的順序）', '']
 for sid, steps in S.items():
@@ -57,7 +58,9 @@ for sid, steps in S.items():
         elif 'shop' in st:
             out.append(f'[{sid}] （開店：' + '、'.join(items.get(i, i) for i in st['shop']) + '）')
         elif 'give' in st and not st.get('quiet'):
-            out.append(f'[{sid}] 拿到了{items.get(st["give"], st["give"])} ×{st.get("n", 1)}')
+            # 隨身小物（v1.8）另外一個檔：遊戲裡講「得到了平安符！」，不寫數量（v1.1.25 盲測 Codex：對話檔寫成「拿到了amulet ×1」）
+            if st['give'] in charms: out.append(f'[{sid}] 得到了{charms[st["give"]]}！（隨身小物）')
+            else: out.append(f'[{sid}] 拿到了{items.get(st["give"], st["give"])} ×{st.get("n", 1)}')
         elif 'help' in st:
             out.append(f'[{sid}] （地圖上幫忙的動畫：{st["help"]}，由 {st["by"]} 來）')
         elif 'battle' in st:

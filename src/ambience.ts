@@ -9,7 +9,7 @@
 import Phaser from 'phaser';
 import { logAudio } from './audiolog';
 
-export type AmbienceName = 'none' | 'drizzle' | 'indoor' | 'storm' | 'rain';
+export type AmbienceName = 'none' | 'breeze' | 'drizzle' | 'indoor' | 'storm' | 'rain';
 
 interface Preset {
   /** 風的音量 */
@@ -25,6 +25,8 @@ interface Preset {
 /** 音量是乘在遊戲聲音總輸出上的倍率。量過（12/06，ffmpeg ebur128）：配樂乘 0.45 以後約 -25 LUFS；
  *  燈塔頂約 -31.5（比配樂小 7 dB，聽得到、不搶配樂）、走回家的大雨約 -34、燈塔裡和漁港細雨約 -35～-37 */
 export const AMBIENCE: Record<Exclude<AmbienceName, 'none'>, Preset> = {
+  // 颱風前一晚（中場）在阿嬤家門口：配樂停掉，只剩起風的聲音，還沒下雨（v1.1.25 盲測 Gemini 302–326 秒：吃鹹粥、看颱風新聞時還在放白天村子的輕快配樂）
+  breeze: { wind: 0.09, howl: 0, rain: 0, lp: 3500 },
   // 第二天的漁港：開始飄細雨，風也起來了
   drizzle: { wind: 0.0979, howl: 0, rain: 0.0179, lp: 7000 },
   // 燈塔裡：外面的風雨隔著牆，悶悶的；陣風時呼嘯

@@ -885,6 +885,9 @@ export class BattleScene extends Phaser.Scene {
           await this.tweenTo({ targets: s, x: s.x + 6, duration: 50, yoyo: true, repeat: 4, ease: 'Sine.inOut' });
           break;
         }
+        case 'wake':
+          this.refreshHabit();
+          break;
         case 'calm':
           sfx(this, 'calm');
           this.calmPulse = true;
@@ -1173,6 +1176,8 @@ export class BattleScene extends Phaser.Scene {
       shield: !!this.shield,
       spinning: !!this.spinTw && this.spinTw.isPlaying(),
       habit: this.habitText(),
+      /** 畫面上那塊牌子現在寫的（habit 是核心算到回合結束的；兩個會差一段，v1.1.26 測醒來時牌子有沒有跟著換） */
+      habitShown: this.habitTag?.text.visible ? this.habitTag.text.text : null,
       blocks: spinBlocks(this.st.habit),
       blocksShown: this.blocksShown,
       enemyShown: this.sprites.enemy.visible && this.sprites.enemy.alpha > 0.5,
