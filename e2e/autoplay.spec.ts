@@ -406,9 +406,11 @@ test('廟埕：廟公補血、石獅仔頭目戰、第三張作業、天黑回�
   let nightAudio: { bgm: unknown; amb: unknown } | null = null;
   // 換地圖時下一張地圖用到才載（src/ui/lazy.ts），載入的那一下 snap 是 null
   for (let i = 0; i < 200 && !((await snap(page))?.dialog ?? '').includes('天亮了'); i++) {
-    const c = (await snap(page))?.cutscene;
+    const sn = await snap(page);
+    const c = sn?.cutscene;
     if (c === 'pages') sawRow = true;
-    if (c === 'tv' && !nightAudio) nightAudio = { bgm: await pf(page, 'bgm'), amb: await pf(page, 'ambience') };
+    // 電視出來的動畫很短，負載高時兩次取樣之間就播完了（12/09 完整試玩漏抓一次）：電視那句對白也算
+    if ((c === 'tv' || (sn?.dialog ?? '').includes('電視')) && !nightAudio) nightAudio = { bgm: await pf(page, 'bgm'), amb: await pf(page, 'ambience') };
     await tap(page, 'confirm'); await page.waitForTimeout(110);
   }
   await waitDialog(page, '天亮了');
@@ -1311,6 +1313,58 @@ test('島獸之家：隊伍裡的跟島獸之家換、從島獸之家換回來�
   expect(g.party.map((m) => m.species)).toEqual(['orange_cat', 'wanglai', 'kite', 'tung']);
   expect(g.storage.map((m) => m.species)).toEqual(['tea_bud']);
   await closeMenus(page);
+});
+
+// v1.1.25 盲測 Gemini D9、D14：撐傘收服的動畫偏長，失敗也要看完（v1.1.28）
+test('撐傘動畫：第一次照原本的速度；收服過以後快 1.5 倍；播的時候按 A 快轉', async ({ page }) => {
+  test.setTimeout(180_000); // 連收三隻，每隻都要看完整段動畫
+  await newGame(page, 3);
+  await pf(page, 'give', 'paper_umbrella', 5);
+  await goTo(page, 12, 8);
+  type Throw = { ms: number; speed: number; skipped: boolean };
+  const catchOne = async (pressA: boolean) => {
+    await pf(page, 'forceEncounter', 'peanut', 3);
+    await stepIntoGrass(page);
+    await waitScene(page, 'battle');
+    await pf(page, 'lucky', true); // 一定收服：每次都是同樣的探頭次數，才比得了時間
+    expect(await battleTurn(page)).toBe('command');
+    const bag = (await game(page)).bag;
+    const idx = Object.keys(bag).filter((k) => bag[k] > 0).indexOf('paper_umbrella');
+    await tap(page, 'right'); await tap(page, 'confirm'); await page.waitForTimeout(80);
+    for (let k = 0; k < 4; k++) { await tap(page, 'up'); await tap(page, 'left'); }
+    for (let k = 0; k < Math.floor(idx / 2); k++) await tap(page, 'down');
+    if (idx % 2) await tap(page, 'right');
+    await tap(page, 'confirm');
+    if (pressA) {
+      await expect.poll(async () => ((await snap(page)) as unknown as { throwing: boolean }).throwing, { timeout: 15000, intervals: [50] }).toBe(true);
+      await tap(page, 'confirm');
+    }
+    let t: Throw | null = null;
+    await expect.poll(async () => {
+      const s = (await snap(page)) as unknown as { throwing: boolean; lastThrow: Throw | null } | null;
+      if (s && !s.throwing && s.lastThrow?.ms) t = s.lastThrow;
+      return !!t;
+    }, { timeout: 20000, intervals: [100] }).toBe(true);
+    await pf(page, 'lucky', false);
+    // 收服之後的訊息（加入隊伍、經驗值）按確認；要學新招就不學
+    for (let k = 0; k < 80 && (await pf(page, 'scene')) === 'battle'; k++) {
+      await tap(page, (await snap(page))?.phase === 'learn' ? 'cancel' : 'confirm');
+      await page.waitForTimeout(120);
+    }
+    await waitScene(page, 'overworld');
+    await clearDialog(page); await waitFree(page);
+    return t!;
+  };
+  const first = await catchOne(false);
+  const second = await catchOne(false);
+  const third = await catchOne(true);
+  console.log(`撐傘動畫：第一次 ${first.ms} 毫秒、第二次 ${second.ms} 毫秒、按 A 快轉 ${third.ms} 毫秒`);
+  expect(first.speed, '第一次收服：原本的速度').toBe(1);
+  expect(second.speed, '收服過以後：快 1.5 倍').toBe(1.5);
+  expect(second.ms, `第二次（${second.ms} 毫秒）比第一次（${first.ms} 毫秒）短`).toBeLessThan(first.ms * 0.85);
+  expect(third.skipped, '按 A 快轉').toBe(true);
+  expect(third.ms, `按 A 快轉（${third.ms} 毫秒）不到第一次的一半`).toBeLessThan(first.ms * 0.5);
+  expect((await game(page)).party.length, '三隻都收到了').toBe(4);
 });
 
 test('收服時隊伍滿了：問誰去島獸之家，選了就換進隊伍；阿橘不能選', async ({ page }) => {

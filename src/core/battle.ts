@@ -226,14 +226,19 @@ function gust(st: BattleState, ev: BattleEvent[], d: GameData) {
   const h = st.habit!;
   const name = displayName(activeMon(st.enemy), d);
   h.gustNext = false;
-  ev.push({ t: 'msg', text: `${name}捲起了一陣大風！` });
+  // 每一陣說得不一樣，擋住以後的反應也一陣比一陣近（v1.1.25 盲測 Gemini：最後一場三次一模一樣）
+  h.gusts = (h.gusts ?? 0) + 1;
+  ev.push({ t: 'msg', text: h.gusts === 1 ? `${name}捲起了一陣大風！` : h.gusts === 2 ? '又一陣大風捲過來！' : `${name}用盡力氣，捲起一陣大風！` });
   if (h.guard) {
     h.guard = false;
     h.blocked = (h.blocked ?? 0) + 1;
     ev.push({ t: 'gust', blocked: true });
     ev.push({ t: 'blocks', ...spinBlocks(h)! });
-    ev.push({ t: 'msg', text: `大風被傘擋住了！${name}盯著傘，眼睛睜得好大。` });
-    if (h.blocked >= SPIN_BLOCKS || h.tired) settle(st, ev, d);
+    const settles = h.blocked >= SPIN_BLOCKS || !!h.tired;
+    if (h.blocked === 1) ev.push({ t: 'msg', text: `大風被傘擋住了！${name}盯著傘，眼睛睜得好大。` });
+    else if (!settles) ev.push({ t: 'msg', text: `又擋住了！${name}往傘這邊飄近了一點。` }, { t: 'msg', text: '阿明：「它一直在看傘耶……」' });
+    else ev.push({ t: 'msg', text: `擋住了！${name}轉得越來越慢。` });
+    if (settles) settle(st, ev, d);
     return;
   }
   ev.push({ t: 'gust', blocked: false });
@@ -357,6 +362,7 @@ function useMove(st: BattleState, side: Side, index: number, rng: Rng, ev: Battl
   }
   const slot = copied ? null : index >= 0 ? m.moves[index] : null; // -1：招式都用完了，硬拚
   const move = d.moves.get(copied ?? (slot ? slot.id : STRUGGLE))!;
+  if (h?.id === 'spin') h.lastMove = move.id;
   if (f.dizzy > 0) {
     f.dizzy -= 1;
     if (f.dizzy === 0) {
@@ -458,7 +464,11 @@ export function chooseEnemyMove(st: BattleState, rng: Rng, d: GameData = data())
   const all = me.moves.map((s, i) => ({ s, i })).filter(({ s }) => s.pp > 0);
   if (!all.length) return -1;
   const rest = all.filter(({ s }) => s.id !== st.enemy.cooldown);
-  const usable = rest.length ? rest : all;
+  const usable0 = rest.length ? rest : all;
+  // 風颱仔不連續出同一招（v1.1.25 盲測：最後一場三次一模一樣；以前幾乎每回合都揚沙，橘貓的命中一直往下掉）
+  const last = st.habit?.id === 'spin' ? st.habit.lastMove : undefined;
+  const fresh = last ? usable0.filter(({ s }) => s.id !== last) : usable0;
+  const usable = fresh.length ? fresh : usable0;
   // 亂選也不挑現在沒效果的招（滿血喝回血、能力已經到頂）：系統設計準則現況問題 12，「但是體力已經是滿的」白白浪費一回合
   const sensible = usable.filter(({ s }) => !uselessNow(st, d.moves.get(s.id)!, d));
   if (rng.chance(0.3)) return rng.pick(sensible.length ? sensible : usable).i;
@@ -652,8 +662,14 @@ export function resolveTurn(st: BattleState, action: Action, rng: Rng, bag: Reco
     if (!h.guard) {
       h.guard = true;
       ev.push({ t: 'guard' });
-      ev.push({ t: 'msg', text: h.gustNext ? '撐開小紙傘，擋在大家前面！' : '先把小紙傘撐開，等風來。' });
-    } else ev.push({ t: 'msg', text: '小紙傘一直撐著。' });
+      // 照擋過幾陣換說法（v1.1.28：最後一場三次一模一樣）
+      const b = h.blocked ?? 0;
+      ev.push({ t: 'msg', text: h.gustNext ? '撐開小紙傘，擋在大家前面！'
+        : b === 0 ? '先把小紙傘撐開，等風來。' : b === 1 ? '再把小紙傘撐開，等下一陣風。' : '小紙傘又撐開了。風颱仔偷偷看著傘。' });
+    } else {
+      const b = h.blocked ?? 0;
+      ev.push({ t: 'msg', text: b === 0 ? '小紙傘一直撐著。' : b === 1 ? '小紙傘撐著，大家躲在傘後面。' : '小紙傘撐得穩穩的，風颱仔一直看著它。' });
+    }
   } else if (action.kind === 'item') {
     const item = d.items.get(action.itemId);
     if (!item || !(bag[action.itemId] > 0)) throw new Error(`背包裡沒有 ${action.itemId}`);
@@ -799,7 +815,12 @@ function habitEndOfTurn(st: BattleState, action: Action, ev: BattleEvent[], d: G
       if (!h.calm && !h.gustNext && st.turn % 2 === 1) {
         h.gustNext = true;
         ev.push({ t: 'charge', side: 'enemy', moveId: 'gust' });
-        ev.push({ t: 'msg', text: `${name}越轉越快……下一回合會捲起大風！` });
+        // 照擋過幾陣換說法（畫面上也是擋越多轉越慢，Battle.ts spinBase）
+        const b = h.blocked ?? 0;
+        ev.push({ t: 'msg', text: h.tired ? `${name}轉得慢吞吞的，還是捲起風來……下一回合，大風！`
+          : b === 0 ? `${name}${h.gusts ? '又' : ''}越轉越快……下一回合會捲起大風！`
+          : b === 1 ? `${name}又轉起來了，可是比剛才慢一點……下一回合還有大風！`
+          : `${name}轉得歪歪的，還是硬撐著捲起風來……下一回合，大風！` });
       }
       break;
   }

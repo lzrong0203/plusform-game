@@ -111,6 +111,10 @@ export class BattleScene extends Phaser.Scene {
     this.shownBlocked = 0;
     this.blocksShown = null;
     this.floats = [];
+    // 撐傘動畫播到一半就離開（例如關掉分頁再回來）：速度會留在場景上，下一場要還原
+    this.throwing = false;
+    this.lastThrow = null;
+    this.tweens.timeScale = 1; this.time.timeScale = 1;
     this.daze = undefined;
     this.tremble = null;
     this.calmPulse = false;
@@ -654,6 +658,9 @@ export class BattleScene extends Phaser.Scene {
     this.spinTw = this.tweens.add({ targets: s, angle: -360, duration: 2600, repeat: -1 });
   }
 
+  /** 平常轉多快：擋過越多陣轉越慢（v1.1.28：盲測說最後一場三次一模一樣；訊息也照擋過幾陣換） */
+  private spinBase() { return Math.max(0.45, 1 - 0.22 * (this.blocksShown?.filled ?? 0)); }
+
   /** 換表情（圖還沒做好就不換） */
   private spinFace(face: 'front' | 'wide' | 'calm') {
     const k = session.tex(`fengtai_${face}`);
@@ -686,7 +693,7 @@ export class BattleScene extends Phaser.Scene {
   private async playGust(blocked: boolean) {
     const rm = reducedMotion();
     sfx(this, 'gust');
-    if (this.spinTw) this.spinTw.timeScale = 1;
+    if (this.spinTw) this.spinTw.timeScale = this.spinBase();
     const en = this.sprites.enemy;
     const stopX = blocked && this.shield ? this.shield.x + 60 : this.home.player.x - 260;
     if (!rm) {
@@ -931,7 +938,7 @@ export class BattleScene extends Phaser.Scene {
           if (this.isSpin()) { await this.playHide(); break; }
           const was = this.tremble !== null;
           this.stopTremble();
-          await this.playThrow(e.shakes, e.success);
+          await this.playThrowPaced(e.shakes, e.success);
           // 沒收成、牠也還沒冷靜下來：繼續發抖（12/04 Codex review：丟一次傘就永遠不抖了）
           if (!e.success && was && !this.st.calmHinted) this.startTremble();
           break;
@@ -940,7 +947,7 @@ export class BattleScene extends Phaser.Scene {
           // 頭目蓄力：原地抖幾下，讓玩家注意到下一句預告
           sfx(this, 'charge');
           if (this.spinShown && e.moveId === 'gust') { this.spinShown.gustNext = true; this.refreshHabit(); }
-          if (this.spinTw) this.spinTw.timeScale = 2.6; // 越轉越快
+          if (this.spinTw) this.spinTw.timeScale = this.spinBase() * 2.6; // 越轉越快（擋過的話，快也比第一次慢）
           if (rm) break;
           const s = this.sprites[e.side];
           await this.tweenTo({ targets: s, x: s.x + 6, duration: 50, yoyo: true, repeat: 4, ease: 'Sine.inOut' });
@@ -971,6 +978,7 @@ export class BattleScene extends Phaser.Scene {
           const was = this.blocksShown;
           this.blocksShown = { filled: e.filled, of: e.of };
           this.refreshBox('enemy');
+          if (this.spinTw) this.spinTw.timeScale = this.spinBase();
           if (this.spinShown && this.st.habit?.id === 'spin') { this.spinShown.tired = this.st.habit.tired; this.refreshHabit(); }
           if (!was || was.filled !== e.filled || was.of !== e.of) announce(`擋風 ${e.filled}／${e.of}`);
           break;
@@ -1045,6 +1053,29 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /** 撐開紙傘：飛過去、打開、島獸躲進去、搖幾下。 */
+  /** 撐傘動畫播放中（按 A／B 快轉）；上一次播了多久（毫秒）、幾倍速、有沒有按快轉（自動試玩用） */
+  private throwing = false;
+  private lastThrow: { ms: number; speed: number; skipped: boolean } | null = null;
+
+  /**
+   * 撐傘動畫：收服過一隻以後放快 1.5 倍；播的時候按 A 或 B 快轉 4 倍
+   * （v1.1.25 盲測 Gemini D9、D14：收服動畫偏長，失敗也要看完）。第一次收服照原本的速度，讓人看清楚在做什麼。
+   * 動畫的 tween 和 wait（time.delayedCall）一起調快，播完還原；雨的粒子不跟著快，看起來只是雨下得比較短。
+   */
+  private async playThrowPaced(shakes: number, success: boolean) {
+    const speed = session.game.caught.length > 1 ? 1.5 : 1; // caught 一開始就有阿橘
+    this.setAnimSpeed(speed);
+    this.throwing = true;
+    this.lastThrow = { ms: 0, speed, skipped: false };
+    const t0 = performance.now();
+    try { await this.playThrow(shakes, success); } finally {
+      this.throwing = false;
+      this.setAnimSpeed(1);
+      this.lastThrow.ms = Math.round(performance.now() - t0);
+    }
+  }
+  private setAnimSpeed(k: number) { this.tweens.timeScale = k; this.time.timeScale = k; }
+
   /** 收服用的傘：有畫好的圖就用（打開、收起兩張），沒有就用程式畫的小傘（收起時壓扁） */
   private umbrellaTex(open: boolean) {
     if (session.set.pixelArt) return { key: 'umbrella:pixel', squash: open ? 1 : 0.3 };
@@ -1218,6 +1249,11 @@ export class BattleScene extends Phaser.Scene {
     const keys = takePressed();
     // 剛進戰鬥的一小段時間不收按鍵（地圖上最後按的那一下，不要把開場那句跳掉）
     if (t < this.inputGraceUntil) keys.length = 0;
+    // 撐傘動畫中按 A／B：快轉。鍵不交給對話框，免得連下一句也跳掉
+    if (this.throwing && keys.length) {
+      if (keys.some((k) => k === 'confirm' || k === 'cancel')) { this.setAnimSpeed(4); this.lastThrow!.skipped = true; }
+      keys.length = 0;
+    }
     if (this.dialog.isOpen) {
       this.dialog.handle(keys);
       this.dialog.update(dt);
@@ -1236,6 +1272,10 @@ export class BattleScene extends Phaser.Scene {
       daze: !!this.daze,
       shield: !!this.shield,
       spinning: !!this.spinTw && this.spinTw.isPlaying(),
+      /** 撐傘動畫：正在播、上一次播了多久（v1.1.28） */
+      throwing: this.throwing, lastThrow: this.lastThrow,
+      /** 風颱仔轉多快（1＝一開始；擋過風越慢，預告大風時 ×2.6）（v1.1.28） */
+      spinSpeed: this.spinTw ? Math.round(this.spinTw.timeScale * 100) / 100 : null,
       habit: this.habitText(),
       /** 畫面上那塊牌子現在寫的（habit 是核心算到回合結束的；兩個會差一段，v1.1.26 測醒來時牌子有沒有跟著換） */
       habitShown: this.habitTag?.text.visible ? this.habitTag.text.text : null,
