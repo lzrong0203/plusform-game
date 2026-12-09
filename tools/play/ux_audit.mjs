@@ -5,13 +5,14 @@
 // 用法：node tools/play/ux_audit.mjs <網址> <輸出資料夾> [寬x高，預設 844x390]
 import { chromium } from '@playwright/test';
 import fs from 'node:fs';
+import { launchQuiet } from './quiet.mjs'; // 不出聲（12/09 Steve）
 
 const [url, out, size = '844x390'] = process.argv.slice(2);
 if (!url || !out) { console.error('用法：node tools/play/ux_audit.mjs <網址> <輸出資料夾> [寬x高]'); process.exit(2); }
 const [W, H] = size.split('x').map(Number);
 fs.mkdirSync(out, { recursive: true });
 const result = { url, size, when: new Date().toISOString(), states: [], checks: {} };
-const browser = await chromium.launch();
+const browser = await launchQuiet(chromium);
 
 async function open({ reduce = false, video = false } = {}) {
   const ctx = await browser.newContext({

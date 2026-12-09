@@ -30,6 +30,10 @@ export interface HabitState {
   calm?: boolean;
   /** spin：體力掉到一半以下了（還沒擋過風的話，會一直看著傘） */
   tired?: boolean;
+  /** spin：捲過幾陣大風（擋住、沒擋住都算）。預告和大風那句照第幾陣換（v1.1.28：盲測說三次一模一樣） */
+  gusts?: number;
+  /** spin：上一回合出的招。不連續出同一招（v1.1.28：以前幾乎每回合都揚沙，命中一直往下掉） */
+  lastMove?: string;
 }
 
 /** 風颱仔：擋過幾陣風就放心（打到一半以下的話，擋一陣就夠） */
@@ -50,7 +54,7 @@ export function initHabit(id: HabitId | undefined): HabitState | null {
     case 'sturdy': return { id, wobble: false };
     case 'mimic': return { id, copy: null };
     case 'tide': return { id, low: false, ebb: 0 };
-    case 'spin': return { id, gustNext: false, guard: false, blocked: 0, calm: false, tired: false };
+    case 'spin': return { id, gustNext: false, guard: false, blocked: 0, calm: false, tired: false, gusts: 0 };
     default: return null;
   }
 }
@@ -87,7 +91,8 @@ export function habitLabel(h: HabitState | null, soaked: boolean, moveName: (id:
       // 歷史：v1.0「已擋 1/3」跟風勢擠在一排 → v1.1 圓點 → v1.1.3「三個圓圈在記什麼」→ 寫成「已擋風 1／3」
       // → v1.1.11 盲測 Codex：小字在滿格的綠色體力條下面，最醒目的是體力條；這場不是要打倒牠
       // 傘已經撐著：這回合可以出招，傘會一直撐到下一陣大風（Codex review v1.1.12 第 6 點：牌子還叫玩家再撐一次）
-      if (h.guard) return h.gustNext ? '傘撐著：這回合可以出招' : '傘撐著：等大風來';
+      // 「這回合可以出招」看不出出招有什麼用（v1.1.25 盲測 Gemini：一直擋風也能過）→ 寫出打到一半的好處（擋一陣就放心，battle.ts applyDamage）
+      if (h.guard) return h.gustNext ? (h.tired ? '傘撐著：擋住這一陣就好' : '傘撐著：出招打到一半，牠會早點放心') : '傘撐著：等大風來';
       return h.gustNext ? '大風要來了！撐傘擋住' : h.tired ? '轉慢了：再擋一陣就好' : '慢慢轉：先撐傘等大風';
     }
   }

@@ -12,7 +12,8 @@ export default defineConfig({
     viewport: { width: 960, height: 640 },
     screenshot: 'only-on-failure',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 960, height: 640 } } }],
+  // 不出聲（12/09 Steve：「測試可以不要有聲音嗎？」）：遊戲照常播、照常記錄，只是不從喇叭出來。WebKit 那支另外處理（e2e/iphone_rotate.spec.ts）
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 960, height: 640 }, launchOptions: { args: ['--mute-audio'] } } }],
   webServer: {
     command: 'npm run build && npm run preview',
     url: 'http://localhost:5189',

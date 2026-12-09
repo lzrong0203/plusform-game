@@ -3,7 +3,9 @@
 // 用 WebKit（iPhone 的引擎，改視窗大小時會發 orientationchange）來回轉。browserName 要放在檔案最上層，所以獨立一個檔。
 import { expect, test } from '@playwright/test';
 
-test.use({ browserName: 'webkit', viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+test.use({ browserName: 'webkit', viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, launchOptions: { args: [] } });
+// 不出聲：WebKit 沒有 --mute-audio（playwright.config.ts 那個是給 Chromium 的，上面清掉），每一頁開頭跑 tools/play/mute_audio.js
+test.beforeEach(async ({ context }) => { await context.addInitScript({ path: 'tools/play/mute_audio.js' }); });
 
 test('iPhone 來回轉向：每次轉完畫布都跟螢幕一樣大，直拿時不是直條', async ({ page }) => {
   const errors: string[] = [];

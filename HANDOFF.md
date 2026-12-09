@@ -1,4 +1,4 @@
-# 交接檔（2026-12-09 09:45 更新）
+# 交接檔（2026-12-09 11:00 更新）
 
 12/06 09:42 上一個 session（id 03f4648a…）因額度中斷，Steve 換帳號重開；新的 session 補寫這份交接檔，Steve 看過說「好」。往後每做完一段就更新這份，下次換帳號直接接。12/09 早上 Steve 又要換帳號重開（上一個 session id f7755548…）。
 對話紀錄備份在 `~/Projects/plusform-game-media/transcripts/`（每回合結束 record_guard 自動備份）。
@@ -7,39 +7,23 @@
 
 ## 現在在哪
 
-- 線上版：**v1.1.26**（main 3a5af0f，tag v1.1.26 在 2d3cac1：之後只補了 e2e 型別）。照 v1.1.25 AI 全程盲測修四點：
-  - 茶米仔醒了，牌子跟著換；
-  - 攻擊順便回血的招說「從打中的地方吸回了一點體力」；
-  - 颱風前一晚配樂收掉，只留起風聲（環境音 breeze）；
-  - 山上粉筆字「遊」畫成被雨沖掉。
-  - live_smoke、rotate_check 都過。錄影 recordings/v1.1.26_AI盲測修四點，寫進 index.md。
-- **進行中：v1.1.27（在 v1.1-dev，還沒 commit）**，戰鬥看得懂的兩件事：
-  - 招式選單說明框多一行相剋（src/core/battle.ts 的 `typeRule`，例「雨：打晴很有效　打風、雨減半」，兩段用「　」隔開）。
-  - 打中跳數字、補血跳綠色「+N」（src/scenes/Battle.ts 的 `floatNum`；風颱仔那場不跳；`snapshot().floats`）。
-  - 12/09 換帳號後：小手機 667×375 說明框放不下（7 行），改成：按鈕上有次數就不重複「還能用 N 次」；字最小縮到 78%，還是太高說明框往上長（`promptGrow`），只長到體力框左邊；標點不放行首時把前一個字一起帶下去。快照多 `promptOver`（字超出框多少）、`promptGrow`。
-  - 四種畫面都看過（小手機、長說明、綠字、減少動態）。版號已改 v1.1.27、devlog 寫了、單元測試 233 項全過、本機 `npm run build` 過了。
-  - 錄影程式也改了（同一個 commit）：放線卡 90 秒的原因找到並修好（戰鬥裡的 `read()` 換到地圖就回去）；第一場野生戰鬥出招前每一招停 2.4 秒。
-  - 自動試玩新增兩項（相剋＋跳數字、小手機說明框），加上改過的一項，用新打包的預覽站跑過都過。**完整自動試玩（76 項）和 UX 檢查在背景跑**，輸出在當時 scratchpad 的 e2e_v1127.log、ux_v1127/。
-- 每版都跑過完整自動試玩（v1.1.26 是 74 項，v1.1.27 加一項變 75）、live_smoke（量 WebKit 實際記憶體，含直拿）、錄影寫進 recordings/index.md。單元測試 v1.1.26 是 229 項。
+- 線上版 **v1.1.27**（main 67c6f3c，tag v1.1.27）：招式選單寫相剋、打中跳數字、小手機說明框往上長。live_smoke、rotate_check 都過。里程碑錄影 recordings/v1.1.27_招式相剋_打中跳數字（1124 秒）錄好、抽格看過、寫進 index.md。
+- 12/09 Steve：「測試可以不要有聲音嗎？」→ 所有測試、錄影的瀏覽器不出聲（tools/play/quiet.mjs 的 launchQuiet、mute_audio.js；commit 265629f）。新寫的探查腳本也要用（記憶 tests-silent）。
+- **進行中：v1.1.28（在 v1.1-dev，還沒 commit；版號已改）**：
+  - 最後一場：預告、大風、擋住、撐傘那幾句照第幾陣換，阿明插一句，擋越多轉越慢，風颱仔不連續出同一招；牌子「傘撐著：出招打到一半，牠會早點放心」。手機尺寸看過。
+  - 撐傘動畫：收服過以後快 1.5 倍、播的時候按 A／B 快轉 4 倍（Battle.ts playThrowPaced）。自動試玩新增一項，單跑過了（5.2 → 3.6 → 1.6 秒）。
+  - 單元測試 236 項全過、本機 build 過。**12/09 10:55 起完整自動試玩＋UX 檢查在跑**（scratchpad 的 e2e_v1128.sh，記錄 e2e_v1128.log）。commit／merge 訊息已寫好（commit_v1128.txt、merge_v1128.txt）。
+- 每版都跑過完整自動試玩（v1.1.27 是 76 項，v1.1.28 再加一項）、live_smoke（量 WebKit 實際記憶體，含直拿）、錄影寫進 recordings/index.md。單元測試 v1.1.27 是 233 項，v1.1.28 目前 236 項。
 - iPhone：v1.1.23 Steve 確認打得開；v1.1.24 轉向 Steve 說「應該沒問題」（結案）。v1.1.25 點兩下放大的修正等他真機試（yt.py steve iphone_zoom_v1125），本機沒有 iOS 模擬器。
 
 ## 接下來
 
-1. **把 v1.1.27 做完上線**：
-   1.～3. 字型、單元測試、手機畫面、版號、devlog：12/09 09:40 做完。
-   4. 先查 5189 沒有舊的 preview，**本機 `npm run build` 過了**才跑完整自動試玩和 UX 檢查（v1.1.26 就是沒在本機打包，被 GitHub 的 tsc 擋下）：
-      - `node tools/play/ux_audit.mjs <網址> <資料夾>`
-      - `.venv/bin/python tools/play/ux_report.py <資料夾>`
-   5. 照上線流程：commit → `git merge --no-ff -F <檔>` 到 main → tag v1.1.27 → push → ls-remote，用 && 串在一行。
-   6. 等 Pages 部署，確認程式檔裡有 v1.1.27 → live_smoke、rotate_check。
-   7. 錄里程碑（腳本內容見下面「錄影指令」）。
-2. 盲測「先不改」剩下的（docs/research/playtest_v1125_摘要.md）：
-   - 最後一場三次一模一樣、「這回合可以出招」意思不清楚；
-   - 撐傘收服的動畫偏長（第二次以後縮短或可跳過）；
+1. **把 v1.1.28 做完上線**，流程跟 v1.1.27 一樣：看畫面 → 版號 → 本機 `npm run build`（先確認 5189 沒有舊的 preview）→ 完整自動試玩、UX 檢查（`node tools/play/ux_audit.mjs <網址> <資料夾>`、`.venv/bin/python tools/play/ux_report.py <資料夾>`）→ commit → `git merge --no-ff -F <檔>` 到 main → tag → push → ls-remote（&& 串一行）→ 等 Pages、確認程式檔版號 → live_smoke、rotate_check → 錄里程碑。
+2. 盲測「先不改」剩下的（docs/research/playtest_v1125_摘要.md；最後一場、撐傘動畫 v1.1.28 在做）：
    - 柑仔店拉下鐵捲門，看不到頭家娘；
    - 漁港右邊高草不明顯；
    - 風吹仔到燈塔才第一次出現。
-3. 錄影程式：v1.1.27 補完（見上面），錄完里程碑抽格確認招式選單那段、放線沒有再等。
+3. 錄影程式：v1.1.27 補完（第一場戰鬥每一招停一下；放線前白等 90 秒修好），v1.1.27 里程碑抽格確認過。
 4. 下一次盲測：提示詞照 v1.1.15 那份改版號（v1.1.25 不小心拿了 v1.1.7 的），schema 用 playtest_schema_v04.json。Gemini 走 `--via agy`，因為 API 專案的月上限用完了。
 5. 還沒做：
    - 對手選招的評分（BT5）；

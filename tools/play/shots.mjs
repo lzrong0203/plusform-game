@@ -1,9 +1,10 @@
 // 截圖：每套畫風各拍地圖、對話框、戰鬥、選單。用法：node tools/play/shots.mjs <網址> <輸出資料夾>
 import { chromium } from '@playwright/test';
 import fs from 'node:fs';
+import { launchQuiet } from './quiet.mjs'; // 不出聲（12/09 Steve）
 const [url, out] = process.argv.slice(2);
 fs.mkdirSync(out, { recursive: true });
-const browser = await chromium.launch();
+const browser = await launchQuiet(chromium);
 const page = await browser.newPage({ viewport: { width: 1280, height: 920 }, deviceScaleFactor: 2 });
 const logs = [];
 page.on('console', (m) => logs.push(`[${m.type()}] ${m.text()}`));

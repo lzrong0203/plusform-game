@@ -128,3 +128,52 @@ describe('風颱仔：越捲越大', () => {
     expect(st.result).toBe(null);
   });
 });
+
+// v1.1.25 盲測 Gemini：最後一場三次一模一樣；「傘撐著：這回合可以出招」看不出出招有什麼用（v1.1.28）
+describe('風颱仔：三陣風說得不一樣', () => {
+  it('一直撐傘擋：三次預告、三陣大風、擋住後的反應都不一樣，阿明會插一句；第三陣擋住就放心', () => {
+    const { st, rng } = setup(3);
+    const warns: string[] = [], gusts: string[] = [], blocked: string[] = [], all: string[] = [];
+    for (let t = 1; t <= 8 && !st.habit!.calm; t++) {
+      for (const x of msgs(resolveTurn(st, { kind: 'umbrella' }, rng, {})).split('\n')) {
+        all.push(x);
+        if (x.includes('下一回合')) warns.push(x);
+        else if (x.includes('大風') && /捲起|捲過來/.test(x)) gusts.push(x);
+        if (x.includes('擋住')) blocked.push(x);
+      }
+    }
+    expect(st.habit!.calm).toBe(true);
+    expect(st.habit!.gusts).toBe(3);
+    for (const [what, xs] of [['預告', warns], ['大風', gusts], ['擋住', blocked]] as const) {
+      expect(xs, what).toHaveLength(3);
+      expect(new Set(xs).size, `${what}三次都不一樣：${xs.join(' / ')}`).toBe(3);
+    }
+    expect(all.some((x) => x.startsWith('阿明：')), '擋第二陣時阿明插一句').toBe(true);
+    // 風颱仔自己出的招：不連續同一招（以前幾乎每回合都揚沙）
+    const used = all.filter((x) => x.startsWith('風颱仔使出了'));
+    expect(used.length).toBeGreaterThanOrEqual(2);
+    for (let i = 1; i < used.length; i++) expect(used[i], used.join(' / ')).not.toBe(used[i - 1]);
+    // 撐傘那句也照擋過幾陣換
+    const open = all.filter((x) => x.includes('小紙傘') && !x.includes('擋住'));
+    expect(new Set(open).size, open.join(' / ')).toBeGreaterThanOrEqual(4);
+  });
+
+  it('傘撐著、大風要來：牌子寫出招的好處（打到一半會早點放心）；已經打到一半就寫擋住這一陣就好', () => {
+    const { st, rng } = setup(4);
+    resolveTurn(st, { kind: 'umbrella' }, rng, {});
+    expect(st.habit!.guard && st.habit!.gustNext).toBe(true);
+    expect(label(st)).toBe('傘撐著：出招打到一半，牠會早點放心');
+    st.habit!.tired = true;
+    expect(label(st)).toBe('傘撐著：擋住這一陣就好');
+  });
+
+  it('沒擋住的大風也算一陣：下一次大風那句照樣換', () => {
+    const { st, rng } = setup(5);
+    const gusts: string[] = [];
+    for (let t = 1; t <= 4; t++) {
+      for (const x of msgs(resolveTurn(st, { kind: 'move', index: GLARE }, rng, {})).split('\n')) if (!x.includes('下一回合') && x.includes('大風') && /捲起|捲過來/.test(x)) gusts.push(x);
+    }
+    expect(gusts).toHaveLength(2);
+    expect(gusts[0]).not.toBe(gusts[1]);
+  });
+});

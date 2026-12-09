@@ -1,9 +1,10 @@
 // 手機來回轉向幾次，每次轉完量遊戲畫布跟螢幕一不一樣大（12/06 Steve iPhone：轉了幾次之後畫面放大縮不回來）
 import { webkit, chromium, devices } from 'playwright';
+import { launchQuiet } from './quiet.mjs'; // 不出聲（12/09 Steve）
 const url = process.argv[2] ?? 'https://lzrong0203.github.io/plusform-game/';
 const out = process.argv[3];
 const engine = process.env.ENGINE === 'chromium' ? chromium : webkit;
-const b = await engine.launch();
+const b = await launchQuiet(engine);
 const ctx = await b.newContext({ ...devices['iPhone 13'] });
 const p = await ctx.newPage();
 const pf = (n, ...a) => p.evaluate(([n, a]) => window.__pf?.[n]?.(...a), [n, a]).catch(() => null);

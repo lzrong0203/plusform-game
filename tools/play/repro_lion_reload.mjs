@@ -5,10 +5,11 @@
 import { chromium } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
+import { launchQuiet } from './quiet.mjs'; // 不出聲（12/09 Steve）
 
 const [url = 'http://localhost:5189/', out = 'repro'] = process.argv.slice(2);
 fs.mkdirSync(out, { recursive: true });
-const b = await chromium.launch();
+const b = await launchQuiet(chromium);
 const ctx = await b.newContext({ viewport: { width: 1280, height: 720 }, recordVideo: { dir: out, size: { width: 1280, height: 720 } } });
 const p = await ctx.newPage();
 const errors = [];

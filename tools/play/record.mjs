@@ -12,6 +12,7 @@
 import { chromium } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
+import { launchQuiet } from './quiet.mjs'; // 不出聲（12/09 Steve）
 
 const [url = 'http://localhost:5189/', out = 'rec', W = '1280', H = '720', mode = ''] = process.argv.slice(2);
 const phone = mode === 'phone';
@@ -19,7 +20,7 @@ const EXTRA = process.env.REC_QUERY ?? '';
 const STOP = process.env.REC_STOP ?? '';
 let stopping = false;
 fs.mkdirSync(out, { recursive: true });
-const browser = await chromium.launch();
+const browser = await launchQuiet(chromium);
 const ctx = await browser.newContext({
   viewport: { width: +W, height: +H }, recordVideo: { dir: out, size: { width: +W, height: +H } },
   ...(phone ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {}),
