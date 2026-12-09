@@ -5,6 +5,7 @@
 // 用法：node tools/play/live_smoke.mjs [網址，預設線上版] [截圖資料夾，預設不存]
 import { chromium, webkit, devices } from 'playwright';
 import { execSync } from 'node:child_process';
+import { launchQuiet } from './quiet.mjs'; // 不出聲（12/09 Steve）
 
 const url = process.argv[2] ?? 'https://lzrong0203.github.io/plusform-game/';
 const out = process.argv[3];
@@ -21,7 +22,7 @@ let failed = false;
 // iphone-直拿：12/06 Steve 直拿著打開就當掉（直拿時畫布被撐成直條，記憶體比橫拿多一倍）；只開到標題、量記憶體
 for (const [name, engine, dev] of [['iphone', webkit, devices['iPhone 13 landscape']], ['iphone-直拿', webkit, devices['iPhone 13']], ['android', chromium, devices['Pixel 7 landscape']]]) {
   const portrait = name.endsWith('直拿');
-  const b = await engine.launch();
+  const b = await launchQuiet(engine);
   const ctx = await b.newContext({ ...dev });
   const p = await ctx.newPage();
   let navs = 0;

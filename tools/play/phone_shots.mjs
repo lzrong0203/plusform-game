@@ -2,9 +2,10 @@
 // 用法：node tools/play/phone_shots.mjs <網址> <輸出資料夾>
 import { chromium } from '@playwright/test';
 import fs from 'node:fs';
+import { launchQuiet } from './quiet.mjs'; // 不出聲（12/09 Steve）
 const [url = 'http://localhost:5189/', out = 'shots'] = process.argv.slice(2);
 fs.mkdirSync(out, { recursive: true });
-const b = await chromium.launch();
+const b = await launchQuiet(chromium);
 const ctx = await b.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
 const p = await ctx.newPage();
 const pf = (f, ...a) => p.evaluate(([f, a]) => window.__pf?.[f]?.(...a), [f, a]);

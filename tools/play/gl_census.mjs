@@ -1,8 +1,9 @@
 // 統計遊戲往 WebGL 送了多少東西：每張貼圖的大小、render target、緩衝區；找 GPU 記憶體花在哪
 import { webkit, chromium, devices } from 'playwright';
+import { launchQuiet } from './quiet.mjs'; // 不出聲（12/09 Steve）
 const url = process.argv[2] ?? 'http://localhost:5189/';
 const engine = process.argv[3] === 'chromium' ? chromium : webkit;
-const b = await engine.launch();
+const b = await launchQuiet(engine);
 const ctx = await b.newContext({ ...devices[process.env.DEV ?? (engine === webkit ? 'iPhone 13 landscape' : 'Pixel 7 landscape')] });
 await ctx.addInitScript(() => {
   const C = (window.__gl = { tex: new Map(), rb: 0, buf: 0, ctxs: [], uploads: 0, big: [] });

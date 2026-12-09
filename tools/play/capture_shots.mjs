@@ -1,9 +1,10 @@
 // 拍戰鬥與收服過程。用法：node tools/play/capture_shots.mjs <網址> <輸出資料夾> <set...>
 import { chromium } from '@playwright/test';
 import fs from 'node:fs';
+import { launchQuiet } from './quiet.mjs'; // 不出聲（12/09 Steve）
 const [url, out, ...sets] = process.argv.slice(2);
 fs.mkdirSync(out, { recursive: true });
-const browser = await chromium.launch();
+const browser = await launchQuiet(chromium);
 const page = await browser.newPage({ viewport: { width: 1280, height: 920 }, deviceScaleFactor: 2 });
 const errs = [];
 page.on('pageerror', (e) => errs.push(e.message));

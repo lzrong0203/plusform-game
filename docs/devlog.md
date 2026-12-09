@@ -1253,3 +1253,13 @@
   - **「放線卡一分鐘」找到原因**：最後一場收尾時錄影程式用 `read()` 讀勝利的話，`read()` 遇到「地圖在忙、沒有對話」會一直等（給地圖過場的空檔用），最多 90 秒。放線正好是地圖忙著等按 A、沒有對話，就白等到上限。盲測錄影戰鬥約 965 秒結束，到 1055 秒才開始放線，剛好 90 秒。不是 `pf.scene` 停在 battle（摘要裡那句猜錯了）。改成戰鬥裡叫的 `read()` 一換到地圖就回去。
   - 第一場野生戰鬥，出招前打開招式選單、每一招停 2.4 秒，記一筆「招式選單：每一招的說明和相剋」。下次盲測可以問 D1、D2，也看得到這版的相剋那行。2、3、4 招的走法都在 5199 試過，每一格都走得到。
 - 完整自動試玩 76 項全過（32.3 分鐘，多了「選招寫相剋、打中跳數字」和「小手機招式說明在框裡」）、UX 檢查 6 條全過、單元測試 233 項全過。v1.1.27 上線。
+- 合併、tag v1.1.27、push（main 67c6f3c）。線上確認：程式檔有 v1.1.27、「打誰都一樣」、promptGrow。live_smoke iPhone 2.8 秒（顯示 669 MB、網頁 169 MB）、直拿 1.2 秒（567、151）、Android 2.3 秒；rotate_check 都對。
+
+## 12/09 上午：測試不出聲（Steve）
+
+- Steve：「測試可以不要有聲音嗎？」剛好在跑線上冒煙測試（模擬 iPhone、Android 開遊戲），完整自動試玩和探查腳本也會出聲。
+- 做法：遊戲照常播、照常記錄，只是不從喇叭出來（錄影的聲音本來就是 finish_recording.py 事後照記錄合成的）。
+  - Chromium 加 `--mute-audio`：playwright.config.ts，和 tools/play 裡所有腳本（新的 tools/play/quiet.mjs 的 `launchQuiet`）。
+  - WebKit 沒有這個開關：每一頁開頭跑 tools/play/mute_audio.js，把即時播放的 AudioContext 接到音量 0 的節點、`<audio>` 設成靜音。**只動即時播放的**：錄影離線合成音效、風雨聲的 wav 和自動測試量音量都用 OfflineAudioContext，不能被靜音。量過：WebKit 即時的輸出變成音量 0 的節點，離線合成的峰值照樣 1.00。
+  - e2e/iphone_rotate.spec.ts（WebKit）清掉 Chromium 的參數、改掛 mute_audio.js。
+- 靜音版重跑 live_smoke、rotate_check 都過。v1.1.27 的里程碑錄影就是靜音錄的。記進記憶（tests-silent）：之後新寫的探查腳本也用 launchQuiet。

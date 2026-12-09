@@ -3,10 +3,11 @@
 // 位置跟 for_video/ep1/05_看不清楚的特寫 一樣（seed=3、開場對話翻完後傳送）。
 import { chromium } from '@playwright/test';
 import fs from 'node:fs';
+import { launchQuiet } from './quiet.mjs'; // 不出聲（12/09 Steve）
 
 const [url = 'http://localhost:5189/', out = 'compare', extra = ''] = process.argv.slice(2);
 fs.mkdirSync(out, { recursive: true });
-const b = await chromium.launch();
+const b = await launchQuiet(chromium);
 const errors = [];
 const pf = (p, f, ...a) => p.evaluate(([f, a]) => window.__pf?.[f]?.(...a), [f, a]);
 const snap = (p) => pf(p, 'snapshot');
