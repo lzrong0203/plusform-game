@@ -1,41 +1,88 @@
-# 交接檔（2026-12-07 更新）
+# 交接檔（2026-12-09 09:45 更新）
 
-12/06 09:42 上一個 session（id 03f4648a…）因額度中斷，Steve 換帳號重開；新的 session 補寫這份交接檔，Steve 看過說「好」。往後每做完一段就更新這份，下次換帳號直接接。
+12/06 09:42 上一個 session（id 03f4648a…）因額度中斷，Steve 換帳號重開；新的 session 補寫這份交接檔，Steve 看過說「好」。往後每做完一段就更新這份，下次換帳號直接接。12/09 早上 Steve 又要換帳號重開（上一個 session id f7755548…）。
 對話紀錄備份在 `~/Projects/plusform-game-media/transcripts/`（每回合結束 record_guard 自動備份）。
 
-新 session 開頭照 CLAUDE.md 讀企劃（youtube_proj/docs/遊戲企劃_2026-12-04.md）和 docs/devlog.md 最後幾筆，再看這份。
+新 session 開頭照 CLAUDE.md 讀企劃（youtube_proj/docs/遊戲企劃_2026-12-04.md）和 docs/devlog.md 最後幾筆，再看這份。最後一段是重開用的 prompt。
 
 ## 現在在哪
 
-- 線上版：**v1.1.25**（main a7aecd3，tag v1.1.25）。12/06 晚上連出五版：
-  - v1.1.20 系統設計準則第二批＋v1.8 隨身小物；
-  - v1.1.21 不攻擊的招有用處＋同屬性島獸各有定位；
-  - v1.1.22 茶米仔改回耐打；
-  - v1.1.23 **iPhone 打不開**：Phaser 特效備用畫布讓 WebKit 顯示記憶體 1.2 GB（直拿 2.2 GB）。修法是 `disablePreFX`／`disablePostFX`、手機關 `antialiasGL`、直拿時畫布照橫的 3:2 排，降到約 0.4–0.7 GB。
-- v1.1.24：iPhone 轉了幾次畫面放大（Phaser 3.90 orientationchange 時用舊外框尺寸重排又不再檢查），src/main.ts 每 0.3 秒比畫布和外框修掉；e2e/iphone_rotate.spec.ts（WebKit）來回轉檢查。
-- v1.1.25（12/07）：iPhone 商店裡「突然變大」是 Safari 點兩下放大整頁（截圖裡網頁方向鍵也跟著大；CSS touch-action 在 iPhone 擋不住）。src/zoomGuard.ts：按鍵 touchstart 取消預設動作、gesturestart 沒放大時擋、viewport 不准縮放、放大時顯示「兩隻手指往內捏」提示。等 Steve 真機試（yt.py steve iphone_zoom_v1125）；本機沒有 iOS 模擬器。
-- Steve 12/06 20:40 iPhone Safari 確認 v1.1.23 **打得開、能玩**，已回報影片中心（文案不用改）。v1.1.24 等他再轉轉看（yt.py steve iphone_rotate_v1124）；又打不開才需要通知影片中心。
-- 每版都跑過完整自動試玩（現在 73 項）、live_smoke（現在量 WebKit 實際記憶體，含直拿）、錄影寫進 recordings/index.md。單元測試 223 項。
-- 每版必查 1–3 已寫成單元測試；4–8 要遊玩紀錄。
+- 線上版：**v1.1.26**（main 3a5af0f，tag v1.1.26 在 2d3cac1：之後只補了 e2e 型別）。照 v1.1.25 AI 全程盲測修四點：
+  - 茶米仔醒了，牌子跟著換；
+  - 攻擊順便回血的招說「從打中的地方吸回了一點體力」；
+  - 颱風前一晚配樂收掉，只留起風聲（環境音 breeze）；
+  - 山上粉筆字「遊」畫成被雨沖掉。
+  - live_smoke、rotate_check 都過。錄影 recordings/v1.1.26_AI盲測修四點，寫進 index.md。
+- **進行中：v1.1.27（在 v1.1-dev，還沒 commit）**，戰鬥看得懂的兩件事：
+  - 招式選單說明框多一行相剋（src/core/battle.ts 的 `typeRule`，例「雨：打晴很有效　打風、雨減半」，兩段用「　」隔開）。
+  - 打中跳數字、補血跳綠色「+N」（src/scenes/Battle.ts 的 `floatNum`；風颱仔那場不跳；`snapshot().floats`）。
+  - 12/09 換帳號後：小手機 667×375 說明框放不下（7 行），改成：按鈕上有次數就不重複「還能用 N 次」；字最小縮到 78%，還是太高說明框往上長（`promptGrow`），只長到體力框左邊；標點不放行首時把前一個字一起帶下去。快照多 `promptOver`（字超出框多少）、`promptGrow`。
+  - 四種畫面都看過（小手機、長說明、綠字、減少動態）。版號已改 v1.1.27、devlog 寫了、單元測試 233 項全過、本機 `npm run build` 過了。
+  - 錄影程式也改了（同一個 commit）：放線卡 90 秒的原因找到並修好（戰鬥裡的 `read()` 換到地圖就回去）；第一場野生戰鬥出招前每一招停 2.4 秒。
+  - 自動試玩新增兩項（相剋＋跳數字、小手機說明框），加上改過的一項，用新打包的預覽站跑過都過。**完整自動試玩（76 項）和 UX 檢查在背景跑**，輸出在當時 scratchpad 的 e2e_v1127.log、ux_v1127/。
+- 每版都跑過完整自動試玩（v1.1.26 是 74 項，v1.1.27 加一項變 75）、live_smoke（量 WebKit 實際記憶體，含直拿）、錄影寫進 recordings/index.md。單元測試 v1.1.26 是 229 項。
+- iPhone：v1.1.23 Steve 確認打得開；v1.1.24 轉向 Steve 說「應該沒問題」（結案）。v1.1.25 點兩下放大的修正等他真機試（yt.py steve iphone_zoom_v1125），本機沒有 iOS 模擬器。
 
 ## 接下來
 
-1. 進行中：v1.1.25 AI 全程盲測（錄影排在 12/08 12:00 後；提示詞加 game_ux_guidelines 附錄、game_design_guidelines 附錄 B 的問題，第 X 秒照新錄影填）。
-2. 還沒做：對手選招的評分（不攻擊的招固定 25 分，BT5；瞪你喔只在風颱仔那場勉強有用，一起看）；每版必查 4–8 要遊玩紀錄（`window.__pf.telemetry()`）和照路線走的機器人；#13 只帶阿橘也能過、#14 附加效果看不到、#17 招式次數。
-3. 教訓：自動試玩只檢查「跑得完」，劇情那隻收不收得到是錄影才看到。之後改島獸數字時，跑一下 system_v18 的「劇情茶米仔打不倒」這類檢查，必要時多加一條。
-4. 其他島獸的招式動畫（plan v1.7 第 4 項）；盲測提示詞加兩份準則附錄的問題；可另錄一段隨身小物在戰鬥裡（平安符、香包）的展示片段給影片中心。
+1. **把 v1.1.27 做完上線**：
+   1.～3. 字型、單元測試、手機畫面、版號、devlog：12/09 09:40 做完。
+   4. 先查 5189 沒有舊的 preview，**本機 `npm run build` 過了**才跑完整自動試玩和 UX 檢查（v1.1.26 就是沒在本機打包，被 GitHub 的 tsc 擋下）：
+      - `node tools/play/ux_audit.mjs <網址> <資料夾>`
+      - `.venv/bin/python tools/play/ux_report.py <資料夾>`
+   5. 照上線流程：commit → `git merge --no-ff -F <檔>` 到 main → tag v1.1.27 → push → ls-remote，用 && 串在一行。
+   6. 等 Pages 部署，確認程式檔裡有 v1.1.27 → live_smoke、rotate_check。
+   7. 錄里程碑（腳本內容見下面「錄影指令」）。
+2. 盲測「先不改」剩下的（docs/research/playtest_v1125_摘要.md）：
+   - 最後一場三次一模一樣、「這回合可以出招」意思不清楚；
+   - 撐傘收服的動畫偏長（第二次以後縮短或可跳過）；
+   - 柑仔店拉下鐵捲門，看不到頭家娘；
+   - 漁港右邊高草不明顯；
+   - 風吹仔到燈塔才第一次出現。
+3. 錄影程式：v1.1.27 補完（見上面），錄完里程碑抽格確認招式選單那段、放線沒有再等。
+4. 下一次盲測：提示詞照 v1.1.15 那份改版號（v1.1.25 不小心拿了 v1.1.7 的），schema 用 playtest_schema_v04.json。Gemini 走 `--via agy`，因為 API 專案的月上限用完了。
+5. 還沒做：
+   - 對手選招的評分（BT5）；
+   - 每版必查 4–8 要遊玩紀錄（`window.__pf.telemetry()`）和照路線走的機器人；
+   - 其他島獸的招式動畫；
+   - 系統準則的 #13、#14、#17。
+6. 教訓：改島獸數字時，跑一下 system_v18 的「劇情茶米仔打不倒」這類檢查。
+
+## 錄影指令（舊 scratchpad 的 rec_v1126.sh，換版號照抄）
+
+```bash
+R="$HOME/Projects/plusform-game-media/recordings"; cd /Users/stevelai/Projects/plusform-game
+bash -c 'GATE_KIND=render source "$HOME/Projects/youtube_proj/motion/tools/pipeline/load_gate.sh" && \
+  R="$HOME/Projects/plusform-game-media/recordings"; rm -rf "${R:?}/v1127_raw"; mkdir -p "$R/v1127_raw"; \
+  node tools/play/record.mjs https://lzrong0203.github.io/plusform-game/ "$R/v1127_raw/phone" 844 390 phone > "$R/v1127_raw_phone.log" 2>&1; \
+  .venv/bin/python tools/play/finish_recording.py "$R/v1127_raw/phone" "$R/v1.1.27_<說明>"'
+```
+
+錄完抽幾格看過、寫進 recordings/index.md（最上面）和 devlog，再刪 raw。
 
 ## 時程與限制
 
 - 12/08 19:00 遊戲第一集 Short 上架，片尾寫「遊戲用瀏覽器就能玩」。12/07–12/11 線上版要手機打得開、能從頭玩：上線前跑完整自動試玩，上線後跑 live_smoke，有疑慮就不上線。
-- 12/09 影片中心審第二集提案，會把 recordings/index.md 整份讀過。里程碑不用傳訊息，只有手機打不開、撤掉某段、一定要進影片的事件才通知（記憶 milestone-notify-index）。
-- Steve 12/08：「我覺得你跟試玩AI處理就好，全程 AI 試玩也是亮點」→ 不再請他從頭試玩，交給 Gemini、Codex 盲測（game_v02_play 結案）。還在等他的只剩 iphone_zoom_v1125（真機才看得出來）。
-- 12/08 中午前 Steve 院內分享影片優先：開錄影、完整試玩、算繪前先看它的配音算繪有沒有在跑（記憶 yield-agmu-1208）。
+- 12/09 影片中心審第二集提案，會把 recordings/index.md 整份讀過。v1.1.26 那筆附了盲測錄影和回答檔位置，可以拍「AI 說哪裡不好 → 對截圖」。里程碑不用傳訊息，只有手機打不開、撤掉某段、一定要進影片的事件才通知。
+- Steve 12/08：「我覺得你跟試玩AI處理就好，全程 AI 試玩也是亮點」→ 不再請他從頭試玩，交給 Gemini、Codex 盲測。還在等他的只剩 iphone_zoom_v1125。
+- 12/08 起 Shorts 自動同日發 IG／FB：影片中心的事，遊戲這邊不用做。
+
+## 記憶（自動載入 MEMORY.md，重點這幾條）
+
+- e2e-stale-preview：完整試玩前查 5189；**上線前本機 `npm run build`**（tsc 連 e2e 一起查）。
+- ai-playtest-not-steve：試玩交給 Gemini、Codex，只請 Steve 做真機檢查。
+- milestone-notify-index：錄影寫進 index.md，不每版傳訊息。
+- release-chain-commands：上線指令用 && 串起來，merge 用 -F 檔案，push 後 ls-remote。
+- live-site-phone-1208、iphone-gpu-memory、ios-page-zoom：手機相關。
+- load-gate-bash、rm-variable-paths：工具小坑。
+- 12/08 中午的「讓院內分享影片優先」那條已過期，刪掉了。
 
 ## 常踩的坑（細節在記憶裡）
 
 - 負載關卡要用 `bash -c '... source load_gate.sh; ...'`，在 zsh 裡 source 會白等 60 分鐘。
 - 完整試玩前先查 5189 上有沒有舊的 vite preview；同一個專案同時只能開一個 preview。
+- 字型只收程式和 JSON 裡出現的字（連註解也算）：新增中文字（含註解）要跑 `npm run fonts`，不然 fonts.test 會擋。
+- 用 python 改檔時，每一處都用 assert 確認剛好找到一次；12/09 有一段寫錯的運算式把 Battle.ts 截斷，用 git checkout 救回。
 - macOS 沒有 `timeout` 指令；等 GitHub Actions 用 Monitor 加 until 迴圈。
 - 背景工作的通知說「失敗，結束代碼 144」時，先用 ps 確認程式還在不在，不要馬上重跑。
 - rm 的路徑用到變數時，寫成 `"${R:?}"/…`。
@@ -46,5 +93,14 @@
 
 - 計畫：docs/plan.md；開發日誌：docs/devlog.md；素材紀錄：ATTRIBUTION.md
 - 錄影：~/Projects/plusform-game-media/recordings/（index.md）
-- 盲測摘要：docs/research/playtest_v*_摘要.md；Codex review：docs/research/code_review_v*_codex.md
-- Gemini 花費：youtube_proj/docs/Gemini額度紀錄.md（最新一行約剩 15.4 美元）
+- 盲測摘要：docs/research/playtest_v*_摘要.md（最新 v1125）；Codex review：docs/research/code_review_v*_codex.md
+- UX 準則：docs/research/game_ux_guidelines_2026-12-06.md；系統設計準則：docs/research/game_design_guidelines_2026-12-06.md
+- Gemini 花費：youtube_proj/docs/Gemini額度紀錄.md（最新一行約剩 15.4 美元；agy 走 Antigravity 的週額度，12/08 用完還剩 94%）
+
+## 重開用的 prompt
+
+```
+/rename 遊戲製作中心
+你是 plusForm 的「遊戲製作中心」，資料夾 ~/Projects/plusform-game。照 CLAUDE.md 先讀企劃 ~/Projects/youtube_proj/docs/遊戲企劃_2026-12-04.md 和 docs/devlog.md 最後幾筆，再讀 HANDOFF.md，照「接下來」第 1 項接手。v1.1.27 做到一半還沒 commit：招式選單寫相剋（typeRule），打中跳數字（floatNum）。先跑 npm run fonts 讓單元測試全過，再看完還沒看的手機畫面，改版號、寫 devlog。本機 npm run build、完整自動試玩、UX 檢查都過了，才照上線流程出 v1.1.27，接著錄里程碑。之後挑 docs/research/playtest_v1125_摘要.md「先不改」剩下的。用繁體中文跟我回報一段：做到哪、接下來做什麼。不要 --resume 舊對話。
+```
+（`/rename` 那行要單獨送出；貼在一起不生效就先送 `/rename 遊戲製作中心`，再送其餘部分。）

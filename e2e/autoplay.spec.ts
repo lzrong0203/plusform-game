@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 type Snap = {
   map?: string; x: number; y: number; dialog: string | null; busy?: boolean; menu?: number | null; money?: number; resumeNote?: string | null;
   npcs?: { id: string; x: number; y: number }[];
-  phase?: string; result?: string | null; enemy?: { hp: number; max?: number; species: string }; player?: { hp: number; max?: number; species: string }; sfx?: string[]; daze?: boolean; enemyShown?: boolean; rustles?: number; habit?: string | null; habitShown?: string | null; obstacles?: Record<string, boolean>; act?: string | null;
+  phase?: string; result?: string | null; enemy?: { hp: number; max?: number; species: string }; player?: { hp: number; max?: number; species: string }; sfx?: string[]; daze?: boolean; enemyShown?: boolean; rustles?: number; habit?: string | null; habitShown?: string | null; floats?: string[]; obstacles?: Record<string, boolean>; act?: string | null;
   /** 最近冒過的頭上符號，例 'cat:heart'（v0.2 阿橘的反應） */
   emotes?: string[];
   /** 地上還沒撿的作業（'page1@18,9'）、現在攤開的作業 */
@@ -17,6 +17,8 @@ type Snap = {
   menuItems?: { label: string; sub: string; disabled: boolean }[] | null;
   /** 戰鬥左邊提示框的字（看不到就是 null） */
   prompt?: string | null;
+  /** 說明框往上長了多少、字超出框多少（0 以下＝在框裡）（v1.1.27） */
+  promptGrow?: number; promptOver?: number | null;
 };
 type Game = { map: string; x: number; y: number; money: number; pending?: string; flags: Record<string, boolean>; bag: Record<string, number>; charms?: string[]; caught?: string[]; party: { species: string; hp: number; level: number }[]; lastHeal?: { map: string; x: number; y: number } };
 
@@ -826,6 +828,8 @@ test('最後一場：預告大風那一句出來時，牌子已經換成「大�
   // 回到指令：還是同一句
   expect(await battleTurn(page)).toBe('command');
   expect((await snap(page)).habit).toContain('大風要來了');
+  // 這場對方是擋風格、不是體力：打中也不跳數字（v1.1.27）
+  expect(((await snap(page)).floats ?? []).filter((f) => f.startsWith('enemy:')), '風颱仔不跳數字').toEqual([]);
 });
 
 // v1.0 設計第 6 節：最後一場打輸，不回休息的地方，回到陽台門口，阿明「再一次！」
@@ -1015,6 +1019,46 @@ test('睡著的茶米仔被打醒：講「被打醒了」的時候，牌子已�
   }
   expect(seen, '看到「被打醒了」那句').not.toBeUndefined();
   expect(String(seen ?? ''), '那時候的牌子').not.toContain('睡著了');
+});
+
+// v1.1.25 盲測：相剋只有阿伯講過一次、「平」看不懂（兩位）；打中沒有手感，看不出打掉多少（Gemini）（v1.1.27）
+test('選招時寫出這一招的相剋；打中、喝青草茶頭上跳數字', async ({ page }) => {
+  await newGame(page, 11);
+  await goTo(page, 12, 8);
+  await pf(page, 'forceEncounter', 'peanut', 5);
+  await stepIntoGrass(page);
+  await waitScene(page, 'battle');
+  expect(await battleTurn(page)).toBe('command');
+  await tap(page, 'confirm'); // 招式
+  await expect.poll(async () => (await snap(page)).prompt ?? '').toContain('平：打誰都一樣');
+  const before = (await snap(page)).enemy!.hp;
+  await tap(page, 'confirm'); // 第一招
+  let hit = '';
+  for (let i = 0; i < 150 && !hit; i++) {
+    hit = ((await snap(page)).floats ?? []).find((f) => f.startsWith('enemy:')) ?? '';
+    if (hit) await page.screenshot({ path: test.info().outputPath('float.png') });
+    else await page.waitForTimeout(40);
+  }
+  expect(hit, '打中對方跳數字').toMatch(/^enemy:\d+$/);
+  expect(await battleTurn(page)).toBe('command');
+  expect(Number(hit.split(':')[1]), '跳的數字＝體力少掉的').toBe(before - (await snap(page)).enemy!.hp);
+  // 被打到了就喝青草茶：跳 +N（土豆仔一回合沒打到就再打一下）
+  for (let t = 0; t < 3; t++) {
+    const s = await snap(page);
+    if (s.player!.hp < s.player!.max!) break;
+    await tap(page, 'confirm'); await page.waitForTimeout(200); await tap(page, 'confirm');
+    expect(await battleTurn(page)).toBe('command');
+  }
+  const hurt = (await snap(page)).player!;
+  expect(hurt.hp, '被打到了').toBeLessThan(hurt.max!);
+  await tap(page, 'right'); await tap(page, 'confirm'); // 道具
+  await expect.poll(async () => (await snap(page)).menuItems?.length ?? 0).toBeGreaterThan(1);
+  const tea = (await snap(page)).menuItems!.findIndex((x) => x.label === '青草茶');
+  for (let k = 0; k < 4; k++) { await tap(page, 'up'); await tap(page, 'left'); }
+  for (let k = 0; k < Math.floor(tea / 2); k++) await tap(page, 'down');
+  if (tea % 2) await tap(page, 'right');
+  await tap(page, 'confirm');
+  await expect.poll(async () => ((await snap(page)).floats ?? []).filter((f) => f.startsWith('player:+')).length, { timeout: 10000 }).toBe(1);
 });
 
 test('戰鬥道具：體力滿的時候青草茶反灰，游標直接在小紙傘上', async ({ page }) => {
@@ -1551,6 +1595,31 @@ test.describe('小手機橫放（667×375）', () => {
   });
 
   test('最長的幾句對話放大字以後還排得進對話框', async ({ page }) => { await longLinesFit(page); });
+
+  // v1.1.27 招式說明多了相剋那行，小手機要 7 行：縮到 70% 也掉到框外。現在放不下時說明框往上長；回到指令就縮回來
+  test('招式說明整段在說明框裡（最長的說明、相剋分兩段）', async ({ page }) => {
+    await newGame(page, 11);
+    await pf(page, 'setMoves', ['zoomies', 'tea_mist', 'groom', 'tangle']);
+    await goTo(page, 12, 8);
+    await pf(page, 'forceEncounter', 'peanut', 5);
+    await stepIntoGrass(page);
+    await waitScene(page, 'battle');
+    expect(await battleTurn(page)).toBe('command');
+    await tap(page, 'confirm'); // 招式
+    // 招式格子：0 左上、1 右上、2 左下、3 右下
+    for (const [key, want] of [[null, '平：打誰都一樣'], ['right', '打風、雨減半'], ['down', '不會造成傷害'], ['left', '不會造成傷害']] as const) {
+      if (key) await tap(page, key);
+      await expect.poll(async () => (await snap(page)).prompt ?? '').toContain(want);
+      const s = await snap(page);
+      expect(s.promptOver!, `「${s.prompt}」超出框`).toBeLessThanOrEqual(0);
+    }
+    await tap(page, 'up'); await tap(page, 'right'); // 回到茶園起霧
+    await expect.poll(async () => (await snap(page)).prompt ?? '').toContain('打風、雨減半');
+    expect((await snap(page)).promptGrow, '茶園起霧要 7 行：說明框往上長').toBeGreaterThan(0);
+    await tap(page, 'cancel');
+    await expect.poll(async () => (await snap(page)).prompt ?? '').toContain('要做什麼');
+    expect((await snap(page)).promptGrow, '回到指令：說明框縮回來').toBe(0);
+  });
 });
 
 test.describe('最小的手機橫放（640×360）', () => {
