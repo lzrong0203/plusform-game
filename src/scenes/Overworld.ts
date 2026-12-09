@@ -825,6 +825,69 @@ export class OverworldScene extends Phaser.Scene {
     this.cutsceneOn = null;
   }
 
+  /**
+   * 第一次走上廟埕的橋：風吹仔從大榕樹那邊（右上）飛過來，拖著一段斷掉的線，在上空繞一圈、跟著風飛走。
+   * v1.1.25 盲測 Gemini、Codex D12：風吹仔到燈塔送它回去才第一次出現，解線送傘時還沒感情。
+   * 榕樹上本來就綁著那段斷掉的線（banyan_plain），島獸之家也寫「從廟埕飛走的風箏」：這裡讓玩家親眼看到它飛走。
+   */
+  private async kiteFlyby() {
+    const key = session.tex('kite_front');
+    if (!this.textures.exists(key)) return;
+    this.cutsceneOn = 'kite';
+    announce('一隻風吹仔從大榕樹那邊飛過來，身上拖著一段斷掉的線，在廟埕上空繞了一圈，跟著風飛走了。');
+    const { width: W, height: H } = viewSize(this);
+    const k = this.add.image(W + 80, H * 0.22, key).setScrollFactor(0).setDepth(8800);
+    // 照畫面高度放大：固定 84 在手機上只有指甲大，看不出是風箏（12/09 手機截圖）
+    const kh = Math.round(H * 0.2);
+    k.setScale(kh / k.height);
+    // 斷掉的線：從風吹仔下面拖出來，往飛來的反方向飄、尾巴晃（不是綁著的，所以沒有另一頭）
+    const line = this.add.graphics().setScrollFactor(0).setDepth(8799);
+    let back = 1; // 線往哪邊拖：往左飛時拖在右邊
+    const draw = () => {
+      const x0 = k.x, y0 = k.y + k.displayHeight * 0.42, now = this.time.now;
+      line.clear().lineStyle(3, 0x5a4632, 0.9).beginPath().moveTo(x0, y0);
+      for (let i = 1; i <= 14; i++) {
+        const t = i / 14;
+        line.lineTo(x0 + back * t * kh * 0.7 + Math.sin(now * 0.007 + t * 5) * kh * 0.08 * t, y0 + t * kh * 0.95);
+      }
+      line.strokePath();
+    };
+    const done = () => { line.destroy(); k.destroy(); this.cutsceneOn = null; };
+    if (reducedMotion()) {
+      // 減少動態：停在上方一下就淡掉，線不晃
+      k.setPosition(W * 0.5, H * 0.2);
+      draw();
+      await this.emote('cat', 'surprise', 800);
+      await new Promise<void>((r) => this.time.delayedCall(900, r));
+      done();
+      return;
+    }
+    sfx(this, 'throw', 0.4);
+    // 右上進來、在廟埕上空繞一圈、往左上飛走
+    const path = new Phaser.Curves.Spline([
+      // 風吹仔高 0.2H：繞圈最高點放在 0.14H，頭才不會被畫面上緣切掉（12/09 手機截圖）
+      W + 80, H * 0.26, W * 0.74, H * 0.18, W * 0.55, H * 0.31, W * 0.38, H * 0.21,
+      W * 0.5, H * 0.14, W * 0.63, H * 0.22, W * 0.42, H * 0.17, W * 0.18, H * 0.1, -110, H * 0.04,
+    ]);
+    const p = { v: 0 }, at = new Phaser.Math.Vector2();
+    let surprised = false;
+    await new Promise<void>((r) => this.tweens.add({
+      targets: p, v: 1, duration: 4200, ease: 'Sine.inOut',
+      onUpdate: () => {
+        const px = k.x;
+        path.getPoint(p.v, at);
+        k.setPosition(at.x, at.y);
+        const dx = at.x - px;
+        if (Math.abs(dx) > 0.3) back += ((dx < 0 ? 1 : -1) - back) * 0.08;
+        k.setAngle(Phaser.Math.Clamp(dx * 2.2, -16, 16) + Math.sin(this.time.now * 0.006) * 5);
+        draw();
+        if (!surprised && p.v > 0.2) { surprised = true; void this.emote('cat', 'surprise', 900); }
+      },
+      onComplete: () => r(),
+    }));
+    done();
+  }
+
   /** 三張作業並排看（第三張之後）：漩渦一張一張浮出來，只講一句，讓玩家自己看出它一直跟著 */
   private async comparePages() {
     const pages = [...data().pages.values()].filter((p) => session.game.flags[p.id]);
@@ -1190,7 +1253,7 @@ export class OverworldScene extends Phaser.Scene {
       goto: (map, x, y, facing, then) => { if (then) g.pending = then; this.warp({ map, x, y, facing }); },
       cutscene: (id) => {
         this.cutsceneLog = [...this.cutsceneLog, id].slice(-20);
-        return id === 'wind' ? this.windCutscene() : id === 'pages' ? this.comparePages() : id === 'peek' ? this.peekCutscene() : this.nightBeat(id);
+        return id === 'wind' ? this.windCutscene() : id === 'pages' ? this.comparePages() : id === 'peek' ? this.peekCutscene() : id === 'kite' ? this.kiteFlyby() : this.nightBeat(id);
       },
       choose: (q, labels) => this.choose(q, labels),
       ending: () => this.ending(),

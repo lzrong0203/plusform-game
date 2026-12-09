@@ -207,5 +207,15 @@
    "h": 2.9688,
    "base": 3.0
   }
+ ],
+ "triggers": [
+  {
+   "x0": 1,
+   "y0": 3,
+   "x1": 3,
+   "y1": 3,
+   "script": "kite_flyby",
+   "once": "kite_flyby"
+  }
  ]
 }

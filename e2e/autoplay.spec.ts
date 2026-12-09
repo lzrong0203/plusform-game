@@ -365,6 +365,15 @@ test('廟埕：廟公補血、石獅仔頭目戰、第三張作業、天黑回�
   // 前兩張作業當作已經撿了（結尾前要三張並排）
   await pf(page, 'flag', 'page1'); await pf(page, 'flag', 'page2');
   await warp(page, 'temple_square', 1, 3);
+  // v1.1.29：走上橋第一步，風吹仔從大榕樹那邊飛過（只演一次）
+  await walk(page, 'right');
+  await waitDialog(page, '斷掉的線', 15000);
+  expect((await snap(page)).cutscenes, '風吹仔飛過的過場有演').toContain('kite');
+  await clearDialog(page); await waitFree(page);
+  expect((await game(page)).flags.kite_flyby).toBe(true);
+  await walk(page, 'left'); await walk(page, 'right');
+  await page.waitForTimeout(300);
+  expect((await snap(page)).dialog ?? '', '再走過去不再演').toBe('');
   // 廟公
   await goTo(page, 12, 7);
   await walk(page, 'up');
