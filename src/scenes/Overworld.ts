@@ -837,7 +837,7 @@ export class OverworldScene extends Phaser.Scene {
     announce('一隻風吹仔從大榕樹那邊飛過來，身上拖著一段斷掉的線，在廟埕上空繞了一圈，跟著風飛走了。');
     const { width: W, height: H } = viewSize(this);
     const k = this.add.image(W + 80, H * 0.22, key).setScrollFactor(0).setDepth(8800);
-    // 照畫面高度放大：固定 84 在手機上只有指甲大，看不出是風箏（12/09 手機截圖）
+    // 照畫面高度放大：固定 84 在手機上太小，看不出是風箏（12/09 手機截圖）
     const kh = Math.round(H * 0.2);
     k.setScale(kh / k.height);
     // 斷掉的線：從風吹仔下面拖出來，往飛來的反方向飄、尾巴晃（不是綁著的，所以沒有另一頭）
