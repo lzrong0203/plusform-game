@@ -159,7 +159,9 @@ describe('颱風倒數（天色）', () => {
     const { ambienceFor, weatherFor } = await import('../src/core/weather');
     expect(ambienceFor({}, 'sea_harbor'), '第一天的海邊安靜').toBe('none');
     expect(ambienceFor({ day2: true }, 'sea_harbor')).toBe('drizzle');
-    expect(ambienceFor({ day2: true }, 'village_road'), '第二天的村子還沒下雨').toBe('none');
+    expect(ambienceFor({ day2: true }, 'village_road'), '第二天的村子還沒下雨，只有風（v1.1.29 盲測 Gemini）').toBe('breeze');
+    expect(ambienceFor({ day2: true }, 'mountain_tea'), '山上也起風').toBe('breeze');
+    expect(ambienceFor({ beat_lion: true }, 'village_road'), '第一天安靜').toBe('none');
     expect(ambienceFor({ day2: true }, 'lighthouse'), '燈塔裡隔著牆聽').toBe('indoor');
     expect(ambienceFor({ day2: true, calm_fengtai: true }, 'lighthouse'), '打贏以後在陽台送它回去：最大').toBe('storm');
     expect(ambienceFor({ day2: true, sent_off: true }, 'village_road'), '送它回去以後走回家').toBe('rain');

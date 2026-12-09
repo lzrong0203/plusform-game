@@ -10,6 +10,8 @@ export function goal(g: GameState, mapId: string): string | null {
   // 先看劇情走到哪一章；第一天漏撿的作業不擋主線，另外列在 missingPages（v1.1 Codex review：漏撿第二張，第二天、破關後都還叫你去竹林）
   if (!f.day2) {
     if (!f.beat_ming) return f.page1 ? '往右邊走，到竹林小路看看' : '找被風吹走的作業：阿嬤說有一張飄到左邊去了';
+    // 到了廟埕還叫你「往廟埕走」；風吹仔飛走以後玩家想追風箏（v1.1.29 盲測兩位）→ 到了就講廟埕的事
+    if (!f.beat_lion && mapId === 'temple_square') return '小石獅被怪風吹醒了：先去廟門口問廟公';
     if (!f.beat_lion) return f.page2 ? '阿明說怪風往廟埕跑了：穿過竹林小路，一直往右走' : '竹林小路上還有一張作業';
     return null;
   }

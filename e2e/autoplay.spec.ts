@@ -429,7 +429,7 @@ test('廟埕：廟公補血、石獅仔頭目戰、第三張作業、天黑回�
   expect(nightAudio, '看電視那段：配樂停了、只有風聲').toEqual({ bgm: '', amb: 'breeze' });
   await clearDialog(page);
   expect(await pf(page, 'bgm'), '天亮回村子：配樂回來').toBe('bgm_village');
-  expect(await pf(page, 'ambience'), '天亮的村子還沒起風').toBe('none');
+  expect(await pf(page, 'ambience'), '天亮的村子：配樂之外還有風聲（v1.1.29 盲測 Gemini：寫風比昨天大，卻聽不到風）').toBe('breeze');
   const g = await game(page);
   expect(g.flags.beat_lion && g.flags.day2).toBe(true);
   expect(g.map, '天亮在村子').toBe('village_road');
@@ -1050,7 +1050,7 @@ test('選招時寫出這一招的相剋；打中、喝青草茶頭上跳數字',
     if (hit) await page.screenshot({ path: test.info().outputPath('float.png') });
     else await page.waitForTimeout(40);
   }
-  expect(hit, '打中對方跳數字').toMatch(/^enemy:\d+$/);
+  expect(hit, '打中對方跳數字（會心一擊時下面多一行小字）').toMatch(/^enemy:\d+(:(要害！|很有效|不太有效))?$/);
   expect(await battleTurn(page)).toBe('command');
   expect(Number(hit.split(':')[1]), '跳的數字＝體力少掉的').toBe(before - (await snap(page)).enemy!.hp);
   // 被打到了就喝青草茶：跳 +N（土豆仔一回合沒打到就再打一下）

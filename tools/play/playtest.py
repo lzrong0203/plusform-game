@@ -5,7 +5,7 @@
 這支只負責：壓錄影、挑截圖、補上「截圖是第幾秒」、送出、存結果、印 Gemini 用量（記帳用）。
 
 用法：.venv/bin/python tools/play/playtest.py <版，例 v10> <錄影資料夾（record.mjs 的輸出：raw.webm 旁邊有 log.json、shot_*.png）> <成品 mp4（有配樂）>
-  [--only gemini|codex] [--gemini-stills 12] [--codex-stills 40] [--via agy]
+  [--only gemini|codex] [--gemini-stills 12] [--codex-stills 40] [--via agy] [--must 99,237,871]
 --via agy：Gemini 改用 Antigravity CLI（~/.gemini/bin/agy，Steve 個人 Google 帳號的額度，不走 API 專案）。
   12/05 API 專案的每月支出上限用完（429「exceeded its monthly spending cap」），盲測改走這條；跟 gemini_view.py 共用鎖，同時只跑一支。
 輸出：docs/research/playtest_<版>_gemini.json、playtest_<版>_codex.json、dialogue_<版>.md
@@ -19,9 +19,21 @@ RES = ROOT / 'docs/research'
 # additionalProperties false、全部必填：Gemini、Codex 都能用。
 # v04（12/08）多一欄 guideline_answers：兩份準則檔附錄的問題逐題回答（之前塞在 clarity_notes、top_problems 裡，題目一多就看不出答了哪題）
 SCHEMA = RES / 'playtest_schema_v04.json'
+# 12/09 v1.1.29：題目問「第 X 秒畫面上的字」，那幾秒兩位試玩員都要有原尺寸截圖；原本照章節挑，招式選單那段（章節中間）挑不到
+MUST: list[float] = []
 
 
 def pick(shots, times, n):
+    """題目問「第 X 秒」的那幾張一定要給（--must）：先放進去，剩下的名額照原本的挑法。"""
+    forced = []
+    for t in MUST:
+        s = min(shots, key=lambda s: abs(s['t'] - t))
+        if s not in forced: forced.append(s)
+    chosen = [s for s in _pick(shots, times, max(1, n - len(forced))) if s not in forced]
+    return sorted(forced + chosen, key=lambda s: s['t'])
+
+
+def _pick(shots, times, n):
     """七成名額給章節開頭（往後 4 秒，畫面已經出來；章節太多就平均挑），剩下的補在空最久的地方
     （最後一場、放線這種一個章節很長的段落）。照時間排序。
     v1.0 第一次跑時先挑前 n 個章節再截斷，Codex 只看到 734 秒、沒看到結尾。"""
@@ -160,7 +172,9 @@ def main():
     ap.add_argument('ver'); ap.add_argument('recdir'); ap.add_argument('mp4')
     ap.add_argument('--only'); ap.add_argument('--gemini-stills', type=int, default=12); ap.add_argument('--codex-stills', type=int, default=40)
     ap.add_argument('--via', choices=['api', 'agy'], default='api')
+    ap.add_argument('--must', default='', help='逗號分隔的秒數：題目問到的那幾秒，兩位試玩員一定要有截圖')
     A = ap.parse_args()
+    MUST[:] = [float(x) for x in A.must.split(',') if x.strip()]
     recdir = Path(A.recdir).expanduser()
     rec = json.loads((recdir / 'log.json').read_text()); rec['_dir'] = recdir
     dlg = RES / f'dialogue_{A.ver}.md'

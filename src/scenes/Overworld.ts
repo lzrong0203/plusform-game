@@ -33,7 +33,7 @@ import { InfoPanel, NotePanel, MenuStack, partyItem, partyItems } from '../ui/me
 import { BAND, TOP_Y, bottomBand, DialogBox, uiOffset } from '../ui/widgets';
 import { DIM_BG, OUTLINE, RES, mapZoom, splitCameras, viewSize } from '../ui/view';
 import { dimmedKey, outlinedKey } from '../ui/look';
-import { makeBubble, setActionLabel, showBubble } from '../ui/hints';
+import { makeBubble, setActionLabel, setBackLabel, showBubble } from '../ui/hints';
 import { kidLine, makePaper, openPage, openPagesRow } from '../ui/page';
 import { leafSwirl, pageFall, partnerBack, runBack, runToOwner } from '../ui/morning';
 import { StoryCard } from '../ui/card';
@@ -331,6 +331,7 @@ export class OverworldScene extends Phaser.Scene {
       document.removeEventListener('visibilitychange', onHide);
       window.removeEventListener('pagehide', onHide);
       document.documentElement.classList.remove('talking'); this.talkingCls = false;
+      setBackLabel(false);
       this.scale.off('resize', this.layout, this);
       // 送別的畫面、插畫卡掛在場景上的監聽（每格重畫線、畫面大小改變）：腳本換地圖、進片尾時不一定有收，這裡一定收（v1.0 Codex review）
       this.sendoff?.destroy();
@@ -699,6 +700,7 @@ export class OverworldScene extends Phaser.Scene {
     // 講話時方向鍵淡下去（style.css 的 html.talking）；有選擇題要用方向鍵就亮回來
     const talking = this.dialog.isOpen && !this.menus.open;
     if (talking !== this.talkingCls) { this.talkingCls = talking; document.documentElement.classList.toggle('talking', talking); }
+    setBackLabel(this.menus.open && !this.dialog.isOpen);
     const keys = takePressed();
     if (t < this.inputGraceUntil) keys.length = 0;
     this.animate(this.hero, dt);
@@ -924,7 +926,12 @@ export class OverworldScene extends Phaser.Scene {
       const i = await this.menus.ask(items, this.listRect(items.length), 1, last);
       if (i === null) return;
       last = i;
-      if (g.flags[pages[i].id]) await this.showPage(pages[i].id, [pages[i].note]);
+      if (!g.flags[pages[i].id]) continue;
+      // 攤開的作業會蓋到左上角的地名、錢那一條（v1.1.29 盲測 Gemini 19:23）：看作業時先收起來。「接下來」在選單那邊已經收了
+      const bar = this.panels.filter((p): p is InfoPanel => p instanceof InfoPanel);
+      for (const p of bar) p.setVisible(false);
+      await this.showPage(pages[i].id, [pages[i].note]);
+      for (const p of bar) p.setVisible(true);
     }
   }
 
