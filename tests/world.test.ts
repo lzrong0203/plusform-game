@@ -422,6 +422,8 @@ describe('風吹仔先在廟埕露面一次', () => {
     await runScript('kite_flyby', host);
     expect(log[0]).toBe('cutscene:kite');
     expect(log.join('')).toContain('斷掉的線');
+    // 飛走以後把注意力拉回廟口（v1.1.29 盲測：最直覺想追風箏）
+    expect(log.at(-1)).toContain('廟公');
     expect(g.flags.kite_flyby).toBe(true);
     log.length = 0;
     await runScript('banyan_temple', host);
@@ -429,6 +431,15 @@ describe('風吹仔先在廟埕露面一次', () => {
     log.length = 0;
     await runScript('send_off_wild', host);
     expect(log.join('')).toContain('在廟口看過的那隻風吹仔');
+  });
+  it('到了廟埕，「接下來」講廟埕的事，不再叫你往廟埕走（v1.1.29 盲測）', async () => {
+    const { goal } = await import('../src/core/goal');
+    const g = newGame(MAPS[START_MAP], makeRng(1));
+    Object.assign(g.flags, { introSeen: true, page1: true, beat_ming: true, page2: true });
+    expect(goal(g, 'bamboo_path')).toContain('往廟埕跑了');
+    expect(goal(g, 'temple_square')).toContain('廟公');
+    g.flags.beat_lion = true;
+    expect(goal(g, 'temple_square') ?? '').not.toContain('廟公');
   });
   it('沒看過飛走（舊存檔）：榕樹照舊，送它回去照舊分「路上看過」和「第一次看到」', async () => {
     const { g, host, log } = fakeHost();

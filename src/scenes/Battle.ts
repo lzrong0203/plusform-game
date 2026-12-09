@@ -24,6 +24,7 @@ import { startRain, stopRain } from '../ui/rain';
 import { showEmote } from '../ui/emote';
 import { habitLabel, spinBlocks, type HabitState } from '../core/habit';
 import { announce } from '../ui/announce';
+import { setBackLabel } from '../ui/hints';
 import { playHit, playMove, type AnimCtx } from '../ui/moveanim';
 import { ambience } from '../ambience';
 import { NO_START } from '../core/kinsoku';
@@ -190,13 +191,14 @@ export class BattleScene extends Phaser.Scene {
         : foe.guardian ? `${displayName(this.enemy)}撲過來了！` : `${foe.name}派出了${displayName(this.enemy)}！`;
       if (!foe && scared) this.startTremble();
       // 風颱仔那一場：一開始就講怎麼幫牠（v1.0 盲測：「它是不是在怕？」之後直接開打，玩家不知道怎麼做才是在幫牠）
-      const how = this.isSpin() ? [`${displayName(this.enemy)}一害怕就捲起大風。撐傘替牠擋風，牠就會放心。`] : [];
+      // 「擋住三陣」：交代體力框裡那三格在數什麼（v1.1.29 盲測：三格空的「擋風」第一次看不懂）
+      const how = this.isSpin() ? [`${displayName(this.enemy)}一害怕就捲起大風。撐傘替牠擋住三陣大風，牠就會放心。`] : [];
       // 開場那幾句說的是戰鬥畫面上的東西（燈塔頂縮在角落的小風）：講完再講怎麼幫牠，第一句「撲過來了」就不用了
       const intro = tr?.introInBattle ? tr.intro : null;
       await this.dialog.show([...(intro ?? [first]), ...how, `上吧，${displayName(activeMon(this.st.player))}！`], MSG_AUTO);
       this.commandMenu();
     });
-    this.events.once('shutdown', () => takePressed());
+    this.events.once('shutdown', () => { takePressed(); setBackLabel(false); });
     this.inputGraceUntil = this.game.loop.time + 300; // 不用 this.time.now：場景重開時還停在上一場
     if (this.isSpin()) this.startSpin();
     else if (tr?.guardian) this.startDaze();
@@ -295,6 +297,10 @@ export class BattleScene extends Phaser.Scene {
       b.name.setData('hp', hp);
     }
     (b.name.getData('hp') as Phaser.GameObjects.Text).setText(blocks ? '擋風' : '體力');
+    // 擋了幾陣寫成數字，放在跟主角體力數字一樣的位置（v1.1.29 盲測 Codex：寫成「已擋住 1/3」）
+    if (blocks && !b.name.getData('blk')) b.name.setData('blk', this.add.text(0, 0, '', textStyle(t, t.smallSize)).setOrigin(1, 0).setDepth(801));
+    const blk = b.name.getData('blk') as Phaser.GameObjects.Text | undefined;
+    blk?.setVisible(!!blocks).setText(blocks ? `擋住 ${Math.min(blocks.filled, blocks.of)}/${blocks.of}` : '').setPosition(b.rect.x + b.rect.w - 22, b.rect.y + 16);
     if (b.hpText) b.hpText.setText(`${Math.round(b.shownHp)} / ${mx}`);
     if (b.exp) {
       const lo = expForLevel(m.level), hi = expForLevel(m.level + 1);
@@ -782,11 +788,14 @@ export class BattleScene extends Phaser.Scene {
 
   /** 最近跳過的數字（自動試玩用） */
   private floats: string[] = [];
+  /** 最後一次跳數字的時間（scene 時鐘）：倒下要等數字看清楚了再倒 */
+  private floatAt: Record<Side, number> = { player: -1e9, enemy: -1e9 };
   /**
    * 打中、補血時頭上跳出數字（v1.1.25 盲測 Gemini：打中沒有手感，看不出一下打掉多少）。
    * 不等它跳完，戰鬥節奏不變。減少動態：不彈不飄，原地停一下再淡掉。
    */
-  private floatNum(side: Side, text: string, kind: 'hit' | 'strong' | 'heal') {
+  /** tag：數字下面的小字（要害、很有效、不太有效）。戰鬥訊息自己往下時一秒多就換掉，數字旁邊留一份（v1.1.29 盲測 Gemini） */
+  private floatNum(side: Side, text: string, kind: 'hit' | 'strong' | 'heal', tag = '') {
     const s = this.sprites[side], t = this.theme;
     // 比內文大一倍：手機上 1.4 倍還是像一般的字，看不出是打中的數字（v1.1.27 第一版截圖）
     const size = Math.round(t.fontSize * (kind === 'strong' ? 2.5 : kind === 'heal' ? 1.8 : 2));
@@ -796,15 +805,22 @@ export class BattleScene extends Phaser.Scene {
     const y = s.y - s.displayHeight * 0.82;
     const n = this.add.text(x, y, text, { ...textStyle(t, size, color), stroke: '#4a2c14', strokeThickness: Math.max(6, Math.round(size * 0.16)) })
       .setOrigin(0.5).setDepth(760);
-    this.floats.push(`${side}:${text}`);
+    const ts = Math.round(t.fontSize * 1.05);
+    const tg = tag ? this.add.text(x, y + size * 0.72, tag, { ...textStyle(t, ts, color), stroke: '#4a2c14', strokeThickness: Math.max(5, Math.round(ts * 0.2)) })
+      .setOrigin(0.5, 0).setDepth(760) : null;
+    const all = tg ? [n, tg] : [n];
+    this.floats.push(`${side}:${text}${tag ? `:${tag}` : ''}`);
+    this.floatAt[side] = this.time.now;
     if (this.floats.length > 10) this.floats.shift();
+    // 有小字的多停一下：兩行要讀
+    const hold = tag ? 950 : 650;
     if (reducedMotion()) {
-      this.tweens.add({ targets: n, alpha: 0, delay: 800, duration: 300, onComplete: () => n.destroy() });
+      this.tweens.add({ targets: all, alpha: 0, delay: hold + 150, duration: 300, onComplete: () => all.forEach((o) => o.destroy()) });
       return;
     }
-    n.setScale(0.5);
-    this.tweens.add({ targets: n, scale: 1, duration: 170, ease: 'Back.out' });
-    this.tweens.add({ targets: n, y: y - 44, alpha: 0, delay: 650, duration: 420, ease: 'Quad.in', onComplete: () => n.destroy() });
+    for (const o of all) o.setScale(0.5);
+    this.tweens.add({ targets: all, scale: 1, duration: 170, ease: 'Back.out' });
+    this.tweens.add({ targets: all, y: '-=44', alpha: 0, delay: hold, duration: 420, ease: 'Quad.in', onComplete: () => all.forEach((o) => o.destroy()) });
   }
 
   /** 打到時從身體中間噴出一圈小點（減少動態時不叫這個） */
@@ -887,7 +903,8 @@ export class BattleScene extends Phaser.Scene {
           sfx(this, heavy ? 'hitHeavy' : strong ? 'hitStrong' : e.eff < 1 ? 'hitWeak' : 'hit');
           // 打掉多少跳在頭上（風颱仔那場對方是擋風格、不是體力，不跳）
           const lost = Math.round(this.boxes[e.side].shownHp - e.hp);
-          if (lost > 0 && !(e.side === 'enemy' && this.blocksShown)) this.floatNum(e.side, `${lost}`, strong ? 'strong' : 'hit');
+          const tag = e.crit ? '要害！' : e.eff > 1 ? '很有效' : e.eff < 1 ? '不太有效' : '';
+          if (lost > 0 && !(e.side === 'enemy' && this.blocksShown)) this.floatNum(e.side, `${lost}`, strong ? 'strong' : 'hit', tag);
           if (!rm) {
             s.setTintFill(0xffffff);
             this.time.delayedCall(80, () => s.clearTint());
@@ -918,6 +935,9 @@ export class BattleScene extends Phaser.Scene {
             }
             break;
           }
+          // 最後一下的數字還浮在頭上，身體已經不見：看不出打到誰（v1.1.29 盲測 Codex t0182）→ 數字停好了再倒
+          const left = this.floatAt[e.side] + 600 - this.time.now;
+          if (left > 0) await this.wait(left);
           if (rm) s.setVisible(false);
           else await this.tweenTo({ targets: s, y: s.y + 80, alpha: 0, duration: 450, ease: 'Quad.in' });
           break;
@@ -1247,6 +1267,8 @@ export class BattleScene extends Phaser.Scene {
 
   update(t: number, dt: number) {
     const keys = takePressed();
+    // 子選單（招式、道具、換人、學新招）按 B 會回上一層；最上層的指令選單沒有上一層
+    setBackLabel(!this.dialog.isOpen && !this.throwing && (this.phase === 'command' || this.phase === 'learn' || this.phase === 'home') && !!this.menu?.onCancel);
     // 剛進戰鬥的一小段時間不收按鍵（地圖上最後按的那一下，不要把開場那句跳掉）
     if (t < this.inputGraceUntil) keys.length = 0;
     // 撐傘動畫中按 A／B：快轉。鍵不交給對話框，免得連下一句也跳掉
@@ -1276,6 +1298,7 @@ export class BattleScene extends Phaser.Scene {
       throwing: this.throwing, lastThrow: this.lastThrow,
       /** 風颱仔轉多快（1＝一開始；擋過風越慢，預告大風時 ×2.6）（v1.1.28） */
       spinSpeed: this.spinTw ? Math.round(this.spinTw.timeScale * 100) / 100 : null,
+      blocksText: (this.boxes.enemy?.name.getData('blk') as Phaser.GameObjects.Text | undefined)?.visible ? (this.boxes.enemy!.name.getData('blk') as Phaser.GameObjects.Text).text : null,
       habit: this.habitText(),
       /** 畫面上那塊牌子現在寫的（habit 是核心算到回合結束的；兩個會差一段，v1.1.26 測醒來時牌子有沒有跟著換） */
       habitShown: this.habitTag?.text.visible ? this.habitTag.text.text : null,

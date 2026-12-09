@@ -46,6 +46,15 @@ export function setActionLabel(text: string | null) {
   else { el.hidden = true; }
 }
 
+/** 手機 B 鍵上面的「返回」：清單、子選單打開時 true。換了才動 DOM（每格都會叫） */
+let backShown = false;
+export function setBackLabel(on: boolean) {
+  if (on === backShown) return;
+  backShown = on;
+  const el = document.getElementById('backLabel');
+  if (el) el.hidden = !on;
+}
+
 /** 全螢幕的大圖（插畫卡、送它回去）：方向鍵、B、選單鈕先收起來，只留 A（翻對話、放線）。
  *  v1.0 盲測：最想專心看人物的兩幕被介面占去空間。用計數：插畫卡和送它回去可能疊在一起 */
 let cinema = 0;

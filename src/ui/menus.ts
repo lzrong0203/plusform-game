@@ -68,6 +68,7 @@ export class InfoPanel {
   }
   set(text: string) { this.t.setText(text); return this; }
   relayout() { const o = uiOffset(this.scene); this.c.setPosition(o.x, o.y); }
+  setVisible(v: boolean) { this.c.setVisible(v); }
   destroy() { this.c.destroy(); }
 }
 

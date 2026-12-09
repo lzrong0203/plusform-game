@@ -6,5 +6,13 @@
    "y": 816,
    "why": "v1.1.17 漁港高草叢入口（tools/harbor_entrance.py）"
   }
+ ],
+ "map_mountain_tea": [
+  {
+   "file": "v1130/tea_shed/patch_roof.png",
+   "x": 400,
+   "y": 2266,
+   "why": "v1.1.30 工寮屋頂上的樹幹（v1.1.29 盲測 Gemini 06:45）：用右邊同一排的鐵皮蓋掉，左右各羽化 14 px"
+  }
  ]
 }

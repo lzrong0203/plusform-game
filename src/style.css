@@ -166,11 +166,11 @@ html.busy .dpad { opacity: 0.12; }
 /* 地圖上講話時方向鍵用不到，淡下去（v1.1.3 盲測 Codex：阿明說心事時方向鍵壓在泉眼上）；跳出選擇題就亮回來 */
 html.talking .dpad { opacity: 0.12; }
 /* 片尾：方向鍵、B、選單收起來（只剩 A，按了捲快一點） */
-html.credits .dpad, html.credits .menu-btn, html.credits .ab .b { visibility: hidden; }
+html.credits .dpad, html.credits .menu-btn, html.credits .ab .b, html.credits .ab .back { visibility: hidden; }
 /* 插畫卡、送它回去的大圖：只留 A（v1.1） */
-html.cinema .dpad, html.cinema .menu-btn, html.cinema .ab .b { visibility: hidden; }
+html.cinema .dpad, html.cinema .menu-btn, html.cinema .ab .b, html.cinema .ab .back { visibility: hidden; }
 /* 標題：只收方向鍵和 B；右上角「選單」留著（全螢幕、加入主畫面的說明都在裡面；12/05 Codex review） */
-html.on-title .dpad, html.on-title .ab .b { visibility: hidden; }
+html.on-title .dpad, html.on-title .ab .b, html.on-title .ab .back { visibility: hidden; }
 /* 載入中：還不能操作，按鍵和選單先不出來（載入畫面是米色紙底，灰色的鍵浮在上面很雜） */
 html.booting .pad, html.booting .menu-btn { visibility: hidden; }
 /* 網頁一打開、遊戲程式還沒畫出載入畫面之前（index.html 一開始就帶 booting）：一樣是米色紙底，操作說明也先不出來
@@ -240,6 +240,23 @@ html.prepaint #game canvas { opacity: 0; }
   border-top-color: rgba(242, 193, 78, 0.85);
 }
 .ab .act[hidden] { display: none; }
+/* B 鍵正上方的「返回」：清單、子選單打開時才出現（v1.1.29 盲測兩位：作業、招式、道具、小物沒有返回，不知道哪顆回上一頁）。
+   白框跟 A 的金框分開；B 上面到 A 左邊這塊是空的（A 在右上、B 在左下） */
+.ab .back {
+  position: absolute;
+  left: calc(var(--btn) * 0.5);
+  bottom: calc(var(--btn) + 9px);
+  transform: translateX(-50%);
+  padding: 3px 10px;
+  border-radius: 999px;
+  font: 700 calc(var(--btn) * 0.3) / 1.3 system-ui, sans-serif;
+  color: rgba(255, 255, 255, 0.95);
+  background: rgba(16, 22, 19, 0.55);
+  border: 1.5px solid rgba(255, 255, 255, 0.6);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.ab .back[hidden] { display: none; }
 
 /* 拿直的：請轉成橫的 */
 @media (orientation: portrait) {

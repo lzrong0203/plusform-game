@@ -32,14 +32,16 @@ const STAGES: Omit<Weather, 'stage'>[] = [
   { clouds: 1, cloudAlpha: 0.06, dim: 0, wind: 10 },
 ];
 
-/** 風雨的環境音（src/ambience.ts）：燈塔裡隔著牆、第二天的漁港細雨、送它回去以後到颱風夜大雨，其他時候安靜。
+/** 風雨的環境音（src/ambience.ts）：燈塔裡隔著牆、第二天的漁港細雨、第二天其他地方起風、送它回去以後到颱風夜大雨，其他時候安靜。
  *  戰鬥接著地圖的；風颱仔那一場另外換成最大（Battle），打贏以後在陽台送它回去也是最大。 */
-export function ambienceFor(flags: Record<string, boolean>, map: string): 'none' | 'drizzle' | 'indoor' | 'storm' | 'rain' {
+export function ambienceFor(flags: Record<string, boolean>, map: string): 'none' | 'breeze' | 'drizzle' | 'indoor' | 'storm' | 'rain' {
   if (flags.storm_night) return 'none';
   if (flags.sent_off) return 'rain';
   // 打贏風颱仔以後就在陽台上送它回去（地圖還是燈塔）：跟戰鬥一樣最大（Codex review v1.1.12 第 4 點）
   if (map === 'lighthouse') return flags.calm_fengtai ? 'storm' : 'indoor';
   if (flags.day2 && map === 'sea_harbor') return 'drizzle';
+  // 第二天早上寫「風比昨天大，電線一直在晃」，村子、山上卻安靜（v1.1.29 盲測 Gemini）：只有風、沒有雨，跟颱風前一晚門口那種一樣
+  if (flags.day2) return 'breeze';
   return 'none';
 }
 

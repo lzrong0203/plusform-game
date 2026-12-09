@@ -77,6 +77,12 @@ const shooter = phone ? (async () => {
     try { await p.screenshot({ path: path.join(out, file) }); shots.push({ t, file }); } catch { /* 換頁中 */ }
   }
 })() : Promise.resolve();
+// 每 5 秒一張的截圖會漏掉停 2 秒多的畫面（v1.1.29 盲測 Codex 沒看到「瞪你喔」的說明）：要給試玩員看的畫面另外拍一張
+const extraShot = async (tag) => {
+  if (!phone) return;
+  const file = `extra_${String(shots.length).padStart(3, '0')}_${tag}.png`;
+  try { await p.screenshot({ path: path.join(out, file) }); shots.push({ t: +((Date.now() - t0) / 1000).toFixed(1), file }); } catch { /* 換頁中 */ }
+};
 
 const pf = (f, ...a) => (stopping ? new Promise(() => {}) : p.evaluate(([f, a]) => window.__pf?.[f]?.(...a), [f, a]));
 // 換場景時大圖用到才載（src/ui/lazy.ts），載入的那一下沒有場景在跑、拿到 null：等它載完（最多 15 秒）
@@ -240,8 +246,9 @@ async function browseMoves() {
     if ((i >> 1) !== (cur >> 1)) { await tap((i >> 1) > (cur >> 1) ? 'down' : 'up'); await wait(120); }
     cur = i;
   };
-  for (const i of n >= 4 ? [1, 3, 2] : [...Array(Math.max(0, n - 1)).keys()].map((k) => k + 1)) { await wait(2400); await go(i); }
-  await wait(2400); await go(0); await wait(600); await tap('confirm');
+  await extraShot('招式0');
+  for (const i of n >= 4 ? [1, 3, 2] : [...Array(Math.max(0, n - 1)).keys()].map((k) => k + 1)) { await wait(2400); await go(i); await wait(500); await extraShot(`招式${i}`); }
+  await wait(1900); await go(0); await wait(600); await tap('confirm');
 }
 /** 道具選單的順序跟背包一樣（數量 > 0 的）：照名字找第幾項 */
 async function itemIndex(id) {
