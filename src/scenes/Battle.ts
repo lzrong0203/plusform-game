@@ -1,7 +1,7 @@
 // 戰鬥畫面：照 core/battle.ts 回傳的事件一個一個播（訊息、扣血、收服搖晃…）。
 import Phaser from 'phaser';
 import {
-  activeMon, battleCaptureChance, effectiveness, forcedSwitch, matchup, needSwitch, resolveTurn, startBattle,
+  activeMon, battleCaptureChance, effectiveness, forcedSwitch, matchup, needSwitch, resolveTurn, startBattle, typeRule,
   type Action, type BattleEvent, type BattleState, type Side,
   outOfMoves, STRUGGLE,
 } from '../core/battle';
@@ -110,6 +110,7 @@ export class BattleScene extends Phaser.Scene {
     this.habitTag = undefined;
     this.shownBlocked = 0;
     this.blocksShown = null;
+    this.floats = [];
     this.daze = undefined;
     this.tremble = null;
     this.calmPulse = false;
@@ -208,9 +209,7 @@ export class BattleScene extends Phaser.Scene {
     if (!this.promptPanel) return;
     // 下方介面列：觸控時避開兩邊的按鈕；玩家資訊框靠右對齊選單
     const b = bottomBand(this);
-    this.promptPanel.clear();
-    drawPanel(this.promptPanel, this.theme, b.left, BAND.y, b.right - b.left, BAND.h);
-    this.prompt.setPosition(b.left + 28, BAND.y + 24);
+    this.drawPromptPanel();
     this.promptW = Math.max(160, b.right - b.left - 384 - 56);
     this.fitPrompt();
     const pb = this.boxes.player;
@@ -358,26 +357,53 @@ export class BattleScene extends Phaser.Scene {
   private showPrompt(text: string, shrinkOnly = false) {
     this.promptPanel.setVisible(true);
     this.prompt.setVisible(true).setText(text);
-    if (!shrinkOnly) return this.fitPrompt();
+    if (!shrinkOnly) { this.setPromptGrow(0); return this.fitPrompt(); }
     // 自己分好行的（招式說明）：只縮小不換行（Phaser 的進階換行遇到 \n 會多空一行）
     this.prompt.setScale(1).setWordWrapWidth(null);
     // 小手機（667×375）縮到 78% 還放不下：照寬度重新分行（12/05 Codex review：「威力 40　還能用 30 次」被右邊的選單蓋住）
     if (this.promptW / this.prompt.width < 0.78) this.prompt.setText(this.packLines(text, this.promptW / 0.78));
     const maxH = BAND.h - 36;
-    this.prompt.setScale(Math.max(0.7, Math.min(1, this.promptW / this.prompt.width, maxH / this.prompt.height)));
+    // 字最小縮到 78%；還是太高就讓說明框往上長，不再縮字
+    // （v1.1.27 多了相剋那行，小手機要 7 行：以前縮到 70% 也會掉到框外）
+    const k = Math.max(0.78, Math.min(1, this.promptW / this.prompt.width, maxH / this.prompt.height));
+    this.prompt.setScale(k);
+    this.setPromptGrow(Math.max(0, Math.ceil(this.prompt.height * k - maxH)));
   }
 
-  /** 照寬度分行：第一行（說明）一個字一個字排，標點不放行首；後面幾行照「　」分段排 */
+  /** 說明框往上多長多少（只有招式說明在小手機放不下時不是 0） */
+  private promptGrow = 0;
+  private setPromptGrow(g: number) {
+    if (g === this.promptGrow) return;
+    this.promptGrow = g;
+    this.drawPromptPanel();
+  }
+
+  /** 下方介面列的底框；往上長的那塊只到玩家體力框左邊（體力框比說明框低一層，不能蓋到） */
+  private drawPromptPanel() {
+    const b = bottomBand(this), g = this.promptGrow;
+    this.promptPanel.clear();
+    drawPanel(this.promptPanel, this.theme, b.left, BAND.y, b.right - b.left, BAND.h);
+    if (g > 0) drawPanel(this.promptPanel, this.theme, b.left, BAND.y - g, b.right - 384 - 2 - b.left, BAND.h + g);
+    this.prompt.setPosition(b.left + 28, BAND.y + 24 - g);
+  }
+
+  /** 照寬度分行：第一行（說明）和沒有「　」的行（相剋）一個字一個字排，標點不放行首；其他行照「　」分段排 */
   private packLines(text: string, maxW: number) {
     const measure = (t: string) => this.prompt.setText(t).width;
     const out: string[] = [];
     text.split('\n').forEach((line, li) => {
-      const parts = li === 0 ? [...line] : line.split('　');
-      const sep = li === 0 ? '' : '　';
+      const byChar = li === 0 || !line.includes('　');
+      const parts = byChar ? [...line] : line.split('　');
+      const sep = byChar ? '' : '　';
       let cur = '';
       for (const part of parts) {
         const next = cur ? cur + sep + part : part;
-        if (cur && measure(next) > maxW && !NO_START.includes(part[0])) { out.push(cur); cur = part; } else cur = next; // 標點規則跟對話框共用（core/kinsoku.ts；12/06 纏線說明的「；」掉到行首）
+        if (!cur || measure(next) <= maxW) { cur = next; continue; }
+        // 標點不放行首（core/kinsoku.ts；12/06 纏線說明的「；」掉到行首）。一個字一個字排的行：跟對話框一樣把前一個字一起帶下去，
+        // 不掛在行尾（v1.1.27 小手機「雨：打晴很有效，」的逗號凸出框外）；照「　」分段的行照舊掛在後面
+        if (!NO_START.includes(part[0])) { out.push(cur); cur = part; }
+        else if (byChar && [...cur].length > 1) { const cs = [...cur]; out.push(cs.slice(0, -1).join('')); cur = cs[cs.length - 1] + part; }
+        else cur = next;
       }
       if (cur) out.push(cur);
     });
@@ -475,10 +501,12 @@ export class BattleScene extends Phaser.Scene {
     const explain = (i: number) => {
       if (out) return '招式都用完了，只能硬撞一下，\n自己也會受傷。';
       const s = me.moves[i], mv = d.moves.get(s.id)!;
-      const left = `還能用 ${s.pp} 次`;
-      if (!mv.power) return `${mv.text}\n不會造成傷害　${left}`;
+      if (!mv.power) return `${mv.text}\n不會造成傷害`;
       const e = effectiveness(mv.type, foeType, d);
-      return `${mv.text}\n威力 ${powerText(mv)}　${left}${e > 1 ? '　對牠效果很好' : e < 1 ? '　對牠效果不好' : ''}`;
+      // 次數：按鈕上寫了（沒有很有效／不太有效、或剩 5 次以下）就不重複，小手機省一行（v1.1.27）
+      const left = e !== 1 && s.pp > 5 ? `　還能用 ${s.pp} 次` : '';
+      // 最後一行寫這個屬性的相剋（v1.1.27）：阿伯只講過一次，選招的時候要看得到
+      return `${mv.text}\n威力 ${powerText(mv)}${left}${e > 1 ? '　對牠效果很好' : e < 1 ? '　對牠效果不好' : ''}\n${typeRule(mv.type, d)}`;
     };
     m.onMove = (i) => this.showPrompt(explain(i), true);
     this.showPrompt(explain(0), true);
@@ -745,6 +773,33 @@ export class BattleScene extends Phaser.Scene {
     await this.tweenTo({ targets: u, scale: u.scaleY * 1.12, duration: 150, yoyo: true });
   }
 
+  /** 最近跳過的數字（自動試玩用） */
+  private floats: string[] = [];
+  /**
+   * 打中、補血時頭上跳出數字（v1.1.25 盲測 Gemini：打中沒有手感，看不出一下打掉多少）。
+   * 不等它跳完，戰鬥節奏不變。減少動態：不彈不飄，原地停一下再淡掉。
+   */
+  private floatNum(side: Side, text: string, kind: 'hit' | 'strong' | 'heal') {
+    const s = this.sprites[side], t = this.theme;
+    // 比內文大一倍：手機上 1.4 倍還是像一般的字，看不出是打中的數字（v1.1.27 第一版截圖）
+    const size = Math.round(t.fontSize * (kind === 'strong' ? 2.5 : kind === 'heal' ? 1.8 : 2));
+    const color = kind === 'heal' ? '#b6f2a8' : kind === 'strong' ? '#ffd166' : '#ffffff';
+    // 偏向畫面中間一點，不要壓到對方左上角的體力框、我方右邊的體力框
+    const x = s.x + s.displayWidth * (side === 'enemy' ? -0.4 : 0.35);
+    const y = s.y - s.displayHeight * 0.82;
+    const n = this.add.text(x, y, text, { ...textStyle(t, size, color), stroke: '#4a2c14', strokeThickness: Math.max(6, Math.round(size * 0.16)) })
+      .setOrigin(0.5).setDepth(760);
+    this.floats.push(`${side}:${text}`);
+    if (this.floats.length > 10) this.floats.shift();
+    if (reducedMotion()) {
+      this.tweens.add({ targets: n, alpha: 0, delay: 800, duration: 300, onComplete: () => n.destroy() });
+      return;
+    }
+    n.setScale(0.5);
+    this.tweens.add({ targets: n, scale: 1, duration: 170, ease: 'Back.out' });
+    this.tweens.add({ targets: n, y: y - 44, alpha: 0, delay: 650, duration: 420, ease: 'Quad.in', onComplete: () => n.destroy() });
+  }
+
   /** 打到時從身體中間噴出一圈小點（減少動態時不叫這個） */
   private impact(s: Phaser.GameObjects.Image, strong: boolean) {
     const cx = s.x, cy = s.y - s.displayHeight * 0.5;
@@ -823,6 +878,9 @@ export class BattleScene extends Phaser.Scene {
           this.heavyNext = false;
           const strong = e.eff > 1 || e.crit || heavy;
           sfx(this, heavy ? 'hitHeavy' : strong ? 'hitStrong' : e.eff < 1 ? 'hitWeak' : 'hit');
+          // 打掉多少跳在頭上（風颱仔那場對方是擋風格、不是體力，不跳）
+          const lost = Math.round(this.boxes[e.side].shownHp - e.hp);
+          if (lost > 0 && !(e.side === 'enemy' && this.blocksShown)) this.floatNum(e.side, `${lost}`, strong ? 'strong' : 'hit');
           if (!rm) {
             s.setTintFill(0xffffff);
             this.time.delayedCall(80, () => s.clearTint());
@@ -833,10 +891,13 @@ export class BattleScene extends Phaser.Scene {
           await this.animateHp(e.side, e.hp);
           break;
         }
-        case 'heal':
+        case 'heal': {
           sfx(this, 'heal');
+          const gain = Math.round(e.hp - this.boxes[e.side].shownHp);
+          if (gain > 0) this.floatNum(e.side, `+${gain}`, 'heal');
           await this.animateHp(e.side, e.hp);
           break;
+        }
         case 'faint': {
           sfx(this, 'faint');
           if (e.side === 'enemy') { this.stopTremble(); this.endDaze(); }
@@ -1178,11 +1239,19 @@ export class BattleScene extends Phaser.Scene {
       habit: this.habitText(),
       /** 畫面上那塊牌子現在寫的（habit 是核心算到回合結束的；兩個會差一段，v1.1.26 測醒來時牌子有沒有跟著換） */
       habitShown: this.habitTag?.text.visible ? this.habitTag.text.text : null,
+      /** 最近跳過的數字，例 'enemy:12'、'player:+3'（v1.1.27） */
+      floats: this.floats.slice(),
       blocks: spinBlocks(this.st.habit),
       blocksShown: this.blocksShown,
       enemyShown: this.sprites.enemy.visible && this.sprites.enemy.alpha > 0.5,
       menuItems: this.menu ? this.menu.entries : null,
       prompt: this.prompt.visible ? this.prompt.text : null,
+      /** 說明框往上長了多少；字超出框多少（遊戲座標，0 以下＝整段在框裡；右邊以選單和體力框的左緣為界）（v1.1.27） */
+      promptGrow: this.promptGrow,
+      promptOver: this.prompt.visible ? (() => {
+        const b = bottomBand(this), r = this.prompt.getBounds();
+        return Math.round(Math.max(BAND.y - this.promptGrow + 4 - r.top, r.bottom - (BAND.y + BAND.h - 4), r.right - (b.right - 384 - 6), b.left + 4 - r.left));
+      })() : null,
       itemColor: this.phase === 'command' ? this.menu?.colorOf(1) ?? null : null,
       charging: this.st.enemy.charging !== null,
       player: { species: p.species, hp: p.hp, max: maxHp(p), level: p.level }, enemy: { species: e.species, hp: e.hp, max: maxHp(e), level: e.level },

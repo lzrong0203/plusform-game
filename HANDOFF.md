@@ -1,4 +1,4 @@
-# 交接檔（2026-12-09 早上更新）
+# 交接檔（2026-12-09 09:45 更新）
 
 12/06 09:42 上一個 session（id 03f4648a…）因額度中斷，Steve 換帳號重開；新的 session 補寫這份交接檔，Steve 看過說「好」。往後每做完一段就更新這份，下次換帳號直接接。12/09 早上 Steve 又要換帳號重開（上一個 session id f7755548…）。
 對話紀錄備份在 `~/Projects/plusform-game-media/transcripts/`（每回合結束 record_guard 自動備份）。
@@ -13,31 +13,20 @@
   - 颱風前一晚配樂收掉，只留起風聲（環境音 breeze）；
   - 山上粉筆字「遊」畫成被雨沖掉。
   - live_smoke、rotate_check 都過。錄影 recordings/v1.1.26_AI盲測修四點，寫進 index.md。
-- **進行中：v1.1.27（在 v1.1-dev，還沒 commit）**。照盲測摘要「先不改」那張表，先改戰鬥看得懂的兩件事：
-  - **招式選單寫相剋**：src/core/battle.ts 新增 `typeRule(moveType)`，回傳「晴：打風很有效，打雨、晴減半」「平：打誰都一樣」。src/scenes/Battle.ts 的 `moveMenu()` → `explain()` 在說明框加成第三行。
-  - **打中跳數字**：src/scenes/Battle.ts 的 `floatNum(side, text, kind)`。
-    - 樣式：一般白字、內文 2 倍；很有效或會心一擊用黃字、2.5 倍；補血用綠字「+N」、1.8 倍；都加深色外框。
-    - 不等它跳完，戰鬥節奏不變。減少動態時不彈不飄，原地停一下再淡掉。
-    - 風颱仔那場對方是擋風格，不跳（`blocksShown`）。
-    - `snapshot().floats` 記最近 10 個（例 `enemy:6`、`player:+3`），每場戰鬥開頭清空。
-  - 測試：
-    - 新增 tests/battle_readability.test.ts（4 項）：過了。
-    - e2e/autoplay.spec.ts 新增「選招時寫出這一招的相剋；打中、喝青草茶頭上跳數字」；「最後一場：預告大風…」那項多一條：風颱仔不跳數字。Snap 型別加了 `floats`。這兩項 e2e **還沒跑**。
-  - 單元測試現在 232/233：**fonts.test 擋下「奏」字**（Battle.ts 新註解「戰鬥節奏不變」），跑 `npm run fonts` 就好。
-  - 看過的手機截圖（844×390）：
-    - 說明框第三行「平：打誰都一樣」放得下；
-    - 數字第一版 1.4 倍太小，改成 2 倍後看得清楚，土豆仔和橘貓頭上都看過。
-  - 還沒看：小手機 667×375；最長的招式說明（纏線 33 字，會變四行）；補血的綠字；減少動態。
-  - 還沒改：VERSION 還是 v1.1.26，devlog 還沒寫 v1.1.27。
+- **進行中：v1.1.27（在 v1.1-dev，還沒 commit）**，戰鬥看得懂的兩件事：
+  - 招式選單說明框多一行相剋（src/core/battle.ts 的 `typeRule`，例「雨：打晴很有效　打風、雨減半」，兩段用「　」隔開）。
+  - 打中跳數字、補血跳綠色「+N」（src/scenes/Battle.ts 的 `floatNum`；風颱仔那場不跳；`snapshot().floats`）。
+  - 12/09 換帳號後：小手機 667×375 說明框放不下（7 行），改成：按鈕上有次數就不重複「還能用 N 次」；字最小縮到 78%，還是太高說明框往上長（`promptGrow`），只長到體力框左邊；標點不放行首時把前一個字一起帶下去。快照多 `promptOver`（字超出框多少）、`promptGrow`。
+  - 四種畫面都看過（小手機、長說明、綠字、減少動態）。版號已改 v1.1.27、devlog 寫了、單元測試 233 項全過、本機 `npm run build` 過了。
+  - 錄影程式也改了（同一個 commit）：放線卡 90 秒的原因找到並修好（戰鬥裡的 `read()` 換到地圖就回去）；第一場野生戰鬥出招前每一招停 2.4 秒。
+  - 自動試玩新增兩項（相剋＋跳數字、小手機說明框），加上改過的一項，用新打包的預覽站跑過都過。**完整自動試玩（76 項）和 UX 檢查在背景跑**，輸出在當時 scratchpad 的 e2e_v1127.log、ux_v1127/。
 - 每版都跑過完整自動試玩（v1.1.26 是 74 項，v1.1.27 加一項變 75）、live_smoke（量 WebKit 實際記憶體，含直拿）、錄影寫進 recordings/index.md。單元測試 v1.1.26 是 229 項。
 - iPhone：v1.1.23 Steve 確認打得開；v1.1.24 轉向 Steve 說「應該沒問題」（結案）。v1.1.25 點兩下放大的修正等他真機試（yt.py steve iphone_zoom_v1125），本機沒有 iOS 模擬器。
 
 ## 接下來
 
 1. **把 v1.1.27 做完上線**：
-   1. `npm run fonts` → `npx vitest run` 全過。
-   2. 用手機尺寸看還沒看的四種畫面（上面列的）。看法：開新遊戲 → `__pf.warp('village_road', 12, 8)` → `__pf.forceEncounter('peanut', 5)` → 往下踩進草叢。之前的探查腳本在舊 scratchpad，可能已經不在，照 tools/play/ux_audit.mjs 的寫法重寫一份就好。
-   3. VERSION 改 v1.1.27（src/version.ts），寫 devlog。
+   1.～3. 字型、單元測試、手機畫面、版號、devlog：12/09 09:40 做完。
    4. 先查 5189 沒有舊的 preview，**本機 `npm run build` 過了**才跑完整自動試玩和 UX 檢查（v1.1.26 就是沒在本機打包，被 GitHub 的 tsc 擋下）：
       - `node tools/play/ux_audit.mjs <網址> <資料夾>`
       - `.venv/bin/python tools/play/ux_report.py <資料夾>`
@@ -50,9 +39,7 @@
    - 柑仔店拉下鐵捲門，看不到頭家娘；
    - 漁港右邊高草不明顯；
    - 風吹仔到燈塔才第一次出現。
-3. 錄影程式要補：
-   - 某一場打開招式選單停一下，盲測的 D1、D2 才問得了；Gemini 也是因為沒看到招式選單，才以為沒教相剋。
-   - 查最後一場打完到放線之間為什麼等 75 秒（`pf.scene` 還停在 battle）。
+3. 錄影程式：v1.1.27 補完（見上面），錄完里程碑抽格確認招式選單那段、放線沒有再等。
 4. 下一次盲測：提示詞照 v1.1.15 那份改版號（v1.1.25 不小心拿了 v1.1.7 的），schema 用 playtest_schema_v04.json。Gemini 走 `--via agy`，因為 API 專案的月上限用完了。
 5. 還沒做：
    - 對手選招的評分（BT5）；

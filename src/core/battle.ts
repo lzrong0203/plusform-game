@@ -126,6 +126,19 @@ export function effectiveness(moveType: string, defType: string, d: GameData = d
   return d.chart[moveType]?.[defType] ?? 1;
 }
 
+/** 招式選單左邊說明的最後一行：這一招的屬性打誰很有效、打誰減半。平沒有相剋，寫「打誰都一樣」。
+ *  v1.1.25 盲測：相剋只有阿伯講過一次，做決定的畫面上看不到（Gemini）；「平」是什麼看不懂（兩位）。 */
+export function typeRule(moveType: string, d: GameData = data()): string {
+  const name = (id: string) => d.types.get(id)?.name ?? id;
+  const row = d.chart[moveType];
+  const strong = row ? Object.keys(row).filter((k) => row[k] > 1).map(name) : [];
+  const weak = row ? Object.keys(row).filter((k) => row[k] < 1).map(name) : [];
+  if (!strong.length && !weak.length) return `${name(moveType)}：打誰都一樣`;
+  const parts = [strong.length ? `打${strong.join('、')}很有效` : '', weak.length ? `打${weak.join('、')}減半` : ''].filter(Boolean);
+  // 兩段用「　」隔開（跟說明框第二行一樣）：小手機一行放不下時剛好在中間換行
+  return `${name(moveType)}：${parts.join('　')}`;
+}
+
 /** 隊伍選單用：我方這隻（照牠自己的屬性）對上對方，誰占便宜。牠的屬性打對方加倍 → good；對方的屬性打牠加倍 → bad；其他 null。
  *  v0.3 盲測：新夥伴要有用、要看得出來。 */
 export function matchup(mineType: string, foeType: string, d: GameData = data()): 'good' | 'bad' | null {

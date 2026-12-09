@@ -109,9 +109,12 @@ async function voiceWait() {
   await wait(400);
 }
 
-async function read(pause = 1100) {
+async function read(pause = 1100, inBattle = false) {
   const end = Date.now() + 90000;
   for (let i = 0; i < 40 && Date.now() < end;) {
+    // 戰鬥裡讀的：打完換到地圖就交給下一段。不然最後一場接著放線，地圖忙著等按 A、又沒有對話，
+    // 下面「地圖在忙就等」會白等到 90 秒上限（v1.1.25 盲測兩位都說放線卡一分鐘以上）
+    if (inBattle && (await pf('scene')) !== 'battle') return;
     const s = await snap();
     if (!s?.dialog) {
       if (s?.busy && s.menu === null && (await pf('scene')) === 'overworld') { await wait(120); continue; }
@@ -221,6 +224,24 @@ async function useMove(i) {
   if (i >= 2) await tap('down');
   await wait(350); await tap('confirm');
 }
+/**
+ * 打開招式選單，游標一招一招停一下再出第一招：看錄影的人才讀得到每一招的說明和相剋
+ * （v1.1.25 盲測：錄影從沒打開招式選單，D1、D2 問不了，Gemini 也因此以為沒教相剋）。
+ * 招式兩欄：先左右再上下（只有 3 招時，從右上往下沒有格子）；4 招照 0→1→3→2 走一圈。
+ */
+async function browseMoves() {
+  await tap('confirm'); await wait(900);
+  const n = (await snap())?.menuItems?.length ?? 1;
+  mark('　招式選單：每一招的說明和相剋');
+  let cur = 0;
+  const go = async (i) => {
+    if ((i & 1) !== (cur & 1)) { await tap(i & 1 ? 'right' : 'left'); await wait(120); }
+    if ((i >> 1) !== (cur >> 1)) { await tap((i >> 1) > (cur >> 1) ? 'down' : 'up'); await wait(120); }
+    cur = i;
+  };
+  for (const i of n >= 4 ? [1, 3, 2] : [...Array(Math.max(0, n - 1)).keys()].map((k) => k + 1)) { await wait(2400); await go(i); }
+  await wait(2400); await go(0); await wait(600); await tap('confirm');
+}
 /** 道具選單的順序跟背包一樣（數量 > 0 的）：照名字找第幾項 */
 async function itemIndex(id) {
   const bag = (await pf('game')).bag;
@@ -239,7 +260,7 @@ async function fight(plan) {
     const ph = await battleTurn();
     if (ph === 'left') return;
     if (ph === 'learn' || ph === 'home') { await wait(800); await tap('cancel'); continue; }
-    if (ph === 'done') { await read(900); continue; }
+    if (ph === 'done') { await read(900, true); continue; }
     await wait(700);
     // 等的這 0.7 秒戰鬥可能已經結束（收服成功、換場景）：回去重新看階段，不要拿地圖的狀態去出招（v1.1.13 錄影在茶米仔那場斷掉）
     if ((await pf('scene')) !== 'battle') continue;
@@ -300,7 +321,7 @@ await goTo(12, 8);
 await pf('forceEncounter');
 await hold('down', 1);
 await scene('battle');
-await fight(async (turn) => (turn === 0 ? useMove(0) : useItem(await itemIndex('paper_umbrella')))); // 先撞一下削血，再撐小紙傘
+await fight(async (turn) => (turn === 0 ? browseMoves() : useItem(await itemIndex('paper_umbrella')))); // 先撞一下削血（出招前每一招停一下），再撐小紙傘
 await scene('overworld');
 await readNext();
 
