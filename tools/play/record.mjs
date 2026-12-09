@@ -359,6 +359,9 @@ if ((await snap())?.map === 'bamboo_path') await hold('right', 1); // 走過頭�
 await until(async () => (await snap())?.map === 'temple_square' && !(await snap())?.busy, 8000);
 await wait(1500);
 
+mark('廟埕：風吹仔從大榕樹那邊飛過');
+await goTo(1, 3); await read(1400);
+
 mark('廟埕入口的粉筆字');
 await goTo(5, 3); await face('down'); await wait(300); await tap('confirm'); await read(1200);
 

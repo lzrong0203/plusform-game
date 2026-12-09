@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { data } from '../src/core/data';
 import { load, newGame, save } from '../src/core/game';
-import { exitAt, npcPlace, trainerSees, type MapDef } from '../src/core/map';
+import { exitAt, isWalkable, npcPlace, trainerSees, type MapDef } from '../src/core/map';
 import { createMon, maxHp } from '../src/core/monster';
 import { makeRng } from '../src/core/rng';
 import { check, runScript, type ScriptHost } from '../src/core/script';
@@ -401,5 +401,45 @@ describe('v1.1 零用錢：把風吹走的東西還給鄰居', () => {
     const p = (MAPS.village_road.props ?? []).find((q) => q.kind === 'sign');
     expect(p?.flag).toBe('lost_sign_back');
     expect(p?.text).toBe('營業中');
+  });
+});
+
+// v1.1.29：盲測 Gemini、Codex D12「風吹仔到燈塔才第一次出現，解線送傘時還沒感情」→ 第一次走上廟埕的橋，看它從大榕樹那邊飛走
+describe('風吹仔先在廟埕露面一次', () => {
+  it('廟埕入口的橋上有一次性的觸發點，從竹林過來一定會踩到', () => {
+    const m = MAPS.temple_square;
+    const t = m.triggers?.find((x) => x.script === 'kite_flyby');
+    expect(t?.once).toBe('kite_flyby');
+    // 從竹林進來站在 (0,3)，往右第一步就踩到；第 3 列 x 1–3 上下都是樹，繞不過去
+    expect(t!.x0).toBeLessThanOrEqual(1);
+    for (let x = t!.x0; x <= t!.x1; x++) {
+      expect(m.rows[3][x]).toBe('=');
+      expect(isWalkable(m, x, 2) || isWalkable(m, x, 4), `(${x},3) 上下可以繞過`).toBe(false);
+    }
+  });
+  it('過場演完講兩句、記旗標；榕樹多一句；送它回去說「在廟口看過的那隻」', async () => {
+    const { g, host, log } = fakeHost();
+    await runScript('kite_flyby', host);
+    expect(log[0]).toBe('cutscene:kite');
+    expect(log.join('')).toContain('斷掉的線');
+    expect(g.flags.kite_flyby).toBe(true);
+    log.length = 0;
+    await runScript('banyan_temple', host);
+    expect(log.at(-1)).toContain('從這裡飛走');
+    log.length = 0;
+    await runScript('send_off_wild', host);
+    expect(log.join('')).toContain('在廟口看過的那隻風吹仔');
+  });
+  it('沒看過飛走（舊存檔）：榕樹照舊，送它回去照舊分「路上看過」和「第一次看到」', async () => {
+    const { g, host, log } = fakeHost();
+    await runScript('banyan_temple', host);
+    expect(log.join('')).not.toContain('從這裡飛走');
+    log.length = 0;
+    await runScript('send_off_wild', host);
+    expect(log.join('')).toContain('一隻風吹仔追著鐘聲飛上來');
+    log.length = 0;
+    g.seen.push('kite');
+    await runScript('send_off_wild', host);
+    expect(log.join('')).toContain('是路上看過的風吹仔');
   });
 });

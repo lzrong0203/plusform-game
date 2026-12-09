@@ -1054,9 +1054,9 @@
     "cutscene": "sendoff_kite"
    },
    {
-    "if": "seen:kite",
-    "then": "send_off_wild_seen",
-    "else": "send_off_wild_new"
+    "if": "kite_flyby",
+    "then": "send_off_wild_temple",
+    "else": "send_off_wild_road"
    }
   ],
   "send_off_line": [
@@ -1189,6 +1189,10 @@
      "廟口的大榕樹。",
      "最上面的樹枝綁著一小段斷掉的線，被風吹得一直晃。"
     ]
+   },
+   {
+    "if": "kite_flyby",
+    "then": "banyan_flown"
    }
   ],
   "banyan_kite": [
@@ -1975,6 +1979,45 @@
    },
    {
     "money": 200
+   }
+  ],
+  "kite_flyby": [
+   {
+    "flag": "kite_flyby"
+   },
+   {
+    "cutscene": "kite"
+   },
+   {
+    "say": [
+     "一隻風吹仔從大榕樹那邊飛過來，身上拖著一段斷掉的線。",
+     "它在廟埕上空繞了一圈，跟著風飛走了。"
+    ]
+   }
+  ],
+  "banyan_flown": [
+   {
+    "say": [
+     "剛才那隻風吹仔，大概就是從這裡飛走的。"
+    ]
+   }
+  ],
+  "send_off_wild_road": [
+   {
+    "if": "seen:kite",
+    "then": "send_off_wild_seen",
+    "else": "send_off_wild_new"
+   }
+  ],
+  "send_off_wild_temple": [
+   {
+    "say": [
+     "是在廟口看過的那隻風吹仔，拖著那段斷掉的線，一路追著鐘聲飛上來。",
+     "它把自己的線解下一段，一頭綁在傘柄上，一頭交到你手上。"
+    ]
+   },
+   {
+    "next": "send_off_line"
    }
   ]
  }
