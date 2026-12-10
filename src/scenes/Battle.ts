@@ -24,7 +24,7 @@ import { startRain, stopRain } from '../ui/rain';
 import { showEmote } from '../ui/emote';
 import { habitLabel, spinBlocks, type HabitState } from '../core/habit';
 import { announce } from '../ui/announce';
-import { setBackLabel } from '../ui/hints';
+import { setActionLabel, setBackLabel } from '../ui/hints';
 import { playHit, playMove, type AnimCtx } from '../ui/moveanim';
 import { ambience } from '../ambience';
 import { NO_START } from '../core/kinsoku';
@@ -198,7 +198,7 @@ export class BattleScene extends Phaser.Scene {
       await this.dialog.show([...(intro ?? [first]), ...how, `上吧，${displayName(activeMon(this.st.player))}！`], MSG_AUTO);
       this.commandMenu();
     });
-    this.events.once('shutdown', () => { takePressed(); setBackLabel(false); });
+    this.events.once('shutdown', () => { takePressed(); setBackLabel(false); this.showSkip(false); });
     this.inputGraceUntil = this.game.loop.time + 300; // 不用 this.time.now：場景重開時還停在上一場
     if (this.isSpin()) this.startSpin();
     else if (tr?.guardian) this.startDaze();
@@ -918,7 +918,7 @@ export class BattleScene extends Phaser.Scene {
         case 'heal': {
           sfx(this, 'heal');
           const gain = Math.round(e.hp - this.boxes[e.side].shownHp);
-          if (gain > 0) this.floatNum(e.side, `+${gain}`, 'heal');
+          if (gain > 0) this.floatNum(e.side, `+${gain}`, 'heal', e.tag ?? '');
           await this.animateHp(e.side, e.hp);
           break;
         }
@@ -1095,6 +1095,13 @@ export class BattleScene extends Phaser.Scene {
     }
   }
   private setAnimSpeed(k: number) { this.tweens.timeScale = k; this.time.timeScale = k; }
+  /** A 鍵上面的「快轉」：換了才動（每格都會叫）。戰鬥裡 A 上面平常不寫字 */
+  private skipShown = false;
+  private showSkip(on: boolean) {
+    if (on === this.skipShown) return;
+    this.skipShown = on;
+    setActionLabel(on ? '快轉' : null);
+  }
 
   /** 收服用的傘：有畫好的圖就用（打開、收起兩張），沒有就用程式畫的小傘（收起時壓扁） */
   private umbrellaTex(open: boolean) {
@@ -1271,6 +1278,8 @@ export class BattleScene extends Phaser.Scene {
     setBackLabel(!this.dialog.isOpen && !this.throwing && (this.phase === 'command' || this.phase === 'learn' || this.phase === 'home') && !!this.menu?.onCancel);
     // 剛進戰鬥的一小段時間不收按鍵（地圖上最後按的那一下，不要把開場那句跳掉）
     if (t < this.inputGraceUntil) keys.length = 0;
+    // 撐傘動畫中 A 上面寫「快轉」，按過就收起來（v1.1.30 盲測 Gemini D9、D14：還是嫌太長；畫面上沒寫可以按）
+    this.showSkip(this.throwing && !this.lastThrow?.skipped);
     // 撐傘動畫中按 A／B：快轉。鍵不交給對話框，免得連下一句也跳掉
     if (this.throwing && keys.length) {
       if (keys.some((k) => k === 'confirm' || k === 'cancel')) { this.setAnimSpeed(4); this.lastThrow!.skipped = true; }

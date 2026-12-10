@@ -42,6 +42,9 @@ export interface BattleState {
   firstCatch?: boolean;
   /** 這場已經發揮過的小物（每場一次的：平安符、保溫壺），存 `uid:作用` */
   charmUsed?: string[];
+  /** 每回合都會發生的回血（吸回、喝汁、曬太陽）：講過一次的，存 `uid:哪一種`。第二次起不再停下來講，只在數字下面寫小字
+   *  （v1.1.30 盲測 Gemini D9、D14：茶米仔、柿餅仔每回合都停一句，打起來很拖） */
+  told?: string[];
   result: null | 'win' | 'lose' | 'run' | 'caught';
 }
 
@@ -59,7 +62,8 @@ export type BattleEvent =
   /** 連打的第幾下（0 起算）：畫面每一下換一隻爪子 */
   | { t: 'hit'; side: Side; index: number; of: number }
   | { t: 'damage'; side: Side; amount: number; hp: number; maxHp: number; eff: number; crit: boolean }
-  | { t: 'heal'; side: Side; amount: number; hp: number; maxHp: number }
+  /** tag：數字下面的小字（每回合都會補的那種，第二次起不講話，只寫這個） */
+  | { t: 'heal'; side: Side; amount: number; hp: number; maxHp: number; tag?: string }
   | { t: 'miss'; side: Side }
   | { t: 'stat'; side: Side; stat: StageKey; delta: number }
   | { t: 'status'; side: Side; status: StatusId | 'dizzy' }
@@ -179,6 +183,13 @@ export function speedOf(st: BattleState, side: Side, d: GameData = data()): numb
 export const TANGLE_TURNS = 2;
 const charmReady = (st: BattleState, m: Mon, eff: CharmEffect) => !(st.charmUsed ?? []).includes(`${m.uid}:${eff}`);
 const useCharm = (st: BattleState, m: Mon, eff: CharmEffect) => { (st.charmUsed ??= []).push(`${m.uid}:${eff}`); };
+/** 每回合的回血：這場第一次就講一句（回傳 true），之後只在數字下面寫 tag */
+function healOnce(st: BattleState, m: Mon, kind: string, heal: Extract<BattleEvent, { t: 'heal' }>, tag: string, text: string, ev: BattleEvent[]) {
+  const key = `${m.uid}:${kind}`;
+  if ((st.told ??= []).includes(key)) { ev.push({ ...heal, tag }); return; }
+  st.told.push(key);
+  ev.push(heal, { t: 'msg', text });
+}
 
 function applyDamage(st: BattleState, side: Side, amount: number, ev: BattleEvent[], eff: number, crit: boolean, d: GameData) {
   const m = activeMon(st[side]);
@@ -331,9 +342,10 @@ function applyEffect(st: BattleState, user: Side, move: MoveDef, rng: Rng, ev: B
       // 攻擊順便回血的招（茶園起霧）滿血時不用多講一句
       if (amt <= 0) { if (move.power === 0) ev.push({ t: 'msg', text: '但是體力已經是滿的。' }); return; }
       tm.hp += amt;
-      ev.push({ t: 'heal', side: target, amount: amt, hp: tm.hp, maxHp: mx });
+      const heal = { t: 'heal', side: target, amount: amt, hp: tm.hp, maxHp: mx } as const;
       // 攻擊順便回血：講成「吸回」，看得出是這一招的效果（v1.1.25 盲測 Gemini：茶園起霧每回合「恢復了體力」，不知道是招式還是特性）
-      ev.push({ t: 'msg', text: move.power > 0 ? `${displayName(tm, d)}從打中的地方吸回了一點體力！` : `${displayName(tm, d)}恢復了體力！` });
+      if (move.power > 0) healOnce(st, tm, 'drain', heal, '吸回', `${displayName(tm, d)}從打中的地方吸回了一點體力！`, ev);
+      else ev.push(heal, { t: 'msg', text: `${displayName(tm, d)}恢復了體力！` });
       break;
     }
   }
@@ -537,8 +549,7 @@ function endOfTurn(st: BattleState, ev: BattleEvent[], d: GameData) {
       const mx = maxHp(m, d);
       const amt = Math.min(mx - m.hp, Math.max(1, Math.ceil(mx * rg)));
       m.hp += amt;
-      ev.push({ t: 'heal', side, amount: amt, hp: m.hp, maxHp: mx });
-      ev.push({ t: 'msg', text: `${displayName(m, d)}喝著自己的汁，恢復了一點體力。` });
+      healOnce(st, m, 'regen', { t: 'heal', side, amount: amt, hp: m.hp, maxHp: mx }, '喝汁', `${displayName(m, d)}喝著自己的汁，恢復了一點體力。`, ev);
     }
     if (m.hp > 0 && m.status === 'burn') {
       ev.push({ t: 'msg', text: `${displayName(m, d)}曬傷了，好痛！` });
@@ -772,8 +783,7 @@ function habitEndOfTurn(st: BattleState, action: Action, ev: BattleEvent[], d: G
       // 1/12（12/05 第一版 1/8：沒有雨屬性的隊伍打阿明第二場的柿餅仔幾乎贏不了，見 tests/balance_v05.test.ts）
       const amt = Math.min(mx - m.hp, Math.max(1, Math.floor(mx / 12)));
       m.hp += amt;
-      ev.push({ t: 'heal', side: 'enemy', amount: amt, hp: m.hp, maxHp: mx });
-      ev.push({ t: 'msg', text: `${name}曬著太陽，恢復了一點體力。` });
+      healOnce(st, m, 'sunbath', { t: 'heal', side: 'enemy', amount: amt, hp: m.hp, maxHp: mx }, '曬太陽', `${name}曬著太陽，恢復了一點體力。`, ev);
       break;
     }
     case 'drift':

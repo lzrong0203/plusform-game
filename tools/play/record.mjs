@@ -438,13 +438,18 @@ log.push({ t: +((Date.now() - t0) / 1000).toFixed(1), what: '（測試捷徑：�
 
 mark('山頂前的窄路：阿明第二場');
 // 打完要真的是阿明那場（beat_ming2）：路上的野生戰被誤認成阿明，就再走一次（12/06 v1.1.15 錄影）
+// 橘貓倒了、換上有屬性的島獸：第一次出招前也打開招式選單停一下（v1.1.30 盲測兩位 D4：錄影只看過橘貓的招式，三招都是「平」，看不到相剋那行）
+let typedBrowsed = false;
 for (let k = 0; k < 3 && !(await flag('beat_ming2')); k++) {
   await goTo(11, 9); // 阿明在 (11,5) 往下看 3 格：走到 (11,8) 才會被看到
   await hold('up', 1);
   await until(async () => (await pf('scene')) === 'battle' || (await snap())?.dialog, 10000);
   await read();
   await scene('battle');
-  await fight(async () => useMove(0));
+  await fight(async (_turn, s) => {
+    if (!typedBrowsed && s.player?.species && s.player.species !== 'orange_cat') { typedBrowsed = true; return browseMoves(); }
+    return useMove(0);
+  });
   await scene('overworld');
   if (!(await flag('beat_ming2'))) { log.push({ t: +((Date.now() - t0) / 1000).toFixed(1), what: '　剛剛那場不是阿明（路上的野生島獸），再走一次' }); await readNext(); }
 }
