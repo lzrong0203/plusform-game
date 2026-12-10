@@ -31,7 +31,8 @@ export function goal(g: GameState, mapId: string): string | null {
     return '去燈塔門口看看';
   }
   if (!f.finished) return null;
-  return '颱風過去了。可以到處逛逛，找還沒遇過的島獸';
+  // 片尾後左上「島獸 3/11」讓人以為漏了結局（v1.1.29、v1.1.30 盲測 Codex）→ 講明主線完了、剩下的是收集，指到選單的「島獸」
+  return '颱風過去了，故事到這裡。島上還有沒遇過的島獸：選單的「島獸」看哪裡還有';
 }
 
 /** 第一天漏撿的作業（劇情已經往下走了才列）：作業 page3、page5 是劇情給的，page4 不撿就去不了漁港 */
@@ -64,4 +65,42 @@ export function collection(g: GameState): { caught: number; total: number } {
   const all = new Set<string>(['orange_cat']);
   for (const m of Object.values(MAPS)) for (const e of m.encounters?.table ?? []) all.add(e.monster);
   return { caught: g.caught.filter((s) => all.has(s)).length, total: all.size };
+}
+
+/**
+ * 各地方的島獸（v1.1.32：片尾後選單寫「島獸 3/11」，Codex 兩輪以為漏了結局；Gemini 想要圖鑑、各地區收集進度）。
+ * 一張有野生島獸的地圖一列：表上的島獸照順序、不重複；收服了、看過沒收服、還沒遇過分開。還沒遇過的寫在哪種草叢遇得到
+ * （地圖格子的名字，例：油桐樹下的草叢）；要旗標才出來、旗標還沒設的（山泉流出來以前的茶米仔）算「還沒出來」。
+ * 劇情還沒走到的地方不列（山上要第二天、漁港要第四張作業），免得先爆雷。
+ */
+export interface RegionDex {
+  map: string;
+  name: string;
+  species: { id: string; state: 'caught' | 'seen' | 'unseen' }[];
+  /** 還沒遇過、現在遇得到的在哪裡（格子名字，不重複） */
+  where: string[];
+  /** 還沒遇過、要等劇情才出來的有幾種 */
+  later: number;
+}
+
+const OPENS: Record<string, string> = { mountain_tea: 'day2', sea_harbor: 'page4' };
+
+export function regionDex(g: GameState): RegionDex[] {
+  const out: RegionDex[] = [];
+  for (const m of Object.values(MAPS)) {
+    const table = m.encounters?.table;
+    if (!table?.length || (OPENS[m.id] && !g.flags[OPENS[m.id]])) continue;
+    const grass = Object.values(m.legend).filter((t) => t.encounter).map((t) => t.name);
+    const ids = [...new Set(table.map((e) => e.monster))];
+    const species = ids.map((id) => ({ id, state: g.caught.includes(id) ? 'caught' as const : g.seen.includes(id) ? 'seen' as const : 'unseen' as const }));
+    const where = new Set<string>();
+    let later = 0;
+    for (const s of species.filter((x) => x.state === 'unseen')) {
+      const now = table.filter((e) => e.monster === s.id && (!e.flag || g.flags[e.flag]));
+      if (!now.length) { later++; continue; }
+      for (const e of now) for (const n of e.tile ? [m.legend[e.tile]?.name ?? '草叢'] : grass) where.add(n);
+    }
+    out.push({ map: m.id, name: m.name, species, where: [...where], later });
+  }
+  return out;
 }

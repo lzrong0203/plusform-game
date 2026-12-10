@@ -1175,7 +1175,7 @@ test('作業：開場被怪風吹走，第一張落在草叢旁邊，走過去�
   await waitFree(page);
 });
 
-test('暫停選單：隊伍、背包、作業、存檔、關閉', async ({ page }) => {
+test('暫停選單：隊伍、背包、作業、島獸、存檔、關閉', async ({ page }) => {
   await newGame(page, 3);
   await tap(page, 'cancel');
   await expect.poll(async () => (await snap(page)).menu).toBe(0);
@@ -1195,6 +1195,15 @@ test('暫停選單：隊伍、背包、作業、存檔、關閉', async ({ page 
   await waitDialog(page, '還沒撿到');
   await clearDialog(page);
   await expect.poll(async () => (await snap(page)).menu).toBe(2);
+  // v1.1.32 島獸：各地方收服了幾種；第一天只列村子和竹林小路，還沒遇過的寫在哪裡
+  await tap(page, 'down');
+  await tap(page, 'confirm');
+  await expect.poll(async () => (await snap(page)).menuItems?.map((m) => m.label.split('　')[0]).join('|')).toBe('溪埔村|竹林小路');
+  await tap(page, 'confirm');
+  await waitDialog(page, '草叢走走看');
+  await clearDialog(page);
+  await tap(page, 'cancel'); // 回主選單
+  await expect.poll(async () => (await snap(page)).menu).toBe(3);
   await tap(page, 'down'); // 存檔
   await tap(page, 'confirm');
   await waitDialog(page, '存好了');
@@ -1208,13 +1217,21 @@ test('暫停選單：戰鬥訊息改成等我按，開戰後訊息等玩家按',
   await newGame(page, 3);
   await tap(page, 'cancel');
   await expect.poll(async () => (await snap(page)).menu).toBe(0);
+  // v1.1.32 起收在「設定」裡面（選單多了「島獸」，手機上第八項會超出畫面）
+  const top = (await snap(page)).menuItems!.map((m) => m.label);
+  const set = top.indexOf('設定');
+  expect(set, top.join('|')).toBeGreaterThan(0);
+  for (let i = 0; i < set; i++) await tap(page, 'down');
+  await tap(page, 'confirm');
+  await expect.poll(async () => (await snap(page)).menuItems?.some((m) => m.label === '戰鬥訊息：自動')).toBe(true);
   const items = (await snap(page)).menuItems!.map((m) => m.label);
   const at = items.indexOf('戰鬥訊息：自動');
-  expect(at, items.join('|')).toBeGreaterThan(0);
   for (let i = 0; i < at; i++) await tap(page, 'down');
   await tap(page, 'confirm');
   await expect.poll(async () => (await snap(page)).menuItems?.[at]?.label).toBe('戰鬥訊息：等我按');
   expect(await page.evaluate(() => localStorage.getItem('plusform-battle-manual'))).toBe('1');
+  await tap(page, 'cancel'); // 回主選單
+  await expect.poll(async () => (await snap(page)).menu).toBe(set);
   await tap(page, 'cancel');
   await waitFree(page);
   await pf(page, 'warp', 'village_road', 12, 8);
@@ -1630,6 +1647,8 @@ async function longLinesFit(page: Page) {
     '廟公：「這個漩渦……老一輩的人說，大風颱來之前，會先掉一陣『風颱仔』下來。」',
     '謝謝你試玩！颱風還沒到，海邊和山上的島獸還在等你。下一版見！',
     '這個瀏覽器不讓網頁存資料（可能是無痕模式，或儲存空間滿了）。可以繼續玩，但關掉網頁進度就不見了。',
+    // v1.1.32 選單「島獸」：山上茶園什麼都還沒遇過、山泉還沒流出來的時候最長
+    '還沒遇過 6 種：到高草叢、油桐樹下的草叢、曬柿場邊的草叢走走看。另外 1 種現在還沒出來。',
   ];
   for (const line of longest) {
     // say 只在地圖空著的時候才接（劇情中插話會卡住劇情），接到為止
@@ -2187,12 +2206,19 @@ test('說話聲：開場依序念、阿嬤台語版、選單切換', async ({ pa
   expect(ev.map((e) => e.k)).toEqual(expect.arrayContaining(['vo_hero_01', 'vo_grandma_01']));
   await clearDialog(page);
   await waitFree(page);
-  // 選單：說話聲 開 → 開（阿嬤台語）
+  // 選單：說話聲 開 → 開（阿嬤台語）。v1.1.32 起收在「設定」裡面
   await tap(page, 'cancel');
   await expect.poll(async () => (await snap(page)).menu).toBe(0);
-  for (let i = 0; i < 5; i++) await tap(page, 'down');
+  const top = (await snap(page)).menuItems!.map((m) => m.label);
+  for (let i = 0; i < top.indexOf('設定'); i++) await tap(page, 'down');
   await tap(page, 'confirm');
+  await expect.poll(async () => (await snap(page)).menuItems?.some((m) => m.label.startsWith('說話聲'))).toBe(true);
+  const sub = (await snap(page)).menuItems!.map((m) => m.label);
+  for (let i = 0; i < sub.findIndex((l) => l.startsWith('說話聲')); i++) await tap(page, 'down');
+  await tap(page, 'confirm');
+  await expect.poll(async () => (await snap(page)).menuItems?.some((m) => m.label === '說話聲：開（阿嬤台語）')).toBe(true);
   expect(await page.evaluate(() => localStorage.getItem('plusform-voice')), '12/05 起不記在瀏覽器').toBeNull();
+  await tap(page, 'cancel'); // 回主選單
   await tap(page, 'cancel');
   await waitFree(page);
   expect(await pf(page, 'say', ['阿嬤把昨晚剩的鹹粥熱了：「累了吧？趁熱吃。」'])).toBe(true);

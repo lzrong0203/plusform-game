@@ -26,7 +26,7 @@ describe('選單的「接下來」', () => {
     set('poles_up'); expect(at('sea_harbor')).toContain('燈塔');
     expect(at('lighthouse')).toContain('頂樓');
     set('calm_fengtai'); expect(at('lighthouse')).toBeNull(); // 送它回去、颱風夜、隔天早上
-    set('finished'); expect(at('village_road')).toContain('逛逛');
+    set('finished'); expect(at('village_road')).toContain('故事到這裡');
   });
 
   it('撿到還沒還的東西列出來，還了就拿掉', () => {
@@ -59,7 +59,7 @@ describe('選單的「接下來」', () => {
     h.flags.page1 = true;
     expect(missingPages(h)).toBe('還有作業沒撿：竹林小路');
     h.flags.finished = true; h.flags.page4 = true; h.flags.calm_fengtai = true;
-    expect(goal(h, 'village_road')).toContain('逛逛');
+    expect(goal(h, 'village_road')).toContain('故事到這裡');
   });
 
   it('借到土豆仔、隊伍裡有土豆仔：指回坍方', () => {

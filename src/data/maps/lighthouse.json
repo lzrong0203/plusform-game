@@ -1,6 +1,7 @@
 {
  "id": "lighthouse",
  "name": "燈塔裡",
+ "dim": true,
  "width": 21,
  "height": 31,
  "tileSize": 48,

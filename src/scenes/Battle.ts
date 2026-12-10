@@ -8,7 +8,7 @@ import {
 import { data, powerText } from '../core/data';
 import { music } from '../audio';
 import { sfx, sfxLog } from '../sfx';
-import { rgbOf } from '../ui/transition';
+import { rgbOf, wipeColor } from '../ui/transition';
 import { MAX_PARTY, STAYS_IN_PARTY, addCaught, addCaughtSwap, markSeen } from '../core/game';
 import { displayName, trainerMon, expForLevel, maxHp, replaceMove, restore, type Mon } from '../core/monster';
 import { MAPS, START_MAP } from '../core/world';
@@ -170,8 +170,9 @@ export class BattleScene extends Phaser.Scene {
     // 出場動畫
     const rm = reducedMotion();
     if (!rm) {
-      const [r, g, b] = rgbOf(t.panel);
-      this.cameras.main.fadeIn(300, r, g, b); // 從進戰鬥轉場的紙色淡進來
+      const dim = !!session.map.dim;
+      const [r, g, b] = rgbOf(wipeColor(t.panel, dim));
+      this.cameras.main.fadeIn(dim ? 450 : 300, r, g, b); // 從進戰鬥轉場的紙色淡進來（暗的地方從暗一點的紙色、慢一點）
       const ox = uiOffset(this).x;
       this.sprites.enemy.x += 400 + ox;
       this.tweens.add({ targets: this.sprites.enemy, x: this.home.enemy.x, duration: 600, ease: 'Cubic.out' });

@@ -565,6 +565,21 @@ await until(async () => (await snap())?.page, 8000);
 await read(2200);
 await wait(400); await tap('cancel'); await wait(400); await tap('cancel');
 await wait(2500);
+
+// v1.1.32：片尾後「島獸 3/11」像漏了結局（Codex 兩輪）、Gemini 想要各地區進度 → 選單多「島獸」，錄一段給盲測看
+mark('選單：島獸（各地方收服了幾種、還沒遇過的在哪裡）');
+await until(async () => (await snap())?.menuItems?.some((m) => m.label === '設定'), 4000)
+  .catch(async () => { await tap('cancel'); await until(async () => (await snap())?.menuItems?.some((m) => m.label === '設定')); });
+const dexAt = (await snap()).menuItems.findIndex((m) => m.label.startsWith('島獸'));
+for (let k = 0; k < 8 && ((await snap())?.menu ?? 0) !== dexAt; k++) { await tap(((await snap())?.menu ?? 0) < dexAt ? 'down' : 'up'); await wait(300); }
+await wait(500); await tap('confirm');
+await until(async () => (await snap())?.menuItems?.some((m) => m.label.startsWith('海邊漁港')), 8000); await wait(3500);
+// 選最後一個（漁港：錄影只走主線，那邊沒收服過），看「還沒遇過的在哪裡」
+for (let k = 0; k < 3; k++) { await tap('down'); await wait(450); }
+await wait(600); await tap('confirm');
+await readNext(1600);
+await wait(800); await tap('cancel'); await wait(600); await tap('cancel');
+await wait(2000);
 mark('結束');
 
 await finish();
