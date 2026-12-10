@@ -49,6 +49,8 @@ export interface MapDef {
   edgeText?: string[];
   npcs?: NpcDef[];
   bgm?: string;
+  /** 暗的地方（燈塔裡）：進出戰鬥的轉場用暗一點的紙色，不要突然全白（v1.1.29 盲測 Gemini UX9） */
+  dim?: boolean;
   art: { map: string; battlebg: string };
   /** 畫在地上的東西（程式畫，不是地圖原圖的一部分），例：阿明的粉筆字。x、y 是中心所在的格子 */
   decals?: Decal[];

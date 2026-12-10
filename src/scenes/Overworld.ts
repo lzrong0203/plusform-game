@@ -40,7 +40,7 @@ import { StoryCard } from '../ui/card';
 import { areaImages, ensureImages, loadOnly } from '../ui/lazy';
 import { playWind } from '../ui/wind';
 import { announce } from '../ui/announce';
-import { rgbOf, windWipe } from '../ui/transition';
+import { rgbOf, windWipe, wipeColor } from '../ui/transition';
 import { sfx, sfxLog } from '../sfx';
 import { VERSION } from '../version';
 import { CloudShadows } from '../ui/clouds';
@@ -50,7 +50,7 @@ import { ambience } from '../ambience';
 import { startRain } from '../ui/rain';
 import { rustle } from '../ui/rustle';
 import { voice } from '../voice';
-import { collection, goal, missingPages, toReturn } from '../core/goal';
+import { collection, goal, missingPages, regionDex, toReturn } from '../core/goal';
 
 const STEP_MS = 170;
 /** 地圖邊外面幾格只用最外圈那一格補（手機鏡頭最多多捲出約 2.2 格） */
@@ -348,8 +348,9 @@ export class OverworldScene extends Phaser.Scene {
     // 用遊戲迴圈的時間：場景重開時 this.time.now 還停在上次離開的時候（戰鬥前），拿來算會早就過期
     this.inputGraceUntil = this.game.loop.time + (d.fromBattle ? 400 : 250);
     if (!reducedMotion()) {
-      const [r, g, b] = d.fromBattle ? rgbOf(session.theme.panel) : [0, 0, 0];
-      this.cameras.main.fadeIn(250, r, g, b);
+      const dim = !!session.map.dim;
+      const [r, g, b] = d.fromBattle ? rgbOf(wipeColor(session.theme.panel, dim)) : [0, 0, 0];
+      this.cameras.main.fadeIn(d.fromBattle && dim ? 400 : 250, r, g, b);
     }
     // 送它回去以後到颱風夜結束：送別的配樂接著放（回到村子不換回白天的村子曲）
     const g0 = session.game.flags;
@@ -1521,7 +1522,8 @@ export class OverworldScene extends Phaser.Scene {
   /** 進戰鬥：主角頭上冒「！」、鏡頭往前推一點、一圈風捲出來，畫面變成紙的顏色（減少動態時只淡成紙色） */
   private transition(go: () => void) {
     const cam = this.cameras.main;
-    const [r, g, b] = rgbOf(session.theme.panel);
+    const dim = !!session.map.dim, cover = wipeColor(session.theme.panel, dim);
+    const [r, g, b] = rgbOf(cover);
     if (reducedMotion()) {
       cam.fadeOut(200, r, g, b);
       cam.once('camerafadeoutcomplete', go);
@@ -1531,7 +1533,7 @@ export class OverworldScene extends Phaser.Scene {
     cam.zoomTo(cam.zoom * 1.12, 760, 'Quad.easeIn'); // 鏡頭特效的 ease 要寫全名（'Quad.in' 只有 tween 認得）
     this.time.delayedCall(320, () => {
       sfx(this, 'encounter');
-      void windWipe(this, session.theme.panel, 460).then(go);
+      void windWipe(this, cover, 460, dim).then(go);
     });
   }
 
@@ -1588,29 +1590,25 @@ export class OverworldScene extends Phaser.Scene {
     for (;;) {
       const b = bottomBand(this);
       const got = [...data().pages.values()].filter((p) => g.flags[p.id]).length;
-      // 說話聲試做期間（?voice=1 打開過）多一個開關，放在音樂下面
-      const items = [{ label: '隊伍' }, { label: '背包' }, { label: `作業　${got}/${data().pages.size}` }, { label: '存檔' }, { label: music.muted ? '音樂：關' : '音樂：開' }];
-      if (voice.offered) items.push({ label: voice.mode === 'off' ? '說話聲：關' : voice.mode === 'taigi' ? '說話聲：開（阿嬤台語）' : '說話聲：開' });
-      const msgAt = items.length;
-      items.push({ label: DialogBox.manual ? '戰鬥訊息：等我按' : '戰鬥訊息：自動' });
-      items.push({ label: '關閉' });
-      const i = await this.menus.ask(items, { x: b.right - 300, y: 84, w: 300, h: voice.offered ? 490 : 440 }, 1, last, first ? lines.join('。') : '');
+      const c = collection(g);
+      // v1.1.32：多一項「島獸」（各地方還差幾種）。手機上每列最少 76 點高，第八項會超出畫面 → 音樂、戰鬥訊息（試做期間加說話聲）收進「設定」
+      const items = [{ label: '隊伍' }, { label: '背包' }, { label: `作業　${got}/${data().pages.size}` }, { label: `島獸　${c.caught}/${c.total}` }, { label: '存檔' }, { label: '設定' }, { label: '關閉' }];
+      const i = await this.menus.ask(items, { x: b.right - 300, y: 84, w: 300, h: 440 }, 1, last, first ? lines.join('。') : '');
       first = false;
       if (i !== null) last = i;
-      // 看隊伍、背包、作業的時候先收起「接下來」：作業紙會蓋住它的左半邊，字切一半很亂（v1.1 錄影）
-      note?.setVisible(i !== 0 && i !== 1 && !(i === 2 && got));
+      // 看隊伍、背包、作業、島獸的時候先收起「接下來」：作業紙會蓋住它的左半邊，字切一半很亂（v1.1 錄影）；島獸的列表從下面長上來也會疊到
+      note?.setVisible(i !== 0 && i !== 1 && !(i === 2 && got) && i !== 3);
       if (i === 0) await this.partyScreen();
       else if (i === 1) await this.bagScreen();
       else if (i === 2) {
         if (got) await this.pagesScreen();
         else await this.dialog.show(['還沒撿到任何一張作業。被風吹走的作業散在島上，找找看。']);
       }
-      else if (i === 3) {
+      else if (i === 3) await this.dexScreen();
+      else if (i === 4) {
         await this.dialog.show(saveGame() ? ['存好了。'] : ['存不起來……', '這個瀏覽器不讓網頁存資料（可能是無痕模式，或儲存空間滿了）。可以繼續玩，但關掉網頁進度就不見了。']);
       }
-      else if (i === 4) music.setMuted(this, !music.muted);
-      else if (i === 5 && voice.offered) voice.cycle();
-      else if (i === msgAt) DialogBox.setManual(!DialogBox.manual);
+      else if (i === 5) await this.settingsScreen();
       else break;
       note?.setVisible(true);
       panel.set(info());
@@ -1619,6 +1617,53 @@ export class OverworldScene extends Phaser.Scene {
     note?.destroy();
     this.panels = this.panels.filter((p) => p !== panel && p !== note);
     this.busy = false;
+  }
+
+  /** 設定：音樂、戰鬥訊息（說話聲試做期間（?voice=1 打開過）多一個開關，放在音樂下面）。選了就切換，游標留在原地 */
+  private async settingsScreen() {
+    let last = 0;
+    for (;;) {
+      const b = bottomBand(this);
+      const items = [{ label: music.muted ? '音樂：關' : '音樂：開' }];
+      if (voice.offered) items.push({ label: voice.mode === 'off' ? '說話聲：關' : voice.mode === 'taigi' ? '說話聲：開（阿嬤台語）' : '說話聲：開' });
+      const msgAt = items.length;
+      items.push({ label: DialogBox.manual ? '戰鬥訊息：等我按' : '戰鬥訊息：自動' }, { label: '返回' });
+      const i = await this.menus.ask(items, { x: b.right - 340, y: 84, w: 340, h: 40 + items.length * 64 }, 1, last);
+      if (i === null || i === items.length - 1) return;
+      last = i;
+      if (i === 0) music.setMuted(this, !music.muted);
+      else if (i === msgAt) DialogBox.setManual(!DialogBox.manual);
+      else voice.cycle();
+    }
+  }
+
+  /** 島獸：各地方收服了幾種、還沒遇過的在哪種草叢（v1.1.32，見 core/goal.ts 的 regionDex） */
+  private async dexScreen() {
+    const d = data();
+    const rs = regionDex(session.game);
+    const name = (id: string) => d.species.get(id)!.name;
+    const items = rs.map((r) => ({
+      label: `${r.name}　${r.species.filter((s) => s.state === 'caught').length}/${r.species.length}`,
+      sub: r.species.map((s) => (s.state === 'caught' ? name(s.id) : s.state === 'seen' ? `${name(s.id)}（沒收服）` : '？')).join('、'),
+    }));
+    const c = collection(session.game);
+    let last = 0;
+    for (;;) {
+      const i = await this.menus.ask(items, this.listRect(items.length), 1, last, last ? '' : `島獸 ${c.caught}/${c.total}，各地方收服了幾種。選一個地方看還差哪些`);
+      if (i === null) return;
+      last = i;
+      const r = rs[i];
+      const seen = r.species.filter((s) => s.state === 'seen').map((s) => name(s.id));
+      const unseen = r.species.filter((s) => s.state === 'unseen').length;
+      // 一頁講一件事：一句塞全部，山上茶園最長會到 60 幾個字，小手機上超出對話框
+      const say: string[] = [];
+      if (!seen.length && !unseen) say.push(`${r.name}的島獸都收服了。`);
+      if (seen.length) say.push(`看過、還沒收服：${seen.join('、')}。`);
+      const later = r.later ? (r.where.length ? `另外 ${r.later} 種現在還沒出來。` : `還有 ${r.later} 種沒遇過，現在還沒出來。`) : '';
+      if (r.where.length) say.push(`還沒遇過 ${unseen - r.later} 種：到${r.where.join('、')}走走看。${later}`);
+      else if (later) say.push(later);
+      await this.dialog.show(say);
+    }
   }
 
   /** 列表放在下方（觸控時避開兩邊按鈕），高度看有幾項 */
