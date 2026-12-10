@@ -1004,6 +1004,15 @@ export class OverworldScene extends Phaser.Scene {
     this.applyFacing(this.hero);
   }
 
+  /** 主角和附近（左右 3 格、上下 2 格內）看得到的人，在畫面上的左右範圍（介面座標）：從上方蓋下來的東西（電視框）避開這一段 */
+  private peopleSpan() {
+    const v = this.cameras.main.worldView, vs = viewSize(this), T = session.map.tileSize, h = this.hero.sprite;
+    const sx = (wx: number) => (wx - v.x) / v.width * vs.width;
+    const near = [h, ...this.npcs.map((n) => n.sprite).filter((s) => s.visible && Math.abs(s.x - h.x) <= T * 3 && Math.abs(s.y - h.y) <= T * 2)];
+    const bs = near.map((s) => s.getBounds());
+    return { left: sx(Math.min(...bs.map((b) => b.left))), right: sx(Math.max(...bs.map((b) => b.right))) };
+  }
+
   /** 鏡頭中心要放多高，top～bottom（世界座標）才會都在下方對話框上面；放不下就先顧上緣 */
   private frameAboveBox(top: number, bottom: number) {
     const cam = this.cameras.main, H = cam.worldView.height, vs = viewSize(this), o = uiOffset(this);
@@ -1321,7 +1330,7 @@ export class OverworldScene extends Phaser.Scene {
         if (still) { uncle.sprite.setAlpha(1); uncle.shadow.setAlpha(1); }
         else await new Promise<void>((r) => this.tweens.add({ targets: [uncle.sprite, uncle.shadow], alpha: 1, duration: 500, onComplete: () => r() }));
       }
-    } else if (id === 'tv') { await ensureImages(this, ['tv_frame']); await this.nightShow?.tv(); } // 載不到就畫木頭框
+    } else if (id === 'tv') { await ensureImages(this, ['tv_frame']); await this.nightShow?.tv(this.peopleSpan()); } // 載不到就畫木頭框
     else if (id === 'swirl') await this.nightShow?.peek(NIGHT_WIND);
     else if (id === 'chase') await this.nightShow?.chase(this.cat.sprite, NIGHT_DOOR);
     else if (id.startsWith('card_')) {

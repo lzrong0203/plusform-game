@@ -64,7 +64,8 @@ export class NightScene {
   }
 
   /** 客廳的電視：畫面上方中間，木頭外框、深藍的螢幕、一個一直轉的颱風，下面紅色跑馬燈 */
-  async tv() {
+  /** avoid：底下那幾個人的左右範圍（介面座標）。電視放在沒有人的那一側，不蓋到臉（v1.1.32 盲測 Codex t0332：電視框遮住阿伯半張臉） */
+  async tv(avoid?: { left: number; right: number }) {
     const s = this.scene;
     const { width } = viewSize(s);
     // 手繪的電視框（v1.3；v1.1.5 盲測 Gemini：扁平色塊跟手繪的畫面不搭）：螢幕挖空，新聞畫在洞後面。圖沒載到就照舊畫木框
@@ -74,7 +75,14 @@ export class NightScene {
       ? { x: -W / 2 + TV_FRAME.screen.x * W, y: -H / 2 + TV_FRAME.screen.y * H, w: TV_FRAME.screen.w * W, h: TV_FRAME.screen.h * H }
       : { x: -(W - 36) / 2, y: -H / 2 + 14, w: W - 36, h: H - 40 };
     const cx = scr.x + scr.w / 2, cy = scr.y + scr.h / 2;
-    const c = s.add.container(width / 2, 24 + H / 2).setScrollFactor(0).setDepth(9000);
+    let x = width / 2;
+    if (avoid && x + W / 2 > avoid.left - 12 && x - W / 2 < avoid.right + 12) {
+      const toLeft = avoid.left - 16 - W / 2, toRight = avoid.right + 16 + W / 2;
+      const fitL = toLeft >= W / 2 + 8, fitR = toRight <= width - W / 2 - 8;
+      if (fitL && (!fitR || avoid.left >= width - avoid.right)) x = toLeft;
+      else if (fitR) x = toRight;
+    }
+    const c = s.add.container(x, 24 + H / 2).setScrollFactor(0).setDepth(9000);
     this.tvBox = c;
     const g = s.add.graphics();
     if (art) {

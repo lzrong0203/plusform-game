@@ -158,11 +158,13 @@ describe('風颱仔：三陣風說得不一樣', () => {
     expect(new Set(open).size, open.join(' / ')).toBeGreaterThanOrEqual(4);
   });
 
-  it('傘撐著、大風要來：牌子寫出招的好處（打到一半會早點放心）；已經打到一半就寫擋住這一陣就好', () => {
+  it('傘撐著、大風要來：牌子寫出招會讓牠轉慢；已經轉慢就寫擋住這一陣就好', () => {
     const { st, rng } = setup(4);
+    // 開場寫牠的狀態，不用「慢」：v1.1.31 的「慢慢轉」跟「打到轉慢」撞詞（v1.1.32 盲測 Codex 第二名）
+    expect(label(st)).toBe('還在怕：先撐傘等大風');
     resolveTurn(st, { kind: 'umbrella' }, rng, {});
     expect(st.habit!.guard && st.habit!.gustNext).toBe(true);
-    expect(label(st)).toBe('傘撐著：出招不收傘，打到轉慢擋一陣就好');
+    expect(label(st)).toBe('傘撐著：出招打牠，牠會轉慢');
     st.habit!.tired = true;
     expect(label(st)).toBe('傘撐著：擋住這一陣就好');
   });
