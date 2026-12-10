@@ -162,7 +162,7 @@ describe('風颱仔：三陣風說得不一樣', () => {
     const { st, rng } = setup(4);
     resolveTurn(st, { kind: 'umbrella' }, rng, {});
     expect(st.habit!.guard && st.habit!.gustNext).toBe(true);
-    expect(label(st)).toBe('傘撐著：出招不收傘，打累了更快放心');
+    expect(label(st)).toBe('傘撐著：出招不收傘，打到轉慢擋一陣就好');
     st.habit!.tired = true;
     expect(label(st)).toBe('傘撐著：擋住這一陣就好');
   });

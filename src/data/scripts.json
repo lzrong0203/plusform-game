@@ -618,7 +618,7 @@
    },
    {
     "goto": "mountain_tea",
-    "x": 11,
+    "x": 13,
     "y": 28,
     "facing": "up"
    }
@@ -652,8 +652,8 @@
    },
    {
     "goto": "sea_harbor",
-    "x": 2,
-    "y": 16,
+    "x": 4,
+    "y": 17,
     "facing": "up"
    }
   ],

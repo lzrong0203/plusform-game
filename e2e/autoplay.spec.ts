@@ -579,7 +579,9 @@ test('阿伯的小貨車：上山、下山', async ({ page }) => {
   await tap(page, 'confirm');
   await expect.poll(async () => { const s = await snap(page); if (s?.dialog) await tap(page, 'confirm'); return s?.map; }, { timeout: 15000 }).toBe('mountain_tea');
   await waitFree(page);
-  expect([(await snap(page)).x, (await snap(page)).y]).toEqual([11, 28]);
+  // 下車站在車子右上（v1.1.30 盲測 Codex：以前站在車子正上方一格，看起來像站在車頂上）
+  expect([(await snap(page)).x, (await snap(page)).y]).toEqual([13, 28]);
+  await goTo(page, 12, 28);
   await tap(page, 'down');
   await expect.poll(async () => (await snap(page)).act).toBe('坐車下山');
   await tap(page, 'confirm');

@@ -341,7 +341,8 @@ export class OverworldScene extends Phaser.Scene {
       // 說話聲是整個遊戲共用的聲音：講到一半換場景（開戰）不會自己停（v1.1 Codex review）
       voice.stop();
       takePressed();
-      setActionLabel(null);
+      // 快取一起清：場景重開不會重跑欄位的初始值，回來時面對同一個人、字一樣就不會再寫上去
+      setActionLabel(null); this.actLabel = null;
     });
     // 12/04 全套自動試玩抓到：打完阿明連按確認，最後一下落在回地圖的那一刻，把「上了電視」那句直接跳掉。玩家連按也會這樣。
     // 用遊戲迴圈的時間：場景重開時 this.time.now 還停在上次離開的時候（戰鬥前），拿來算會早就過期

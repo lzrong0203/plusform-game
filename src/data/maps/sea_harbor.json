@@ -99,8 +99,8 @@
   "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
  ],
  "spawn": {
-  "x": 2,
-  "y": 16,
+  "x": 4,
+  "y": 17,
   "facing": "up"
  },
  "encounters": {

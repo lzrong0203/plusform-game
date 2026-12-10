@@ -1,4 +1,4 @@
-# 交接檔（2026-12-09 14:00 更新）
+# 交接檔（2026-12-09 14:55 更新）
 
 12/06 09:42 上一個 session（id 03f4648a…）因額度中斷，Steve 換帳號重開；新的 session 補寫這份交接檔，Steve 看過說「好」。往後每做完一段就更新這份，下次換帳號直接接。12/09 早上 Steve 又要換帳號重開（上一個 session id f7755548…）。
 對話紀錄備份在 `~/Projects/plusform-game-media/transcripts/`（每回合結束 record_guard 自動備份）。
@@ -12,15 +12,15 @@
 - **v1.1.28 上線**（main 3099303，tag v1.1.28）：最後一場三陣風說法都不同、阿明插一句、擋越多轉越慢、風颱仔不連續出同一招；牌子「傘撐著：出招打到一半，牠會早點放心」；撐傘動畫收服過以後快 1.5 倍、按 A／B 快轉。live_smoke、rotate_check 過；里程碑錄影 v1.1.28_最後一場三陣風_撐傘快轉（1167 秒）抽格看過、寫進 index.md。
 - **v1.1.29 上線**（tag v1.1.29 在 f86e0e1，但那次部署被字型測試擋下；實際上線的是 main acb8a8e，只差一行註解）風吹仔先在廟埕露面：第一次走上廟埕入口的橋（第 3 列 x 1–3），風吹仔從榕樹那邊飛過、拖著斷掉的線繞一圈飛走；榕樹多一句；燈塔送它回去說「是在廟口看過的那隻風吹仔」。完整自動試玩 77 項全過、UX 6/6、單元測試 239 項。
   - live_smoke、rotate_check 過；里程碑錄影 v1.1.29_風吹仔先在廟埕露面（1177 秒）抽格看過、寫進 index.md。raw（v1129_raw）留著給盲測。
-- **v1.1.29 AI 全程盲測做完**：分數跟上次一樣（Gemini 4/4/4/3、Codex 4/4/5/4），風吹仔伏筆兩位都有接到。摘要 docs/research/playtest_v1129_摘要.md（分 v1.1.30 修、不成立、先不改）。raw（v1129_raw）盲測用完，可以刪（用字面路徑）。
-- **進行中：v1.1.30**（照 v1.1.29 盲測改九項，見 devlog 12/09 下午）：最後一場牌子與「擋住 0/3」、手機 B 鍵上面「返回」、廟埕「廟公正朝你招手」與「接下來」、倒下前等數字、數字下面「很有效」、第二天起風、看作業收地名條、工寮屋頂修補圖、錄影程式每招一張。手機截圖看過、單元測試 240 項；完整自動試玩＋UX 檢查在跑（scratchpad 的 e2e_v1130.sh）。過了就照下面流程上線、錄里程碑。
+- **v1.1.29 AI 全程盲測做完**：分數跟上次一樣（Gemini 4/4/4/3、Codex 4/4/5/4），風吹仔伏筆兩位都有接到。摘要 docs/research/playtest_v1129_摘要.md（分 v1.1.30 修、不成立、先不改）。raw（v1129_raw）留著：摘要引用的截圖都在裡面（跟 v1125_playtest_raw 一樣）。
+- **v1.1.30 上線**（main 2aef9f6，tag v1.1.30）：照 v1.1.29 盲測改九項（最後一場牌子與「擋住 0/3」、手機 B 鍵上面「返回」、廟埕「廟公正朝你招手」與「接下來」、倒下前等數字、數字下面「很有效」、第二天起風、看作業收地名條、工寮屋頂修補圖、錄影程式每招一張）。自動試玩 77 項、UX 6/6、單元測試 240 項；live_smoke、rotate_check 過；里程碑錄影 v1.1.30_擋住三陣_B鍵返回（1167 秒）抽格看過、寫進 index.md。
 - 12/09 中午不小心刪掉整個 scratchpad（zsh 不拆 `$cfg`，`rm -rf "${P:?}/$2"` 的 $2 是空的；記憶 rm-variable-paths 已補）。專案和影音檔沒事；之前交接檔提到的 scratchpad 腳本（probe_v1127、e2e_v1128.sh、rec_v1128.sh、v1129_plan.md 等）都沒了，要用就照下面「錄影指令」重寫。
 - 每版都跑過完整自動試玩（v1.1.27 是 76 項，v1.1.28 再加一項）、live_smoke（量 WebKit 實際記憶體，含直拿）、錄影寫進 recordings/index.md。單元測試 v1.1.27 是 233 項，v1.1.28 目前 236 項。
 - iPhone：v1.1.23 Steve 確認打得開；v1.1.24 轉向 Steve 說「應該沒問題」（結案）。v1.1.25 點兩下放大的修正等他真機試（yt.py steve iphone_zoom_v1125），本機沒有 iOS 模擬器。
 
 ## 接下來
 
-1. **v1.1.30 上線**；上線流程：看畫面 → 版號 → 本機 `npm run build`（先確認 5189 沒有舊的 preview）→ 完整自動試玩、UX 檢查（`node tools/play/ux_audit.mjs <網址> <資料夾>`、`.venv/bin/python tools/play/ux_report.py <資料夾>`）→ commit → `git merge --no-ff -F <檔>` 到 main → tag → push → ls-remote（&& 串一行）→ 等 Pages、確認程式檔版號 → live_smoke、rotate_check → 錄里程碑。
+1. **下一步**：從 playtest_v1129_摘要.md 的「先不改」挑下一版（建議先做撐傘動畫寫「按 A 快轉」、片尾後「島獸 3/11」那句、暗場景的白閃）；或拿 v1.1.30 錄影再做一次盲測，看最後一場和「返回」有沒有解決。上線流程：看畫面 → 版號 → 本機 `npm run build`（先確認 5189 沒有舊的 preview）→ 完整自動試玩、UX 檢查（`node tools/play/ux_audit.mjs <網址> <資料夾>`、`.venv/bin/python tools/play/ux_report.py <資料夾>`）→ commit → `git merge --no-ff -F <檔>` 到 main → tag → push → ls-remote（&& 串一行）→ 等 Pages、確認程式檔版號 → live_smoke、rotate_check → 錄里程碑。
 2. 盲測「先不改」剩下的（docs/research/playtest_v1125_摘要.md；最後一場、撐傘動畫 v1.1.28、風吹仔 v1.1.29 做完；剩下兩點要畫圖）：
    - 柑仔店拉下鐵捲門，看不到頭家娘；
    - 漁港右邊高草不明顯；

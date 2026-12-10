@@ -94,7 +94,8 @@ export function habitLabel(h: HabitState | null, soaked: boolean, moveName: (id:
       // 「這回合可以出招」看不出出招有什麼用（v1.1.25 盲測 Gemini：一直擋風也能過）→ 寫出打到一半的好處（擋一陣就放心，battle.ts applyDamage）
       // 「打到一半」：打到誰的什麼一半？風颱仔的體力條已經換成擋風格，玩家看不到牠的體力；也不知道出招會不會收傘
       // （v1.1.29 盲測兩位第一名）→ 先講傘不會收，好處寫成看得到的「打累了」（打到一半以下會說「轉慢了」）
-      if (h.guard) return h.gustNext ? (h.tired ? '傘撐著：擋住這一陣就好' : '傘撐著：出招不收傘，打累了更快放心') : '傘撐著：等大風來';
+      // 「打累了」：沒有體力條，看不出怎樣算累、出招到底有沒有用（v1.1.30 盲測 Gemini UX3、D10）→ 用跟「轉慢了」同一個詞，寫出擋幾陣
+      if (h.guard) return h.gustNext ? (h.tired ? '傘撐著：擋住這一陣就好' : '傘撐著：出招不收傘，打到轉慢擋一陣就好') : '傘撐著：等大風來';
       return h.gustNext ? '大風要來了！撐傘擋住' : h.tired ? '轉慢了：再擋一陣就好' : '慢慢轉：先撐傘等大風';
     }
   }

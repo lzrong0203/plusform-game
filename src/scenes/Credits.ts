@@ -9,6 +9,7 @@ import { saveGame, session } from '../session';
 import { loadOnly } from '../ui/lazy';
 import { textStyle } from '../theme';
 import { announce } from '../ui/announce';
+import { setActionLabel } from '../ui/hints';
 import { flatCamera, RES, viewSize } from '../ui/view';
 import { GAME_NAME } from '../version';
 
@@ -127,6 +128,7 @@ export class CreditsScene extends Phaser.Scene {
     this.events.once('shutdown', () => {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.relayout, this);
       takePressed();
+      this.showHint(null);
       document.documentElement.classList.remove('credits');
     });
   }
@@ -204,8 +206,17 @@ export class CreditsScene extends Phaser.Scene {
     return (this.blocks[i]?.list ?? []).filter((o): o is Phaser.GameObjects.Text => o instanceof Phaser.GameObjects.Text).map((o) => o.text.replace(/\n/g, '、'));
   }
 
+  /** A 上面寫按了會怎樣：捲動時「快轉」（按過就收）、一段一段換時「下一段」（v1.1.30 盲測 Codex UX5：片尾只剩 A，看不出是加速還是離開） */
+  private hint: string | null = null;
+  private showHint(text: string | null) {
+    if (text === this.hint) return;
+    this.hint = text;
+    setActionLabel(text);
+  }
+
   update(_t: number, dt: number) {
     const keys = takePressed();
+    this.showHint(this.done ? null : this.paged ? '下一段' : this.fast ? null : '快轉');
     // 捲到一半打開「減少動態」：從現在這段開始改成一段一段換
     if (!this.paged && !this.done && reducedMotion()) { this.paged = true; this.showPage(this.index); }
     if (keys.includes('confirm') || keys.includes('cancel')) {
