@@ -27,7 +27,7 @@ import { announce } from '../ui/announce';
 import { setActionLabel, setBackLabel } from '../ui/hints';
 import { playHit, playMove, type AnimCtx } from '../ui/moveanim';
 import { ambience } from '../ambience';
-import { NO_START } from '../core/kinsoku';
+import { NO_START, noWidow } from '../core/kinsoku';
 
 const MSG_AUTO = 1100;
 
@@ -406,6 +406,7 @@ export class BattleScene extends Phaser.Scene {
       const byChar = li === 0 || !line.includes('　');
       const parts = byChar ? [...line] : line.split('　');
       const sep = byChar ? '' : '　';
+      const start = out.length;
       let cur = '';
       for (const part of parts) {
         const next = cur ? cur + sep + part : part;
@@ -417,6 +418,8 @@ export class BattleScene extends Phaser.Scene {
         else cur = next;
       }
       if (cur) out.push(cur);
+      // 最後一行只剩一個字（「攻擊下／降。」，v1.1.32 盲測）：跟對話框同一條規則往回補
+      if (byChar) out.push(...noWidow(out.splice(start), (l) => measure(l) <= maxW));
     });
     return out.join('\n');
   }
@@ -791,6 +794,8 @@ export class BattleScene extends Phaser.Scene {
   private floats: string[] = [];
   /** 最後一次跳數字的時間（scene 時鐘）：倒下要等數字看清楚了再倒 */
   private floatAt: Record<Side, number> = { player: -1e9, enemy: -1e9 };
+  /** 頭上的數字全部飄完的時間（換人選單等到這時候才開） */
+  private floatUntil = 0;
   /**
    * 打中、補血時頭上跳出數字（v1.1.25 盲測 Gemini：打中沒有手感，看不出一下打掉多少）。
    * 不等它跳完，戰鬥節奏不變。減少動態：不彈不飄，原地停一下再淡掉。
@@ -815,6 +820,7 @@ export class BattleScene extends Phaser.Scene {
     if (this.floats.length > 10) this.floats.shift();
     // 有小字的多停一下：兩行要讀
     const hold = tag ? 950 : 650;
+    this.floatUntil = Math.max(this.floatUntil, this.time.now + hold + 450);
     if (reducedMotion()) {
       this.tweens.add({ targets: all, alpha: 0, delay: hold + 150, duration: 300, onComplete: () => all.forEach((o) => o.destroy()) });
       return;
@@ -846,6 +852,25 @@ export class BattleScene extends Phaser.Scene {
 
   /** 招式動畫要的東西：誰出招、打誰 */
   private curAnim: string | undefined;
+  /**
+   * 這一下是誰打的（'move'、'hit' 記下，第一個 'damage' 用掉）：被打的往後彈一下。回合結束的扣血（曬傷、大風）不彈。
+   * lunge：沒有專屬動畫的招（撞一下這類），往前衝留到打中那一刻才衝。
+   * v1.1.32 盲測 Gemini 第四輪「撞一下沒有位移、像沒打到」：以前衝在「使出了〇〇！」之前，扣血要等那句讀完（1.1 秒），衝跟打中對不上。
+   */
+  private striker: { side: Side; lunge: boolean } | null = null;
+
+  /** 打中那一刻的衝撞：衝過去（0.11 秒），回傳「退回原位」 */
+  private async contactLunge(side: Side): Promise<() => void> {
+    const s = this.sprites[side], x0 = s.x, y0 = s.y;
+    await this.tweenTo({ targets: s, x: x0 + (side === 'player' ? 44 : -44), y: y0 - 10, duration: 110, ease: 'Quad.in' });
+    return () => this.tweens.add({ targets: s, x: x0, y: y0, duration: 180, ease: 'Quad.out' });
+  }
+
+  /** 被打中往後彈一下（離出招的那邊遠一點） */
+  private recoil(side: Side, strong: boolean) {
+    const s = this.sprites[side], k = strong ? 1.6 : 1, away = side === 'enemy' ? 1 : -1;
+    this.tweens.add({ targets: s, x: s.x + 12 * k * away, y: s.y - 4 * k * away, duration: 70, yoyo: true, ease: 'Quad.out' });
+  }
   private animCtx(side: Side): AnimCtx {
     return { scene: this, user: this.sprites[side], target: this.sprites[side === 'player' ? 'enemy' : 'player'], fromPlayer: side === 'player', rm: reducedMotion() };
   }
@@ -875,7 +900,14 @@ export class BattleScene extends Phaser.Scene {
 
   private async play(events: BattleEvent[]) {
     const rm = reducedMotion();
-    for (const e of events) {
+    this.striker = null;
+    await this.playEvents(events, rm);
+    // 倒下要換人：等頭上的數字飄完再開換人選單（v1.1.32 盲測 Gemini 593–596 秒：選單跳出來時柿餅仔頭上還在跳「+3 曬太陽」）
+    if (needSwitch(this.st)) { const left = this.floatUntil - this.time.now; if (left > 0) await this.wait(left); }
+  }
+
+  private async playEvents(events: BattleEvent[], rm: boolean) {
+    for (const [i, e] of events.entries()) {
       // 習性的牌子：核心已經算到回合結束了，播到一半就換字會先劇透（「退潮」比「潮水退了」早出現）；回到指令時再換
       if (e.t === 'faint' || e.t === 'switch' || e.t === 'end') this.refreshHabit();
       switch (e.t) {
@@ -886,18 +918,27 @@ export class BattleScene extends Phaser.Scene {
           // 蓄力的大招：打到時用重的聲音、震大一點
           const mv = data().moves.get(e.moveId);
           this.heavyNext = !!mv?.charge;
-          // 每一招自己的動畫（v1.7，src/ui/moveanim.ts）；沒寫的照舊往前衝一下
+          // 每一招自己的動畫（v1.7，src/ui/moveanim.ts）；沒寫的往前衝一下，留到打中那一刻（見 striker）
           this.curAnim = mv?.anim;
-          await playMove(this.animCtx(e.side), this.curAnim);
+          // 接下來（跳過訊息）真的會打到或落空才算；被擋下來（擋浪）、不攻擊的招照舊先衝
+          const next = events.slice(i + 1).find((x) => x.t !== 'msg');
+          const hits = !!next && (next.t === 'hit' || next.t === 'miss' || (next.t === 'damage' && next.side !== e.side));
+          const lunge = hits && !this.curAnim && (mv?.power ?? 0) > 0 && !rm;
+          this.striker = hits ? { side: e.side, lunge } : null;
+          if (!lunge) await playMove(this.animCtx(e.side), this.curAnim);
           break;
         }
         case 'hit':
-          // 連打的每一下（貓貓拳左右手輪流拍）
-          await playHit(this.animCtx(e.side), this.curAnim, e.index);
+          // 連打的每一下（貓貓拳左右手輪流拍）；第一下沒有專屬動畫的話，衝撞留給打中那一刻
+          if (!(e.index === 0 && this.striker?.lunge)) await playHit(this.animCtx(e.side), this.curAnim, e.index);
+          this.striker = { side: e.side, lunge: e.index === 0 && !!this.striker?.lunge };
           break;
         case 'damage': {
           // 打擊感（盲測 v0.2.1：沒有特效、閃爍、震動、音效）：閃白、一圈小點噴開、輕輕震一下，效果很好／會心一擊震大一點
           const s = this.sprites[e.side];
+          const by = this.striker && this.striker.side !== e.side ? this.striker : null;
+          this.striker = null;
+          const back = by?.lunge ? await this.contactLunge(by.side) : null;
           const heavy = this.heavyNext && e.side === 'player';
           this.heavyNext = false;
           const strong = e.eff > 1 || e.crit || heavy;
@@ -912,7 +953,9 @@ export class BattleScene extends Phaser.Scene {
             this.tweens.add({ targets: s, alpha: 0.25, delay: 80, duration: 70, yoyo: true, repeat: 1 });
             this.impact(s, strong);
             this.cameras.main.shake(heavy ? 320 : strong ? 200 : 110, heavy ? 0.012 : strong ? 0.008 : 0.0035);
+            if (by) this.recoil(e.side, strong);
           }
+          back?.();
           await this.animateHp(e.side, e.hp);
           break;
         }
@@ -1017,6 +1060,9 @@ export class BattleScene extends Phaser.Scene {
           break;
         }
         case 'miss':
+          // 沒打中也衝一下（留給打中那一刻的衝撞，這裡補上）
+          if (this.striker?.lunge) (await this.contactLunge(this.striker.side))();
+          this.striker = null;
           sfx(this, 'miss');
           this.heavyNext = false; // 大招落空：回合末的扣血（曬傷）不要用重音效（Codex review v1.1.14）
           break;
@@ -1299,6 +1345,7 @@ export class BattleScene extends Phaser.Scene {
     const p = activeMon(this.st.player), e = activeMon(this.st.enemy);
     return {
       phase: this.phase, result: this.st.result, dialog: this.dialog.isOpen ? this.dialog.currentText : null,
+      autoLog: this.dialog.autoLog.slice(-10),
       menu: this.menu ? this.menu.index : null,
       sfx: sfxLog.slice(-10),
       daze: !!this.daze,

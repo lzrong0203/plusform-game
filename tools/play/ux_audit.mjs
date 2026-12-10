@@ -160,7 +160,10 @@ async function capture(s, name) {
     if (d !== last) { if (last) seen.push({ text: last, ms: Date.now() - t0 }); last = d; t0 = Date.now(); }
     await s.page.waitForTimeout(50);
   }
-  result.checks.battleAuto = seen.filter((x) => x.text);
+  // 遊戲自己記的停留時間（v1.1.33 起）比輪詢準：按下去到開始輪詢有約 180 毫秒，訊息一按就出來的話會少算。舊版沒有 autoLog 就用輪詢的
+  const log = (await s.snap())?.autoLog;
+  result.checks.battleAutoPolled = seen.filter((x) => x.text);
+  result.checks.battleAuto = log?.length ? log : result.checks.battleAutoPolled;
   await s.ctx.close();
 }
 // 暫停選單「戰鬥訊息：等我按」打開時，戰鬥訊息 10 秒不按鍵還在（XAG 116：限時的東西要能關掉計時）

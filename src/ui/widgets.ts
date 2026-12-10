@@ -85,6 +85,12 @@ export class DialogBox {
   private resolve: (() => void) | null = null;
   private autoMs = 0;
   private waited = 0;
+  /**
+   * 時間到自己往下的訊息，每一句實際停了多久（遊戲時鐘，從出現到換掉，含打字）：UX 檢查 T2 讀這個。
+   * 以前檢查程式自己輪詢畫面量，按下去到開始量中間有約 180 毫秒，訊息一按就出來的話會少算（v1.1.33：衝撞移到打中那一刻以後量到 1563，實際 1742）
+   */
+  readonly autoLog: { text: string; ms: number }[] = [];
+  private lineAt = -1;
   readonly container: Phaser.GameObjects.Container;
   private zone: Phaser.GameObjects.Zone;
   private rect: { x: number; y: number; w: number; h: number };
@@ -174,8 +180,14 @@ export class DialogBox {
     return new Promise((r) => (this.resolve = r));
   }
 
-  private next() {
+  /** byTimer：時間到自己往下（只記這種的停留時間；按鍵跳過的不算） */
+  private next(byTimer = false) {
+    if (byTimer && this.lineAt >= 0) {
+      this.autoLog.push({ text: this.full, ms: Math.round(this.scene.time.now - this.lineAt) });
+      if (this.autoLog.length > 20) this.autoLog.shift();
+    }
     const line = this.lines.shift();
+    this.lineAt = line !== undefined && this.autoMs > 0 && !DialogBox.manual ? this.scene.time.now : -1;
     if (line === undefined) {
       voice.stop();
       this.container.setVisible(false);
@@ -226,7 +238,7 @@ export class DialogBox {
     } else if (this.autoMs > 0 && !DialogBox.manual) {
       // 自己往下的訊息（戰鬥）：字越多停越久（遊戲 UX 檢查 T2，12/06：一律 1.1 秒，二十幾個字的句子來不及讀）
       this.waited += dt;
-      if (this.waited >= Math.max(this.autoMs, 500 + 110 * [...this.laid].length)) this.next();
+      if (this.waited >= Math.max(this.autoMs, 500 + 110 * [...this.laid].length)) this.next(true);
     }
   }
 }

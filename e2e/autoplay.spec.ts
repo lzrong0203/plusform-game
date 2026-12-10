@@ -829,7 +829,7 @@ test('最後一場：預告大風那一句出來時，牌子已經換成「大�
   await pf(page, 'fight', 'fengtai');
   await waitScene(page, 'battle');
   expect(await battleTurn(page)).toBe('command');
-  expect((await snap(page)).habit).toContain('慢慢轉');
+  expect((await snap(page)).habit).toContain('還在怕'); // v1.1.33 以前是「慢慢轉」
   await tap(page, 'confirm'); await expect.poll(async () => (await snap(page)).menuItems?.length ?? 0).toBeGreaterThan(0);
   await tap(page, 'confirm'); // 第一招（不撐傘）：回合結束預告大風
   await expect.poll(async () => {

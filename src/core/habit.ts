@@ -81,7 +81,8 @@ export function habitLabel(h: HabitState | null, soaked: boolean, moveName: (id:
     // 寫出從哪裡撐傘（v1.1.15 盲測 Codex 圖 18～19：有時機提示，卻沒指出要從哪個指令拿傘）
     case 'sleepy': return h.asleep ? '睡著了：從「道具」撐傘，機會高一點' : null;
     case 'drift': return `還有 ${h.turnsLeft} 回合飄走`;
-    case 'sunbath': return soaked ? '濕透了：不會補血' : '曬太陽補血：淋濕就不補';
+    // 「淋濕」看不出怎樣算（v1.1.32 盲測兩位；旺來仔的「酸甜噴汁」名字像會弄濕）：被雨屬性的招打到才會濕透（battle.ts）
+    case 'sunbath': return soaked ? '濕透了：不會補血' : '曬太陽補血：被雨招打到就不補';
     case 'sturdy': return h.wobble ? '晃了：這回合打得動' : '硬梆梆：傷害減半';
     case 'mimic': return h.copy ? `下一招學你：${moveName(h.copy)}` : '學不會：下回合不會動';
     case 'tide': return h.low ? '退潮：願意躲進傘下' : `漲潮：再 ${TIDE_EVERY - (h.ebb ?? 0)} 回合退潮`;
@@ -95,8 +96,10 @@ export function habitLabel(h: HabitState | null, soaked: boolean, moveName: (id:
       // 「打到一半」：打到誰的什麼一半？風颱仔的體力條已經換成擋風格，玩家看不到牠的體力；也不知道出招會不會收傘
       // （v1.1.29 盲測兩位第一名）→ 先講傘不會收，好處寫成看得到的「打累了」（打到一半以下會說「轉慢了」）
       // 「打累了」：沒有體力條，看不出怎樣算累、出招到底有沒有用（v1.1.30 盲測 Gemini UX3、D10）→ 用跟「轉慢了」同一個詞，寫出擋幾陣
-      if (h.guard) return h.gustNext ? (h.tired ? '傘撐著：擋住這一陣就好' : '傘撐著：出招不收傘，打到轉慢擋一陣就好') : '傘撐著：等大風來';
-      return h.gustNext ? '大風要來了！撐傘擋住' : h.tired ? '轉慢了：再擋一陣就好' : '慢慢轉：先撐傘等大風';
+      // 「打到轉慢擋一陣就好」跟開場的「慢慢轉」撞詞，一句又塞兩個條件（v1.1.32 盲測 Codex 第二名、Gemini）
+      // → 開場寫牠的狀態「還在怕」；撐著傘只講出招會讓牠轉慢，好處等真的轉慢了再寫（「轉慢了：再擋一陣就好」）
+      if (h.guard) return h.gustNext ? (h.tired ? '傘撐著：擋住這一陣就好' : '傘撐著：出招打牠，牠會轉慢') : '傘撐著：等大風來';
+      return h.gustNext ? '大風要來了！撐傘擋住' : h.tired ? '轉慢了：再擋一陣就好' : '還在怕：先撐傘等大風';
     }
   }
 }
