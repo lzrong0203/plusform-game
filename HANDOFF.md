@@ -28,6 +28,8 @@
 
 ## 接下來
 
+- **v1.1-dev 上還沒上線的（12/11 晚）**：放大後捏得回來（zoomGuard 的 pagezoom、Phaser touch.capture）、放大提示改「兩指往內捏，或把手機轉直再轉橫」、選單鈕 touch-action: none、tools/play/zoom_check.mjs。跟下一版（v1.1.34）一起上線；上線前完整自動試玩要跑。iphone_zoom_v1125 卡已用模擬結案（還沒上真機）。
+- **Steve 12/11 晚（影片中心轉達）**：「都你用最好的判斷，不確定就請其他AI模型幫忙，儘量少再問我了」。給 Steve 的卡只留非他不可的（例如只有他的手機看得到的問題）。
 1. **下一步**：從 playtest_v1132_摘要.md「先不改」挑下一版，或拿 v1.1.33 錄影再盲測一次，看撞一下的手感和最後一場的新牌子（v1133_raw 留著）。上線流程：看畫面 → 版號 → 本機 `npm run build`（先確認 5189 沒有舊的 preview）→ 完整自動試玩、UX 檢查（`node tools/play/ux_audit.mjs <網址> <資料夾>`、`.venv/bin/python tools/play/ux_report.py <資料夾>`）→ commit → `git merge --no-ff -F <檔>` 到 main → tag → push → ls-remote（&& 串一行）→ 等 Pages、確認程式檔版號 → live_smoke、rotate_check → 錄里程碑。
 2. 盲測「先不改」剩下的（docs/research/playtest_v1125_摘要.md；最後一場、撐傘動畫 v1.1.28、風吹仔 v1.1.29 做完；剩下兩點要畫圖）：
    - 柑仔店拉下鐵捲門，看不到頭家娘；

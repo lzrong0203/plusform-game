@@ -1437,3 +1437,34 @@
 - 更正兩件：
   - 早上回影片中心說「不會寫程式的人試玩改成 AI 盲測」是錯的。12/08 Steve 交給 AI 的只有他自己從頭試玩，企劃 v0.5 那條沒做過。
   - recordings/index.md 的「牌子第五次照盲測改」改成正確說法：撐傘那行是第五個版本，整塊牌子從 v1.0 起改過 7 次。
+
+## 12/11 晚上：iPhone「商店裡突然變大」改用模擬驗證、結案；放大後捏得回來
+
+- 影片中心一號轉達 Steve 12/11 晚：「都你用最好的判斷，不確定就請其他AI模型幫忙，儘量少再問我了」。iphone_zoom_v1125 那張卡（請 Steve 在 iPhone 商店裡快按方向鍵）改成我們自己驗。
+- 新工具 tools/play/zoom_check.mjs：Playwright 的 WebKit 加 iPhone 13 橫放模擬，開線上版。
+  - 進柑仔店的購買選單，用手指快速連點方向鍵：上下來回 6 輪、每下間隔 70–110 毫秒，再連點 6 下往下，加上畫布點兩下，共 32 下。
+  - 結果：每一下 touchstart 都取消了預設動作，游標照常移動（1,2,1,0… 最後到第 5 項）。gesturestart、gesturechange 被擋，viewport 有 user-scalable=no，沒有程式錯誤。
+  - 先跑對照組：viewport 寫 initial-scale=1.5 的網頁量到的倍率還是 1，沒防的按鈕、文字點兩下也不放大。這個模擬根本做不出縮放，所以「倍率一直是 1」不算證據，能驗的只有防護有沒有作用。
+- 請 Codex 讀程式和 WebKit 原始碼判斷（提示和回答在 scratchpad/zoom/）。
+  - 結論：
+    - iOS 16–18 的 WebKit 裡，按鍵 touchstart 可以取消、網頁又取消了，就會擋掉原生的點兩下手勢，所以商店方向鍵快按兩下這條路「很可能已擋住」。
+    - 要百分之百確定只能靠真機（或雲端的實體 iPhone）。
+  - 另外指出兩件：
+    - 放大以後畫布（Phaser 取消觸控、#game 的 touch-action: none）和按鍵都還擋著手勢。提示叫人「兩指往內捏」，可能捏不回來。
+    - 右上「選單」鈕用 touch-action: manipulation，iOS 18 的 WebKit 測試裡有些版面還是會被點兩下放大。
+- 照 Codex 改（v1.1-dev，跟下一版一起上線）：
+  - 放大的時候不擋手勢：zoomGuard 在倍率 ≥ 1.01 時給 html 加 pagezoom，CSS 把畫布、方向鍵、A/B、選單鈕的 touch-action 放開，main.ts 叫 Phaser 暫時不取消畫布上的觸控（touch.capture）。方向鍵的 touchstart 放大時也不取消。縮回來就照舊。
+  - 提示改成「畫面被放大了：兩指往內捏，或把手機轉直再轉橫」（12/07 Steve 是轉直再轉橫才復原的）。
+  - 選單鈕改成 touch-action: none（按鈕用 click，照樣點得到）。
+- 走錯兩步：
+  - html 的 class 一開始叫 zoomed，跟提示的 .zoomed 撞名：整頁被套上 pointer-events: none，兩指在畫布上捏不回來。改叫 pagezoom。
+  - Chromium 模擬的兩指往內捏放在畫面正中間會失敗，沒防的普通網頁也一樣；放在左上 (150,80) 就正常。
+  - 模擬器硬設的放大（Emulation.setPageScaleFactor）也捏不動，要先設回 1 才能用真的兩指手勢。
+- 自動試玩「萬一還是被放大了」那項加三段，連跑 4 次都過：
+  - 先暫時拿掉畫布防護、真的兩指放大到 1.8（等於 Safari 沒擋住）。
+  - 對照：照舊擋著就捏不回來。
+  - 改過的樣子捏得回來，縮回來以後防護照舊。
+- 防放大的另外兩項照樣過，單元測試 256 項全過。
+- 卡片處理：
+  - waiting_steve.json 已結案，claude_note 寫明「模擬驗證、還沒上真機」。
+  - 「等你決定」頁從這個帳號讀得到、寫不進去（db_write 回 not found），交給管頁面的處理中心同步。

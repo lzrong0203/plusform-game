@@ -1619,8 +1619,35 @@ test.describe('手機橫放（844×390）', () => {
     expect(z.top).toBeGreaterThanOrEqual(0);
     expect(z.screenH, '螢幕上看起來是正常大小（約 40 px 高）').toBeLessThan(48);
     await page.screenshot({ path: test.info().outputPath('zoomed_hint.png') });
+    expect(await page.evaluate(() => document.documentElement.classList.contains('pagezoom'))).toBe(true);
     await cdp.send('Emulation.setPageScaleFactor', { pageScaleFactor: 1 });
     await expect(page.locator('#zoomed')).toBeHidden();
+
+    // 放大以後要捏得回來（12/11 Codex：以前放大後畫布、按鍵還是擋著手勢，提示叫人捏卻可能捏不回來）。
+    // 上面那種放大是模擬器硬設的，捏不動；這裡先暫時拿掉畫布的防護、真的用兩指放大（等於 Safari 沒擋住），再看捏不捏得回來
+    type Hooks = { __pf: { touchCapture: () => boolean | null; setTouchCapture: (on: boolean) => void } };
+    const capture = () => page.evaluate(() => (window as unknown as Hooks).__pf.touchCapture());
+    expect(await capture(), '平常 Phaser 取消畫布上的觸控').toBe(true);
+    const [cx, cy] = await page.evaluate(() => [innerWidth / 2, innerHeight / 2]);
+    await page.evaluate(() => { (window as unknown as Hooks).__pf.setTouchCapture(false); document.getElementById('game')!.style.touchAction = 'auto'; });
+    await cdp.send('Input.synthesizePinchGesture', { x: cx, y: cy, scaleFactor: 1.8, gestureSourceType: 'touch' });
+    await expect.poll(() => page.evaluate(() => visualViewport!.scale)).toBeGreaterThan(1.5);
+    await page.evaluate(() => { document.getElementById('game')!.style.touchAction = ''; }); // 防護放回去，接下來靠「放大了就不擋」
+    await expect(page.locator('#zoomed')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.classList.contains('pagezoom'))).toBe(true);
+    expect(await capture(), '放大時 Phaser 不取消畫布上的觸控').toBe(false);
+    // 對照：照舊擋著（v1.1.33 以前的樣子）就捏不回來，證明這個測試抓得到
+    await page.evaluate(() => { (window as unknown as Hooks).__pf.setTouchCapture(true); document.getElementById('game')!.style.touchAction = 'none'; });
+    await cdp.send('Input.synthesizePinchGesture', { x: 150, y: 80, scaleFactor: 0.5, gestureSourceType: 'touch' });
+    await page.waitForTimeout(400);
+    expect(await page.evaluate(() => visualViewport!.scale), '舊的樣子捏不回來').toBeGreaterThan(1.5);
+    await page.evaluate(() => { (window as unknown as Hooks).__pf.setTouchCapture(false); document.getElementById('game')!.style.touchAction = ''; });
+    // 捏的位置在左上的畫布：Chromium 模擬的往內捏放在畫面正中間會失敗（沒防的普通網頁也一樣），150,80 普通網頁捏得回來
+    await cdp.send('Input.synthesizePinchGesture', { x: 150, y: 80, scaleFactor: 0.5, gestureSourceType: 'touch' });
+    await expect.poll(() => page.evaluate(() => visualViewport!.scale), { message: '兩指在畫布上捏得回來' }).toBeLessThan(1.05);
+    await expect(page.locator('#zoomed')).toBeHidden();
+    expect(await page.evaluate(() => document.documentElement.classList.contains('pagezoom'))).toBe(false);
+    expect(await capture(), '縮回來以後照舊取消').toBe(true);
   });
 
   test('戰鬥：寬畫面的戰鬥能打、能逃', async ({ page }) => {

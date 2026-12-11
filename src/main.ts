@@ -23,6 +23,8 @@ import { voice } from './voice';
 import { isLazy } from './ui/lazy';
 
 const params = new URLSearchParams(location.search);
+/** 被瀏覽器放大時叫 Phaser 暫時不取消畫布上的觸控，兩指捏得回來（src/zoomGuard.ts）；boot() 建好遊戲後接上 */
+let setTouchCapture: (on: boolean) => void = () => {};
 
 async function boot() {
   const gm = await (await fetch('./assets/game/manifest.json')).json() as { images: Record<string, string>; audio: Record<string, string[]> };
@@ -64,6 +66,8 @@ async function boot() {
     disablePostFX: true,
     scene: [BootScene, TitleScene, OverworldScene, BattleScene, CreditsScene],
   });
+  setTouchCapture = (on) => { if (game.input.touch) game.input.touch.capture = on; };
+  setTouchCapture(!document.documentElement.classList.contains('pagezoom'));
   // 12/06 Steve 的 iPhone：「轉了幾次之後好像畫面放大縮不回來」。Phaser 3.90 收到 orientationchange 會馬上用舊的外框尺寸
   // 重排畫布，排完（updateScale 最後的 getParentBounds）又把外框尺寸記成新的，之後每 0.5 秒的檢查就以為沒變，
   // 畫布一直停在上一個方向的大小。自己每 0.3 秒比一次畫布跟外框，不一樣就重量外框、重排（tools/play/rotate_check.mjs）。
@@ -131,7 +135,8 @@ function setupShell() {
   document.getElementById('installHint')!.hidden = !(touch && !fsOk && !standalone);
   document.addEventListener('fullscreenchange', syncMode);
   syncMode();
-  if (touch) setupZoomGuard();
+  // 萬一被瀏覽器放大：Phaser 暫時不取消畫布上的觸控，兩指捏得回來；縮回來再照舊（src/zoomGuard.ts）
+  if (touch) setupZoomGuard((zoomed) => setTouchCapture(!zoomed));
 
   // 選單（全畫面時才看得到選單鈕）
   const menuBtn = document.getElementById('menuBtn') as HTMLButtonElement;
@@ -289,6 +294,10 @@ function exposeTestHooks(game: Phaser.Game) {
     voice: () => voice.playing,
     /** 錄影用：上次收過以後放的音效、說話聲（ago：幾秒前），收完清掉 */
     audioEvents: () => { const now = performance.now(); return audioEvents.splice(0).map((e) => ({ ago: (now - e.t) / 1000, k: e.k, v: e.v })); },
+    /** 測試用：Phaser 現在會不會取消畫布上觸控的預設動作（被瀏覽器放大時暫時不取消，src/zoomGuard.ts） */
+    touchCapture: () => game.input.touch?.capture ?? null,
+    /** 測試用：直接開關（模擬「Safari 沒擋住、還是被放大」的前一步） */
+    setTouchCapture: (on: boolean) => setTouchCapture(on),
     /** 測試用：現在載著的圖解開後佔多少（MB，寬×高×4）和張數。iPhone Safari 一次全載會被關掉重開（src/ui/lazy.ts） */
     textureMB: () => {
       let px = 0, n = 0;
