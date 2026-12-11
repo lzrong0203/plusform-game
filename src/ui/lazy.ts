@@ -66,19 +66,50 @@ export function areaImages(): string[] {
   return keys.map((k) => session.tex(k));
 }
 
-/** 在 preload() 一開始用：放掉別的、排好要的；載超過半秒（慢的手機、網路）中間寫「載入中……」，不要只剩一片空白 */
+/** 載超過幾秒改說網路慢 */
+export const SLOW_LOAD_MS = 6000;
+
+/**
+ * 在 preload() 一開始用：放掉別的、排好要的；載超過半秒（慢的手機、網路）中間寫「載入中……」，不要只剩一片空白。
+ * 下面加一條進度（v1.1.33 盲測 Gemini：錄影那晚 Pages 很慢，換地圖要等 12–25 秒，只有一行小字，「會以為當機」）；
+ * 超過 6 秒改寫「網路比較慢，還在下載……」。進度照檔案算：已經載完的檔案＋正在載的那幾個各載到幾成
+ */
 export function loadOnly(scene: Phaser.Scene, keys: string[]) {
   keepOnly(scene, keys);
   queueImages(scene, keys);
-  if (!scene.load.list.size) return;
+  const total = scene.load.list.size;
+  if (!total) return;
   // 載入中的場景還沒開始跑：場景的計時器不走、鏡頭還沒設好，用瀏覽器的計時器、直接用畫布像素排
-  const label = scene.add.text(scene.scale.width / 2, scene.scale.height / 2, '載入中……', {
-    fontFamily: 'Huninn, sans-serif', fontSize: `${Math.round(22 * RES)}px`, color: '#f3ecdc',
+  const label = scene.add.text(0, 0, '載入中……', {
+    // 22 → 26：手機上一個字約 12 點，太小（v1.1.34 截圖）
+    fontFamily: 'Huninn, sans-serif', fontSize: `${Math.round(26 * RES)}px`, color: '#f3ecdc',
   }).setOrigin(0.5).setScrollFactor(0).setAlpha(0);
-  const center = () => label.setPosition(scene.scale.width / 2, scene.scale.height / 2);
-  scene.scale.on('resize', center);
-  const t = window.setTimeout(() => { label.setAlpha(0.85); announce('載入中'); }, 500);
-  scene.load.once('complete', () => { window.clearTimeout(t); scene.scale.off('resize', center); label.destroy(); });
+  const bar = scene.add.graphics().setScrollFactor(0).setAlpha(0);
+  const part = new Map<string, number>();
+  let done = 0;
+  const bw = 320 * RES, bh = 10 * RES;
+  const paint = () => {
+    const p = Math.min(1, (done + [...part.values()].reduce((a, b) => a + b, 0)) / total);
+    const x = scene.scale.width / 2 - bw / 2, y = scene.scale.height / 2 + 30 * RES;
+    label.setPosition(scene.scale.width / 2, scene.scale.height / 2);
+    bar.clear().fillStyle(0x3d4b43).fillRoundedRect(x, y, bw, bh, bh / 2)
+      .fillStyle(0xd99a2b).fillRoundedRect(x, y, Math.max(bh, bw * p), bh, bh / 2);
+  };
+  const onProgress = (f: { key: string }, pct: number) => { part.set(f.key, pct); paint(); };
+  const onDone = (key: string | { key: string }) => { part.delete(typeof key === 'string' ? key : key.key); done++; paint(); };
+  scene.load.on('fileprogress', onProgress);
+  scene.load.on('filecomplete', onDone);
+  scene.load.on('loaderror', onDone);
+  scene.scale.on('resize', paint);
+  paint();
+  const t = window.setTimeout(() => { label.setAlpha(0.85); bar.setAlpha(0.9); announce('載入中'); }, 500);
+  const slow = window.setTimeout(() => { label.setText('網路比較慢，還在下載……'); announce('網路比較慢，還在下載'); }, SLOW_LOAD_MS);
+  scene.load.once('complete', () => {
+    window.clearTimeout(t); window.clearTimeout(slow);
+    scene.load.off('fileprogress', onProgress); scene.load.off('filecomplete', onDone); scene.load.off('loaderror', onDone);
+    scene.scale.off('resize', paint);
+    label.destroy(); bar.destroy();
+  });
 }
 
 /** 開頭要載的正式版圖（扣掉等用到才載的） */

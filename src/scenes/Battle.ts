@@ -3,9 +3,9 @@ import Phaser from 'phaser';
 import {
   activeMon, battleCaptureChance, effectiveness, forcedSwitch, matchup, needSwitch, resolveTurn, startBattle, typeRule,
   type Action, type BattleEvent, type BattleState, type Side,
-  outOfMoves, STRUGGLE,
+  outOfMoves, STRUGGLE, STAGE_NAME, freshStages,
 } from '../core/battle';
-import { data, powerText } from '../core/data';
+import { data, powerText, type StageKey } from '../core/data';
 import { music } from '../audio';
 import { sfx, sfxLog } from '../sfx';
 import { rgbOf, wipeColor } from '../ui/transition';
@@ -57,12 +57,20 @@ export class BattleScene extends Phaser.Scene {
   private promptPanel!: Phaser.GameObjects.Graphics;
   private promptW = 400;
   private sprites: Record<Side, Phaser.GameObjects.Image> = {} as never;
+  /** 腳下的影子：島獸不在場上（倒下、躲進傘裡）時跟著收掉（v1.1.33 盲測 Codex t0200、t0227：空地上留著影子，以為牠還會出現） */
+  private shadows: Record<Side, Phaser.GameObjects.Ellipse> = {} as never;
   // 手機（COMPACT）的下方介面比較高，玩家狀態框頂在 y=344：敵方往上挪，腳底和影子才不會被框蓋住
   // 我方島獸的圖底部（y + 40）只壓進下方介面 8 點：以前固定在 470，手機的介面比較高，戰報一出來就蓋掉阿橘下半身（v1.1.13 盲測 Codex 圖 4、7、19）
   private home: Record<Side, { x: number; y: number }> = { player: { x: 250, y: BAND.y - 32 }, enemy: { x: 720, y: COMPACT ? 318 : 352 } };
   private boxes: Record<Side, InfoBox> = {} as never;
   /** 對方的習性狀態（v0.5）：貼在對方體力框下面的小牌子，一直看得到 */
   private habitTag?: { g: Phaser.GameObjects.Graphics; text: Phaser.GameObjects.Text };
+  /**
+   * 攻擊、命中這些升降：播到哪裡畫到哪裡，換下場就清掉（核心換人時也歸零）。
+   * v1.1.33 盲測 Codex P5：「命中下降」只在當下的訊息裡，翻過去光看狀態框不知道還有沒有影響
+   */
+  private stagesShown: Record<Side, Record<StageKey, number>> = { player: freshStages(), enemy: freshStages() };
+  private stageTags: Partial<Record<Side, { g: Phaser.GameObjects.Graphics; text: Phaser.GameObjects.Text }>> = {};
   /** 最終戰上次顯示的已擋風次數：變多時小牌子跳一下 */
   private shownBlocked = 0;
   /** 下一個打到的是蓄力大招（重的聲音） */
@@ -109,6 +117,8 @@ export class BattleScene extends Phaser.Scene {
     // 場景物件每場戰鬥都是同一個：上一場畫的東西已經被清掉了，留著舊的參照，第二場一 setText 就當掉
     // （v0.5 習性牌子第一版就是這樣：第一場正常，第二場進不了戰鬥）
     this.habitTag = undefined;
+    this.stageTags = {};
+    this.stagesShown = { player: freshStages(), enemy: freshStages() };
     this.shownBlocked = 0;
     this.blocksShown = null;
     this.floats = [];
@@ -144,8 +154,10 @@ export class BattleScene extends Phaser.Scene {
     if (this.st.habit?.id === 'spin') ambience.set(this, 'storm');
 
     // 地上的影子
-    this.add.ellipse(this.home.enemy.x, this.home.enemy.y - 6, 220, 40, 0x000000, 0.18);
-    this.add.ellipse(this.home.player.x, this.home.player.y - 4, 260, 46, 0x000000, 0.2);
+    this.shadows = {
+      enemy: this.add.ellipse(this.home.enemy.x, this.home.enemy.y - 6, 220, 40, 0x000000, 0.18),
+      player: this.add.ellipse(this.home.player.x, this.home.player.y - 4, 260, 46, 0x000000, 0.2),
+    };
     // 訓練師站在島獸右後方，整場都在（v0.5 盲測 Codex：阿明第二場跟野生戰鬥同一個背景，進場看不出是第二次交手）
     const trTex = tr && !tr.guardian && tr.art ? session.tex(tr.art) : '';
     this.trainerImg = trTex && this.textures.exists(trTex)
@@ -333,7 +345,7 @@ export class BattleScene extends Phaser.Scene {
   private refreshHabit() {
     const label = this.habitText();
     const t = this.theme;
-    if (!label) { this.habitTag?.g.setVisible(false); this.habitTag?.text.setVisible(false); return; }
+    if (!label) { this.habitTag?.g.setVisible(false); this.habitTag?.text.setVisible(false); this.refreshStages('enemy'); return; }
     if (!this.habitTag) {
       this.habitTag = {
         g: this.add.graphics().setDepth(800),
@@ -350,6 +362,26 @@ export class BattleScene extends Phaser.Scene {
     g.clear().setVisible(true);
     drawPanel(g, t, r.x, y, w, h);
     text.setPosition(r.x + 16, y + h / 2);
+    this.refreshStages('enemy');
+  }
+
+  /** 升降的小牌子：對方的在體力框下面（習性牌子右邊），自己的在體力框右上方（左邊是對方的影子） */
+  private refreshStages(side: Side) {
+    const s = this.stagesShown[side];
+    const label = (Object.keys(STAGE_NAME) as StageKey[]).filter((k) => s[k] !== 0)
+      .map((k) => `${STAGE_NAME[k]}${(s[k] > 0 ? '↑' : '↓').repeat(Math.min(3, Math.abs(s[k])))}`).join('　');
+    let tag = this.stageTags[side];
+    if (!label || !this.boxes[side]) { tag?.g.setVisible(false); tag?.text.setVisible(false); return; }
+    const t = this.theme;
+    if (!tag) tag = this.stageTags[side] = { g: this.add.graphics().setDepth(800), text: this.add.text(0, 0, '', textStyle(t, t.smallSize)).setOrigin(0, 0.5).setDepth(801) };
+    tag.text.setText(label).setVisible(true);
+    const w = tag.text.width + 32, h = t.smallSize + 18, r = this.boxes[side].rect;
+    const habitOn = side === 'enemy' && !!this.habitTag?.text.visible;
+    const x = side === 'player' ? r.x + r.w - w : habitOn ? this.habitTag!.text.x + this.habitTag!.text.width + 16 + 8 : r.x;
+    const y = side === 'player' ? r.y - h - 6 : r.y + r.h + 6;
+    tag.g.clear().setVisible(true);
+    drawPanel(tag.g, t, x, y, w, h);
+    tag.text.setPosition(x + 16, y + h / 2);
   }
 
   private habitText(): string | null {
@@ -762,6 +794,14 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /** 讓牠躲：傘在我方這邊撐開，它自己飄過來、縮進傘裡；傘收起來、冒幾點亮光（不擲骰、不探頭猶豫） */
+  /** 影子收掉（ms＝0 直接收） */
+  private shadowOff(side: Side, ms = 0) {
+    const sh = this.shadows[side];
+    this.tweens.killTweensOf(sh);
+    if (ms <= 0) sh.setAlpha(0);
+    else this.tweens.add({ targets: sh, alpha: 0, duration: ms, ease: 'Quad.in' });
+  }
+
   private async playHide() {
     const rm = reducedMotion();
     const en = this.sprites.enemy;
@@ -771,12 +811,13 @@ export class BattleScene extends Phaser.Scene {
     const ux = this.home.player.x + 190, uy = this.home.player.y - 190;
     const u = this.add.image(ux, uy, openT.key).setOrigin(0.5, 0.42).setDepth(700).setScale(k * openT.squash, k);
     sfx(this, 'open');
-    if (rm) { en.setVisible(false); u.setTexture(closedT.key).setScale(k * closedT.squash, k); sfx(this, 'caught'); return; }
+    if (rm) { en.setVisible(false); this.shadowOff('enemy'); u.setTexture(closedT.key).setScale(k * closedT.squash, k); sfx(this, 'caught'); return; }
     u.setScale(k * 0.2, k);
     await this.tweenTo({ targets: u, scaleX: k * openT.squash, duration: 240, ease: 'Back.out' });
     await this.wait(300);
     const s0 = en.scaleX;
     await this.tweenTo({ targets: en, x: ux, y: uy + 40, scale: s0 * 0.35, duration: 1100, ease: 'Sine.inOut' });
+    this.shadowOff('enemy', 320);
     await this.tweenTo({ targets: en, y: uy + 20, scale: 0, alpha: 0, duration: 320, ease: 'Back.in' });
     en.setVisible(false);
     await this.tweenTo({ targets: u, scaleX: k * 0.25, duration: 180, ease: 'Quad.in' });
@@ -982,6 +1023,8 @@ export class BattleScene extends Phaser.Scene {
           // 最後一下的數字還浮在頭上，身體已經不見：看不出打到誰（v1.1.29 盲測 Codex t0182）→ 數字停好了再倒
           const left = this.floatAt[e.side] + 600 - this.time.now;
           if (left > 0) await this.wait(left);
+          this.shadowOff(e.side, rm ? 0 : 450);
+          this.stagesShown[e.side] = freshStages(); this.refreshStages(e.side);
           if (rm) s.setVisible(false);
           else await this.tweenTo({ targets: s, y: s.y + 80, alpha: 0, duration: 450, ease: 'Quad.in' });
           break;
@@ -989,9 +1032,11 @@ export class BattleScene extends Phaser.Scene {
         case 'switch': {
           const side = e.side;
           this.shown[side] = e.index;
+          this.stagesShown[side] = freshStages(); this.refreshStages(side);
           const m = this.st[side].party[e.index];
           const s = this.sprites[side];
           s.setTexture(this.monTex(m, side === 'player' ? 'back' : 'front')).setAlpha(1).setVisible(true);
+          this.tweens.killTweensOf(this.shadows[side]); this.shadows[side].setAlpha(1);
           s.setFlipX(side === 'player' && m.species !== 'orange_cat');
           s.setPosition(this.home[side].x, side === 'player' ? this.home.player.y + 40 : this.home.enemy.y);
           this.boxes[side].shownHp = m.hp;
@@ -1066,9 +1111,16 @@ export class BattleScene extends Phaser.Scene {
           sfx(this, 'miss');
           this.heavyNext = false; // 大招落空：回合末的扣血（曬傷）不要用重音效（Codex review v1.1.14）
           break;
-        case 'stat':
-        case 'status':
+        case 'stat': {
+          const s = this.stagesShown[e.side];
+          s[e.stat] = Math.max(-6, Math.min(6, s[e.stat] + e.delta));
+          this.refreshStages(e.side);
+          break;
+        }
         case 'end':
+          for (const side of ['player', 'enemy'] as const) { this.stagesShown[side] = freshStages(); this.refreshStages(side); }
+          break;
+        case 'status':
           break;
       }
     }
@@ -1184,7 +1236,7 @@ export class BattleScene extends Phaser.Scene {
       u.setTexture(openT.key).setScale(k * openT.squash, k).setPosition(ex, uy);
       en.setScale(hi * tuck);
       await this.wait(400);
-      if (success) { en.setVisible(false); u.setTexture(closedT.key).setScale(k * closedT.squash, k); return; }
+      if (success) { en.setVisible(false); this.shadowOff('enemy'); u.setTexture(closedT.key).setScale(k * closedT.squash, k); return; }
       u.destroy();
       en.setScale(hi);
       return;
@@ -1225,6 +1277,7 @@ export class BattleScene extends Phaser.Scene {
       await this.tweenTo({ targets: en, scaleX: s0, scaleY: s0, duration: 320, ease: 'Sine.inOut' });
       await this.wait(300);
       // 5. 跳進傘裡、傘收起來、冒亮光
+      this.shadowOff('enemy', 320);
       await this.tweenTo({ targets: en, y: canopyY + 10, scale: 0, alpha: 0, duration: 320, ease: 'Back.in' });
       en.setVisible(false);
       await this.tweenTo({ targets: u, scaleX: k * 0.25, duration: 180, ease: 'Quad.in' });
@@ -1364,6 +1417,10 @@ export class BattleScene extends Phaser.Scene {
       blocks: spinBlocks(this.st.habit),
       blocksShown: this.blocksShown,
       enemyShown: this.sprites.enemy.visible && this.sprites.enemy.alpha > 0.5,
+      /** 升降的小牌子（v1.1.34） */
+      stagesShown: { player: this.stageTags.player?.text.visible ? this.stageTags.player.text.text : null, enemy: this.stageTags.enemy?.text.visible ? this.stageTags.enemy.text.text : null },
+      /** 影子看得到嗎（v1.1.34） */
+      shadowShown: { player: this.shadows.player.alpha > 0.5, enemy: this.shadows.enemy.alpha > 0.5 },
       menuItems: this.menu ? this.menu.entries : null,
       prompt: this.prompt.visible ? this.prompt.text : null,
       /** 說明框往上長了多少；字超出框多少（遊戲座標，0 以下＝整段在框裡；右邊以選單和體力框的左緣為界）（v1.1.27） */

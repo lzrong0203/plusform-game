@@ -1457,11 +1457,12 @@ export class OverworldScene extends Phaser.Scene {
     c.add(t);
     if (washed) {
       // 被雨沖掉的字：同一個字錯開疊三層、很淡，再往下拖幾條水痕
+      // 原本 0.16／0.1／0.07 在手機上幾乎看不到，又被當成漏字（v1.1.33 盲測 Gemini，第二次）→ 調亮一倍
       const x0 = t.width / 2 + 2;
-      const layers = ([[0, 0, 0.16], [1.5, 3, 0.1], [-1, 6, 0.07]] as const).map(([dx, dy, a]) => this.add.text(x0 + dx, dy, washed, style).setOrigin(0, 0.5).setAlpha(a));
+      const layers = ([[0, 0, 0.34], [1.5, 3, 0.2], [-1, 6, 0.12]] as const).map(([dx, dy, a]) => this.add.text(x0 + dx, dy, washed, style).setOrigin(0, 0.5).setAlpha(a));
       c.add(layers);
       const w = layers[0].width;
-      const g = this.add.graphics().lineStyle(2, 0xf3efe2, 0.12);
+      const g = this.add.graphics().lineStyle(2, 0xf3efe2, 0.22);
       for (let i = 0; i < 4; i++) { const x = x0 + 3 + (i * (w - 6)) / 3; g.lineBetween(x, 4, x + 1, 13 + (i % 2) * 5); }
       c.add(g);
     }

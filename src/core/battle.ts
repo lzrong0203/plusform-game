@@ -86,7 +86,7 @@ export type BattleEvent =
   | { t: 'levelup'; uid: string; result: LevelUpResult }
   | { t: 'end'; result: NonNullable<BattleState['result']> };
 
-const STAGE_NAME: Record<StageKey, string> = { atk: '攻擊', def: '防禦', spd: '速度', acc: '命中' };
+export const STAGE_NAME: Record<StageKey, string> = { atk: '攻擊', def: '防禦', spd: '速度', acc: '命中' };
 const STATUS_NAME: Record<StatusId, string> = { burn: '曬傷', soaked: '濕透' };
 
 export const freshStages = (): Record<StageKey, number> => ({ atk: 0, def: 0, spd: 0, acc: 0 });

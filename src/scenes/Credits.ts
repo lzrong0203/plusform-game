@@ -29,6 +29,7 @@ const LAST = '謝謝你玩到最後。';
 
 const SPEED = 46; // 設計單位／秒
 const GAP = 150;
+const HOME_GAP = 230;
 const ROLE = '#f2c14e', CREAM = '#fff8ea';
 
 export class CreditsScene extends Phaser.Scene {
@@ -84,7 +85,7 @@ export class CreditsScene extends Phaser.Scene {
     this.lastH = H;
 
     let y = 0;
-    for (const s of SECTIONS) {
+    for (const [si, s] of SECTIONS.entries()) {
       const b = this.add.container(0, y);
       let h = 0;
       if (s.role) { b.add(this.add.text(0, h, s.role, { ...textStyle(t, 26, ROLE), align: 'center', wordWrap: { width: Math.min(W - 80, 760), useAdvancedWrap: true } }).setOrigin(0.5, 0)); h += (b.list[b.list.length - 1] as Phaser.GameObjects.Text).height + 10; }
@@ -94,10 +95,14 @@ export class CreditsScene extends Phaser.Scene {
       b.setSize(10, h);
       this.roll.add(b); this.blocks.push(b);
       y += h + GAP;
+      // 從遊戲進來：遊戲名字之後先交代這次收服的島獸，每一隻的家在哪裡（monsters.json 的 homeAt）。
+      // 以前排在名單最後、ATTRIBUTION.md 下面：一起捲上來時，視線先被大字的檔名拉走（v1.1.33 盲測 Codex P7）。
+      // 前後多留一點空，盡量一個畫面只有這一段
+      if (si === 0 && this.from === 'game') {
+        const home = this.homeBlock(W, y + HOME_GAP - GAP);
+        if (home) { this.roll.add(home); this.blocks.push(home); y += home.height + HOME_GAP * 2 - GAP; }
+      }
     }
-    // 從遊戲進來：這次收服的島獸，每一隻的家在哪裡（monsters.json 的 homeAt）
-    const home = this.from === 'game' ? this.homeBlock(W, y) : null;
-    if (home) { this.roll.add(home); this.blocks.push(home); y += home.height + GAP; }
     // 最後：第五張作業（小張）和一句謝謝，停在畫面中間
     const end = this.add.container(0, y);
     let eh = 0;
@@ -146,7 +151,7 @@ export class CreditsScene extends Phaser.Scene {
     const list = [...d.species.values()].filter((s) => have.has(s.id) && s.homeAt);
     if (!list.length) return null;
     const b = this.add.container(0, y);
-    const title = this.add.text(0, 0, '颱風過後，每一隻都有家可以回', textStyle(t, 26, ROLE)).setOrigin(0.5, 0);
+    const title = this.add.text(0, 0, '颱風過後，每一隻都有家可以回', textStyle(t, 34, ROLE)).setOrigin(0.5, 0);
     b.add(title);
     const cols = list.length > 3 ? 2 : 1, colW = 330, rowH = 76, top = title.height + 22;
     list.forEach((sp, i) => {
