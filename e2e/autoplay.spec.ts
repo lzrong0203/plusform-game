@@ -19,6 +19,8 @@ type Snap = {
   prompt?: string | null;
   /** 說明框往上長了多少、字超出框多少（0 以下＝在框裡）（v1.1.27） */
   promptGrow?: number; promptOver?: number | null;
+  /** 腳下的影子、升降的小牌子（v1.1.34） */
+  shadowShown?: { player: boolean; enemy: boolean }; stagesShown?: { player: string | null; enemy: string | null };
 };
 type Game = { map: string; x: number; y: number; money: number; pending?: string; flags: Record<string, boolean>; bag: Record<string, number>; charms?: string[]; caught?: string[]; party: { species: string; hp: number; level: number }[]; lastHeal?: { map: string; x: number; y: number } };
 
@@ -487,6 +489,21 @@ test('螢幕閱讀器：標題選單與對話會唸出來', async ({ page }) => 
   // 開場過場沒有字，先唸發生什麼事；接著才是第一句話
   await expect(status).toContainText('怪風');
   await expect(status).toContainText('「我的暑假作業', { timeout: 25000 });
+});
+
+// v1.1.33 盲測 Gemini：錄影那晚 Pages 很慢，換地圖要等 12–25 秒，只有一行小字「載入中……」，會以為當機。
+// 現在有進度條，超過 6 秒改說網路慢（src/ui/lazy.ts）。這裡把竹林的地圖圖故意拖 7.5 秒
+test('網路慢：換地圖載超過 6 秒，改說「網路比較慢，還在下載」，載完照常進地圖', async ({ page }) => {
+  await newGame(page, 3);
+  await page.route('**/map_bamboo*.webp', async (route) => { await new Promise((r) => setTimeout(r, 7500)); await route.continue(); });
+  const status = page.locator('[role="status"].sr-only');
+  const t0 = Date.now();
+  await pf(page, 'warp', 'bamboo_path', 2, 5);
+  await expect(status).toContainText('載入中', { timeout: 3000 });
+  await expect(status).toContainText('網路比較慢', { timeout: 8000 });
+  expect(Date.now() - t0, '6 秒以後才改說網路慢').toBeGreaterThan(5500);
+  await expect.poll(async () => { const t = await snap(page); return [t?.map, t?.x, t?.y]; }, { timeout: 20000 }).toEqual(['bamboo_path', 2, 5]);
+  await page.unroute('**/map_bamboo*.webp');
 });
 
 test('打輸了：回到上次休息的地方，體力恢復', async ({ page }) => {
@@ -1120,6 +1137,49 @@ test('戰鬥招式：游標停的那一招，左邊寫它做什麼', async ({ pa
   await expect.poll(async () => (await snap(page)).prompt ?? '').toContain('要做什麼');
 });
 
+// v1.1.33 盲測 Codex：「命中下降」只在當下的訊息裡，翻過去就看不到（P5）；島獸倒下以後腳下的影子還留著（P6）
+test('戰鬥：瞪你喔以後對方體力框下面留著「攻擊↓」；打倒以後影子跟著收掉', async ({ page }) => {
+  await newGame(page, 11);
+  await goTo(page, 12, 8);
+  await pf(page, 'forceEncounter');
+  await stepIntoGrass(page);
+  await waitScene(page, 'battle');
+  expect(await battleTurn(page)).toBe('command');
+  expect((await snap(page)).shadowShown).toEqual({ player: true, enemy: true });
+  expect((await snap(page)).stagesShown).toEqual({ player: null, enemy: null });
+  await tap(page, 'confirm'); // 招式
+  await expect.poll(async () => (await snap(page)).prompt ?? '').toContain('用身體撞過去');
+  await tap(page, 'right'); // 瞪你喔
+  await tap(page, 'confirm');
+  // 「攻擊下降了」那句一出來牌子就在；翻過去、回到指令還在
+  await expect.poll(async () => {
+    const t = await snap(page);
+    if (t?.dialog?.includes('攻擊下降')) return t.stagesShown?.enemy ?? 'none';
+    if (t?.dialog) await tap(page, 'confirm');
+    return 'wait';
+  }, { timeout: 20000, intervals: [100] }).toBe('攻擊↓');
+  expect(await battleTurn(page)).toBe('command');
+  expect((await snap(page)).stagesShown?.enemy).toBe('攻擊↓');
+  // 打倒：「累壞了，一溜煙跑回草叢裡」（野生的倒下）那句出來時，影子已經收掉、牌子也收掉（自己的影子還在）
+  await pf(page, 'boost', 30);
+  let seen = '';
+  for (let t = 0; t < 10 && !seen; t++) {
+    if ((await battleTurn(page)) !== 'command') break;
+    await tap(page, 'confirm'); await page.waitForTimeout(80);
+    await tap(page, 'left'); await page.waitForTimeout(80); // 回到第一招（撞一下）
+    await tap(page, 'confirm');
+    await expect.poll(async () => {
+      if ((await pf(page, 'scene')) !== 'battle') return 'left';
+      const x = await snap(page);
+      if (/倒下了|累壞了/.test(x?.dialog ?? '')) { seen = JSON.stringify([x.shadowShown, x.stagesShown?.enemy ?? null]); return 'fainted'; }
+      if (x?.phase === 'command' && !x.dialog) return 'command';
+      if (x?.dialog) await tap(page, 'confirm');
+      return 'wait';
+    }, { timeout: 20000, intervals: [100] }).not.toBe('wait');
+  }
+  expect(seen, '倒下那一刻').toBe(JSON.stringify([{ player: true, enemy: false }, null]));
+});
+
 // 12/04：剛進地圖大圖上傳到顯示卡會卡一下，過場的時鐘直接用 scene.time.now 相減，卡住的那幾秒就「演完了」；
 // v0.2 錄影裡整段怪風都沒錄到，進地圖 1.9 秒就跳出第一句話。過場要真的演完（約 4 秒）才講話。
 test('開場怪風真的有演：剛進地圖卡一下也不會跳過', async ({ page }) => {
@@ -1619,8 +1679,35 @@ test.describe('手機橫放（844×390）', () => {
     expect(z.top).toBeGreaterThanOrEqual(0);
     expect(z.screenH, '螢幕上看起來是正常大小（約 40 px 高）').toBeLessThan(48);
     await page.screenshot({ path: test.info().outputPath('zoomed_hint.png') });
+    expect(await page.evaluate(() => document.documentElement.classList.contains('pagezoom'))).toBe(true);
     await cdp.send('Emulation.setPageScaleFactor', { pageScaleFactor: 1 });
     await expect(page.locator('#zoomed')).toBeHidden();
+
+    // 放大以後要捏得回來（12/11 Codex：以前放大後畫布、按鍵還是擋著手勢，提示叫人捏卻可能捏不回來）。
+    // 上面那種放大是模擬器硬設的，捏不動；這裡先暫時拿掉畫布的防護、真的用兩指放大（等於 Safari 沒擋住），再看捏不捏得回來
+    type Hooks = { __pf: { touchCapture: () => boolean | null; setTouchCapture: (on: boolean) => void } };
+    const capture = () => page.evaluate(() => (window as unknown as Hooks).__pf.touchCapture());
+    expect(await capture(), '平常 Phaser 取消畫布上的觸控').toBe(true);
+    const [cx, cy] = await page.evaluate(() => [innerWidth / 2, innerHeight / 2]);
+    await page.evaluate(() => { (window as unknown as Hooks).__pf.setTouchCapture(false); document.getElementById('game')!.style.touchAction = 'auto'; });
+    await cdp.send('Input.synthesizePinchGesture', { x: cx, y: cy, scaleFactor: 1.8, gestureSourceType: 'touch' });
+    await expect.poll(() => page.evaluate(() => visualViewport!.scale)).toBeGreaterThan(1.5);
+    await page.evaluate(() => { document.getElementById('game')!.style.touchAction = ''; }); // 防護放回去，接下來靠「放大了就不擋」
+    await expect(page.locator('#zoomed')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.classList.contains('pagezoom'))).toBe(true);
+    expect(await capture(), '放大時 Phaser 不取消畫布上的觸控').toBe(false);
+    // 對照：照舊擋著（v1.1.33 以前的樣子）就捏不回來，證明這個測試抓得到
+    await page.evaluate(() => { (window as unknown as Hooks).__pf.setTouchCapture(true); document.getElementById('game')!.style.touchAction = 'none'; });
+    await cdp.send('Input.synthesizePinchGesture', { x: 150, y: 80, scaleFactor: 0.5, gestureSourceType: 'touch' });
+    await page.waitForTimeout(400);
+    expect(await page.evaluate(() => visualViewport!.scale), '舊的樣子捏不回來').toBeGreaterThan(1.5);
+    await page.evaluate(() => { (window as unknown as Hooks).__pf.setTouchCapture(false); document.getElementById('game')!.style.touchAction = ''; });
+    // 捏的位置在左上的畫布：Chromium 模擬的往內捏放在畫面正中間會失敗（沒防的普通網頁也一樣），150,80 普通網頁捏得回來
+    await cdp.send('Input.synthesizePinchGesture', { x: 150, y: 80, scaleFactor: 0.5, gestureSourceType: 'touch' });
+    await expect.poll(() => page.evaluate(() => visualViewport!.scale), { message: '兩指在畫布上捏得回來' }).toBeLessThan(1.05);
+    await expect(page.locator('#zoomed')).toBeHidden();
+    expect(await page.evaluate(() => document.documentElement.classList.contains('pagezoom'))).toBe(false);
+    expect(await capture(), '縮回來以後照舊取消').toBe(true);
   });
 
   test('戰鬥：寬畫面的戰鬥能打、能逃', async ({ page }) => {

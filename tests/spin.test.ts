@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { data } from '../src/core/data';
 import { activeMon, resolveTurn, startBattle, type BattleEvent } from '../src/core/battle';
 import { habitLabel, spinBlocks } from '../src/core/habit';
-import { createMon, maxHp } from '../src/core/monster';
+import { createMon, maxHp, trainerMon } from '../src/core/monster';
 import { makeRng } from '../src/core/rng';
 import { classicCat } from './classic_cat';
 
@@ -158,13 +158,14 @@ describe('風颱仔：三陣風說得不一樣', () => {
     expect(new Set(open).size, open.join(' / ')).toBeGreaterThanOrEqual(4);
   });
 
-  it('傘撐著、大風要來：牌子寫出招會讓牠轉慢；已經轉慢就寫擋住這一陣就好', () => {
+  it('傘撐著、大風要來：牌子寫這一陣擋得住（不叫人出招）；已經轉慢就寫擋住這一陣就好', () => {
     const { st, rng } = setup(4);
     // 開場寫牠的狀態，不用「慢」：v1.1.31 的「慢慢轉」跟「打到轉慢」撞詞（v1.1.32 盲測 Codex 第二名）
     expect(label(st)).toBe('還在怕：先撐傘等大風');
     resolveTurn(st, { kind: 'umbrella' }, rng, {});
     expect(st.habit!.guard && st.habit!.gustNext).toBe(true);
-    expect(label(st)).toBe('傘撐著：出招打牠，牠會轉慢');
+    // v1.1.33「出招打牠，牠會轉慢」跟「下一回合會捲起大風」打架，出招實際上又幾乎沒差（v1.1.33 盲測兩位）
+    expect(label(st)).toBe('傘撐著：大風來也擋得住');
     st.habit!.tired = true;
     expect(label(st)).toBe('傘撐著：擋住這一陣就好');
   });
@@ -177,5 +178,26 @@ describe('風颱仔：三陣風說得不一樣', () => {
     }
     expect(gusts).toHaveLength(2);
     expect(gusts[0]).not.toBe(gusts[1]);
+  });
+});
+
+// v1.1.34：牌子不再叫人出招，根據是這個模擬。哪天調了數值讓出招真的有用，這裡會先失敗，提醒回頭改牌子
+describe('傘撐著的回合出招，跟一直撐傘差不多（v1.1.33 盲測後）', () => {
+  it('錄影的隊伍（橘貓 18 級、撞一下打頭陣）：傘撐著就出招，回合數跟一直撐傘一樣', () => {
+    const run = (attack: boolean, seed: number) => {
+      const rng = makeRng(seed);
+      const t = data().trainers.get('fengtai')!;
+      const cat = createMon('orange_cat', 18, rng);
+      cat.moves = ['bump', 'glare', 'cat_punch'].map((id) => ({ id, pp: 30 }));
+      const st = startBattle([cat], t.party.map((p) => trainerMon(p, rng)), false, { name: t.name, guardian: true });
+      let turns = 0;
+      while (!st.result && turns < 30) {
+        const h = st.habit!;
+        resolveTurn(st, attack && h.guard && h.gustNext && !h.calm ? { kind: 'move', index: 0 } : { kind: 'umbrella' }, rng, {});
+        turns++;
+      }
+      return turns;
+    };
+    for (let seed = 1; seed <= 20; seed++) expect(run(true, seed), `seed ${seed}`).toBeGreaterThanOrEqual(run(false, seed) - 1);
   });
 });

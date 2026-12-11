@@ -9,7 +9,9 @@ import { launchQuiet } from './quiet.mjs'; // 不出聲（12/09 Steve）
 
 const url = process.argv[2] ?? 'https://lzrong0203.github.io/plusform-game/';
 const out = process.argv[3];
-const TEXTURE_LIMIT_MB = 120; // 村子約 64 MB（v1.1.5 量），iPhone 出事時是 250 MB
+const TEXTURE_LIMIT_MB = 120; // 村子約 64 MB（v1.1.5 量），iPhone 出事時是 250 MB。這是圖解開放進記憶體的大小，不是下載量
+// 下載量另外印：12/11 量過一輪約 26 MB（iPhone 11.5、直拿 6.5、Android 7.6），整個遊戲 45 MB；
+// 12/10 晚上曾把「圖 64 MB」誤當成下載量，所以兩個數字分開寫
 // 12/06 Steve 的 iPhone 還是「無法開啟這個網頁」：圖只有 64 MB，但 Phaser 替特效先開的備用畫布讓 WebKit 的顯示記憶體到 1.2 GB，
 // 上面那個數字量不到。iPhone 這組直接量 WebKit 程序的實際記憶體（macOS footprint，iOS 砍分頁看的同一種數字）。
 // 修好後（v1.1.23）電腦上的 WebKit：顯示 470–670 MB（空白 WebGL 畫布本身就約 320）、網頁 170–230 MB。
@@ -29,6 +31,8 @@ for (const [name, engine, dev] of [['iphone', webkit, devices['iPhone 13 landsca
   const errs = [];
   p.on('framenavigated', (f) => { if (f === p.mainFrame()) navs++; });
   p.on('pageerror', (e) => errs.push('程式錯誤 ' + String(e).slice(0, 200)));
+  const done = [];
+  p.on('requestfinished', (r) => done.push(r));
   const pf = (n, ...a) => p.evaluate(([n, a]) => window.__pf?.[n]?.(...a), [n, a]).catch(() => null);
   const until = async (fn, ms) => { const end = Date.now() + ms; while (Date.now() < end) { if (await fn()) return true; await p.waitForTimeout(200); } return false; };
   const problems = [];
@@ -62,7 +66,9 @@ for (const [name, engine, dev] of [['iphone', webkit, devices['iPhone 13 landsca
   if (typeof mb === 'number' && mb > TEXTURE_LIMIT_MB) problems.push(`圖的記憶體 ${mb.toFixed(0)} MB，超過 ${TEXTURE_LIMIT_MB}`);
   problems.push(...errs);
   const ver = await p.evaluate(() => document.title).catch(() => '');
-  console.log(problems.length ? 'SMOKE_FAIL' : 'SMOKE_OK', name, `標題 ${tTitle} 秒`, `圖 ${typeof mb === 'number' ? mb.toFixed(0) : '?'} MB`, ...(sampler ? [`WebKit 顯示 ${peak.gpu.toFixed(0)} MB、網頁 ${peak.web.toFixed(0)} MB`] : []), ver, problems.length ? '\n  ' + problems.join('\n  ') : '');
+  let bytes = 0;
+  for (const r of done) { const z = await r.sizes().catch(() => null); if (z) bytes += z.responseBodySize + z.responseHeadersSize; }
+  console.log(problems.length ? 'SMOKE_FAIL' : 'SMOKE_OK', name, `標題 ${tTitle} 秒`, `下載 ${(bytes / 1048576).toFixed(1)} MB`, `圖的記憶體 ${typeof mb === 'number' ? mb.toFixed(0) : '?'} MB`, ...(sampler ? [`WebKit 顯示 ${peak.gpu.toFixed(0)} MB、網頁 ${peak.web.toFixed(0)} MB`] : []), ver, problems.length ? '\n  ' + problems.join('\n  ') : '');
   if (problems.length) failed = true;
   await b.close();
 }

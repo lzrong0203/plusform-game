@@ -5,7 +5,9 @@
 這支只負責：壓錄影、挑截圖、補上「截圖是第幾秒」、送出、存結果、印 Gemini 用量（記帳用）。
 
 用法：.venv/bin/python tools/play/playtest.py <版，例 v10> <錄影資料夾（record.mjs 的輸出：raw.webm 旁邊有 log.json、shot_*.png）> <成品 mp4（有配樂）>
-  [--only gemini|codex] [--gemini-stills 12] [--codex-stills 40] [--via agy] [--must 99,237,871]
+  [--only gemini|codex] [--gemini-stills 12] [--codex-stills 40] [--via agy] [--must 99,237,871] [--slow 124-128,941-947]
+--slow：放慢 4 倍的片段（只有 --via agy）。12/11 實測 agy 的 Gemini 看影片一秒只取一格（同一段「撞一下」原速說貓沒動、
+  放慢 4 倍才看到往前衝），不到一秒的動畫會落在兩格之間。題目問到動畫手感的那幾秒，另外給放慢的片段
 --via agy：Gemini 改用 Antigravity CLI（~/.gemini/bin/agy，Steve 個人 Google 帳號的額度，不走 API 專案）。
   12/05 API 專案的每月支出上限用完（429「exceeded its monthly spending cap」），盲測改走這條；跟 gemini_view.py 共用鎖，同時只跑一支。
 輸出：docs/research/playtest_<版>_gemini.json、playtest_<版>_codex.json、dialogue_<版>.md
@@ -21,6 +23,8 @@ RES = ROOT / 'docs/research'
 SCHEMA = RES / 'playtest_schema_v04.json'
 # 12/09 v1.1.29：題目問「第 X 秒畫面上的字」，那幾秒兩位試玩員都要有原尺寸截圖；原本照章節挑，招式選單那段（章節中間）挑不到
 MUST: list[float] = []
+# 12/11：給 Gemini 放慢的片段（--slow）
+SLOW_RANGES: list[tuple[float, float]] = []
 
 
 def pick(shots, times, n):
@@ -101,6 +105,19 @@ def agy_usage():
         return f'（查不到：{e}）'
 
 
+SLOW = 4
+
+def slow_clips(mp4, cwd, ranges):
+    """每一段放慢 SLOW 倍（沒有聲音：放慢的聲音會變調），回傳 [(檔名, 起, 迄)]"""
+    out = []
+    for a, b in ranges:
+        nm = f'slow{SLOW}x_{int(a):04d}-{int(b):04d}.mp4'
+        subprocess.run(['nice', '-n', '10', 'ffmpeg', '-v', 'error', '-y', '-ss', str(a), '-t', str(b - a), '-i', str(mp4),
+                        '-vf', f'setpts={SLOW}*PTS,scale=640:-2,fps=30', '-an', '-c:v', 'libx264', '-crf', '28', '-preset', 'veryfast',
+                        str(cwd / nm)], check=True)
+        out.append((nm, a, b))
+    return out
+
 def gemini_agy(ver, rec, mp4, n, prompt, model='gemini-4-neon-medium'):
     shots = rec['shots']; times = [x['t'] for x in rec['log'] if not x['what'].startswith('　')]
     stills = pick(shots, times, n)
@@ -117,10 +134,16 @@ def gemini_agy(ver, rec, mp4, n, prompt, model='gemini-4-neon-medium'):
         names = []
         for x in stills:
             nm = f"still_{int(round(x['t'])):04d}.png"; shutil.copy(rec['_dir'] / x['file'], cwd / nm); names.append(nm)
+        slows = slow_clips(mp4, cwd, SLOW_RANGES)
         p = prompt + '\n\nFiles in the current folder: video.mp4 is the recording (with its audio track). ' + \
-            'The still images, in time order, are ' + ', '.join(f"{nm} ({x['t']:.0f}s)" for nm, x in zip(names, stills)) + '. ' + \
-            'Watch the whole video, listen to its audio, and look at every still before answering. ' + \
-            'If you cannot actually watch the video or hear its audio, say so at the start of first_impression. Do not modify any files.\n'
+            'The still images, in time order, are ' + ', '.join(f"{nm} ({x['t']:.0f}s)" for nm, x in zip(names, stills)) + '. '
+        if slows:
+            p += (f'You probably see video.mp4 at about one frame per second, so a movement shorter than a second can fall between frames. '
+                  f'For the moments the questions ask about how an animation looks or feels, there are clips slowed down {SLOW} times (no sound): ' +
+                  ', '.join(f'{nm} (seconds {a:g}–{b:g} of the recording)' for nm, a, b in slows) +
+                  f'. In a slowed clip, clip time ÷ {SLOW} + its start second = the recording second. Judge quick movements from these clips, not from video.mp4. ')
+        p += ('Watch the whole video, listen to its audio, and look at every still before answering. '
+              'If you cannot actually watch the video or hear its audio, say so at the start of first_impression. Do not modify any files.\n')
         before = agy_usage()
         r = subprocess.run(['nice', '-n', '10', str(AGY), '-p', p, '--model', model, '--sandbox', '--output-format', 'json',
                             '--json-schema', str(SCHEMA), '--print-timeout', '1800s'],
@@ -138,6 +161,7 @@ def gemini_agy(ver, rec, mp4, n, prompt, model='gemini-4-neon-medium'):
     except Exception:
         sys.exit('GEMINI_FAIL ' + (r.stderr or r.stdout)[-800:])
     j['_stills'] = [x['t'] for x in stills]; j['_video_mb'] = round(mb, 1)
+    if SLOW_RANGES: j['_slow'] = [f'{a:g}-{b:g}' for a, b in SLOW_RANGES]
     j['_usage'] = [f'agy {model}', f'before: {before}', f'after: {after}']
     (RES / f'playtest_{ver}_gemini.json').write_text(json.dumps(j, ensure_ascii=False, indent=2) + '\n')
     print('GEMINI_OK via agy', model)
@@ -173,8 +197,11 @@ def main():
     ap.add_argument('--only'); ap.add_argument('--gemini-stills', type=int, default=12); ap.add_argument('--codex-stills', type=int, default=40)
     ap.add_argument('--via', choices=['api', 'agy'], default='api')
     ap.add_argument('--must', default='', help='逗號分隔的秒數：題目問到的那幾秒，兩位試玩員一定要有截圖')
+    ap.add_argument('--slow', default='', help='逗號分隔的「起-迄」秒數：給 Gemini 放慢 4 倍的片段（只有 --via agy）')
     A = ap.parse_args()
     MUST[:] = [float(x) for x in A.must.split(',') if x.strip()]
+    SLOW_RANGES[:] = [tuple(float(v) for v in r.split('-')) for r in A.slow.split(',') if r.strip()]
+    if SLOW_RANGES and A.via != 'agy': sys.exit('--slow 只有 --via agy 支援')
     recdir = Path(A.recdir).expanduser()
     rec = json.loads((recdir / 'log.json').read_text()); rec['_dir'] = recdir
     dlg = RES / f'dialogue_{A.ver}.md'

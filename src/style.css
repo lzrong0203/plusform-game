@@ -112,7 +112,7 @@ html.immersive .menu-btn {
   border: 2px solid rgba(255, 255, 255, 0.5);
   border-radius: 999px;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
-  touch-action: manipulation;
+  touch-action: none; /* 12/11 Codex：iOS 的 WebKit 有些版面上 manipulation 擋不住點兩下放大；按鈕用 click，none 照樣點得到 */
 }
 /* 右上「選單」鈕外觀 36 px 高，點擊範圍上下各多 5 px 到 46（Apple 至少 44 pt；遊戲 UX 檢查 P1，12/06） */
 html.immersive .menu-btn::before { content: ''; position: absolute; inset: -7px -4px; } /* inset 從 2 px 框線內側算 */
@@ -300,6 +300,8 @@ html.prepaint #game canvas { opacity: 0; }
   pointer-events: none;
 }
 .zoomed[hidden] { display: none; }
+/* 被放大的時候不擋手勢，玩家在畫布、按鍵上都捏得回來（src/zoomGuard.ts）。class 不能叫 zoomed：會套到上面提示的 .zoomed，整頁 pointer-events: none */
+html.pagezoom.immersive #game, html.pagezoom .dpad, html.pagezoom .ab button, html.pagezoom .menu-btn { touch-action: auto; }
 
 /* 開始畫面（只有觸控裝置） */
 .start {
