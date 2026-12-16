@@ -29,7 +29,7 @@ import argparse, json, os, re, shlex, shutil, signal, subprocess, sys, time, url
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-MEDIA = Path.home() / 'Projects' / 'plusform-game-media'
+MEDIA = Path(os.environ.get('PF_RELEASE_MEDIA') or Path.home() / 'Projects' / 'plusform-game-media')  # 測試時換到 scratchpad
 GATE = Path.home() / 'Projects' / 'youtube_proj' / 'motion' / 'tools' / 'pipeline' / 'load_gate.sh'
 LIVE = 'https://lzrong0203.github.io/plusform-game/'
 DEV, MAIN, ACCOUNT, PORT = 'v1.1-dev', 'main', 'lzrong0203', 5189
@@ -273,7 +273,18 @@ def ship(a):
         subj = re.sub(r'^v[\d.]+[：:]\s*', '', out('log', '-1', '--format=%s', f'{sha}'))
         msg = rdir(a.ver) / 'merge_msg.txt'
         msg.write_text(f'{a.ver}：{subj}\n')
-    main_before = out('rev-parse', MAIN)
+    step('main', '對 GitHub 上的 main')
+    git('fetch', '-q', 'origin', check=True)
+    om = out('rev-parse', '-q', '--verify', f'refs/remotes/origin/{MAIN}')
+    lm = out('rev-parse', '-q', '--verify', f'refs/heads/{MAIN}')
+    if not om:
+        fail('main', 'GitHub 上找不到 main')
+    if lm != om and not a.dry_run:
+        if not lm or git('merge-base', '--is-ancestor', lm, om).returncode == 0:
+            git('branch', '-f', MAIN, om, check=True)  # 本機沒有或落後：快轉到 GitHub 上的
+        else:
+            fail('main', f'本機 main {lm[:7]} 跟 GitHub 上的 {om[:7]} 分岔了，先查清楚')
+    main_before = om
     plan = [f'gh 帳號 {ACCOUNT}（現在 {gh_login() or "讀不到"}）', f'git checkout {MAIN}', f'git merge --no-ff -F {msg} {DEV}',
             f'確認合併 commit 的兩個 parent：{main_before[:7]}、{sha[:7]}', f'git tag {a.ver}',
             f'git push --atomic origin {MAIN} {a.ver} {DEV}', 'git ls-remote 對 main、tag', f'git checkout {DEV}']
