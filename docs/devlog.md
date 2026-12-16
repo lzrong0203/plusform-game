@@ -1508,4 +1508,4 @@
 - 這個 session 裡實測：hook 生效，故意打的 codex exec、直接開瀏覽器的檔都被擋下。
 - 試 ship 不碰 GitHub：在 scratchpad 複製 repo、接一個本機的假 origin，讓腳本真的合併、打 tag、push。dry-run 先抓到一個錯：本機沒有 main 分支時「合併前的 main」讀成字串 main。改成 ship 前先 fetch，本機 main 沒有就從 GitHub 建、落後就快轉、分岔就停（f9b78f9）。接著五種情況都照預期：正常上線（合併 commit 的兩個 parent 對、tag 在合併 commit 上、三個 ref 推上去對過、回到 v1.1-dev）、git 身分沒設定（合併失敗、退回）、遠端拒絕 push（本機 main 和 tag 退回原樣）、check 之後又 commit（拒絕）、tag 已存在或版號不對（拒絕）。
 - hook 再加一條：完整自動試玩、錄影、UX 檢查沒過負載關卡就擋（重播：以前漏過 44 次）；單項自動試玩和 live_smoke 很輕，不擋。hook 的測試 46 項全過。
-- check 用 `--trial --e2e-grep 阿伯的小貨車` 在真的 repo 試跑中（單元測試、build、那一項自動試玩過了，正在跑 UX 檢查）。
+- 在真的 repo 試跑：`check v1.1.34 --trial --e2e-grep 阿伯的小貨車` 5 分鐘全過（單元測試、build、那一項自動試玩、UX 6/6，跑完預覽自己關掉、5189 空了）；`live v1.1.34 --trial` 1 分鐘全過（部署找到 bad4eb4、線上版號對上、live_smoke iPhone 4.2 秒／直拿 1.7 秒／Android 3.2 秒、rotate、zoom）。還沒走過的：check 的完整自動試玩（一到兩小時）和真的 ship 到 GitHub，開工後第一版就是第一次。
