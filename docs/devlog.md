@@ -1493,3 +1493,16 @@
 
 - 12/12–12/16 沒有新的修改；線上 v1.1.34 照常（12/16 打開 0.56 秒）。
 - 影片中心 12/12 工具掃描轉來 BlueMagpie-TTS V2（OpenFormosa，台灣國語＋台語，Apache 2.0，可以用一句話描述聲音或用錄音複製，只有 16 kHz），問要不要試阿嬤的聲音。決定先不試：說話聲是預設關掉的試做功能，只有開場 13 句；下載要 Steve 本人登入 Hugging Face 填同意表、4.9 GB。哪天說話聲要擴大到整個遊戲或預設打開，再照他們建議的測法比（阿嬤 7 句，國語、台語各 3 個種子，用 12/05 的盲聽比年紀分數，基準 2.7/5）。
+
+## 12/16：參考影片、上線流程改成腳本＋hook＋skill；遊戲開發暫停
+
+- Steve 傳一支影片（小奇說〈如何用 GPT-6.3 Astra 手搓《全戰三國》〉，12/15，3 分半，Meshy 業配）問有沒有能參考的。沒有字幕、Gemini API 預付額度用完（402），改兩條路看：YouTube 的縮圖格（每 2 秒一格，含中英字幕）我自己看；Steve 問「不能用 agy 嗎？」→ 把網址直接給 agy，它在沙盒裡自己下載切段看完（565 秒），兩邊對得上。
+- 他的做法值得學的：重複流程包成一個指令（他的 Qi-Humanoid-importUE skill）；整套素材先寫規格（五個等級、禁止事項、每級面數上限）再一次生；逐格比對動作；讓 AI 量誤差自己修到 0；先畫概念圖再做介面。不學的：仿做現有商業遊戲、3D／虛幻引擎、從四萬個現成動作檔挑（跟「不用現成素材包」衝突）。
+- 我說要把上線流程寫成腳本，Steve：「這個狀況太慘了吧，趕快把流程中的問題全部整理過該變成 skill 或是 hook 的都趕快試試看。不過遊戲開發我們可以先停一下，等我說開工」。
+- 整理筆記和 devlog 的坑：光「上線後 GitHub 部署才擋下」就 4 次（v1.0、v1.1.26、v1.1.29、ba08577 那次）；錯的 tag 推上公開 repo 1 次（v1.1.17）；zsh 刪掉整個 scratchpad 1 次；5189 舊預覽白跑 17 分鐘；zsh 裡 source 負載關卡白等 20 多分鐘。
+- 做了三樣：
+  - `tools/release.py`（check → ship → live）：每步照順序、看結束代碼、沒過就停；ship 只認 check 過的同一個 commit，`push --atomic` 後用 ls-remote 對過；live 等部署、對線上版號、跑三項線上檢查。ux_report.py 多印一行 UX_SUMMARY 給它讀。
+  - hook（.claude/hooks/pre_tool_guard.py，本機）：commit 前改到 src 等就自己跑單元測試＋型別檢查（約 3 秒）；手動 merge／tag／push main 擋下改走腳本；rm 沒保護的變數、zsh 裡 source 負載關卡、直接開瀏覽器沒用 launchQuiet、codex exec 沒接標準輸入、5189 舊預覽都擋。record_guard 多一條：ship 了沒跑 live 會提醒。
+  - skill（.claude/skills/release、blind-playtest，本機）：上線和盲測的步驟、哪些坑已經交給機器、哪些還要自己判斷。
+- 試法：hook 寫了 38 個該擋／不該擋的例子全過；再拿專案歷來 12,635 個工具呼叫重播。第一版把 heredoc 內文（devlog、commit 訊息、Python）也當指令，誤擋很多；改成只看 shell 真的會跑的部分後，擋下的都是真的違規。規則寫進筆記以後還犯的：rm 沒保護的變數 12 次（含 12/09 刪掉 scratchpad 那次），瀏覽器不出聲 0 次——靠記性守得住的有，守不住的交給 hook。
+- 這個 session 裡實測：hook 生效，故意打的 codex exec、直接開瀏覽器的檔都被擋下。

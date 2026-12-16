@@ -151,3 +151,5 @@ L += ['', '## 原始數字', '', '```json', json.dumps({k: v for k, v in C.items
 (D / 'report.md').write_text('\n'.join(L) + '\n')
 print('\n'.join(L[:12]))
 print('REPORT', D / 'report.md')
+# 給 tools/release.py 讀（12/16）：幾條過、哪幾條沒過
+print('UX_SUMMARY', f'{sum(1 for _, ok, _ in summary if ok)}/{len(summary)}', ' '.join(a.split()[0] for a, ok, _ in summary if not ok))
