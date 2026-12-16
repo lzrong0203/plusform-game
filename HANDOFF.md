@@ -1,4 +1,4 @@
-# 交接檔（2026-12-11 22:40 更新）
+# 交接檔（2026-12-16 16:30 更新）
 
 12/06 09:42 上一個 session（id 03f4648a…）因額度中斷，Steve 換帳號重開；新的 session 補寫這份交接檔，Steve 看過說「好」。往後每做完一段就更新這份，下次換帳號直接接。12/09 早上 Steve 又要換帳號重開（上一個 session id f7755548…）。
 對話紀錄備份在 `~/Projects/plusform-game-media/transcripts/`（每回合結束 record_guard 自動備份）。
@@ -29,6 +29,10 @@
 - iPhone：v1.1.23 Steve 確認打得開；v1.1.24 轉向 Steve 說「應該沒問題」（結案）。v1.1.25 點兩下放大的修正等他真機試（yt.py steve iphone_zoom_v1125），本機沒有 iOS 模擬器。
 
 ## 接下來
+
+- **12/16 遊戲開發暫停，等 Steve 說「開工」**（記憶 game-dev-paused-1216）。在那之前不改遊戲、不出版、不盲測；流程工具、紀錄照常。
+- **12/16 上線改走腳本**：`python3 tools/release.py check → ship → live`，步驟在 `.claude/skills/release/SKILL.md`，盲測在 `.claude/skills/blind-playtest/SKILL.md`。`.claude/hooks/pre_tool_guard.py` 擋手動 merge／tag／push main、commit 前單元測試與 tsc 沒過、5189 舊預覽、zsh 裡 source 負載關卡、rm 沒保護的變數、沒用 launchQuiet、codex exec 沒接標準輸入（測試：`python3 .claude/hooks/test_pre_tool_guard.py`）。下面第 1 項舊的「上線流程」那串指令作廢。開工後第一版是腳本第一次完整走一輪。
+- Gemini API 預付額度 12/16 用完（402）；看片、盲測一律 agy。外部 YouTube 影片把網址直接給 agy（記憶 agy-watch-youtube）。
 
 - iphone_zoom_v1125 卡已用模擬結案（還沒上真機）；放大後捏得回來跟 v1.1.34 一起上線，live 後跑 zoom_check.mjs。
 - **Steve 12/11 晚（影片中心轉達）**：「都你用最好的判斷，不確定就請其他AI模型幫忙，儘量少再問我了」。給 Steve 的卡只留非他不可的（例如只有他的手機看得到的問題）。

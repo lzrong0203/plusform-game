@@ -1506,3 +1506,6 @@
   - skill（.claude/skills/release、blind-playtest，本機）：上線和盲測的步驟、哪些坑已經交給機器、哪些還要自己判斷。
 - 試法：hook 寫了 38 個該擋／不該擋的例子全過；再拿專案歷來 12,635 個工具呼叫重播。第一版把 heredoc 內文（devlog、commit 訊息、Python）也當指令，誤擋很多；改成只看 shell 真的會跑的部分後，擋下的都是真的違規。規則寫進筆記以後還犯的：rm 沒保護的變數 12 次（含 12/09 刪掉 scratchpad 那次），瀏覽器不出聲 0 次——靠記性守得住的有，守不住的交給 hook。
 - 這個 session 裡實測：hook 生效，故意打的 codex exec、直接開瀏覽器的檔都被擋下。
+- 試 ship 不碰 GitHub：在 scratchpad 複製 repo、接一個本機的假 origin，讓腳本真的合併、打 tag、push。dry-run 先抓到一個錯：本機沒有 main 分支時「合併前的 main」讀成字串 main。改成 ship 前先 fetch，本機 main 沒有就從 GitHub 建、落後就快轉、分岔就停（f9b78f9）。接著五種情況都照預期：正常上線（合併 commit 的兩個 parent 對、tag 在合併 commit 上、三個 ref 推上去對過、回到 v1.1-dev）、git 身分沒設定（合併失敗、退回）、遠端拒絕 push（本機 main 和 tag 退回原樣）、check 之後又 commit（拒絕）、tag 已存在或版號不對（拒絕）。
+- hook 再加一條：完整自動試玩、錄影、UX 檢查沒過負載關卡就擋（重播：以前漏過 44 次）；單項自動試玩和 live_smoke 很輕，不擋。hook 的測試 46 項全過。
+- check 用 `--trial --e2e-grep 阿伯的小貨車` 在真的 repo 試跑中（單元測試、build、那一項自動試玩過了，正在跑 UX 檢查）。
