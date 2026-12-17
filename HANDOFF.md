@@ -1,4 +1,4 @@
-# 交接檔（2026-12-16 16:30 更新）
+# 交接檔（2026-12-18 05:40 更新）
 
 12/06 09:42 上一個 session（id 03f4648a…）因額度中斷，Steve 換帳號重開；新的 session 補寫這份交接檔，Steve 看過說「好」。往後每做完一段就更新這份，下次換帳號直接接。12/09 早上 Steve 又要換帳號重開（上一個 session id f7755548…）。
 對話紀錄備份在 `~/Projects/plusform-game-media/transcripts/`（每回合結束 record_guard 自動備份）。
@@ -6,6 +6,13 @@
 新 session 開頭照 CLAUDE.md 讀企劃（youtube_proj/docs/遊戲企劃_2026-12-04.md）和 docs/devlog.md 最後幾筆，再看這份。最後一段是重開用的 prompt。
 
 ## 現在在哪
+
+### 12/18 05:40 一句話版（Steve 要出門，影片中心轉達請各 session 寫交接）
+- **做到哪**：線上 v1.1.34（12/11 上線，12/16 再檢查一次照常）。12/16 Steve 叫遊戲開發先停、等他說「開工」；同一天把上線流程改成 `tools/release.py`（check → ship → live）＋ hook（`.claude/hooks/pre_tool_guard.py`）＋ skill（`.claude/skills/release`、`blind-playtest`），都試跑過（細節 devlog 12/16 最後一段）。repo 乾淨，最後 commit 6859c80（已推 v1.1-dev）。
+- **下一步第一個動作**：等 Steve 說「開工」。開工後先照 release skill 出下一版前的準備：拿 v1.1.34 錄影（`~/Projects/plusform-game-media/recordings/v1134_raw/phone`）跑盲測（blind-playtest skill，快動作秒數加 `--slow`），再改山腳小貨車直接問「回村子／海邊漁港」。那一版是 release.py 第一次完整走一輪（完整自動試玩、真的 ship 到 GitHub 都還沒跑過）。
+- **背景工作、子 agent**：沒有在跑的。12/16 的 agy 看片、check／live 試跑都跑完了（試跑紀錄 `~/Projects/plusform-game-media/release/v1.1.34_trial/`，ship 不認）。
+- **這個 session 排的提醒**：沒有。
+- **要 Steve 本人做的**：只有「開工」這一句。Gemini API 預付額度 12/16 用完（回 402），看片、盲測都改走 agy，不用加值。
 
 - 線上版 **v1.1.27**（main 67c6f3c，tag v1.1.27）：招式選單寫相剋、打中跳數字、小手機說明框往上長。live_smoke、rotate_check 都過。里程碑錄影 recordings/v1.1.27_招式相剋_打中跳數字（1124 秒）錄好、抽格看過、寫進 index.md。
 - 12/09 Steve：「測試可以不要有聲音嗎？」→ 所有測試、錄影的瀏覽器不出聲（tools/play/quiet.mjs 的 launchQuiet、mute_audio.js；commit 265629f）。新寫的探查腳本也要用（記憶 tests-silent）。
@@ -105,6 +112,6 @@ bash -c 'GATE_KIND=render source "$HOME/Projects/youtube_proj/motion/tools/pipel
 
 ```
 /rename 遊戲製作中心
-你是 plusForm 的「遊戲製作中心」，資料夾 ~/Projects/plusform-game。照 CLAUDE.md 先讀企劃 ~/Projects/youtube_proj/docs/遊戲企劃_2026-12-04.md 和 docs/devlog.md 最後幾筆，再讀 HANDOFF.md，照「接下來」第 1 項接手。v1.1.27 做到一半還沒 commit：招式選單寫相剋（typeRule），打中跳數字（floatNum）。先跑 npm run fonts 讓單元測試全過，再看完還沒看的手機畫面，改版號、寫 devlog。本機 npm run build、完整自動試玩、UX 檢查都過了，才照上線流程出 v1.1.27，接著錄里程碑。之後挑 docs/research/playtest_v1125_摘要.md「先不改」剩下的。用繁體中文跟我回報一段：做到哪、接下來做什麼。不要 --resume 舊對話。
+你是 plusForm 的「遊戲製作中心」，資料夾 ~/Projects/plusform-game。照 CLAUDE.md 先讀企劃 ~/Projects/youtube_proj/docs/遊戲企劃_2026-12-04.md 和 docs/devlog.md 最後幾筆，再讀 HANDOFF.md 開頭「12/18 一句話版」。遊戲開發 12/16 起暫停，Steve 說「開工」才改遊戲、出版、盲測；上線一律照 .claude/skills/release（tools/release.py），盲測照 .claude/skills/blind-playtest。用繁體中文跟我回報一段：現在在哪、開工後第一步做什麼。不要 --resume 舊對話。
 ```
 （`/rename` 那行要單獨送出；貼在一起不生效就先送 `/rename 遊戲製作中心`，再送其餘部分。）
