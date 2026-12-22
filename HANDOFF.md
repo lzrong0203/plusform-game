@@ -16,6 +16,13 @@
 - **停掉的心跳、/loop、cron、Monitor**：這個 session 沒有開（12/22 CronList 是空的，也沒有 Monitor、背景指令在跑），沒有要重建的。
 - **背景程式**：遊戲中心沒有在跑的（5189 沒有 preview，沒有 playwright、release.py、錄影、agy）。機器上看得到但不是這裡開的，不要關：youtube_proj 的 `gate_review.sh`＋`codex exec`（影片中心的盲評）、`~/.plusform-demo-chrome` 那個 Chrome（遠端除錯 port 9333，開了 38 天，比遊戲專案還早）。
 
+### 12/22 下午：遊戲進化研究＋立體試作（還沒開工）
+- **Steve 說了什麼**：「研究一下能不能讓我們的遊戲畫面更進化，整個遊戲設計和體驗也是」「3D模型……看看能不能繼續強化，好要更好」。當成研究，不是開工；線上版和正式程式都沒動。
+- **做到哪**：立體試作能從頭玩到尾，在 `~/Projects/plusform-game-proto/proto`（worktree，分支 `proto-25d`，只在本機、沒 push）。報告 `docs/research/遊戲進化研究_2026-12-22.md`。
+- **怎麼開**：`cd ~/Projects/plusform-game-proto/proto && npx vite build --config vite.config.ts && npx vite preview --config vite.config.ts` → http://127.0.0.1:5292/ 。截圖 `node tools/shot.mjs`、自動試玩 `node tools/play.mjs <資料夾> good noumb rush late`、效能 `node tools/perf.mjs webkit <png>`、錄影 `node tools/rec.mjs`（要先過負載關卡）。
+- **等 Steve**：①要不要開工做第二代（建議先只做第一章）；②要在手機上玩試作，得用 `/add-dir` 開放試作資料夾，才能發佈成私人網頁。
+- **還沒確認**：iPhone 真機、手機網路上的載入時間。
+
 ### 12/18 05:40 一句話版（Steve 要出門，影片中心轉達請各 session 寫交接）
 - **做到哪**：線上 v1.1.34（12/11 上線，12/16 再檢查一次照常）。12/16 Steve 叫遊戲開發先停、等他說「開工」；同一天把上線流程改成 `tools/release.py`（check → ship → live）＋ hook（`.claude/hooks/pre_tool_guard.py`）＋ skill（`.claude/skills/release`、`blind-playtest`），都試跑過（細節 devlog 12/16 最後一段）。repo 乾淨，最後 commit 6859c80（已推 v1.1-dev）。
 - **下一步第一個動作**：等 Steve 說「開工」。開工後先照 release skill 出下一版前的準備：拿 v1.1.34 錄影（`~/Projects/plusform-game-media/recordings/v1134_raw/phone`）跑盲測（blind-playtest skill，快動作秒數加 `--slow`），再改山腳小貨車直接問「回村子／海邊漁港」。那一版是 release.py 第一次完整走一輪（完整自動試玩、真的 ship 到 GitHub 都還沒跑過）。
