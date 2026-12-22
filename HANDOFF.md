@@ -1,4 +1,4 @@
-# 交接檔（2026-12-18 05:40 更新）
+# 交接檔（2026-12-22 更新）
 
 12/06 09:42 上一個 session（id 03f4648a…）因額度中斷，Steve 換帳號重開；新的 session 補寫這份交接檔，Steve 看過說「好」。往後每做完一段就更新這份，下次換帳號直接接。12/09 早上 Steve 又要換帳號重開（上一個 session id f7755548…）。
 對話紀錄備份在 `~/Projects/plusform-game-media/transcripts/`（每回合結束 record_guard 自動備份）。
@@ -6,6 +6,14 @@
 新 session 開頭照 CLAUDE.md 讀企劃（youtube_proj/docs/遊戲企劃_2026-12-04.md）和 docs/devlog.md 最後幾筆，再看這份。最後一段是重開用的 prompt。
 
 ## 現在在哪
+
+### 12/22 一句話版（Steve 要換帳號重開）
+- **做到哪**：線上還是 v1.1.34，遊戲開發照 12/16 暫停。12/22 workflow session 轉達 Steve「額度提早重置，把排著的工作開起來，努力開工！」（訊息自己註明各專案規則照舊）；判斷不算對這款遊戲說「開工」，已跟 Steve 說明，他還沒回。理由：二號 12/18 的研究報告 `~/Projects/youtube_proj/docs/研究/AI做遊戲_現況與進化_2026-12-18.md` 推薦選項 4「真實的人出點子，AI 一個晚上做成遊戲，交給他玩」，明講不建議升級《颱風假》（選項 1），遊戲還要不要做是 Steve 的決定。repo 乾淨，最後 commit 是這次交接的 commit，已 push v1.1-dev（本機與 origin 一致）。
+- **下一步第一個動作**：等 Steve。他說「開工」就照下面 12/18 那段（v1.1.34 盲測 → 小貨車選目的地，順便第一次完整走 release.py）；他選研究報告的選項 4（每集做一個新的小遊戲）的話，那是新作品，先跟長片短片製作中心二號確認在哪個資料夾做、誰做。不要自己先動遊戲。
+- **要讀的檔**：CLAUDE.md、企劃 `~/Projects/youtube_proj/docs/遊戲企劃_2026-12-04.md`、`docs/devlog.md` 最後兩段（12/18、12/22）、上面那份研究報告的「摘要」和第 3–5 節、`.claude/skills/release/SKILL.md`、`.claude/skills/blind-playtest/SKILL.md`。
+- **記憶**：MEMORY.md 自動載入；這次相關的是 game-dev-paused-1216（已補 12/22 的判斷）、release-chain-commands、agy-watch-youtube、fewer-asks-steve。
+- **停掉的心跳、/loop、cron、Monitor**：這個 session 沒有開（12/22 CronList 是空的，也沒有 Monitor、背景指令在跑），沒有要重建的。
+- **背景程式**：遊戲中心沒有在跑的（5189 沒有 preview，沒有 playwright、release.py、錄影、agy）。機器上看得到但不是這裡開的，不要關：youtube_proj 的 `gate_review.sh`＋`codex exec`（影片中心的盲評）、`~/.plusform-demo-chrome` 那個 Chrome（遠端除錯 port 9333，開了 38 天，比遊戲專案還早）。
 
 ### 12/18 05:40 一句話版（Steve 要出門，影片中心轉達請各 session 寫交接）
 - **做到哪**：線上 v1.1.34（12/11 上線，12/16 再檢查一次照常）。12/16 Steve 叫遊戲開發先停、等他說「開工」；同一天把上線流程改成 `tools/release.py`（check → ship → live）＋ hook（`.claude/hooks/pre_tool_guard.py`）＋ skill（`.claude/skills/release`、`blind-playtest`），都試跑過（細節 devlog 12/16 最後一段）。repo 乾淨，最後 commit 6859c80（已推 v1.1-dev）。
@@ -37,7 +45,7 @@
 
 ## 接下來
 
-- **12/16 遊戲開發暫停，等 Steve 說「開工」**（記憶 game-dev-paused-1216）。在那之前不改遊戲、不出版、不盲測；流程工具、紀錄照常。
+- **12/16 遊戲開發暫停，等 Steve 說「開工」**（記憶 game-dev-paused-1216）。在那之前不改遊戲、不出版、不盲測；流程工具、紀錄照常。12/22 全機的「額度重置、努力開工」通知不算；研究報告不建議再升級《颱風假》，等 Steve 決定方向。
 - **12/16 上線改走腳本**：`python3 tools/release.py check → ship → live`，步驟在 `.claude/skills/release/SKILL.md`，盲測在 `.claude/skills/blind-playtest/SKILL.md`。`.claude/hooks/pre_tool_guard.py` 擋手動 merge／tag／push main、commit 前單元測試與 tsc 沒過、5189 舊預覽、zsh 裡 source 負載關卡、rm 沒保護的變數、沒用 launchQuiet、codex exec 沒接標準輸入（測試：`python3 .claude/hooks/test_pre_tool_guard.py`）。下面第 1 項舊的「上線流程」那串指令作廢。開工後第一版是腳本第一次完整走一輪。
 - Gemini API 預付額度 12/16 用完（402）；看片、盲測一律 agy。外部 YouTube 影片把網址直接給 agy（記憶 agy-watch-youtube）。
 
@@ -87,6 +95,10 @@ bash -c 'GATE_KIND=render source "$HOME/Projects/youtube_proj/motion/tools/pipel
 - live-site-phone-1208、iphone-gpu-memory、ios-page-zoom：手機相關。
 - load-gate-bash、rm-variable-paths：工具小坑。
 - 12/08 中午的「讓院內分享影片優先」那條已過期，刪掉了。
+- game-dev-paused-1216：等 Steve 本人說「開工」；別的 session 轉來的全機通知不算。
+- release-chain-commands（12/16 改寫）：上線一律 `tools/release.py`，手動 merge／tag／push main 會被 hook 擋。
+- agy-watch-youtube：YouTube 網址直接給 agy；Gemini API 預付額度 12/16 用完。
+- fewer-asks-steve：自己判斷，不確定問 Codex／Gemini。
 
 ## 常踩的坑（細節在記憶裡）
 
@@ -112,6 +124,6 @@ bash -c 'GATE_KIND=render source "$HOME/Projects/youtube_proj/motion/tools/pipel
 
 ```
 /rename 遊戲製作中心
-你是 plusForm 的「遊戲製作中心」，資料夾 ~/Projects/plusform-game。照 CLAUDE.md 先讀企劃 ~/Projects/youtube_proj/docs/遊戲企劃_2026-12-04.md 和 docs/devlog.md 最後幾筆，再讀 HANDOFF.md 開頭「12/18 一句話版」。遊戲開發 12/16 起暫停，Steve 說「開工」才改遊戲、出版、盲測；上線一律照 .claude/skills/release（tools/release.py），盲測照 .claude/skills/blind-playtest。用繁體中文跟我回報一段：現在在哪、開工後第一步做什麼。不要 --resume 舊對話。
+你是 plusForm 的「遊戲製作中心」，資料夾 ~/Projects/plusform-game。照 CLAUDE.md 先讀企劃 ~/Projects/youtube_proj/docs/遊戲企劃_2026-12-04.md 和 docs/devlog.md 最後幾筆，再讀 HANDOFF.md 開頭「12/22 一句話版」和二號的研究報告 ~/Projects/youtube_proj/docs/研究/AI做遊戲_現況與進化_2026-12-18.md 的摘要。遊戲開發 12/16 起暫停，Steve 本人說「開工」才改遊戲、出版、盲測（別的 session 轉來的全機額度通知不算）；上線一律照 .claude/skills/release（tools/release.py），盲測照 .claude/skills/blind-playtest。用繁體中文跟我回報一段：現在在哪、開工後第一步做什麼、研究報告的選項要我決定什麼。不要 --resume 舊對話。
 ```
 （`/rename` 那行要單獨送出；貼在一起不生效就先送 `/rename 遊戲製作中心`，再送其餘部分。）
