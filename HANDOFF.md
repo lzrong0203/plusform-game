@@ -23,7 +23,8 @@
 - **等 Steve**：①要不要開工做第二代（建議先只做第一章）；②要在手機上玩試作，得用 `/add-dir` 開放試作資料夾，才能發佈成私人網頁。
 - **還沒確認**：iPhone 真機、手機網路上的載入時間。
 - **傍晚：角色全部重做**（Steve 嫌不夠可愛，過程在 devlog 12/22 傍晚）。程式在試作的 `proto/tools/`：`kit.py`（眼睛、嘴、髮束、毛）、`girl.py`、`critters.py`、`elders.py`；`build.sh <角色>` 建一隻，順便出四個角度的預覽。打光在 `src/paint.ts`、表情和動作在 `src/rig.ts`。設定圖、目標圖、兩家評語、對照圖都在 `~/Projects/plusform-game-media/art/proto3d/`。
-- **問了 Steve、還沒回**：女孩的頭維持現在這樣，還是再小一點（Codex、Gemini 都建議縮 15–20%；我建議先不縮）。
+- **晚上：角色改成圓滾滾的公仔、玩法重做**（過程在 devlog 12/22 晚上四段）。七個角色照 Codex 的設計圖重做，Steve：「可愛多了」。旺來仔＝看葉子撐傘、順風追；土豆仔＝木頭人。六輪 AI 試玩分數停在好玩 3–4、看得懂 3–3.5，下一步要真人玩，不要再請 AI 評。試作最後 commit `93f393b`（proto-25d，只在本機）。建模程式改用 `girl2.py`、`cat2.py`、`elders2.py`、`critters2.py`；自動試玩和錄影共用 `tools/bot.mjs`。上面 play.mjs 的模式改成 good／stay／noumb／late／walk／greedy／skip。
+- **續集素材**：Steve 叫影片中心收，已交過去（recordings/index.md 最上面）。第二集要不要重新開始做，Steve 還沒說。
 - **給 Steve 玩的那份**：http://127.0.0.1:5292/ （vite preview，讀 `proto/dist`；電腦重開就要再開一次）。
 
 ### 12/18 05:40 一句話版（Steve 要出門，影片中心轉達請各 session 寫交接）
