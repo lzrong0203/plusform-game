@@ -12,6 +12,10 @@
 - 新 repo：https://github.com/lzrong0203/plusform-game-3d （公開，Steve 回「好」），本機 `~/Projects/plusform-game-3d`，分支 `dev`。`main` 和線上網址還沒有，等第一章在 iPhone 確認過。以後改 3D 都在這裡，不要再改 `plusform-game-proto`。
 - 第一章設計 `docs/第一章設計.md`（在新 repo）：旺來仔、土豆仔（已能玩）、蓮霧仔（倒傘接雨）、風吹仔（解線放風箏）。照裡面「做的順序」一步一步做。
 - 玩法核心：每隻島獸有自己的交朋友玩法，上一隻的本事用在下一隻身上（`docs/research/遊戲進化研究_2026-12-22.md` 最後一段）。
+- **做到哪（12/22 半夜）**：第 1 步（拆程式、存檔、選單）和第 2 步（蓮霧仔）做完，commit `69816e9` 已推 dev。整章現在能從阿嬤家玩到蓮霧仔加入、颱風睜眼，自動試玩約 80 秒。設計檔是第二版（照兩家評論改過）。
+- **下一步**：看第七輪盲測（`recordings/3d_ch1/`）決定蓮霧仔那段要改什麼 → 第 3 步竹林和風吹仔（順風跳起來碰結，最後一個結用蓮霧仔的水沖）。
+- **改程式的規矩**：改完跑 `npm run typecheck`、`npm test`、`node tools/savetest.mjs <資料夾>`；沒打算改玩法就用 `node tools/trace.mjs` 前後各跑一次比對。改了文字要 `npm run fonts`，不然測試會說漏字。建模 `PV=<預覽資料夾> bash tools/build.sh wax`。
+- **背景程式**：5291＝新 repo 的 `npx vite`（開發用）、5292＝新 repo 的 `npm run preview`（給 Steve 玩的，`npm run build` 之後就是新的）。都是這個 session 開的。
 
 ### 12/22 一句話版（Steve 要換帳號重開）
 - **做到哪**：線上還是 v1.1.34，遊戲開發照 12/16 暫停。12/22 workflow session 轉達 Steve「額度提早重置，把排著的工作開起來，努力開工！」（訊息自己註明各專案規則照舊）；判斷不算對這款遊戲說「開工」，已跟 Steve 說明，他還沒回。理由：二號 12/18 的研究報告 `~/Projects/youtube_proj/docs/研究/AI做遊戲_現況與進化_2026-12-18.md` 推薦選項 4「真實的人出點子，AI 一個晚上做成遊戲，交給他玩」，明講不建議升級《颱風假》（選項 1），遊戲還要不要做是 Steve 的決定。repo 乾淨，最後 commit 是這次交接的 commit，已 push v1.1-dev（本機與 origin 一致）。
