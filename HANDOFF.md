@@ -12,8 +12,8 @@
 - 新 repo：https://github.com/lzrong0203/plusform-game-3d （公開，Steve 回「好」），本機 `~/Projects/plusform-game-3d`，分支 `dev`。`main` 和線上網址還沒有，等第一章在 iPhone 確認過。以後改 3D 都在這裡，不要再改 `plusform-game-proto`。
 - 第一章設計 `docs/第一章設計.md`（在新 repo）：旺來仔、土豆仔（已能玩）、蓮霧仔（倒傘接雨）、風吹仔（解線放風箏）。照裡面「做的順序」一步一步做。
 - 玩法核心：每隻島獸有自己的交朋友玩法，上一隻的本事用在下一隻身上（`docs/research/遊戲進化研究_2026-12-22.md` 最後一段）。
-- **做到哪（12/23 凌晨）**：第 1–4 步做完，第八輪盲測的意見改完，commit `d36b667` 已推 dev（後面還有一筆只改自動試玩）。整章能從阿嬤家玩到飛過村子、颱風睜眼。
-- **下一步**：看第九輪盲測（`scratchpad/round9.sh`，錄影時不要重新 build 3D repo → `recordings/3d_ch1/`，回答也會存那裡），跟第八輪的分數比，照結果修；然後請 Steve 用 iPhone 試（特別看飛過村子那段，顯示記憶體最高），再做上線流程。
+- **做到哪（12/23 凌晨）**：第 1–4 步做完，第八、九輪盲測後各改了一版，commit `6238252` 已推 dev。整章能從阿嬤家玩到飛過村子、颱風睜眼。
+- **下一步**：看第十輪盲測（`scratchpad/round10.sh`，錄影時不要重新 build 3D repo → `recordings/3d_ch1/`，回答也會存那裡），跟前兩輪比，照結果修；然後請 Steve 用 iPhone 試（特別看飛過村子那段，顯示記憶體最高），再做上線流程。
 - **改程式的規矩**：改完跑 `npm run typecheck`、`npm test`、`node tools/savetest.mjs <資料夾>`；沒打算改玩法就用 `node tools/trace.mjs` 前後各跑一次比對。改了文字要 `npm run fonts`，不然測試會說漏字。建模 `PV=<預覽資料夾> bash tools/build.sh wax`。
 - **背景程式**：5291＝新 repo 的 `npx vite`（開發用）、5292＝新 repo 的 `npm run preview`（給 Steve 玩的，`npm run build` 之後就是新的）。都是這個 session 開的。
 
