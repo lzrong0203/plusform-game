@@ -10,6 +10,7 @@
 ### 12/22 一句話版（Steve 要換帳號重開）
 - **做到哪**：線上還是 v1.1.34，遊戲開發照 12/16 暫停。12/22 workflow session 轉達 Steve「額度提早重置，把排著的工作開起來，努力開工！」（訊息自己註明各專案規則照舊）；判斷不算對這款遊戲說「開工」，已跟 Steve 說明，他還沒回。理由：二號 12/18 的研究報告 `~/Projects/youtube_proj/docs/研究/AI做遊戲_現況與進化_2026-12-18.md` 推薦選項 4「真實的人出點子，AI 一個晚上做成遊戲，交給他玩」，明講不建議升級《颱風假》（選項 1），遊戲還要不要做是 Steve 的決定。repo 乾淨，最後 commit 是這次交接的 commit，已 push v1.1-dev（本機與 origin 一致）。
 - **下一步第一個動作**：等 Steve。他說「開工」就照下面 12/18 那段（v1.1.34 盲測 → 小貨車選目的地，順便第一次完整走 release.py）；他選研究報告的選項 4（每集做一個新的小遊戲）的話，那是新作品，先跟長片短片製作中心二號確認在哪個資料夾做、誰做。不要自己先動遊戲。
+- **12/22 換到 claude-mathison 帳號接手後補**：舊對話最後一段對過，交接後沒有再做別的事。漏寫一件：影片中心 12/18 已經登記給 Steve 的卡「遊戲怎麼進化：選一條路」（`yt.py steve` 看得到，還沒回）。卡上編號跟報告不同：卡 ①＝報告選項 4（真人出點子）、卡 ②＝選項 2（拆解別人的 AI 遊戲）、卡 ③＝選項 3（三家同場）；卡上沒有「繼續做《颱風假》」這一項。Steve 回「選 ①」時照卡片的編號，不是報告的選項 1。
 - **要讀的檔**：CLAUDE.md、企劃 `~/Projects/youtube_proj/docs/遊戲企劃_2026-12-04.md`、`docs/devlog.md` 最後兩段（12/18、12/22）、上面那份研究報告的「摘要」和第 3–5 節、`.claude/skills/release/SKILL.md`、`.claude/skills/blind-playtest/SKILL.md`。
 - **記憶**：MEMORY.md 自動載入；這次相關的是 game-dev-paused-1216（已補 12/22 的判斷）、release-chain-commands、agy-watch-youtube、fewer-asks-steve。
 - **停掉的心跳、/loop、cron、Monitor**：這個 session 沒有開（12/22 CronList 是空的，也沒有 Monitor、背景指令在跑），沒有要重建的。
