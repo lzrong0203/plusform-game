@@ -22,6 +22,9 @@
 - **怎麼開**：`cd ~/Projects/plusform-game-proto/proto && npx vite build --config vite.config.ts && npx vite preview --config vite.config.ts` → http://127.0.0.1:5292/ 。截圖 `node tools/shot.mjs`、自動試玩 `node tools/play.mjs <資料夾> good noumb rush late`、效能 `node tools/perf.mjs webkit <png>`、錄影 `node tools/rec.mjs`（要先過負載關卡）。
 - **等 Steve**：①要不要開工做第二代（建議先只做第一章）；②要在手機上玩試作，得用 `/add-dir` 開放試作資料夾，才能發佈成私人網頁。
 - **還沒確認**：iPhone 真機、手機網路上的載入時間。
+- **傍晚：角色全部重做**（Steve 嫌不夠可愛，過程在 devlog 12/22 傍晚）。程式在試作的 `proto/tools/`：`kit.py`（眼睛、嘴、髮束、毛）、`girl.py`、`critters.py`、`elders.py`；`build.sh <角色>` 建一隻，順便出四個角度的預覽。打光在 `src/paint.ts`、表情和動作在 `src/rig.ts`。設定圖、目標圖、兩家評語、對照圖都在 `~/Projects/plusform-game-media/art/proto3d/`。
+- **問了 Steve、還沒回**：女孩的頭維持現在這樣，還是再小一點（Codex、Gemini 都建議縮 15–20%；我建議先不縮）。
+- **給 Steve 玩的那份**：http://127.0.0.1:5292/ （vite preview，讀 `proto/dist`；電腦重開就要再開一次）。
 
 ### 12/18 05:40 一句話版（Steve 要出門，影片中心轉達請各 session 寫交接）
 - **做到哪**：線上 v1.1.34（12/11 上線，12/16 再檢查一次照常）。12/16 Steve 叫遊戲開發先停、等他說「開工」；同一天把上線流程改成 `tools/release.py`（check → ship → live）＋ hook（`.claude/hooks/pre_tool_guard.py`）＋ skill（`.claude/skills/release`、`blind-playtest`），都試跑過（細節 devlog 12/16 最後一段）。repo 乾淨，最後 commit 6859c80（已推 v1.1-dev）。
