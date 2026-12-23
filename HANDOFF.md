@@ -13,7 +13,7 @@
 - 第一章設計 `docs/第一章設計.md`（在新 repo）：旺來仔、土豆仔（已能玩）、蓮霧仔（倒傘接雨）、風吹仔（解線放風箏）。照裡面「做的順序」一步一步做。
 - 玩法核心：每隻島獸有自己的交朋友玩法，上一隻的本事用在下一隻身上（`docs/research/遊戲進化研究_2026-12-22.md` 最後一段）。
 - **做到哪（12/23 早上）**：第 1–4 步做完，第八到十二輪盲測後都改過，12/23 早上 Steve 自己用電腦玩，回報的四件事都改了，現在是第七版，風聲雜音另外修過，看 3D repo dev 最新的 commit（http://127.0.0.1:5292/ 也是這版）。整章能從阿嬤家玩到風吹仔拉著飛、繞村子一圈、颱風睜眼。每一版改了什麼在 3D repo 的 `docs/第一章設計.md` 最後幾段。看影片的盲測停了。
-- **LoFi 柑仔店（12/23，長片短片製作中心要的）**：Steve 看過試看說「看起來都可以，沒有阿罵嗎？」→ 已加阿嬤。正式版 9 段（三種天色 × 三版小動作）用 3D repo 的 `bash tools/lofi/all.sh ~/Projects/plusform-game-media/lofi/柑仔店_1223/正式` 錄（要先開 `npx vite` 5291；已有的檔會跳過，中斷了重跑就好）。錄完跑 `.venv/bin/python ../plusform-game-3d/tools/lofi/check.py <檔…>`，過了再通知長片短片製作中心可以剪。
+- **LoFi 柑仔店（12/23，長片短片製作中心要的）：我們這邊做完了。** Steve 看過試看說「看起來都可以，沒有阿罵嗎？」→ 加了阿嬤。正式版 9 段（三種天色 × 三版小動作）在 `~/Projects/plusform-game-media/lofi/柑仔店_1223/正式/`，全部檢查過、已交給他們剪（1/8 上架）。要重錄：3D repo 開 `npx vite`（5291），把要重錄的檔移走，再跑 `bash tools/lofi/all.sh <正式資料夾>`；檢查用 `tools/lofi/check.py`。
 - **下一步**：iPhone 真機 Steve 12/23 早上說「手機晚點吧」，等他自己提，不要再追問；區網網址沒同意之前不要開。他試的時候看三件事：打不打得開、繞村子那段會不會卡、按鍵順不順手。沒問題再做上線流程。他對第七版的感想：「目前比較像是一個3D小品對吧，還挺有趣的啦」。
 - **改程式的規矩**：改完跑 `npm run typecheck`、`npm test`、`node tools/savetest.mjs <資料夾>`；沒打算改玩法就用 `node tools/trace.mjs` 前後各跑一次比對。改了文字要 `npm run fonts`，不然測試會說漏字。建模 `PV=<預覽資料夾> bash tools/build.sh wax`。
 - **背景程式**：5291＝新 repo 的 `npx vite`（開發用）、5292＝新 repo 的 `npm run preview`（給 Steve 玩的，`npm run build` 之後就是新的）。都是這個 session 開的。
