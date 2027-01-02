@@ -161,4 +161,5 @@ bash -c 'GATE_KIND=render source "$HOME/Projects/youtube_proj/motion/tools/pipel
 
 ### 影片要的 3D 素材：全部交件（2027-01-01 23:00）
 - 一號四項、二號 (a)～(e) 都錄好、通知過兩邊，清單在 `~/Projects/plusform-game-media/recordings/index.md` 最上面。封面素材三張先前已交給二號。重錄用 3D repo 的 `tools/film.mjs`、`tools/tree.mjs`（`STAND=happy` 站著不動），場景腳本在 `recordings/3d_ch1/場景/`。
+- 1/2 晚上：二號 rpgep2 加長，要平面版故事段落。第一批 10 支和 4K 靜態圖已交（`~/Projects/plusform-game-media/recordings/rpgep2_加長_20270102/`，看 `說明.md`）；5 沒血條版、9 竹林阿明擋路、10 颱風前夜電視、11 漁港的船四支在排隊錄，期限 1/3 中午前。錄影程式在同資料夾 `場景/2D_故事段落.mjs`；要先從 tag v1.1.34 `git archive` 一份，在 main.ts 加 `window.__game = game`、開 `antialiasGL`，build 後用本機網址跑。
 - 企劃：youtube_proj/docs/長片企劃_rpgep2_重啟_2027-01-01.md，跟紀錄不符的地方直接告訴他們。第二章不用為影片開工。
